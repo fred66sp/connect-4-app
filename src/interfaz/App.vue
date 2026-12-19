@@ -3043,23 +3043,19 @@ export default defineComponent({
   font-weight: 500;
 }
 @media (min-width: 1100px) {
+  .ambiente::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      url("/art/library.webp") left bottom / min(21vw, 310px) auto no-repeat,
+      url("/art/sphere.webp") right bottom / min(8vw, 118px) auto no-repeat;
+    filter: drop-shadow(0 4px 6px #30160066);
+  }
   .pie {
     justify-content: center;
-    align-items: center;
-    gap: 18px;
-  }
-  .pie::before,
-  .pie::after {
-    content: "";
-    width: clamp(110px, 17vw, 240px);
-    height: 48px;
-    flex: none;
-    background: url("/art/ornament-footer.svg") center / contain no-repeat;
-    opacity: 0.8;
-    pointer-events: none;
-  }
-  .pie::after {
-    transform: scaleX(-1);
+    background: transparent;
+    margin-inline: 22%;
   }
 }
 

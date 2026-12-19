@@ -24,8 +24,8 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
 - **Fichas**: el desafiante juega en cobre rojo y el adversario en oro.
 - **Arte local**: `public/art/` contiene las piezas de cabecera (`sky-original.webp` y
   `crest-original.svg`), el retrato del estratega (`human-original.webp`) y los retratos de los
-  cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera (`grain.webp`) y el grabado vectorial del pie
-  (`ornament-footer.svg`).
+  cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera (`grain.webp`) y los grabados del pie
+  (`library.webp`, `sphere.webp`).
   No hay arte externo.
 - **Producto local y bilingüe**: textos en castellano e inglés y PWA offline con
   los mismos recursos locales.
@@ -139,11 +139,6 @@ y el atributo: ambos deben permanecer equivalentes.
   `aria-pressed` o `:has(input:checked)`.
 - Botones de icono de 40×40 con borde; segmentados con `aria-pressed`; interruptores
   nativos estilizados.
-
-### Pie y ornamentos
-- El pie emplea un grabado SVG original con engranaje, filetes y roleos,
-  repetido simétricamente en escritorio. En móvil se simplifica para reservar
-  espacio al contenido. No depende de recortes transparentes rasterizados.
 
 ### Gráficos
 - Donut de resultados, línea de evolución, barras por dificultad y actividad de

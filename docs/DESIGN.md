@@ -25,7 +25,7 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
 - **Arte local**: `public/art/` contiene las piezas de cabecera (`sky-original.webp` y
   `crest-original.svg`), el retrato del estratega (`human-original.webp`) y los retratos de los
   cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera (`grain.webp`) y los grabados del pie
-  (`library.webp`, `sphere.webp`).
+  (`library-original.webp`, `sphere-original.webp`).
   No hay arte externo.
 - **Producto local y bilingüe**: textos en castellano e inglés y PWA offline con
   los mismos recursos locales.

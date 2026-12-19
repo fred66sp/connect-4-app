@@ -11,8 +11,8 @@ archivos del prototipo incluyen además `concepto-2.webp` (1672 × 941),
 | `human.webp` | Jugador, 144 × 144 | Insuficiente para las vistas ampliadas y pantallas de alta densidad; sustituido por un original. |
 | `sky.webp` | Cabecera, 1152 × 130 | Puede ampliarse a todo el ancho del escritorio y perder definición. Sustituido por un panorama independiente. |
 | `crest.webp` | Cartela de marca, 560 × 132, alfa | Presenta restos rectangulares visibles alrededor de la silueta y detalle limitado a alta densidad. Sustituida por `crest-original.svg`, cartela vectorial con engranajes. |
-| `library.webp` | Libros del pie, 310 × 150, alfa | Se presenta hasta 310 CSS px; resolución insuficiente para 2×. Se conserva en el pie por decisión de dirección artística; su resolución es limitada para pantallas de alta densidad. |
-| `sphere.webp` | Esfera del pie, 118 × 160, alfa | Se presenta hasta 118 CSS px; resolución insuficiente para 2×. Se conserva en el pie por decisión de dirección artística; su resolución es limitada para pantallas de alta densidad. |
+| `library.webp` | Libros del pie, 310 × 150, alfa | Se presenta hasta 310 CSS px; resolución insuficiente para 2×. Sustituido por una ilustración original de mayor resolución; se conserva la composición del pie. |
+| `sphere.webp` | Esfera del pie, 118 × 160, alfa | Se presenta hasta 118 CSS px; resolución insuficiente para 2×. Sustituido por una ilustración original de mayor resolución; se conserva la composición del pie. |
 | `pillar.webp` | Poste rasterizado, 65 × 490, alfa | Se estiraba a 72 × 618 CSS px. Retirado del tablero, que conserva sus postes vectoriales. El archivo permanece en el repositorio. |
 | `grain.webp` | Textura, 240 × 180 | No se usa directamente en la interfaz actual. Se mantiene sin ampliación nueva. |
 
@@ -25,8 +25,13 @@ integrados opacos: no se ha forzado una máscara alrededor del cabello o los
 engranajes. Sus WebP proceden de los originales PNG sin escalado, a calidad
 0,88 en Chromium; cada rival pesa entre 782 y 844 KiB.
 
-Los recursos rasterizados del pie se mantienen por preferencia del PO. Las capturas
+Se conserva la disposición anterior del pie por preferencia del PO. Las capturas
 son de Chromium local; no equivalen a una revisión en otros navegadores o dispositivos físicos.
 
 Las propuestas transparentes de esfera y libros se descartaron por sus bordes y
 fondos. Se recuperó la composición anterior del pie por preferencia del PO.
+
+Las ilustraciones del pie se reemplazaron por `library-original.webp` (1774 × 887)
+y `sphere-original.webp` (1174 × 1340). Generadas por separado con fondo
+transparente y convertidas a WebP con alfa; los contornos se revisaron sobre
+fondos claros y oscuros antes de integrarlas.

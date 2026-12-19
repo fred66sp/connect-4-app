@@ -74,7 +74,7 @@ describe("service worker", () => {
 
   it("precarga el marcador y las ilustraciones locales del gabinete", () => {
     expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
-    const arte = ["sky-original", "human-original", "pillar", "grain", "library", "sphere"];
+    const arte = ["sky-original", "human-original", "pillar", "grain", "library-original", "sphere-original"];
     for (const nombre of arte) {
       const ruta = `/art/${nombre}.webp`;
       expect(serviceWorker).toContain(`"${ruta}"`);

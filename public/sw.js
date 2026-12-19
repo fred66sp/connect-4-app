@@ -7,7 +7,7 @@
  * ignoran `Vary` para que el offline no quede en blanco con servidores que
  * emiten `Vary: Origin`. Sin backend ni servicios externos.
  */
-const CACHE = "connect-iv-v2";
+const CACHE = "connect-iv-v3";
 const FIJOS = [
   "/",
   "/index.html",
@@ -21,8 +21,7 @@ const FIJOS = [
   "/art/human-original.webp",
   "/art/pillar.webp",
   "/art/grain.webp",
-  "/art/library.webp",
-  "/art/sphere.webp",
+  "/art/ornament-footer.svg",
   "/art/rival-0-original.webp",
   "/art/rival-1-original.webp",
   "/art/rival-2-original.webp",

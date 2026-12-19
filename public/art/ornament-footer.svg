@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 60" fill="none">
+  <title>Ornamento grabado de latón</title>
+  <g stroke="#a77b3f" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 30h77m118 0h77M5 34h65m140 0h65" opacity=".55" />
+    <path
+      d="M80 30c17 0 19-17 33-17 9 0 12 9 6 13-5 3-9-3-5-6M200 30c-17 0-19-17-33-17-9 0-12 9-6 13 5 3 9-3 5-6"
+      stroke-width="1.5"
+    />
+    <path
+      d="M81 30c14 0 18 17 32 17 9 0 12-9 6-13-5-3-9 3-5 6M199 30c-14 0-18 17-32 17-9 0-12-9-6-13 5-3 9 3 5 6"
+      stroke-width="1.5"
+    />
+    <circle cx="140" cy="30" r="18" stroke-width="2" />
+    <circle cx="140" cy="30" r="13" />
+    <circle cx="140" cy="30" r="4" fill="#a77b3f" />
+    <path
+      d="M140 8v8m0 28v8M118 30h8m28 0h8M124.4 14.4l5.7 5.7m19.8 19.8 5.7 5.7m0-31.2-5.7 5.7m-19.8 19.8-5.7 5.7"
+      stroke-width="2"
+    />
+    <path d="M68 30l5-4 5 4-5 4zM202 30l5-4 5 4-5 4z" fill="#a77b3f" />
+    <circle cx="5" cy="30" r="2" fill="#a77b3f" />
+    <circle cx="275" cy="30" r="2" fill="#a77b3f" />
+  </g>
+</svg>

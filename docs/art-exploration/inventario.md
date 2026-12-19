@@ -11,8 +11,8 @@ archivos del prototipo incluyen además `concepto-2.webp` (1672 × 941),
 | `human.webp` | Jugador, 144 × 144 | Insuficiente para las vistas ampliadas y pantallas de alta densidad; sustituido por un original. |
 | `sky.webp` | Cabecera, 1152 × 130 | Puede ampliarse a todo el ancho del escritorio y perder definición. Sustituido por un panorama independiente. |
 | `crest.webp` | Cartela de marca, 560 × 132, alfa | Presenta restos rectangulares visibles alrededor de la silueta y detalle limitado a alta densidad. Sustituida por `crest-original.svg`, cartela vectorial con engranajes. |
-| `library.webp` | Libros del pie, 310 × 150, alfa | Se presenta hasta 310 CSS px; resolución insuficiente para 2×. Se mantiene y requiere revisión detallada del recorte. |
-| `sphere.webp` | Esfera del pie, 118 × 160, alfa | Se presenta hasta 118 CSS px; resolución insuficiente para 2×. Se mantiene y requiere revisión detallada del recorte. |
+| `library.webp` | Libros del pie, 310 × 150, alfa | Se presenta hasta 310 CSS px; resolución insuficiente para 2×. Retirado del pie: sustituido por un grabado SVG original. |
+| `sphere.webp` | Esfera del pie, 118 × 160, alfa | Se presenta hasta 118 CSS px; resolución insuficiente para 2×. Retirado del pie: sustituido por un grabado SVG original. |
 | `pillar.webp` | Poste rasterizado, 65 × 490, alfa | Se estiraba a 72 × 618 CSS px. Retirado del tablero, que conserva sus postes vectoriales. El archivo permanece en el repositorio. |
 | `grain.webp` | Textura, 240 × 180 | No se usa directamente en la interfaz actual. Se mantiene sin ampliación nueva. |
 
@@ -25,10 +25,10 @@ integrados opacos: no se ha forzado una máscara alrededor del cabello o los
 engranajes. Sus WebP proceden de los originales PNG sin escalado, a calidad
 0,88 en Chromium; cada rival pesa entre 782 y 844 KiB.
 
-La comparación visual todavía no cubre todos los detalles de contorno de los
-recortes antiguos, ni todos los estados de interacción. Las capturas son de
-Chromium local; no equivalen a una revisión en otros navegadores o dispositivos.
+Los recursos rasterizados antiguos del pie se conservan como archivos históricos,
+pero ya no se muestran. Las capturas son de Chromium local; no equivalen a una
+revisión en otros navegadores o dispositivos físicos.
 
-Las propuestas transparentes de esfera y libros se descartaron: la primera mostró
-artefactos de borde y la segunda incluyó un fondo opaco. Los recursos antiguos
-del pie permanecen pendientes de sustitución con recortes limpios.
+Las propuestas transparentes de esfera y libros se descartaron por sus bordes y
+fondos. El pie usa ahora `ornament-footer.svg`: un grabado vectorial original
+de engranajes, filetes y roleos, sin máscara ni dependencia de resolución.

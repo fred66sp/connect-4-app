@@ -39,6 +39,36 @@ describe("diccionario", () => {
     expect(TEXTOS.es["nivel.experto"]).toBe("Experto");
     expect(TEXTOS.en["nivel.experto"]).toBe("Expert");
   });
+
+  it("conserva la identidad CONNECT IV y las claves de escena en ambas lenguas", () => {
+    expect(TEXTOS.es["marca.nombre"]).toBe("CONNECT IV");
+    expect(TEXTOS.en["marca.nombre"]).toBe("CONNECT IV");
+    expect(TEXTOS.es["marca.lema"]).toBe("El arte de la estrategia");
+    expect(TEXTOS.en["marca.lema"]).not.toBe(TEXTOS.es["marca.lema"]);
+    const claves = [
+      "nav.principal",
+      "inicio.capitulo",
+      "inicio.rivalesTitulo",
+      "inicio.rivalesDesc",
+      "config.capitulo",
+      "config.rivalElegido",
+      "retrato.humano",
+      "retrato.rival",
+      "juego.duelo",
+      "juego.desafiante",
+      "juego.adversario",
+      "juego.acciones",
+      "juego.fichasHumano",
+      "juego.fichasMaquina",
+      "progreso.capitulo",
+    ] as const;
+    for (const clave of claves) {
+      expect(TEXTOS.es[clave], `es:${clave}`).toBeTruthy();
+      expect(TEXTOS.en[clave], `en:${clave}`).toBeTruthy();
+    }
+    expect(t("es", "retrato.rival", { rival: "Experto" })).toBe("Retrato de Experto");
+    expect(t("en", "retrato.rival", { rival: "Expert" })).toBe("Portrait of Expert");
+  });
 });
 
 describe("interpolación", () => {

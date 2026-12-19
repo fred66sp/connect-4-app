@@ -1,6 +1,6 @@
 <script lang="ts">
 /**
- * CONNECT 4 Studio — raíz de la interfaz. Orquesta vistas, partida, IA en
+ * CONNECT IV — raíz de la interfaz. Orquesta vistas, partida, IA en
  * segundo plano, persistencia y progresión. Las reglas viven en el motor; el
  * ciclo de partida, en el dominio; aquí solo se conecta todo.
  */
@@ -191,6 +191,11 @@ export default defineComponent({
       }
       return "dark";
     },
+    modal(): "resultado" | "confirmacion" | null {
+      if (this.vista !== "juego") return null;
+      if (this.resultadoAbierto) return "resultado";
+      return this.confirmacion ? "confirmacion" : null;
+    },
     puedeJugar(): boolean {
       return (
         this.partida !== null &&
@@ -335,6 +340,13 @@ export default defineComponent({
     },
   },
   watch: {
+    modal: {
+      flush: "post",
+      handler(tipo: string | null) {
+        const destino = this.$refs[tipo ?? "nueva"];
+        if (destino instanceof HTMLElement) destino.focus();
+      },
+    },
     apariencia() {
       this.aplicarApariencia();
       this.persistirPreferencias();
@@ -380,6 +392,16 @@ export default defineComponent({
     },
     descripcionNivel(nivel: NivelIa): string {
       return this.texto(`nivel.${nivel}.desc` as ClaveTexto);
+    },
+    nombreRival(nivel: NivelIa): string {
+      return this.texto(`rival.${nivel}`);
+    },
+    retratoRival(nivel: NivelIa): string {
+      return `/art/rival-${NIVELES_IA.indexOf(nivel)}.webp`;
+    },
+    elegirRival(nivel: NivelIa): void {
+      this.nivel = nivel;
+      this.vista = "configuracion";
     },
     nombreModo(modo: ModoJuego): string {
       return this.texto(`modo.${modo}` as ClaveTexto);
@@ -541,12 +563,9 @@ export default defineComponent({
             ? "anuncio.derrota"
             : "anuncio.empate",
       );
+      this.confirmacion = false;
       this.resultadoAbierto = true;
       this.persistirPartida();
-      void this.$nextTick().then(() => {
-        const dialogo = this.$refs.dialogoResultado;
-        if (dialogo instanceof HTMLElement) dialogo.focus();
-      });
     },
     siguienteRonda(): void {
       this.resultadoAbierto = false;
@@ -787,76 +806,75 @@ export default defineComponent({
   <div class="aplicacion">
     <div class="ambiente" aria-hidden="true" />
 
-    <a class="salto-contenido" href="#contenido">{{ texto("nav.saltar") }}</a>
+    <a class="salto-contenido" href="#contenido" :inert="!!modal">{{ texto("nav.saltar") }}</a>
 
-    <header class="cabecera">
+    <header class="cabecera" :inert="!!modal">
       <button class="marca" type="button" @click="cambiarVista('inicio')">
-        <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-          <rect
-            x="0.5"
-            y="0.5"
-            width="31"
-            height="31"
-            rx="7"
-            fill="none"
-            stroke="currentColor"
-            opacity="0.35"
-          />
-          <circle class="marca-ficha f1" cx="9" cy="23" r="4" />
-          <circle class="marca-ficha f2" cx="14" cy="18" r="4" />
-          <circle class="marca-ficha f3" cx="19" cy="13" r="4" />
-          <circle class="marca-ficha f4" cx="24" cy="8" r="4" />
-        </svg>
-        <span class="marca-texto">{{ texto("marca.nombre") }} <em>{{ texto("marca.sufijo") }}</em></span>
+        <img class="marca-sky" src="/art/sky.webp" alt="" aria-hidden="true">
+        <span class="marca-cartela">
+          <img class="marca-crest" src="/art/crest.webp" alt="" aria-hidden="true" width="560" height="132">
+          <span class="marca-texto">
+            <span class="marca-nombre">{{ texto("marca.nombre") }}</span>
+            <span class="marca-lema">{{ texto("marca.lema") }}</span>
+          </span>
+        </span>
       </button>
 
-      <nav class="navegacion" :aria-label="texto('nav.inicio')">
-        <button
-          v-for="entrada in navegacion"
-          :key="entrada.vista"
-          type="button"
-          class="nav-boton"
-          :class="{ activa: vista === entrada.vista }"
-          :aria-current="vista === entrada.vista ? 'page' : undefined"
-          @click="cambiarVista(entrada.vista)"
-        >
-          <Icono :nombre="entrada.icono" />
-          <span>{{ texto(entrada.clave) }}</span>
-        </button>
-      </nav>
+      <div class="cabecera-barra">
+        <nav class="navegacion" :aria-label="texto('nav.principal')">
+          <button
+            v-for="entrada in navegacion"
+            :key="entrada.vista"
+            type="button"
+            class="nav-boton"
+            :class="{ activa: vista === entrada.vista }"
+            :aria-current="vista === entrada.vista ? 'page' : undefined"
+            @click="cambiarVista(entrada.vista)"
+          >
+            <Icono :nombre="entrada.icono" />
+            <span>{{ texto(entrada.clave) }}</span>
+          </button>
+        </nav>
 
-      <div class="acciones-cabecera">
-        <button
-          class="boton-icono"
-          type="button"
-          :aria-label="texto('nav.sonido')"
-          :aria-pressed="sonidoActivo"
-          @click="alternarSonido"
-        >
-          <Icono :nombre="sonidoActivo ? 'sonido' : 'silencio'" />
-        </button>
-        <button
-          class="boton-icono"
-          type="button"
-          :aria-label="texto('nav.apariencia')"
-          @click="ciclarApariencia"
-        >
-          <Icono :nombre="aparienciaEfectiva === 'dark' ? 'oscuro' : 'claro'" />
-        </button>
-        <button class="boton-idioma" type="button" :aria-label="texto('nav.idioma')" @click="alternarIdioma">
-          {{ idioma === "es" ? "EN" : "ES" }}
-        </button>
+        <div class="acciones-cabecera">
+          <button
+            class="boton-icono"
+            type="button"
+            :aria-label="texto('nav.sonido')"
+            :aria-pressed="sonidoActivo"
+            @click="alternarSonido"
+          >
+            <Icono :nombre="sonidoActivo ? 'sonido' : 'silencio'" />
+          </button>
+          <button
+            class="boton-icono"
+            type="button"
+            :aria-label="texto('nav.apariencia')"
+            @click="ciclarApariencia"
+          >
+            <Icono :nombre="aparienciaEfectiva === 'dark' ? 'oscuro' : 'claro'" />
+          </button>
+          <button
+            class="boton-idioma"
+            type="button"
+            :aria-label="texto('nav.idioma')"
+            @click="alternarIdioma"
+          >
+            {{ idioma === "es" ? "EN" : "ES" }}
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="contenido" class="contenido" tabindex="-1">
       <!-- Inicio -->
       <section v-if="vista === 'inicio'" class="vista inicio" aria-labelledby="titulo-inicio">
-        <div class="hero">
+        <div class="hero panel pergamino">
           <div class="hero-texto">
-            <p class="etiqueta">{{ texto("inicio.etiqueta") }}</p>
+            <p class="etiqueta">{{ texto("inicio.capitulo") }}</p>
             <h1 id="titulo-inicio">{{ texto("inicio.titulo") }}</h1>
             <p class="hero-descripcion">{{ texto("inicio.descripcion") }}</p>
+            <p class="hero-dato">{{ texto("inicio.etiqueta") }}</p>
             <div class="hero-acciones">
               <button class="boton primario" type="button" @click="jugarRapida">
                 <Icono nombre="jugar" />
@@ -873,44 +891,79 @@ export default defineComponent({
               <Icono nombre="flecha" />
             </button>
           </div>
-          <div class="hero-tablero tablero-previa" aria-hidden="true">
-            <TableroConnect
-              :tablero="tableroPrevia"
-              :turno="1"
-              :linea="null"
-              :ultima="null"
-              deshabilitado
-              :animar="false"
-              :idioma="idioma"
-            />
+          <div class="hero-escena" aria-hidden="true">
+            <div class="hero-duelo">
+              <figure class="hero-jugador">
+                <img class="retrato" src="/art/human.webp" alt="" width="144" height="144">
+                <figcaption>{{ texto("juego.tu") }}</figcaption>
+              </figure>
+              <span class="versus">vs</span>
+              <figure class="hero-jugador">
+                <img class="retrato" :src="retratoRival(nivel)" alt="" width="144" height="144">
+                <figcaption>{{ nombreRival(nivel) }}</figcaption>
+              </figure>
+            </div>
+            <div class="hero-tablero tablero-previa">
+              <TableroConnect
+                :tablero="tableroPrevia"
+                :turno="1"
+                :linea="null"
+                :ultima="null"
+                deshabilitado
+                :animar="false"
+                :idioma="idioma"
+              />
+            </div>
           </div>
         </div>
 
-        <h2 class="titulo-seccion">{{ texto("inicio.modosTitulo") }}</h2>
-        <div class="rejilla-modos">
-          <button
-            v-for="modo in modosDisponibles"
-            :key="modo.id"
-            type="button"
-            class="tarjeta modo"
-            @click="elegirModo(modo.id)"
-          >
-            <span class="modo-cabecera">
-              <Icono :nombre="modo.id === 'rapida' ? 'jugar' : 'progreso'" />
-              <span class="modo-nombre">{{ texto(modo.nombre) }}</span>
-            </span>
-            <span class="modo-descripcion">{{ texto(modo.descripcion) }}</span>
-          </button>
-        </div>
-
-        <section class="como-jugar" :aria-label="texto('inicio.comoJugar')">
-          <h2 class="titulo-seccion">{{ texto("inicio.comoJugar") }}</h2>
-          <ol>
-            <li>{{ texto("inicio.regla1") }}</li>
-            <li>{{ texto("inicio.regla2") }}</li>
-            <li>{{ texto("inicio.regla3") }}</li>
-          </ol>
+        <section class="inicio-seccion">
+          <h2 class="titulo-seccion">{{ texto("inicio.modosTitulo") }}</h2>
+          <div class="rejilla-modos">
+            <button
+              v-for="modo in modosDisponibles"
+              :key="modo.id"
+              type="button"
+              class="tarjeta modo"
+              @click="elegirModo(modo.id)"
+            >
+              <span class="modo-cabecera">
+                <Icono :nombre="modo.id === 'rapida' ? 'jugar' : 'progreso'" />
+                <span class="modo-nombre">{{ texto(modo.nombre) }}</span>
+              </span>
+              <span class="modo-descripcion">{{ texto(modo.descripcion) }}</span>
+            </button>
+          </div>
         </section>
+
+        <div class="inicio-inferior">
+          <section class="como-jugar panel pergamino" :aria-label="texto('inicio.comoJugar')">
+            <h2 class="titulo-seccion">{{ texto("inicio.comoJugar") }}</h2>
+            <ol>
+              <li>{{ texto("inicio.regla1") }}</li>
+              <li>{{ texto("inicio.regla2") }}</li>
+              <li>{{ texto("inicio.regla3") }}</li>
+            </ol>
+          </section>
+
+          <section class="inicio-rivales panel pergamino" :aria-label="texto('inicio.rivalesTitulo')">
+            <h2 class="titulo-seccion">{{ texto("inicio.rivalesTitulo") }}</h2>
+            <p class="inicio-rivales-desc">{{ texto("inicio.rivalesDesc") }}</p>
+            <div class="rejilla-rivales">
+              <button
+                v-for="opcion in nivelesDisponibles"
+                :key="opcion"
+                type="button"
+                class="tarjeta rival-mini"
+                @click="elegirRival(opcion)"
+              >
+                <img :src="retratoRival(opcion)" alt="" width="144" height="144">
+                <strong>{{ nombreRival(opcion) }}</strong>
+                <span>{{ nombreNivel(opcion) }}</span>
+              </button>
+            </div>
+          </section>
+        </div>
       </section>
 
       <!-- Configuración -->
@@ -920,19 +973,21 @@ export default defineComponent({
         aria-labelledby="titulo-configuracion"
       >
         <header class="vista-cabecera">
-          <p class="etiqueta">{{ texto("config.previa") }}</p>
+          <p class="etiqueta">{{ texto("config.capitulo") }}</p>
           <h1 id="titulo-configuracion">{{ texto("config.titulo") }}</h1>
           <p class="vista-descripcion">{{ texto("config.descripcion") }}</p>
         </header>
 
         <div class="config-rejilla">
           <div class="config-formulario">
-            <fieldset class="grupo">
+            <fieldset class="grupo panel pergamino">
               <legend>{{ texto("config.nivel") }}</legend>
               <div class="niveles">
                 <label v-for="opcion in nivelesDisponibles" :key="opcion" class="tarjeta nivel">
                   <input v-model="nivel" type="radio" name="nivel" :value="opcion">
+                  <img class="nivel-retrato" :src="retratoRival(opcion)" alt="" width="144" height="144">
                   <span class="nivel-cabecera">
+                    <strong>{{ nombreRival(opcion) }}</strong>
                     <span class="nivel-nombre">{{ nombreNivel(opcion) }}</span>
                     <span class="nivel-puntos" aria-hidden="true">
                       <i
@@ -947,7 +1002,7 @@ export default defineComponent({
               </div>
             </fieldset>
 
-            <fieldset class="grupo">
+            <fieldset class="grupo panel pergamino">
               <legend>{{ texto("config.modo") }}</legend>
               <div class="modos-config">
                 <label v-for="opcion in modosDisponibles" :key="opcion.id" class="tarjeta modo-config">
@@ -958,19 +1013,48 @@ export default defineComponent({
               <p v-if="modo === 'mejor_de_tres'" class="nota">{{ texto("config.rondaSerie") }}</p>
             </fieldset>
 
-            <fieldset class="grupo">
-              <legend>{{ texto("config.comienza") }}</legend>
-              <div class="segmentado">
-                <button type="button" :aria-pressed="comienza === 'humano'" @click="comienza = 'humano'">
-                  {{ texto("config.comienza.humano") }}
-                </button>
-                <button type="button" :aria-pressed="comienza === 'maquina'" @click="comienza = 'maquina'">
-                  {{ texto("config.comienza.maquina") }}
-                </button>
-              </div>
-            </fieldset>
+            <div class="config-ajustes">
+              <fieldset class="grupo panel pergamino">
+                <legend>{{ texto("config.comienza") }}</legend>
+                <div class="segmentado">
+                  <button type="button" :aria-pressed="comienza === 'humano'" @click="comienza = 'humano'">
+                    {{ texto("config.comienza.humano") }}
+                  </button>
+                  <button type="button" :aria-pressed="comienza === 'maquina'" @click="comienza = 'maquina'">
+                    {{ texto("config.comienza.maquina") }}
+                  </button>
+                </div>
+              </fieldset>
 
-            <div class="grupo ajustes">
+              <fieldset class="grupo panel pergamino">
+                <legend>{{ texto("config.apariencia") }}</legend>
+                <div class="segmentado">
+                  <button type="button" :aria-pressed="apariencia === ''" @click="apariencia = ''">
+                    {{ texto("config.apariencia.auto") }}
+                  </button>
+                  <button type="button" :aria-pressed="apariencia === 'light'" @click="apariencia = 'light'">
+                    {{ texto("config.apariencia.claro") }}
+                  </button>
+                  <button type="button" :aria-pressed="apariencia === 'dark'" @click="apariencia = 'dark'">
+                    {{ texto("config.apariencia.oscuro") }}
+                  </button>
+                </div>
+              </fieldset>
+
+              <fieldset class="grupo panel pergamino">
+                <legend>{{ texto("config.idioma") }}</legend>
+                <div class="segmentado">
+                  <button type="button" :aria-pressed="idioma === 'es'" @click="idioma = 'es'">
+                    Español
+                  </button>
+                  <button type="button" :aria-pressed="idioma === 'en'" @click="idioma = 'en'">
+                    English
+                  </button>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="grupo ajustes panel pergamino">
               <label class="interruptor">
                 <input v-model="ayudasActivas" type="checkbox">
                 <span class="interruptor-pista" aria-hidden="true" />
@@ -988,32 +1072,21 @@ export default defineComponent({
                 </span>
               </label>
             </div>
-
-            <fieldset class="grupo">
-              <legend>{{ texto("config.apariencia") }}</legend>
-              <div class="segmentado">
-                <button type="button" :aria-pressed="apariencia === ''" @click="apariencia = ''">
-                  {{ texto("config.apariencia.auto") }}
-                </button>
-                <button type="button" :aria-pressed="apariencia === 'light'" @click="apariencia = 'light'">
-                  {{ texto("config.apariencia.claro") }}
-                </button>
-                <button type="button" :aria-pressed="apariencia === 'dark'" @click="apariencia = 'dark'">
-                  {{ texto("config.apariencia.oscuro") }}
-                </button>
-              </div>
-            </fieldset>
-
-            <fieldset class="grupo">
-              <legend>{{ texto("config.idioma") }}</legend>
-              <div class="segmentado">
-                <button type="button" :aria-pressed="idioma === 'es'" @click="idioma = 'es'">Español</button>
-                <button type="button" :aria-pressed="idioma === 'en'" @click="idioma = 'en'">English</button>
-              </div>
-            </fieldset>
           </div>
 
-          <aside class="config-previa" :aria-label="texto('config.previa')">
+          <aside class="config-previa panel pergamino" :aria-label="texto('config.previa')">
+            <div class="previa-rival">
+              <p class="etiqueta">{{ texto("config.rivalElegido") }}</p>
+              <img
+                class="previa-retrato"
+                :src="retratoRival(nivel)"
+                :alt="texto('retrato.rival', { rival: nombreNivel(nivel) })"
+                width="144"
+                height="144"
+              >
+              <h2 class="previa-rival-nombre">{{ nombreNivel(nivel) }}</h2>
+              <p class="previa-rival-desc">{{ descripcionNivel(nivel) }}</p>
+            </div>
             <div class="tablero-previa">
               <TableroConnect
                 :tablero="tableroPrevia"
@@ -1036,99 +1109,139 @@ export default defineComponent({
 
       <!-- Juego -->
       <section v-else-if="vista === 'juego' && partida" class="vista juego" aria-labelledby="titulo-juego">
-        <header class="juego-cabecera">
+        <header class="juego-cabecera" :inert="!!modal">
+          <div class="juego-titulo-bloque">
+            <h1 id="titulo-juego" class="juego-titulo">{{ texto("juego.duelo") }}</h1>
+          </div>
           <div class="juego-datos">
             <span class="chip">{{ nombreModo(partida.modo) }}</span>
             <span class="chip nivel-chip">{{ nombreNivel(partida.nivel) }}</span>
             <span v-if="serie" class="chip serie">{{ textoSerie }}</span>
-          </div>
-          <div class="juego-reloj">
-            <span class="reloj-etiqueta">{{ texto("juego.tiempo") }}</span>
-            <span class="reloj-valor">{{ formatearDuracion(ahoraMs - inicioMs) }}</span>
           </div>
           <button class="boton-icono" type="button" :aria-label="texto('juego.abandonar')" @click="abandonar">
             <Icono nombre="cerrar" />
           </button>
         </header>
 
-        <h1 id="titulo-juego" class="sr-only">{{ texto("juego.tablero") }}</h1>
-
-        <div class="jugadores">
-          <div
-            class="jugador humano"
+        <div class="arena" :inert="!!modal">
+          <aside
+            class="panel pergamino panel-jugador humano"
             :class="{ activo: partida.turno === 1 && partida.estado === 'jugando' }"
           >
-            <span class="ficha-muestra humano" aria-hidden="true" />
-            <span>{{ texto("juego.tu") }}</span>
+            <span class="etiqueta">{{ texto("juego.desafiante") }}</span>
+            <div class="retrato-marco">
+              <img
+                class="retrato"
+                src="/art/human.webp"
+                :alt="texto('retrato.humano')"
+                width="144"
+                height="144"
+              >
+            </div>
+            <h2 class="jugador-nombre">{{ texto("juego.tu") }}</h2>
+            <p class="jugador-fichas">
+              <span class="ficha-muestra humano" aria-hidden="true" />{{ texto("juego.fichasHumano") }}
+            </p>
+            <hr class="separador">
+            <p class="estado" :class="{ pensando }">{{ estadoTexto }}</p>
+            <dl class="jugador-datos">
+              <div>
+                <dt>{{ texto("juego.tiempo") }}</dt>
+                <dd>{{ formatearDuracion(ahoraMs - inicioMs) }}</dd>
+              </div>
+              <div>
+                <dt>{{ texto("juego.movimientos") }}</dt>
+                <dd>{{ partida.movimientos.length }}</dd>
+              </div>
+              <div>
+                <dt>{{ texto("progreso.mejorRacha") }}</dt>
+                <dd>{{ estadisticas.mejorRacha }}</dd>
+              </div>
+            </dl>
+          </aside>
+
+          <div class="mesa-juego">
+            <div class="mesa-marco">
+              <div class="tablero-juego">
+                <TableroConnect
+                  :tablero="partida.tablero"
+                  :turno="partida.turno"
+                  :linea="partida.linea"
+                  :ultima="ultimoMovimiento"
+                  :deshabilitado="!puedeJugar"
+                  :animar="animando"
+                  :idioma="idioma"
+                  @jugar="jugarColumna"
+                />
+              </div>
+            </div>
+            <div v-if="avisos.length > 0" class="avisos">
+              <p v-for="aviso in avisos" :key="aviso" class="aviso">{{ aviso }}</p>
+            </div>
+            <p v-if="mensajeAyuda" class="mensaje-ayuda">{{ mensajeAyuda }}</p>
           </div>
-          <span class="versus" aria-hidden="true">vs</span>
-          <div
-            class="jugador maquina"
+
+          <aside
+            class="panel pergamino panel-jugador rival"
             :class="{ activo: partida.turno === 2 && partida.estado === 'jugando' }"
           >
-            <span class="ficha-muestra maquina" aria-hidden="true" />
-            <span>{{ texto("juego.maquina") }}</span>
-          </div>
+            <span class="etiqueta">{{ nombreRival(partida.nivel) }}</span>
+            <div class="retrato-marco">
+              <img
+                class="retrato"
+                :src="retratoRival(partida.nivel)"
+                :alt="texto('retrato.rival', { rival: nombreNivel(partida.nivel) })"
+                width="144"
+                height="144"
+              >
+            </div>
+            <h2 class="jugador-nombre">{{ nombreNivel(partida.nivel) }}</h2>
+            <p class="jugador-descripcion">{{ descripcionNivel(partida.nivel) }}</p>
+            <p class="jugador-fichas">
+              <span class="ficha-muestra maquina" aria-hidden="true" />{{ texto("juego.fichasMaquina") }}
+            </p>
+            <hr class="separador">
+            <h3 class="acciones-titulo">{{ texto("juego.acciones") }}</h3>
+            <div class="juego-acciones">
+              <button
+                v-if="ayudasActivas"
+                class="boton secundario"
+                type="button"
+                :disabled="!puedeJugar"
+                @click="pedirSugerencia"
+              >
+                <Icono nombre="pista" />
+                {{ texto("juego.sugerir") }}
+              </button>
+              <button
+                v-if="partida.modo === 'entrenamiento'"
+                class="boton secundario"
+                type="button"
+                :disabled="!deshacerDisponible || pensando"
+                @click="deshacer"
+              >
+                <Icono nombre="deshacer" />
+                {{ texto("juego.desahacer") }}
+              </button>
+              <button ref="nueva" class="boton secundario" type="button" @click="nuevaPartida">
+                <Icono nombre="reiniciar" />
+                {{ texto("juego.nuevaPartida") }}
+              </button>
+            </div>
+          </aside>
         </div>
-
-        <p class="estado" :class="{ pensando }">{{ estadoTexto }}</p>
-
-        <div class="tablero-juego">
-          <TableroConnect
-            :tablero="partida.tablero"
-            :turno="partida.turno"
-            :linea="partida.linea"
-            :ultima="ultimoMovimiento"
-            :deshabilitado="!puedeJugar"
-            :animar="animando"
-            :idioma="idioma"
-            @jugar="jugarColumna"
-          />
-        </div>
-
-        <div v-if="avisos.length > 0" class="avisos">
-          <p v-for="aviso in avisos" :key="aviso" class="aviso">{{ aviso }}</p>
-        </div>
-
-        <div class="juego-acciones">
-          <button
-            v-if="ayudasActivas"
-            class="boton secundario"
-            type="button"
-            :disabled="!puedeJugar"
-            @click="pedirSugerencia"
-          >
-            <Icono nombre="pista" />
-            {{ texto("juego.sugerir") }}
-          </button>
-          <button
-            v-if="partida.modo === 'entrenamiento'"
-            class="boton secundario"
-            type="button"
-            :disabled="!deshacerDisponible || pensando"
-            @click="deshacer"
-          >
-            <Icono nombre="deshacer" />
-            {{ texto("juego.desahacer") }}
-          </button>
-          <button class="boton secundario" type="button" @click="nuevaPartida">
-            <Icono nombre="reiniciar" />
-            {{ texto("juego.nuevaPartida") }}
-          </button>
-        </div>
-
-        <p v-if="mensajeAyuda" class="mensaje-ayuda">{{ mensajeAyuda }}</p>
 
         <div v-if="resultadoAbierto" class="velo">
           <section
-            ref="dialogoResultado"
-            class="dialogo resultado"
+            ref="resultado"
+            class="dialogo resultado panel pergamino"
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-resultado"
             tabindex="-1"
             @keydown.esc="cerrarResultado"
           >
+            <p class="dialogo-marca">{{ texto("marca.nombre") }} <span>· {{ texto("marca.lema") }}</span></p>
             <p class="etiqueta">{{ nombreNivel(partida.nivel) }} · {{ nombreModo(partida.modo) }}</p>
             <h2 id="titulo-resultado" :class="`resultado-${partida.estado}`">{{ tituloResultado }}</h2>
             <p class="resultado-texto">{{ textoResultado }}</p>
@@ -1142,11 +1255,7 @@ export default defineComponent({
                 <dd>{{ formatearDuracion(duracionFinalMs) }}</dd>
               </div>
               <div>
-                <dt>
-                  {{
-                    texto("juego.ayudasUsadas", { n: partida.ayudas.sugerencias + partida.ayudas.deshaceres })
-                  }}
-                </dt>
+                <dt>{{ texto("juego.ayudasUsadas") }}</dt>
                 <dd>{{ partida.ayudas.sugerencias + partida.ayudas.deshaceres }}</dd>
               </div>
             </dl>
@@ -1177,19 +1286,20 @@ export default defineComponent({
 
         <div v-if="confirmacion" class="velo">
           <section
-            class="dialogo confirmacion"
+            class="dialogo confirmacion panel pergamino"
             role="dialog"
             aria-modal="true"
             aria-labelledby="titulo-confirmacion"
             tabindex="-1"
             @keydown.esc="cancelarNueva"
           >
+            <p class="dialogo-marca">{{ texto("marca.nombre") }} <span>· {{ texto("marca.lema") }}</span></p>
             <h2 id="titulo-confirmacion">{{ texto("juego.confirmarNueva") }}</h2>
             <div class="dialogo-acciones">
               <button class="boton primario" type="button" @click="confirmarNueva">
                 {{ texto("juego.confirmarSi") }}
               </button>
-              <button class="boton secundario" type="button" @click="cancelarNueva">
+              <button ref="confirmacion" class="boton secundario" type="button" @click="cancelarNueva">
                 {{ texto("juego.confirmarNo") }}
               </button>
             </div>
@@ -1200,11 +1310,12 @@ export default defineComponent({
       <!-- Progreso -->
       <section v-else-if="vista === 'progreso'" class="vista progreso" aria-labelledby="titulo-progreso">
         <header class="vista-cabecera">
-          <p class="etiqueta">{{ texto("progreso.descripcion") }}</p>
+          <p class="etiqueta">{{ texto("progreso.capitulo") }}</p>
           <h1 id="titulo-progreso">{{ texto("progreso.titulo") }}</h1>
+          <p class="vista-descripcion">{{ texto("progreso.descripcion") }}</p>
         </header>
 
-        <div v-if="historial.length === 0" class="vacio">
+        <div v-if="historial.length === 0" class="vacio panel pergamino">
           <Icono nombre="progreso" />
           <h2>{{ texto("progreso.vacio") }}</h2>
           <p>{{ texto("progreso.vacioDesc") }}</p>
@@ -1235,7 +1346,7 @@ export default defineComponent({
           </dl>
 
           <div class="progreso-rejilla">
-            <article class="panel donut">
+            <article class="panel pergamino donut">
               <h2>{{ texto("progreso.donut") }}</h2>
               <ProgresoDonut
                 :victorias="estadisticas.victorias"
@@ -1259,24 +1370,24 @@ export default defineComponent({
               </ul>
             </article>
 
-            <article class="panel linea">
+            <article class="panel pergamino linea">
               <h2>{{ texto("progreso.evolucion") }}</h2>
               <p class="panel-descripcion">{{ texto("progreso.evolucionDesc") }}</p>
               <ProgresoLinea :puntos="evolucion" :etiqueta="texto('progreso.evolucion')" />
             </article>
 
-            <article class="panel dificultad">
+            <article class="panel pergamino dificultad">
               <h2>{{ texto("progreso.dificultad") }}</h2>
               <ProgresoBarras :items="barrasDificultad" />
             </article>
 
-            <article class="panel actividad">
+            <article class="panel pergamino actividad">
               <h2>{{ texto("progreso.actividad") }}</h2>
               <p class="panel-descripcion">{{ texto("progreso.actividadDesc") }}</p>
               <ProgresoActividad :dias="estadisticas.actividad" :etiqueta="texto('progreso.actividad')" />
             </article>
 
-            <article class="panel logros">
+            <article class="panel pergamino logros">
               <h2>{{ texto("progreso.logros") }}</h2>
               <p class="panel-descripcion">
                 {{ texto("progreso.logrosDesc", { n: logrosDesbloqueados, total: logrosVista.length }) }}
@@ -1295,7 +1406,7 @@ export default defineComponent({
               </div>
             </article>
 
-            <article class="panel historial">
+            <article class="panel pergamino historial">
               <h2>{{ texto("progreso.historial") }}</h2>
               <ul class="historial-lista">
                 <li v-for="(registro, indice) in estadisticas.recientes" :key="indice" class="historial-fila">
@@ -1321,7 +1432,7 @@ export default defineComponent({
     </main>
 
     <footer class="pie">
-      <span>CONNECT 4 Studio</span>
+      <span class="pie-marca">{{ texto("marca.nombre") }} <em>{{ texto("marca.sufijo") }}</em></span>
       <span>{{ texto("marca.lema") }}</span>
     </footer>
 
@@ -1331,61 +1442,52 @@ export default defineComponent({
 
 <style scoped>
 .aplicacion {
+  --ui-oro: var(--c4-acento-3);
+  --ui-borde-oro: color-mix(in srgb, var(--c4-acento-3) 62%, var(--c4-borde));
+  --ui-petroleo: color-mix(in srgb, var(--c4-acento) 34%, #102b2d);
+  --ui-petroleo-2: color-mix(in srgb, var(--c4-acento) 18%, #0a1f21);
+  --ui-crema: #f9edce;
+  --ui-crema-tenue: #e6d6ae;
   position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   isolation: isolate;
+  color: var(--c4-texto);
+  font-family: var(--c4-fuente);
 }
 
-/* Ambiente: aurora azul noche, turquesa y violeta, más grano. Solo decorativo. */
 .ambiente {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
+    radial-gradient(ellipse at 50% 380px, color-mix(in srgb, var(--c4-luz) 21%, transparent), transparent 58%),
     radial-gradient(
-      46rem 30rem at 12% -8%,
-      color-mix(in srgb, var(--c4-acento) 12%, transparent),
+      60rem 38rem at 10% -6%,
+      color-mix(in srgb, var(--c4-acento) 15%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      40rem 28rem at 92% 4%,
-      color-mix(in srgb, var(--c4-acento-2) 14%, transparent),
+      48rem 32rem at 92% 0%,
+      color-mix(in srgb, var(--c4-acento-3) 16%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      36rem 30rem at 60% 110%,
-      color-mix(in srgb, var(--c4-acento-3) 7%, transparent),
+      42rem 30rem at 55% 108%,
+      color-mix(in srgb, var(--c4-acento-2) 8%, transparent),
       transparent 72%
     ),
     linear-gradient(180deg, var(--c4-fondo), var(--c4-fondo-2));
-  animation: ambiente-mover var(--c4-dur-ambiente) ease-in-out infinite alternate;
 }
 .ambiente::after {
   content: "";
   position: absolute;
   inset: 0;
   background-image: var(--c4-grano);
-  opacity: 0.06;
-  mix-blend-mode: soft-light;
-}
-@keyframes ambiente-mover {
-  from {
-    background-position:
-      0 0,
-      0 0,
-      0 0,
-      0 0;
-  }
-  to {
-    background-position:
-      2% 1%,
-      -2% 2%,
-      1% -1%,
-      0 0;
-  }
+  opacity: 0.38;
+  mix-blend-mode: overlay;
 }
 
 .salto-contenido {
@@ -1393,122 +1495,187 @@ export default defineComponent({
   top: 8px;
   left: 8px;
   z-index: 60;
-  padding: 8px 12px;
+  padding: 8px 14px;
   background: var(--c4-acento);
   color: var(--c4-acento-tinta);
   border-radius: var(--c4-radio-m);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  transform: translateY(-160%);
-  transition: transform var(--c4-dur-micro) var(--c4-curva);
+  clip-path: inset(100%);
 }
 .salto-contenido:focus-visible {
-  transform: none;
+  clip-path: none;
 }
 
+/* --- Cabecera panorámica y navegación petróleo/oro --- */
 .cabecera {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px clamp(14px, 4vw, 40px);
-  background: color-mix(in srgb, var(--c4-fondo) 78%, transparent);
-  border-bottom: 1px solid var(--c4-borde);
-  backdrop-filter: blur(14px);
+  border-bottom: 3px double var(--ui-oro);
+  background: var(--c4-fondo-2);
 }
-
 .marca {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px;
-  background: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  padding: 0;
   border: 0;
-  color: var(--c4-texto);
+  overflow: hidden;
   cursor: pointer;
+  background: linear-gradient(180deg, var(--c4-superficie-2), var(--c4-superficie));
+  font: inherit;
 }
-.marca-icono {
-  width: 30px;
-  height: 30px;
-  color: var(--c4-borde-fuerte);
+.marca-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  filter: var(--c4-cielo);
 }
-.marca-ficha.f1 {
-  fill: var(--c4-logo-1);
+.marca::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c4-fondo) 6%, transparent),
+    transparent 45%,
+    color-mix(in srgb, var(--c4-fondo) 20%, transparent)
+  );
 }
-.marca-ficha.f2 {
-  fill: var(--c4-logo-2);
+.marca-cartela {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(560px, 98vw, 62vh);
+  aspect-ratio: 560 / 132;
+  margin: 0 auto;
+  container-type: inline-size;
 }
-.marca-ficha.f3 {
-  fill: var(--c4-logo-3);
-}
-.marca-ficha.f4 {
-  fill: var(--c4-acento);
+.marca-crest {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 12px color-mix(in srgb, #000 35%, transparent));
+  transition: filter var(--c4-dur-micro) var(--c4-curva);
 }
 .marca-texto {
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-size: 14px;
-  white-space: nowrap;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.15em;
+  padding-bottom: 1.6cqw;
+  text-align: center;
+  color: #3b2417;
 }
-.marca-texto em {
-  font-style: normal;
-  font-weight: 500;
-  color: var(--c4-texto-suave);
-  letter-spacing: 0.04em;
+.marca-nombre {
+  font-family: var(--c4-fuente);
+  font-size: 8.3cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.marca-lema {
+  font-size: max(9px, 2.5cqw);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5a3a24;
+}
+.marca:hover .marca-crest,
+.marca:focus-visible .marca-crest {
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, #000 40%, transparent)) brightness(1.04);
+}
+.marca:focus-visible {
+  outline: 3px solid var(--c4-foco);
+  outline-offset: -3px;
 }
 
+.cabecera-barra {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 3px clamp(12px, 3vw, 28px);
+  background: linear-gradient(100deg, var(--ui-petroleo-2), var(--ui-petroleo), var(--ui-petroleo-2));
+  border-top: 2px solid var(--ui-oro);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
+}
 .navegacion {
+  grid-column: 2;
   display: flex;
-  gap: 2px;
-  margin-inline: auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
   padding: 3px;
-  background: color-mix(in srgb, var(--c4-superficie) 70%, transparent);
-  border: 1px solid var(--c4-borde);
+  background: color-mix(in srgb, #000 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ui-oro) 55%, transparent);
   border-radius: var(--c4-radio-m);
 }
 .nav-boton {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 11px;
-  background: none;
-  border: 0;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px clamp(12px, 2vw, 32px);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: var(--c4-radio-s);
-  color: var(--c4-texto-suave);
+  color: var(--ui-crema-tenue);
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 600;
   cursor: pointer;
   transition:
     color var(--c4-dur-micro) var(--c4-curva),
-    background var(--c4-dur-micro) var(--c4-curva);
+    background var(--c4-dur-micro) var(--c4-curva),
+    border-color var(--c4-dur-micro) var(--c4-curva);
 }
 .nav-boton .icono {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 .nav-boton:hover {
-  color: var(--c4-texto);
+  color: var(--ui-crema);
+  background: color-mix(in srgb, #fff 8%, transparent);
+  border-color: color-mix(in srgb, var(--ui-oro) 55%, transparent);
 }
 .nav-boton.activa {
-  color: var(--c4-acento);
-  background: color-mix(in srgb, var(--c4-acento) 10%, transparent);
+  color: var(--c4-acento-tinta);
+  background: linear-gradient(
+    180deg,
+    var(--c4-acento),
+    color-mix(in srgb, var(--c4-acento) 72%, var(--c4-acento-3))
+  );
+  border-color: var(--ui-oro);
+  box-shadow: 0 3px 10px color-mix(in srgb, #000 30%, transparent);
 }
 
 .acciones-cabecera {
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.boton-icono {
+
+.aplicacion .boton-icono {
   display: inline-grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   background: var(--c4-superficie);
-  border: 1px solid var(--c4-borde);
+  border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
   color: var(--c4-texto-suave);
   cursor: pointer;
@@ -1516,40 +1683,59 @@ export default defineComponent({
     color var(--c4-dur-micro) var(--c4-curva),
     border-color var(--c4-dur-micro) var(--c4-curva);
 }
-.boton-icono:hover {
+.aplicacion .boton-icono:hover {
   color: var(--c4-acento);
   border-color: var(--c4-acento);
 }
-.boton-icono .icono {
-  width: 18px;
-  height: 18px;
+.aplicacion .boton-icono .icono {
+  width: 19px;
+  height: 19px;
 }
-.boton-idioma {
-  height: 34px;
-  padding: 0 9px;
+.aplicacion .boton-idioma {
+  height: 40px;
+  padding: 0 11px;
   background: var(--c4-superficie);
-  border: 1px solid var(--c4-borde);
+  border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
   color: var(--c4-texto-suave);
   font-family: var(--c4-fuente-mono);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    color var(--c4-dur-micro) var(--c4-curva),
+    border-color var(--c4-dur-micro) var(--c4-curva);
 }
-.boton-idioma:hover {
+.aplicacion .boton-idioma:hover {
   color: var(--c4-acento);
   border-color: var(--c4-acento);
 }
-
-.contenido {
-  flex: 1;
-  width: min(1120px, 100%);
-  margin-inline: auto;
-  padding: clamp(18px, 4vw, 44px) clamp(14px, 4vw, 32px) 48px;
+.acciones-cabecera .boton-icono,
+.acciones-cabecera .boton-idioma {
+  background: color-mix(in srgb, #fff 8%, transparent);
+  border-color: color-mix(in srgb, var(--ui-oro) 65%, transparent);
+  color: var(--ui-crema);
+}
+.acciones-cabecera .boton-icono:hover,
+.acciones-cabecera .boton-idioma:hover {
+  background: color-mix(in srgb, var(--c4-acento) 26%, transparent);
+  border-color: var(--ui-oro);
+  color: #fff7df;
 }
 
-.vista {
-  animation: vista-entrar var(--c4-dur-entrada) var(--c4-curva) both;
+/* --- Contenido y paneles --- */
+.contenido {
+  flex: 1;
+  width: min(1240px, 100%);
+  margin-inline: auto;
+  padding: 20px clamp(14px, 3vw, 30px) 36px;
+}
+.contenido:has(.juego) {
+  padding-block: 6px 18px;
+}
+.vista:not(.juego),
+.arena {
+  animation: vista-entrar var(--c4-dur-entrada) var(--c4-curva) backwards;
 }
 @keyframes vista-entrar {
   from {
@@ -1563,54 +1749,178 @@ export default defineComponent({
 }
 
 .etiqueta {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--c4-acento);
-  font-family: var(--c4-fuente-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-family: var(--c4-fuente);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-h1,
-h2,
-h3 {
+.aplicacion h1,
+.aplicacion h2,
+.aplicacion h3 {
   margin: 0;
+  font-family: var(--c4-fuente);
   line-height: 1.15;
-  letter-spacing: -0.01em;
 }
-h1 {
-  font-size: clamp(28px, 4.4vw, 46px);
+.aplicacion h1 {
+  font-size: clamp(30px, 4.2vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.aplicacion h2 {
+  font-size: clamp(20px, 2.4vw, 26px);
   font-weight: 700;
 }
-h2 {
-  font-size: clamp(19px, 2.2vw, 24px);
-  font-weight: 650;
-}
-h3 {
-  font-size: 16px;
-  font-weight: 600;
+.aplicacion h3 {
+  font-size: 17px;
+  font-weight: 700;
 }
 
+.aplicacion .panel {
+  position: relative;
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  background:
+    var(--c4-grano),
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--c4-acento-3) 12%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      170deg,
+      var(--c4-superficie),
+      color-mix(in srgb, var(--c4-superficie-2) 78%, var(--c4-superficie))
+    );
+  background-blend-mode: soft-light, normal, normal;
+  border: 1px solid color-mix(in srgb, var(--c4-acento-3) 45%, var(--c4-borde));
+  border-radius: var(--c4-radio-l);
+  box-shadow:
+    var(--c4-sombra-suave),
+    inset 0 0 0 1px color-mix(in srgb, #fff 6%, transparent);
+}
+.aplicacion .pergamino {
+  border: 3px double var(--ui-borde-oro);
+  box-shadow:
+    inset 0 0 24px #a5642040,
+    inset 0 0 0 4px var(--c4-superficie),
+    inset 0 0 0 5px color-mix(in srgb, var(--ui-oro) 45%, transparent),
+    var(--c4-sombra-suave);
+}
+.aplicacion .pergamino::before,
+.aplicacion .pergamino::after {
+  content: "❧";
+  position: absolute;
+  top: 4px;
+  color: var(--ui-oro);
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.aplicacion .pergamino::before {
+  left: 7px;
+}
+.aplicacion .pergamino::after {
+  right: 7px;
+  transform: scaleX(-1);
+}
+
+.aplicacion .boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--c4-radio-m);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
+    background var(--c4-dur-micro) var(--c4-curva),
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    color var(--c4-dur-micro) var(--c4-curva),
+    filter var(--c4-dur-micro) var(--c4-curva);
+}
+.aplicacion .boton .icono {
+  width: 18px;
+  height: 18px;
+}
+.aplicacion .boton:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.aplicacion .boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.aplicacion .boton.primario {
+  background: linear-gradient(
+    180deg,
+    var(--c4-acento),
+    color-mix(in srgb, var(--c4-acento) 76%, var(--c4-acento-3))
+  );
+  color: var(--c4-acento-tinta);
+  border-color: var(--c4-acento-3);
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--c4-acento) 70%, transparent);
+}
+.aplicacion .boton.primario:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.aplicacion .boton.secundario {
+  background: linear-gradient(180deg, var(--c4-superficie), var(--c4-superficie-2));
+  border-color: var(--ui-borde-oro);
+  color: var(--c4-texto);
+}
+.aplicacion .boton.secundario:hover:not(:disabled) {
+  border-color: var(--c4-acento);
+  color: var(--c4-acento);
+}
+.aplicacion .boton.fantasma {
+  background: transparent;
+  border-color: transparent;
+  color: var(--c4-texto-suave);
+}
+.aplicacion .boton.fantasma:hover:not(:disabled) {
+  color: var(--c4-texto);
+}
+.aplicacion .boton.ancho {
+  width: 100%;
+}
+
+/* --- Inicio --- */
+.aplicacion .hero.panel {
+  padding: clamp(20px, 4vw, 40px);
+  margin-bottom: 28px;
+}
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
   gap: clamp(20px, 4vw, 48px);
-  padding-block: clamp(12px, 3vw, 36px) clamp(24px, 5vw, 56px);
 }
 .hero-texto h1 {
-  max-width: 15ch;
-  background: linear-gradient(100deg, var(--c4-texto) 40%, var(--c4-acento) 78%, var(--c4-acento-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  max-width: 16ch;
+  color: var(--c4-texto);
 }
 .hero-descripcion {
-  max-width: 46ch;
-  margin: 16px 0 22px;
+  max-width: 48ch;
+  margin: 14px 0 8px;
   color: var(--c4-texto-suave);
   font-size: 16px;
+}
+.hero-dato {
+  margin: 0 0 20px;
+  color: var(--c4-texto-tenue);
+  font-family: var(--c4-fuente-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
 }
 .hero-acciones {
   display: flex;
@@ -1622,21 +1932,23 @@ h3 {
   align-items: center;
   gap: 10px;
   width: 100%;
-  max-width: 420px;
-  margin-top: 18px;
-  padding: 11px 14px;
+  max-width: 440px;
+  margin-top: 16px;
+  padding: 10px 14px;
   background: color-mix(in srgb, var(--c4-acento) 8%, var(--c4-superficie));
-  border: 1px solid color-mix(in srgb, var(--c4-acento) 34%, var(--c4-borde));
+  border: 1px solid color-mix(in srgb, var(--c4-acento) 42%, var(--c4-borde));
   border-radius: var(--c4-radio-m);
   color: var(--c4-texto);
+  font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: border-color var(--c4-dur-micro) var(--c4-curva);
 }
 .continuar:hover {
   border-color: var(--c4-acento);
 }
 .continuar-titulo {
-  font-weight: 600;
+  font-weight: 700;
 }
 .continuar-detalle {
   margin-left: auto;
@@ -1644,128 +1956,135 @@ h3 {
   font-size: 12.5px;
 }
 .continuar .icono {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   color: var(--c4-acento);
 }
 
+.hero-escena {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.hero-duelo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.hero-jugador {
+  margin: 0;
+  text-align: center;
+}
+.hero-jugador .retrato {
+  width: clamp(64px, 7vw, 88px);
+  height: clamp(64px, 7vw, 88px);
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 50%;
+  border: 3px double var(--ui-oro);
+  background: var(--c4-superficie-2);
+  box-shadow: var(--c4-sombra-suave);
+}
+.hero-jugador figcaption {
+  margin-top: 4px;
+  color: var(--c4-texto-suave);
+  font-size: 12px;
+  font-weight: 700;
+}
+.versus {
+  color: var(--c4-acento-3);
+  font-family: var(--c4-fuente-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
 .hero-tablero {
-  position: relative;
-  padding: 14px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c4-superficie) 92%, transparent), transparent);
-  border: 1px solid var(--c4-borde);
-  border-radius: var(--c4-radio-l);
-  box-shadow: var(--c4-sombra);
-  transform: rotate(-1.2deg);
+  width: 100%;
+  max-width: 420px;
+  padding: 12px;
+  border: 3px double var(--ui-oro);
+  border-radius: var(--c4-radio-m);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c4-acento-3) 18%, var(--c4-superficie-2)),
+    var(--c4-superficie) 55%,
+    color-mix(in srgb, var(--c4-acento-3) 12%, var(--c4-superficie-2))
+  );
+  box-shadow: var(--c4-sombra-suave);
 }
 .tablero-previa :deep(.columnas) {
   display: none;
 }
+.tablero-previa :deep(.tablero-svg) {
+  margin-top: -7%;
+}
 
-.boton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 9px 16px;
-  border-radius: var(--c4-radio-m);
-  border: 1px solid transparent;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    transform var(--c4-dur-micro) var(--c4-curva),
-    background var(--c4-dur-micro) var(--c4-curva),
-    border-color var(--c4-dur-micro) var(--c4-curva),
-    color var(--c4-dur-micro) var(--c4-curva);
+.inicio-seccion {
+  margin-bottom: 26px;
 }
-.boton .icono {
-  width: 17px;
-  height: 17px;
-}
-.boton:active:not(:disabled) {
-  transform: translateY(1px);
-}
-.boton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.boton.primario {
-  background: linear-gradient(
-    135deg,
-    var(--c4-acento),
-    color-mix(in srgb, var(--c4-acento) 62%, var(--c4-acento-2))
-  );
-  color: var(--c4-acento-tinta);
-  box-shadow: 0 10px 30px -14px color-mix(in srgb, var(--c4-acento) 70%, transparent);
-}
-.boton.primario:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-.boton.secundario {
-  background: color-mix(in srgb, var(--c4-superficie) 80%, transparent);
-  border-color: var(--c4-borde);
-  color: var(--c4-texto);
-}
-.boton.secundario:hover:not(:disabled) {
-  border-color: var(--c4-acento);
-  color: var(--c4-acento);
-}
-.boton.fantasma {
-  background: none;
+.aplicacion .titulo-seccion {
+  margin: 0 0 12px;
   color: var(--c4-texto-suave);
-}
-.boton.fantasma:hover {
-  color: var(--c4-texto);
-}
-.boton.ancho {
-  width: 100%;
-}
-
-.titulo-seccion {
-  margin: 8px 0 14px;
   font-family: var(--c4-fuente-mono);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--c4-texto-suave);
 }
-
+.inicio .titulo-seccion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.inicio .titulo-seccion::before,
+.inicio .titulo-seccion::after {
+  content: "";
+  height: 1px;
+  width: min(60px, 12vw);
+  background: linear-gradient(90deg, transparent, var(--ui-oro));
+}
+.inicio .titulo-seccion::after {
+  background: linear-gradient(90deg, var(--ui-oro), transparent);
+}
 .rejilla-modos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 10px;
-  margin-bottom: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
 }
 .tarjeta {
   position: relative;
   background: linear-gradient(
     170deg,
     var(--c4-superficie),
-    color-mix(in srgb, var(--c4-superficie-2) 70%, transparent)
+    color-mix(in srgb, var(--c4-superficie-2) 70%, var(--c4-superficie))
   );
-  border: 1px solid var(--c4-borde);
+  border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
   box-shadow: var(--c4-sombra-suave);
 }
 .tarjeta.modo {
   display: grid;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 16px;
+  border-width: 2px;
   color: var(--c4-texto);
-  text-align: left;
   font: inherit;
+  text-align: left;
   cursor: pointer;
   transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
     border-color var(--c4-dur-micro) var(--c4-curva),
-    transform var(--c4-dur-micro) var(--c4-curva);
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
 }
-.tarjeta.modo:hover {
+.tarjeta.modo:hover,
+.tarjeta.modo:focus-visible {
   border-color: var(--c4-acento);
   transform: translateY(-2px);
+  box-shadow: var(--c4-sombra);
 }
 .modo-cabecera {
   display: flex;
@@ -1773,12 +2092,13 @@ h3 {
   gap: 8px;
 }
 .modo-cabecera .icono {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   color: var(--c4-acento);
 }
 .modo-nombre {
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
 }
 .modo-descripcion {
   color: var(--c4-texto-suave);
@@ -1786,68 +2106,143 @@ h3 {
   line-height: 1.45;
 }
 
-.como-jugar {
-  max-width: 780px;
-  padding: 18px 20px;
-  background: color-mix(in srgb, var(--c4-superficie) 66%, transparent);
-  border: 1px solid var(--c4-borde);
-  border-radius: var(--c4-radio-m);
+.inicio-inferior {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 18px;
+  align-items: start;
+}
+.como-jugar .titulo-seccion,
+.inicio-rivales .titulo-seccion {
+  justify-content: flex-start;
+}
+.inicio .como-jugar .titulo-seccion::before,
+.inicio .como-jugar .titulo-seccion::after,
+.inicio .inicio-rivales .titulo-seccion::before,
+.inicio .inicio-rivales .titulo-seccion::after {
+  display: none;
 }
 .como-jugar ol {
   margin: 0;
-  padding-left: 20px;
+  padding-left: 22px;
   display: grid;
-  gap: 6px;
+  gap: 8px;
   color: var(--c4-texto-suave);
+}
+.inicio-rivales-desc {
+  margin: -4px 0 12px;
+  color: var(--c4-texto-suave);
+  font-size: 13px;
+}
+.rejilla-rivales {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.tarjeta.rival-mini {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
+  padding: 10px 8px;
+  color: var(--c4-texto);
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
+    border-color var(--c4-dur-micro) var(--c4-curva);
+}
+.tarjeta.rival-mini img {
+  width: 100%;
+  max-width: 96px;
+  height: 92px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 2px solid var(--ui-borde-oro);
+  border-radius: var(--c4-radio-m);
+  background: var(--c4-superficie-2);
+}
+.tarjeta.rival-mini span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.tarjeta.rival-mini:hover,
+.tarjeta.rival-mini:focus-visible {
+  border-color: var(--c4-acento);
+  transform: translateY(-2px);
 }
 
 /* --- Configuración --- */
 .vista-cabecera {
-  margin-bottom: 22px;
+  max-width: 760px;
+  margin: 0 auto 22px;
+  text-align: center;
 }
 .vista-descripcion {
   max-width: 62ch;
-  margin: 8px 0 0;
+  margin: 8px auto 0;
   color: var(--c4-texto-suave);
 }
 .config-rejilla {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
-  gap: 22px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.65fr);
+  gap: 20px;
   align-items: start;
 }
 .config-formulario {
   display: grid;
-  gap: 18px;
+  gap: 16px;
+  min-width: 0;
 }
 .grupo {
   margin: 0;
   padding: 0;
   border: 0;
   display: grid;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
+}
+.grupo.panel {
+  padding: 16px 18px;
 }
 .grupo legend {
-  margin-bottom: 8px;
-  padding: 0;
+  margin-left: 6px;
+  padding: 0 8px;
+  color: var(--c4-acento);
+  background: color-mix(in srgb, var(--c4-superficie) 92%, transparent);
   font-family: var(--c4-fuente-mono);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--c4-texto-suave);
 }
 .niveles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
 }
 .tarjeta.nivel {
   display: grid;
-  gap: 5px;
-  padding: 12px 13px;
+  gap: 6px;
+  padding: 10px;
+  overflow: hidden;
   cursor: pointer;
-  transition: border-color var(--c4-dur-micro) var(--c4-curva);
+  transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
+}
+.nivel-retrato {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 1px solid var(--ui-borde-oro);
+  border-radius: var(--c4-radio-s);
+  background: var(--c4-superficie-2);
 }
 .tarjeta input {
   position: absolute;
@@ -1856,22 +2251,30 @@ h3 {
 }
 .tarjeta.nivel:has(input:checked) {
   border-color: var(--c4-acento);
+  background: linear-gradient(
+    170deg,
+    color-mix(in srgb, var(--c4-acento) 10%, var(--c4-superficie)),
+    var(--c4-superficie)
+  );
   box-shadow:
     inset 0 0 0 1px var(--c4-acento),
     var(--c4-sombra-suave);
 }
-.tarjeta.nivel:has(input:focus-visible) {
+.tarjeta.nivel:has(input:focus-visible),
+.tarjeta.modo-config:has(input:focus-visible) {
   outline: 2px solid var(--c4-foco);
   outline-offset: 3px;
 }
 .nivel-cabecera {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
 }
 .nivel-nombre {
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
 }
 .nivel-puntos {
   display: inline-flex;
@@ -1888,8 +2291,13 @@ h3 {
 }
 .nivel-descripcion {
   color: var(--c4-texto-suave);
+  font-size: 12px;
+  line-height: 1.38;
+}
+.nota {
+  margin: 2px 0 0;
+  color: var(--c4-texto-suave);
   font-size: 12.5px;
-  line-height: 1.4;
 }
 .modos-config {
   display: flex;
@@ -1906,26 +2314,24 @@ h3 {
   color: var(--c4-acento);
   box-shadow: inset 0 0 0 1px var(--c4-acento);
 }
-.tarjeta.modo-config:has(input:focus-visible) {
-  outline: 2px solid var(--c4-foco);
-  outline-offset: 3px;
-}
-.nota {
-  margin: 2px 0 0;
-  color: var(--c4-texto-suave);
-  font-size: 12.5px;
+.config-ajustes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
 }
 .segmentado {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 3px;
-  padding: 3px;
-  background: var(--c4-superficie);
-  border: 1px solid var(--c4-borde);
-  border-radius: var(--c4-radio-m);
   width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  background: color-mix(in srgb, var(--c4-superficie-2) 65%, transparent);
+  border: 1px solid var(--ui-borde-oro);
+  border-radius: var(--c4-radio-m);
 }
 .segmentado button {
+  min-height: 34px;
   padding: 7px 12px;
   background: none;
   border: 0;
@@ -1933,12 +2339,12 @@ h3 {
   color: var(--c4-texto-suave);
   font: inherit;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
 }
 .segmentado button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--c4-acento) 14%, transparent);
-  color: var(--c4-acento);
+  background: var(--c4-acento);
+  color: var(--c4-acento-tinta);
 }
 .ajustes {
   gap: 12px;
@@ -1981,7 +2387,7 @@ h3 {
     background var(--c4-dur-micro) var(--c4-curva);
 }
 .interruptor input:checked + .interruptor-pista {
-  background: color-mix(in srgb, var(--c4-acento) 24%, transparent);
+  background: color-mix(in srgb, var(--c4-acento) 30%, transparent);
   border-color: var(--c4-acento);
 }
 .interruptor input:checked + .interruptor-pista::after {
@@ -2002,47 +2408,86 @@ h3 {
   font-size: 12.5px;
   line-height: 1.4;
 }
+
 .config-previa {
   position: sticky;
-  top: 76px;
+  top: 16px;
   display: grid;
-  gap: 12px;
-  padding: 14px;
-  background: color-mix(in srgb, var(--c4-superficie) 74%, transparent);
-  border: 1px solid var(--c4-borde);
-  border-radius: var(--c4-radio-l);
-  box-shadow: var(--c4-sombra-suave);
+  gap: 14px;
 }
-.tablero-previa :deep(.columnas) {
-  display: none;
+.previa-rival {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.previa-rival .etiqueta {
+  margin: 0;
+}
+.previa-retrato {
+  width: min(180px, 100%);
+  height: 180px;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 3px double var(--ui-oro);
+  border-radius: var(--c4-radio-m);
+  background: var(--c4-superficie-2);
+}
+.aplicacion .previa-rival-nombre {
+  font-size: 22px;
+}
+.previa-rival-desc {
+  margin: 0;
+  color: var(--c4-texto-suave);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.config-previa .tablero-previa {
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+  padding: 8px;
+  border: 2px solid var(--ui-borde-oro);
+  border-radius: var(--c4-radio-m);
+  background: color-mix(in srgb, var(--c4-superficie-2) 60%, transparent);
 }
 .resumen {
   margin: 0;
   color: var(--c4-texto-suave);
-  font-size: 13px;
+  font-family: var(--c4-fuente-mono);
+  font-size: 12.5px;
   text-align: center;
 }
 
 /* --- Juego --- */
 .juego {
-  max-width: 760px;
+  max-width: 1240px;
   margin-inline: auto;
 }
 .juego-cabecera {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 6px;
+  padding: 0 4px;
+}
+.juego-titulo-bloque {
+  display: grid;
+}
+.aplicacion .juego-titulo {
+  font-size: clamp(20px, 2.4vw, 28px);
 }
 .juego-datos {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-left: auto;
 }
 .chip {
-  padding: 4px 9px;
-  background: var(--c4-superficie);
-  border: 1px solid var(--c4-borde);
+  padding: 4px 10px;
+  background: color-mix(in srgb, var(--c4-superficie-2) 75%, transparent);
+  border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-s);
   color: var(--c4-texto-suave);
   font-family: var(--c4-fuente-mono);
@@ -2051,60 +2496,84 @@ h3 {
 }
 .chip.nivel-chip {
   color: var(--c4-acento);
-  border-color: color-mix(in srgb, var(--c4-acento) 40%, var(--c4-borde));
+  border-color: color-mix(in srgb, var(--c4-acento) 50%, var(--c4-borde));
 }
 .chip.serie {
   color: var(--c4-acento-3);
 }
-.juego-reloj {
+
+.arena {
   display: grid;
-  margin-left: auto;
-  text-align: right;
-}
-.reloj-etiqueta {
-  color: var(--c4-texto-tenue);
-  font-size: 10.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-.reloj-valor {
-  font-family: var(--c4-fuente-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 16px;
-  font-weight: 600;
-}
-.jugadores {
-  display: flex;
+  grid-template-columns: 1fr minmax(410px, min(58%, 112svh - 276px)) 1fr;
+  grid-template-areas: "humano tablero rival";
+  gap: clamp(12px, 2vw, 22px);
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-bottom: 8px;
 }
-.jugador {
+.panel-jugador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 14px;
+  text-align: center;
+}
+.panel-jugador.humano {
+  grid-area: humano;
+}
+.panel-jugador.rival {
+  grid-area: rival;
+}
+.mesa-juego {
+  grid-area: tablero;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.panel-jugador.activo {
+  border-color: var(--c4-acento);
+  box-shadow:
+    0 0 0 1px var(--c4-acento),
+    var(--c4-sombra-suave);
+}
+.panel-jugador .etiqueta {
+  margin: 0;
+  font-size: 14px;
+  font-family: var(--c4-fuente);
+}
+.retrato-marco {
+  position: relative;
+  padding: 4px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--c4-acento-3), var(--c4-superficie-2), var(--c4-acento-3));
+  box-shadow: var(--c4-sombra-suave);
+}
+.retrato {
+  display: block;
+  width: clamp(84px, 9vw, 124px);
+  height: clamp(84px, 9vw, 124px);
+  object-fit: cover;
+  object-position: center 20%;
+  border: 2px solid var(--c4-superficie);
+  border-radius: 50%;
+  background: var(--c4-superficie-2);
+}
+.aplicacion .jugador-nombre {
+  margin: 2px 0 0;
+  font-size: 20px;
+}
+.jugador-descripcion {
+  margin: 0;
+  color: var(--c4-texto-suave);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.jugador-fichas {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 12px;
-  border: 1px solid var(--c4-borde);
-  border-radius: var(--c4-radio-m);
+  margin: 0;
   color: var(--c4-texto-suave);
-  font-size: 13.5px;
-  font-weight: 500;
-  transition:
-    color var(--c4-dur-micro) var(--c4-curva),
-    border-color var(--c4-dur-micro) var(--c4-curva);
-}
-.jugador.activo {
-  color: var(--c4-texto);
-  border-color: var(--c4-acento);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c4-acento) 40%, transparent);
-}
-.versus {
-  color: var(--c4-texto-tenue);
-  font-family: var(--c4-fuente-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: 12px;
 }
 .ficha-muestra {
   position: relative;
@@ -2142,15 +2611,23 @@ h3 {
   background: var(--c4-ficha-maquina-oscura);
   transform: rotate(45deg);
 }
-.estado {
-  margin: 0 0 12px;
-  min-height: 1.5em;
-  text-align: center;
-  font-size: 15px;
-  color: var(--c4-texto);
+.separador {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ui-oro) 45%, transparent);
 }
-.estado.pensando {
-  color: var(--c4-acento);
+.estado {
+  margin: 0;
+  min-height: 1.5em;
+  width: 100%;
+  padding: 4px 14px;
+  color: var(--c4-acento-tinta);
+  background: var(--c4-acento);
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
 }
 .estado.pensando::after {
   content: "…";
@@ -2167,36 +2644,90 @@ h3 {
     opacity: 0.2;
   }
 }
+.jugador-datos {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+}
+.jugador-datos > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: color-mix(in srgb, var(--c4-superficie-2) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ui-oro) 30%, var(--c4-borde));
+  border-radius: var(--c4-radio-s);
+}
+.jugador-datos dt {
+  color: var(--c4-texto-suave);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.jugador-datos dd {
+  margin: 0;
+  font-family: var(--c4-fuente-mono);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mesa-marco {
+  filter: drop-shadow(0 7px 7px #26100055);
+}
 .tablero-juego {
+  width: 100%;
+  max-width: 700px;
   margin-inline: auto;
-  max-width: 640px;
 }
 .avisos {
   display: grid;
   gap: 6px;
-  margin-top: 12px;
 }
 .aviso {
   margin: 0;
   padding: 8px 12px;
-  background: color-mix(in srgb, var(--c4-acento-3) 10%, var(--c4-superficie));
-  border: 1px solid color-mix(in srgb, var(--c4-acento-3) 35%, var(--c4-borde));
+  background: color-mix(in srgb, var(--c4-acento-3) 12%, var(--c4-superficie));
+  border: 1px solid color-mix(in srgb, var(--c4-acento-3) 45%, var(--c4-borde));
+  border-left: 4px solid var(--c4-acento-3);
   border-radius: var(--c4-radio-m);
   color: var(--c4-texto);
   font-size: 13.5px;
 }
-.juego-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
-}
 .mensaje-ayuda {
-  margin: 12px 0 0;
-  text-align: center;
+  margin: 0;
   color: var(--c4-acento);
   font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+.aplicacion .acciones-titulo {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+.aplicacion .juego-acciones {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+.aplicacion .juego-acciones .boton {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 44px;
+  color: var(--ui-crema);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-petroleo) 92%, #fff), var(--ui-petroleo-2));
+  border-color: var(--c4-acento-3);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent),
+    0 3px 8px color-mix(in srgb, #000 25%, transparent);
+}
+.aplicacion .juego-acciones .boton:hover:not(:disabled) {
+  filter: brightness(1.12);
+  border-color: var(--c4-acento-3);
+  color: #fff7df;
 }
 
 /* --- Velo y diálogos --- */
@@ -2207,7 +2738,8 @@ h3 {
   display: grid;
   place-items: center;
   padding: 18px;
-  background: color-mix(in srgb, var(--c4-fondo) 72%, transparent);
+  overflow: auto;
+  background: color-mix(in srgb, var(--c4-fondo) 74%, transparent);
   backdrop-filter: blur(8px);
   animation: velo-entrar var(--c4-dur-panel) var(--c4-curva) both;
 }
@@ -2219,17 +2751,10 @@ h3 {
     opacity: 1;
   }
 }
-.dialogo {
-  width: min(460px, 100%);
-  padding: 22px;
-  background: linear-gradient(
-    170deg,
-    var(--c4-superficie),
-    color-mix(in srgb, var(--c4-superficie-2) 64%, var(--c4-superficie))
-  );
-  border: 1px solid var(--c4-borde);
-  border-radius: var(--c4-radio-l);
-  box-shadow: var(--c4-sombra);
+.aplicacion .dialogo {
+  width: min(480px, 100%);
+  padding: 24px;
+  text-align: center;
   animation: dialogo-entrar var(--c4-dur-panel) var(--c4-curva) both;
 }
 @keyframes dialogo-entrar {
@@ -2246,8 +2771,20 @@ h3 {
   outline: 2px solid var(--c4-foco);
   outline-offset: 3px;
 }
-.dialogo h2 {
-  font-size: 26px;
+.dialogo-marca {
+  margin: 0 0 10px;
+  color: var(--c4-acento);
+  font-family: var(--c4-fuente);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.dialogo-marca span {
+  color: var(--c4-texto-suave);
+}
+.aplicacion .dialogo h2 {
+  font-size: clamp(26px, 4vw, 34px);
 }
 .dialogo .resultado-victoria {
   color: var(--c4-acento);
@@ -2264,22 +2801,23 @@ h3 {
 }
 .resultado-datos {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin: 0 0 16px;
 }
 .resultado-datos > div {
-  flex: 1;
+  flex: 1 1 100px;
   padding: 10px;
   background: color-mix(in srgb, var(--c4-superficie-2) 60%, transparent);
-  border: 1px solid var(--c4-borde);
+  border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
   text-align: center;
 }
 .resultado-datos dt {
   color: var(--c4-texto-tenue);
   font-size: 11px;
-  text-transform: uppercase;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .resultado-datos dd {
   margin: 4px 0 0;
@@ -2290,16 +2828,17 @@ h3 {
 .resultado-serie {
   margin: 0 0 14px;
   color: var(--c4-acento-3);
-  font-weight: 600;
+  font-weight: 700;
 }
 .dialogo-acciones {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
 }
-.dialogo.confirmacion h2 {
-  font-size: 19px;
+.aplicacion .dialogo.confirmacion h2 {
   margin-bottom: 16px;
+  font-size: 21px;
 }
 
 /* --- Progreso --- */
@@ -2309,9 +2848,6 @@ h3 {
   gap: 10px;
   padding: 46px 20px;
   text-align: center;
-  background: color-mix(in srgb, var(--c4-superficie) 70%, transparent);
-  border: 1px dashed var(--c4-borde-fuerte);
-  border-radius: var(--c4-radio-l);
 }
 .vacio .icono {
   width: 40px;
@@ -2325,19 +2861,20 @@ h3 {
 }
 .kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
   margin: 0 0 18px;
 }
 .kpi {
-  padding: 14px;
+  padding: 14px 16px;
   background: linear-gradient(
     170deg,
     var(--c4-superficie),
-    color-mix(in srgb, var(--c4-superficie-2) 60%, transparent)
+    color-mix(in srgb, var(--c4-superficie-2) 65%, var(--c4-superficie))
   );
-  border: 1px solid var(--c4-borde);
+  border: 2px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
+  box-shadow: var(--c4-sombra-suave);
 }
 .kpi dt {
   color: var(--c4-texto-suave);
@@ -2348,43 +2885,38 @@ h3 {
 }
 .kpi dd {
   margin: 6px 0 0;
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .progreso-rejilla {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 12px;
+  gap: 14px;
 }
-.panel {
-  padding: 16px;
-  background: color-mix(in srgb, var(--c4-superficie) 80%, transparent);
-  border: 1px solid var(--c4-borde);
-  border-radius: var(--c4-radio-m);
-}
-.panel h2 {
+.aplicacion .progreso-rejilla .panel h2 {
   margin-bottom: 10px;
-  font-size: 17px;
+  font-size: 20px;
+}
+.progreso-rejilla .panel.donut,
+.progreso-rejilla .panel.linea,
+.progreso-rejilla .panel.dificultad,
+.progreso-rejilla .panel.actividad {
+  grid-column: span 6;
+}
+.progreso-rejilla .panel.logros,
+.progreso-rejilla .panel.historial {
+  grid-column: span 12;
 }
 .panel-descripcion {
   margin: -4px 0 10px;
   color: var(--c4-texto-suave);
   font-size: 13px;
 }
-.panel.donut,
-.panel.linea,
-.panel.dificultad,
-.panel.actividad {
-  grid-column: span 6;
-}
-.panel.logros,
-.panel.historial {
-  grid-column: span 12;
-}
 .leyenda {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px 16px;
   margin: 10px 0 0;
   padding: 0;
@@ -2413,7 +2945,7 @@ h3 {
 }
 .rejilla-logros {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 .historial-lista {
@@ -2437,10 +2969,10 @@ h3 {
 .resultado-chip {
   min-width: 74px;
   padding: 2px 8px;
-  border-radius: 999px;
   border: 1px solid var(--c4-borde);
+  border-radius: 999px;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 700;
   text-align: center;
 }
 .chip-victoria {
@@ -2456,7 +2988,7 @@ h3 {
   border-color: color-mix(in srgb, var(--c4-acento-3) 45%, var(--c4-borde));
 }
 .historial-nivel {
-  font-weight: 600;
+  font-weight: 700;
 }
 .historial-modo,
 .historial-fecha,
@@ -2476,10 +3008,36 @@ h3 {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  padding: 16px clamp(14px, 4vw, 40px) 22px;
-  border-top: 1px solid var(--c4-borde);
+  padding: 18px clamp(14px, 3vw, 30px) 24px;
+  border-top: 3px double var(--ui-oro);
+  background: color-mix(in srgb, var(--c4-fondo-2) 80%, transparent);
   color: var(--c4-texto-tenue);
   font-size: 12px;
+}
+.pie-marca {
+  color: var(--c4-texto-suave);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.pie-marca em {
+  font-style: normal;
+  font-weight: 500;
+}
+@media (min-width: 1100px) {
+  .ambiente::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      url("/art/library.webp") left bottom / min(21vw, 310px) auto no-repeat,
+      url("/art/sphere.webp") right bottom / min(8vw, 118px) auto no-repeat;
+    filter: drop-shadow(0 4px 6px #30160066);
+  }
+  .pie {
+    justify-content: center;
+    background: transparent;
+    margin-inline: 22%;
+  }
 }
 
 .sr-only {
@@ -2495,54 +3053,95 @@ h3 {
 }
 
 /* --- Adaptación a pantallas estrechas --- */
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   .hero {
     grid-template-columns: 1fr;
   }
-  .hero-tablero {
-    order: -1;
-    max-width: 460px;
-    justify-self: center;
-    transform: none;
+  .hero-escena {
+    max-width: 520px;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .inicio-inferior {
+    grid-template-columns: 1fr;
   }
   .config-rejilla {
     grid-template-columns: 1fr;
   }
   .config-previa {
     position: static;
-    order: -1;
   }
-  .panel.donut,
-  .panel.linea,
-  .panel.dificultad,
-  .panel.actividad {
+  .arena {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "tablero tablero"
+      "humano rival";
+  }
+  .mesa-marco {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+  .progreso-rejilla .panel.donut,
+  .progreso-rejilla .panel.linea,
+  .progreso-rejilla .panel.dificultad,
+  .progreso-rejilla .panel.actividad {
     grid-column: span 12;
   }
 }
-@media (max-width: 640px) {
-  .cabecera {
+@media (max-width: 760px) {
+  .rejilla-logros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .progreso-rejilla .panel.logros {
+    padding-inline: 8px;
+    overflow-wrap: anywhere;
+  }
+  .marca {
+    min-height: 80px;
+  }
+  .cabecera-barra {
+    display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px;
   }
   .navegacion {
-    order: 3;
+    order: 2;
     width: 100%;
-    margin: 0;
-    justify-content: space-between;
   }
-  .nav-boton span {
-    display: none;
+  .nav-boton {
+    padding: 3px;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 13px;
   }
   .acciones-cabecera {
-    margin-left: auto;
+    order: 1;
+    margin-inline: auto;
   }
   .juego-cabecera {
-    flex-wrap: wrap;
+    gap: 8px 10px;
   }
-  .juego-reloj {
-    order: 3;
-    margin-left: 0;
-    text-align: left;
+  .juego-datos {
+    gap: 3px;
+  }
+  .chip {
+    padding: 3px 5px;
+  }
+  .niveles {
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  }
+  .juego-cabecera > .boton-icono {
+    margin-left: auto;
+  }
+  .panel-jugador {
+    padding: 12px 10px;
+  }
+  .retrato {
+    width: 78px;
+    height: 78px;
   }
   .historial-fila {
     flex-wrap: wrap;
@@ -2551,19 +3150,83 @@ h3 {
     margin-left: 0;
   }
 }
+@media (max-width: 560px) {
+  .navegacion {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.65fr 1fr;
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arena {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "tablero tablero"
+      "humano rival";
+    gap: 10px;
+  }
+  .arena .panel-jugador {
+    padding: 14px 6px;
+    align-self: stretch;
+    gap: 5px;
+    overflow-wrap: anywhere;
+  }
+  .jugador-datos > div,
+  .aplicacion .juego-acciones .boton {
+    padding: 5px;
+    gap: 3px;
+  }
+  .jugador-fichas {
+    flex-direction: column;
+  }
+  .rejilla-rivales {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-acciones .boton {
+    flex: 1 1 100%;
+  }
+  .config-ajustes {
+    grid-template-columns: 1fr;
+  }
+  .continuar {
+    flex-wrap: wrap;
+  }
+  .continuar-detalle {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
 
 /* Con movimiento reducido no hay desplazamientos decorativos. */
 @media (prefers-reduced-motion: reduce) {
-  .ambiente {
-    animation: none;
-  }
-  .vista,
+  .vista:not(.juego),
+  .arena,
   .velo,
   .dialogo {
     animation: none;
   }
   .estado.pensando::after {
     animation: none;
+  }
+  .nav-boton,
+  .aplicacion .boton,
+  .tarjeta.modo,
+  .tarjeta.nivel,
+  .tarjeta.rival-mini,
+  .boton-icono,
+  .boton-idioma,
+  .marca-crest,
+  .continuar,
+  .interruptor-pista,
+  .interruptor-pista::after {
+    transition: none;
+  }
+  .tarjeta.modo:hover,
+  .tarjeta.rival-mini:hover {
+    transform: none;
+  }
+  .aplicacion .boton:active:not(:disabled) {
+    transform: none;
   }
 }
 </style>

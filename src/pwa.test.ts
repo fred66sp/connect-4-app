@@ -22,12 +22,13 @@ const indice = readFileSync("index.html", "utf8");
 
 describe("manifiesto de la aplicación", () => {
   it("declara identidad, arranque, colores e icono del logotipo", () => {
-    expect(manifest.name).toBe("CONNECT 4 Studio");
-    expect(manifest.short_name).toBe("Connect 4");
+    expect(manifest.name).toBe("CONNECT IV — El arte de la estrategia");
+    expect(manifest.short_name).toBe("CONNECT IV");
+    expect(indice).toContain(`<title>${manifest.name}</title>`);
     expect(manifest.start_url).toBe("/");
     expect(manifest.display).toBe("standalone");
-    expect(manifest.background_color).toBe("#070d18");
-    expect(manifest.theme_color).toBe("#070d18");
+    expect(manifest.background_color).toBe("#17110d");
+    expect(manifest.theme_color).toBe("#17110d");
     expect(manifest.icons).toEqual([
       { src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     ]);
@@ -35,7 +36,11 @@ describe("manifiesto de la aplicación", () => {
 
   it("el índice enlaza el manifiesto y declara el mismo color de tema", () => {
     expect(indice).toContain('<link rel="manifest" href="/manifest.webmanifest">');
-    expect(indice).toContain('<meta name="theme-color" content="#070d18">');
+    expect(indice).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
+    expect(indice).toContain(
+      '<meta name="theme-color" content="#f5ead1" media="(prefers-color-scheme: light)">',
+    );
+    expect(indice).toContain(`<meta name="theme-color" content="${manifest.theme_color}">`);
   });
 });
 
@@ -67,9 +72,13 @@ describe("service worker", () => {
     expect(serviceWorker).not.toMatch(/https?:\/\//);
   });
 
-  it("precarga las tipografías locales", () => {
-    for (const fuente of ["fira-sans-400", "fira-sans-600", "inconsolata-var"]) {
-      expect(serviceWorker).toContain(`/fonts/${fuente}.woff2`);
+  it("precarga el marcador y las ilustraciones locales del gabinete", () => {
+    expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
+    const arte = ["sky", "crest", "human", "pillar", "grain", "library", "sphere"];
+    for (const nombre of [...arte, "rival-0", "rival-1", "rival-2", "rival-3", "rival-4"]) {
+      const ruta = `/art/${nombre}.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
     }
   });
 });

@@ -1,6 +1,7 @@
 /**
  * Sistema de diseño: el modo claro forzado y el de la media query no divergen,
- * el movimiento reducido colapsa las duraciones y no hay recursos externos.
+ * la identidad pergamino/gabinete, el movimiento reducido, la tipografía
+ * serif del sistema y la fuente local del marcador.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -34,12 +35,31 @@ describe("tema", () => {
     for (const [clave, valor] of porMedia) expect(porAtributo.get(clave), clave).toBe(valor);
   });
 
-  it("define la paleta oscura de marca y la mesa de juego propia", () => {
-    for (const token of ["--c4-fondo", "--c4-superficie", "--c4-acento", "--c4-acento-2", "--c4-acento-3"]) {
-      expect(css).toContain(`${token}:`);
-    }
-    expect(bloque(":root {")).toContain("--c4-fondo: #070d18");
-    expect(bloque(":root {")).toContain("--c4-tablero:");
+  it("define pergamino con verde petróleo en claro y gabinete de aceite en oscuro", () => {
+    const oscuro = bloque(":root {");
+    expect(oscuro).toContain("--c4-fondo: #17110d");
+    expect(oscuro).toContain("--c4-texto: #f5ead1");
+    expect(oscuro).toContain("--c4-acento: #8fd4c8");
+    expect(oscuro).toContain("--c4-acento-3: #f4cf85");
+    expect(oscuro).toContain("--c4-tablero:");
+
+    const claro = bloque('[data-theme="light"]');
+    expect(claro).toContain("--c4-fondo: #f5ead1");
+    expect(claro).toContain("--c4-texto: #3f2a1c");
+    expect(claro).toContain("--c4-acento: #1e5b54");
+    expect(claro).toContain("--c4-acento-3: #8a5a00");
+
+    // Fichas: humano en cobre rojo y máquina en oro.
+    expect(oscuro).toContain("--c4-ficha-humana-media: #b94c39");
+    expect(oscuro).toContain("--c4-ficha-maquina-media: #e1b54f");
+  });
+
+  it("añade textura y profundidad locales", () => {
+    expect(css).toContain('--c4-grano: url("data:image/svg+xml');
+    expect(css).toContain("--c4-reflejo:");
+    expect(css).toContain("--c4-sombra:");
+    expect(css).toContain("--c4-sombra-suave:");
+    expect(css).toContain("repeating-linear-gradient(");
   });
 
   it("con movimiento reducido las duraciones colapsan", () => {
@@ -49,11 +69,12 @@ describe("tema", () => {
     }
   });
 
-  it("declara las tipografías locales con intercambio", () => {
+  it("usa tipografía serif local y conserva el marcador mono con intercambio", () => {
+    expect(css).toMatch(/--c4-fuente:\s*Georgia[^;]*serif;/);
     const caras = css.match(/@font-face/g) ?? [];
-    expect(caras).toHaveLength(5);
-    expect(css.match(/font-display: swap/g) ?? []).toHaveLength(5);
-    expect(css).toContain('url("/fonts/fira-sans-400.woff2")');
+    expect(caras).toHaveLength(1);
+    expect(css.match(/font-display: swap/g) ?? []).toHaveLength(1);
+    expect(css).toContain('url("/fonts/inconsolata-var.woff2")');
   });
 
   it("no carga recursos externos", () => {

@@ -1,8 +1,10 @@
-# CONNECT 4 Studio
+# CONNECT IV — El arte de la estrategia
 
-Conecta 4 contra la máquina. Aplicación web local, sin cuentas, sin servidor y
-sin servicios externos: Vue 3 + TypeScript + Vite, tablero SVG nativo, IA local
-de cinco niveles, PWA offline y todo el progreso guardado en el navegador.
+Conecta 4 contra la máquina en un gabinete de estrategia. Aplicación web local,
+sin cuentas, sin servidor y sin servicios externos: Vue 3 + TypeScript + Vite,
+tablero SVG nativo de nogal y latón, IA local de cinco niveles, temas claro
+(pergamino) y oscuro (gabinete de aceite), arte local, textos en castellano e
+inglés, PWA offline y todo el progreso guardado en el navegador.
 
 ## Arranque
 
@@ -35,13 +37,14 @@ Requiere Node 22 o superior (probado con Node 26).
 | `src/dominio/` | Ciclo de partida, modos, serie al mejor de tres, deshacer de entrenamiento y ayudas |
 | `src/persistencia/` | Almacén versionado, preferencias e instantánea de partida con reanudación segura |
 | `src/progresion/` | Historial real, estadísticas derivadas y logros objetivos |
-| `src/interfaz/` | App Vue (Options API), tablero SVG, gráficos, textos es/en y sonido sintético |
+| `src/interfaz/` | App Vue (Options API), tablero SVG, gráficos, textos es/en, sonido sintético y tokens visuales |
+| `public/art/` | Arte local de identidad: cabecera (`sky`, `crest`), retrato del estratega y retratos de los cinco niveles |
 | `docs/` | PRD, diseño, motor, IA, accesibilidad, verificación e informe final |
 
 ## Documentación
 
 - [`docs/PRD.md`](docs/PRD.md) — requisitos de producto.
-- [`docs/DESIGN.md`](docs/DESIGN.md) — sistema visual y criterios de interfaz.
+- [`docs/DESIGN.md`](docs/DESIGN.md) — identidad CONNECT IV, temas, sistema visual y criterios de interfaz.
 - [`docs/motor.md`](docs/motor.md) y [`docs/ia.md`](docs/ia.md) — motor de reglas y rival.
 - [`docs/accesibilidad.md`](docs/accesibilidad.md) y [`docs/verificacion.md`](docs/verificacion.md).
 - [`docs/decisions/`](docs/decisions/) — ADR exportados del registro del proyecto.

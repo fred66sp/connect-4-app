@@ -1,14 +1,16 @@
 {
   "id": "/",
-  "name": "CONNECT 4 Studio",
-  "short_name": "Connect 4",
-  "description": "Conecta 4 contra la máquina, local y sin servidor.",
+  "name": "CONNECT IV — El arte de la estrategia",
+  "short_name": "CONNECT IV",
+  "description": "Conecta 4 contra la máquina en un gabinete victoriano. Local, sin cuentas y sin servidor.",
   "lang": "es",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#070d18",
-  "theme_color": "#070d18",
+  "background_color": "#17110d",
+  "theme_color": "#17110d",
+  "categories": ["games"],
   "icons": [
     {
       "src": "/favicon.svg",

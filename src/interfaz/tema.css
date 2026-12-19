@@ -1,48 +1,15 @@
 /*
- * CONNECT 4 Studio — sistema de diseño.
+ * CONNECT IV — sistema de diseño.
  * Fuente única de tokens y tipografías. Documentación: docs/DESIGN.md.
  *
- * Identidad: noche azul profunda, turquesa y violeta, superficies en capas y
- * bordes luminosos contenidos. El modo oscuro es la expresión de marca; el
- * claro es equivalente: mismos tokens, valores medidos para AA. El bloque
+ * Identidad: pergamino y tinta en el tema claro, gabinete de aceite (nogal,
+ * marfil y luz ámbar) en el oscuro. El modo oscuro es la expresión de marca;
+ * el claro es equivalente: mismos tokens, valores medidos para AA. El bloque
  * claro aparece dos veces a propósito (media y atributo); tema.test.ts
  * comprueba que no divergen.
  */
 
-/* Tipografías locales, sin CDN. Licencia OFL junto a los ficheros. */
-@font-face {
-  font-family: "Fira Sans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/fira-sans-400.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Fira Sans";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/fira-sans-500.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Fira Sans";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/fira-sans-600.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Fira Sans";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/fira-sans-700.woff2") format("woff2");
-}
-
-/* Inconsolata variable (400–700) para marcadores e indicadores numéricos. */
+/* Tipografía de marcador local, sin CDN. Licencia OFL junto al fichero. */
 @font-face {
   font-family: "Inconsolata";
   font-style: normal;
@@ -53,10 +20,10 @@
 
 :root {
   color-scheme: dark;
-  --c4-fuente: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --c4-fuente: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
   --c4-fuente-mono: "Inconsolata", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Radios: la casa usa esquinas Contenidas, casi rectas. */
+  /* Radios: la casa usa esquinas contenidas, casi rectas. */
   --c4-radio-s: 3px;
   --c4-radio-m: 4px;
   --c4-radio-l: 8px;
@@ -73,115 +40,117 @@
   --c4-curva: cubic-bezier(0.22, 1, 0.36, 1);
   --c4-curva-caida: cubic-bezier(0.36, 0.07, 0.19, 0.97);
 
-  /* Elevación en dos niveles. */
-  --c4-sombra: 0 26px 70px -36px rgba(0, 0, 0, 0.92);
-  --c4-sombra-suave: 0 14px 36px -24px rgba(0, 0, 0, 0.78);
+  /* Elevación en dos niveles, con filo cálido y sombra de gabinete. */
+  --c4-sombra: 0 1px 0 rgba(255, 241, 205, 0.06), 0 28px 72px -34px rgba(0, 0, 0, 0.92);
+  --c4-sombra-suave: 0 12px 34px -20px rgba(0, 0, 0, 0.8);
 
   /* Grano de película: SVG en data URI, sin recurso externo. */
   --c4-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
 
-  /* Reflejo superior compartido por las superficies con profundidad. */
-  --c4-reflejo: linear-gradient(180deg, color-mix(in srgb, white 7%, transparent), transparent 66%);
+  /* Reflejo cálido compartido por las superficies con profundidad. */
+  --c4-reflejo: linear-gradient(180deg, rgba(255, 243, 214, 0.09), transparent 66%);
 
-  /* El tablero conserva su noche azul en ambos temas: es la mesa de juego. */
-  --c4-tablero: #0a1b2a;
-  --c4-tablero-2: #0d2536;
-  --c4-tablero-borde: #24506b;
-  --c4-hueco: #051019;
-  --c4-hueco-borde: #123047;
-  --c4-tablero-texto: #eaf2fb;
+  /* Mesa de juego común: palo de rosa, latón y fieltro verde petróleo. */
+  --c4-tablero: #234e50;
+  --c4-tablero-2: #163638;
+  --c4-tablero-borde: #b88d4c;
+  --c4-hueco: #0f2527;
+  --c4-hueco-borde: #b88d4c;
+  --c4-tablero-texto: #f5dfac;
 
-  /* --- Valores oscuros (marca) --- */
-  --c4-fondo: #070d18;
-  --c4-fondo-2: #0a1422;
-  --c4-superficie: #0d1726;
-  --c4-superficie-2: #142235;
-  --c4-superficie-3: #1a2c42;
-  --c4-texto: #eaf2fb;
-  --c4-texto-suave: #a2b4c9;
-  --c4-texto-tenue: #7b8ea5;
-  --c4-borde: #223650;
-  --c4-borde-fuerte: #5b7694;
-  --c4-acento: #4ee0c8;
-  --c4-acento-tinta: #05241f;
-  --c4-acento-2: #a995ff;
-  --c4-acento-3: #f0c674;
-  --c4-foco: #4ee0c8;
-  --c4-victoria: #f0c674;
-  --c4-peligro: #ff9b9b;
-  --c4-logo-1: #4ee0c8;
-  --c4-logo-2: #a995ff;
-  --c4-logo-3: #f0c674;
-  --c4-ficha-humana-clara: #ffb3a3;
-  --c4-ficha-humana-media: #ff6f61;
-  --c4-ficha-humana-oscura: #a82b3c;
-  --c4-ficha-maquina-clara: #cfc0ff;
-  --c4-ficha-maquina-media: #9a7bff;
-  --c4-ficha-maquina-oscura: #472a9e;
+  /* Fichas físicas: humano en cobre rojo, máquina en oro. */
+  --c4-ficha-humana-clara: #e9a58d;
+  --c4-ficha-humana-media: #b94c39;
+  --c4-ficha-humana-oscura: #79251f;
+  --c4-ficha-maquina-clara: #fff1b0;
+  --c4-ficha-maquina-media: #e1b54f;
+  --c4-ficha-maquina-oscura: #95601f;
+
+  /* --- Valores oscuros (gabinete de aceite) --- */
+  --c4-fondo: #17110d;
+  --c4-cielo: sepia(0.65) brightness(0.56) contrast(1.3);
+  --c4-fondo-2: #221811;
+  --c4-superficie: #241a13;
+  --c4-superficie-2: #2f2118;
+  --c4-superficie-3: #3c2a1e;
+  --c4-texto: #f5ead1;
+  --c4-texto-suave: #cbb694;
+  --c4-texto-tenue: #a68f70;
+  --c4-borde: #8c7259;
+  --c4-borde-fuerte: #b89a6a;
+  --c4-acento: #8fd4c8;
+  --c4-acento-tinta: #082823;
+  --c4-acento-2: #e08a6f;
+  --c4-acento-3: #f4cf85;
+  --c4-foco: #a6e3d9;
+  --c4-victoria: #f4cf85;
+  --c4-peligro: #ff9f8f;
+  --c4-logo-1: #8fd4c8;
+  --c4-logo-2: #e08a6f;
+  --c4-logo-3: #f4cf85;
+  --c4-luz: #f4cf85;
 }
 
-/* Modo claro equivalente: papel frío, superficies blancas, mismos acentos medidos. */
+/* Modo claro equivalente: pergamino, tinta y acento verde petróleo. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --c4-fondo: #f5f3ec;
-    --c4-fondo-2: #eef0e8;
-    --c4-superficie: #ffffff;
-    --c4-superficie-2: #e9ede3;
-    --c4-superficie-3: #dfe5d8;
-    --c4-texto: #14201b;
-    --c4-texto-suave: #51625a;
-    --c4-texto-tenue: #6b7b72;
-    --c4-borde: #d3d8cc;
-    --c4-borde-fuerte: #6e7f74;
-    --c4-acento: #146c58;
-    --c4-acento-tinta: #ffffff;
-    --c4-acento-2: #5b45b0;
+    --c4-fondo: #f5ead1;
+    --c4-cielo: none;
+    --c4-fondo-2: #e8d6b3;
+    --c4-superficie: #fbf2dc;
+    --c4-superficie-2: #f0dfbd;
+    --c4-superficie-3: #e3cda4;
+    --c4-texto: #3f2a1c;
+    --c4-texto-suave: #5f4835;
+    --c4-texto-tenue: #6b533b;
+    --c4-borde: #8f7046;
+    --c4-borde-fuerte: #5e4326;
+    --c4-acento: #1e5b54;
+    --c4-acento-tinta: #fff8e6;
+    --c4-acento-2: #9b4235;
     --c4-acento-3: #8a5a00;
-    --c4-foco: #146c58;
+    --c4-foco: #1e5b54;
     --c4-victoria: #8a5a00;
     --c4-peligro: #9e2f2f;
-    --c4-logo-1: #146c58;
-    --c4-logo-2: #5b45b0;
+    --c4-logo-1: #1e5b54;
+    --c4-logo-2: #9b4235;
     --c4-logo-3: #8a5a00;
-    --c4-ficha-humana-clara: #ffb3a3;
-    --c4-ficha-humana-media: #e85548;
-    --c4-ficha-humana-oscura: #8f2130;
-    --c4-ficha-maquina-clara: #cfc0ff;
-    --c4-ficha-maquina-media: #7c5cf0;
-    --c4-ficha-maquina-oscura: #3a2180;
+    --c4-luz: #fff8e6;
+    --c4-sombra: 0 1px 0 rgba(255, 248, 230, 0.7), 0 22px 50px -30px rgba(75, 48, 33, 0.48);
+    --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
+    --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);
   }
 }
 
 /* Forzado explícito del modo claro; debe coincidir con el bloque de la media query. */
 [data-theme="light"] {
   color-scheme: light;
-  --c4-fondo: #f5f3ec;
-  --c4-fondo-2: #eef0e8;
-  --c4-superficie: #ffffff;
-  --c4-superficie-2: #e9ede3;
-  --c4-superficie-3: #dfe5d8;
-  --c4-texto: #14201b;
-  --c4-texto-suave: #51625a;
-  --c4-texto-tenue: #6b7b72;
-  --c4-borde: #d3d8cc;
-  --c4-borde-fuerte: #6e7f74;
-  --c4-acento: #146c58;
-  --c4-acento-tinta: #ffffff;
-  --c4-acento-2: #5b45b0;
+  --c4-fondo: #f5ead1;
+  --c4-cielo: none;
+  --c4-fondo-2: #e8d6b3;
+  --c4-superficie: #fbf2dc;
+  --c4-superficie-2: #f0dfbd;
+  --c4-superficie-3: #e3cda4;
+  --c4-texto: #3f2a1c;
+  --c4-texto-suave: #5f4835;
+  --c4-texto-tenue: #6b533b;
+  --c4-borde: #8f7046;
+  --c4-borde-fuerte: #5e4326;
+  --c4-acento: #1e5b54;
+  --c4-acento-tinta: #fff8e6;
+  --c4-acento-2: #9b4235;
   --c4-acento-3: #8a5a00;
-  --c4-foco: #146c58;
+  --c4-foco: #1e5b54;
   --c4-victoria: #8a5a00;
   --c4-peligro: #9e2f2f;
-  --c4-logo-1: #146c58;
-  --c4-logo-2: #5b45b0;
+  --c4-logo-1: #1e5b54;
+  --c4-logo-2: #9b4235;
   --c4-logo-3: #8a5a00;
-  --c4-ficha-humana-clara: #ffb3a3;
-  --c4-ficha-humana-media: #e85548;
-  --c4-ficha-humana-oscura: #8f2130;
-  --c4-ficha-maquina-clara: #cfc0ff;
-  --c4-ficha-maquina-media: #7c5cf0;
-  --c4-ficha-maquina-oscura: #3a2180;
+  --c4-luz: #fff8e6;
+  --c4-sombra: 0 1px 0 rgba(255, 248, 230, 0.7), 0 22px 50px -30px rgba(75, 48, 33, 0.48);
+  --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
+  --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);
 }
 
 *,
@@ -196,7 +165,20 @@ html:has(dialog[open]) {
 
 body {
   margin: 0;
-  background: var(--c4-fondo);
+  background-color: var(--c4-fondo);
+  background-image:
+    radial-gradient(
+      ellipse 90rem 42rem at 50% -8%,
+      color-mix(in srgb, var(--c4-luz) 14%, transparent),
+      transparent 62%
+    ),
+    repeating-linear-gradient(
+      105deg,
+      color-mix(in srgb, var(--c4-texto) 4%, transparent) 0 1px,
+      transparent 1px 6px
+    ),
+    linear-gradient(180deg, var(--c4-fondo), var(--c4-fondo-2));
+  background-attachment: fixed;
   color: var(--c4-texto);
   font-family: var(--c4-fuente);
   font-size: 15px;

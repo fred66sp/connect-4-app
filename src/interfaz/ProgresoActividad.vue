@@ -7,6 +7,8 @@ export interface DiaActividad {
   readonly partidas: number;
 }
 
+let siguienteId = 0;
+
 const ALTO_BARRA = 60;
 const ALTO_MINIMO = 3;
 const BASE = 72;
@@ -17,7 +19,14 @@ export default defineComponent({
     dias: { type: Array as PropType<readonly DiaActividad[]>, required: true },
     etiqueta: { type: String, required: true },
   },
+  data() {
+    siguienteId += 1;
+    return { uid: siguienteId };
+  },
   computed: {
+    idGradiente(): string {
+      return `actividad-grad-${this.uid}`;
+    },
     maximo(): number {
       return Math.max(1, ...this.dias.map((dia) => dia.partidas));
     },
@@ -58,6 +67,16 @@ export default defineComponent({
 <template>
   <svg class="actividad" :viewBox="`0 0 ${ancho} 80`" role="img" :aria-label="etiqueta" focusable="false">
     <title>{{ etiqueta }}</title>
+    <defs>
+      <linearGradient :id="idGradiente" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" class="parada-alta" />
+        <stop offset="100%" class="parada-baja" />
+      </linearGradient>
+    </defs>
+    <g aria-hidden="true">
+      <line class="guia" x1="0" y1="32" :x2="ancho" y2="32" />
+      <line class="guia" x1="0" y1="52" :x2="ancho" y2="52" />
+    </g>
     <rect
       v-for="(barra, indice) in barras"
       :key="indice"
@@ -67,6 +86,7 @@ export default defineComponent({
       width="14"
       :height="barra.alto"
       rx="2"
+      :fill="`url(#${idGradiente})`"
       :opacity="barra.opacidad"
       :aria-label="barra.texto"
     >
@@ -82,12 +102,25 @@ export default defineComponent({
   width: 100%;
   height: auto;
 }
-.barra-actividad {
-  fill: var(--c4-acento);
-  transition: opacity var(--c4-dur-progreso) var(--c4-curva);
-}
-.eje {
+.guia {
   stroke: var(--c4-borde);
   stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.65;
+}
+.barra-actividad {
+  stroke: color-mix(in srgb, var(--c4-acento) 70%, var(--c4-borde-fuerte));
+  stroke-width: 0.6;
+  transition: opacity var(--c4-dur-progreso) var(--c4-curva);
+}
+.parada-alta {
+  stop-color: var(--c4-acento);
+}
+.parada-baja {
+  stop-color: color-mix(in srgb, var(--c4-acento) 68%, var(--c4-superficie));
+}
+.eje {
+  stroke: var(--c4-borde-fuerte);
+  stroke-width: 1.2;
 }
 </style>

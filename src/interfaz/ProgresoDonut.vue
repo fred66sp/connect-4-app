@@ -70,6 +70,20 @@ export default defineComponent({
 <template>
   <svg class="donut" viewBox="0 0 120 120" role="img" :aria-label="descripcion" focusable="false">
     <title>{{ etiqueta }}</title>
+    <g aria-hidden="true">
+      <circle class="donut-cerco-exterior" cx="60" cy="60" r="56.5" />
+      <circle class="donut-cerco" cx="60" cy="60" r="53.5" />
+      <line
+        v-for="marca in 24"
+        :key="marca"
+        class="donut-marca"
+        x1="60"
+        y1="6.5"
+        x2="60"
+        :y2="marca % 6 === 0 ? 11 : 9.5"
+        :transform="`rotate(${(marca - 1) * 15} 60 60)`"
+      />
+    </g>
     <circle class="donut-pista" cx="60" cy="60" :r="radio" />
     <g transform="rotate(-90 60 60)">
       <circle
@@ -87,7 +101,10 @@ export default defineComponent({
         :stroke-dashoffset="arco.desplazamiento"
       />
     </g>
-    <text class="donut-total" x="60" y="58">{{ total }}</text>
+    <circle class="donut-plato" cx="60" cy="60" r="31" />
+    <circle class="donut-filete" cx="60" cy="60" r="28" />
+    <text class="donut-total" x="60" y="57">{{ total }}</text>
+    <line class="donut-separador" x1="50" y1="64" x2="70" y2="64" />
     <text class="donut-porcentaje" x="60" y="76">{{ porcentaje }}%</text>
   </svg>
 </template>
@@ -96,29 +113,65 @@ export default defineComponent({
 .donut {
   display: block;
   width: 100%;
-  max-width: 160px;
+  max-width: 164px;
   height: auto;
   margin-inline: auto;
 }
+.donut-cerco-exterior {
+  fill: none;
+  stroke: var(--c4-borde-fuerte);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+.donut-cerco {
+  fill: none;
+  stroke: var(--c4-borde);
+  stroke-width: 1;
+}
+.donut-marca {
+  stroke: var(--c4-borde-fuerte);
+  stroke-width: 1;
+  opacity: 0.6;
+}
 .donut-pista {
   fill: none;
-  stroke: var(--c4-superficie-2);
+  stroke: color-mix(in srgb, var(--c4-superficie-2) 70%, var(--c4-borde-fuerte));
   stroke-width: 13;
 }
 .donut-arco {
   transition: stroke-dasharray var(--c4-dur-progreso) var(--c4-curva);
 }
+.donut-plato {
+  fill: var(--c4-superficie);
+  stroke: var(--c4-borde);
+  stroke-width: 1;
+}
+.donut-filete {
+  fill: none;
+  stroke: var(--c4-borde-fuerte);
+  stroke-width: 0.8;
+  opacity: 0.45;
+}
 .donut-total {
   fill: var(--c4-texto);
-  font-family: var(--c4-fuente-mono);
-  font-size: 24px;
+  font-family: var(--c4-fuente);
+  font-size: 23px;
   font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
   text-anchor: middle;
+}
+.donut-separador {
+  stroke: var(--c4-borde-fuerte);
+  stroke-width: 0.8;
+  opacity: 0.5;
 }
 .donut-porcentaje {
   fill: var(--c4-texto-suave);
-  font-family: var(--c4-fuente-mono);
-  font-size: 12px;
+  font-family: var(--c4-fuente);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
   text-anchor: middle;
 }
 </style>

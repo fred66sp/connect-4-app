@@ -1,23 +1,31 @@
 /*
- * CONNECT 4 Studio — service worker. Offline tras la primera carga: en
- * `install` se precargan las rutas fijas y los assets construidos que
+ * CONNECT IV — service worker. Offline tras la primera carga: en `install` se
+ * precargan las rutas fijas, el arte local y los assets construidos que
  * referencia el index.html del build. Las navegaciones van primero a la red
  * (un build nuevo llega sin esperar al SW) y caen al índice cacheado sin red;
  * los assets con hash son inmutables y se sirven cache-first. Las búsquedas
  * ignoran `Vary` para que el offline no quede en blanco con servidores que
  * emiten `Vary: Origin`. Sin backend ni servicios externos.
  */
-const CACHE = "connect4-v1";
+const CACHE = "connect-iv-v1";
 const FIJOS = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
   "/favicon.svg",
-  "/fonts/fira-sans-400.woff2",
-  "/fonts/fira-sans-500.woff2",
-  "/fonts/fira-sans-600.woff2",
-  "/fonts/fira-sans-700.woff2",
   "/fonts/inconsolata-var.woff2",
+  "/art/sky.webp",
+  "/art/crest.webp",
+  "/art/human.webp",
+  "/art/pillar.webp",
+  "/art/grain.webp",
+  "/art/library.webp",
+  "/art/sphere.webp",
+  "/art/rival-0.webp",
+  "/art/rival-1.webp",
+  "/art/rival-2.webp",
+  "/art/rival-3.webp",
+  "/art/rival-4.webp",
 ];
 
 self.addEventListener("install", (evento) => {

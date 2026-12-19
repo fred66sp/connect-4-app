@@ -1,9 +1,9 @@
 # AGENTS.md
 
-CONNECT 4 Studio es un juego de estrategia web: Conecta 4 contra la máquina,
-sin registro, sin servidor y con calidad de producto publicable. La fuente del
-encargo de producto es [`docs/PRD.md`](docs/PRD.md): la prosa no puede
-contradecirlo.
+CONNECT IV — El arte de la estrategia es un juego de estrategia web: Conecta 4
+contra la máquina, sin registro, sin servidor y con calidad de producto
+publicable. La fuente del encargo de producto es [`docs/PRD.md`](docs/PRD.md):
+la prosa no puede contradecirlo.
 
 ## Qué se busca → dónde vive
 

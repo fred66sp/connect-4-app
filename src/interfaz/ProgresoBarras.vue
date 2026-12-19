@@ -58,42 +58,62 @@ export default defineComponent({
 <style scoped>
 .barras {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .barra {
   display: grid;
-  grid-template-columns: minmax(80px, 1fr) 2fr auto;
+  grid-template-columns: minmax(72px, 1fr) minmax(0, 2fr) auto;
   align-items: center;
-  gap: 8px 12px;
+  gap: 6px 12px;
 }
 .barra-etiqueta {
   color: var(--c4-texto-suave);
-  font-size: 13px;
+  font-family: var(--c4-fuente);
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .barra-pista {
-  height: 10px;
-  background: var(--c4-superficie-2);
+  position: relative;
+  height: 12px;
+  background-color: color-mix(in srgb, var(--c4-superficie-2) 72%, var(--c4-borde-fuerte));
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(25% - 1px),
+    color-mix(in srgb, var(--c4-borde-fuerte) 35%, transparent) calc(25% - 1px),
+    color-mix(in srgb, var(--c4-borde-fuerte) 35%, transparent) 25%
+  );
+  border: 1px solid var(--c4-borde);
   border-radius: var(--c4-radio-s);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, black 18%, transparent);
   overflow: hidden;
 }
 .barra-relleno {
   height: 100%;
-  background: linear-gradient(90deg, var(--c4-acento), var(--c4-acento-2));
-  border-radius: var(--c4-radio-s);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c4-acento) 78%, var(--c4-acento-2)),
+    var(--c4-acento)
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 30%, transparent);
   transition: width var(--c4-dur-progreso) var(--c4-curva);
 }
 .barra-valor {
   color: var(--c4-texto);
-  font-family: var(--c4-fuente-mono);
-  font-size: 13px;
+  font-family: var(--c4-fuente);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
   text-align: right;
+  white-space: nowrap;
 }
 .barra-detalle {
   grid-column: 2 / -1;
   color: var(--c4-texto-tenue);
   font-size: 12px;
+  line-height: 1.35;
 }
 </style>

@@ -66,10 +66,39 @@ afterEach(() => {
 describe("portada", () => {
   it("muestra la marca, el título y los cuatro modos", () => {
     const app = montar();
-    expect(app.get(".marca-texto").text()).toContain("CONNECT 4");
+    expect(app.get(".marca-texto").text()).toContain("CONNECT IV");
+    expect(app.get(".marca-texto").text()).toContain("El arte de la estrategia");
+    expect(app.get(".marca-sky").attributes("src")).toBe("/art/sky.webp");
+    expect(app.get(".marca-crest").attributes("src")).toBe("/art/crest.webp");
     expect(app.get("#titulo-inicio").text().length).toBeGreaterThan(10);
     expect(app.findAll(".tarjeta.modo")).toHaveLength(4);
     expect(app.get(".navegacion").element).toBeTruthy();
+    expect(app.findAll(".nav-boton")).toHaveLength(4);
+  });
+
+  it("el inicio cuida la escena y presenta los cinco adversarios en orden", async () => {
+    const app = montar();
+    expect(app.get(".hero-duelo img").attributes("src")).toBe("/art/human.webp");
+    const retratos = app.findAll(".rejilla-rivales .rival-mini img").map((img) => img.attributes("src"));
+    expect(retratos).toEqual([
+      "/art/rival-0.webp",
+      "/art/rival-1.webp",
+      "/art/rival-2.webp",
+      "/art/rival-3.webp",
+      "/art/rival-4.webp",
+    ]);
+    const nombres = app.findAll(".rejilla-rivales .rival-mini span").map((span) => span.text());
+    expect(nombres).toEqual(["Principiante", "Fácil", "Normal", "Difícil", "Experto"]);
+    expect(app.findAll(".rival-mini strong").map((nombre) => nombre.text())).toEqual([
+      "El Aprendiz",
+      "El Relojero",
+      "La Ingeniera",
+      "El Inventor",
+      "El Autómata",
+    ]);
+    await app.findAll(".rejilla-rivales .rival-mini")[4]?.trigger("click");
+    expect(app.find("#titulo-configuracion").exists()).toBe(true);
+    expect(app.get(".config-previa .previa-retrato").attributes("src")).toBe("/art/rival-4.webp");
   });
 
   it("tiene una región de anuncios accesible", () => {
@@ -84,6 +113,7 @@ describe("portada", () => {
     await app.get(".boton-idioma").trigger("click");
     expect(app.get("#titulo-inicio").text()).not.toBe(tituloEs);
     expect(app.get(".boton-idioma").text()).toBe("ES");
+    expect(app.findAll(".nav-boton")[2]?.text()).toContain("Settings");
     const guardado = window.localStorage.getItem("connect4.preferencias");
     expect(guardado).toContain('"idioma":"en"');
   });
@@ -100,6 +130,27 @@ describe("configuración", () => {
     await app.get(".config-previa .boton.primario").trigger("click");
     expect(app.get(".nivel-chip").text()).toBe("Experto");
     expect(app.find(".tablero-connect").exists()).toBe(true);
+  });
+
+  it("la preparación ilustrada enlaza los cinco retratos y sigue la selección", async () => {
+    const app = montar();
+    await app.get(".hero-acciones .boton.secundario").trigger("click");
+    const retratos = app.findAll(".tarjeta.nivel .nivel-retrato").map((img) => img.attributes("src"));
+    expect(retratos).toEqual([
+      "/art/rival-0.webp",
+      "/art/rival-1.webp",
+      "/art/rival-2.webp",
+      "/art/rival-3.webp",
+      "/art/rival-4.webp",
+    ]);
+    const previa = app.get(".config-previa .previa-retrato");
+    expect(previa.attributes("src")).toBe("/art/rival-2.webp");
+    expect(previa.attributes("alt")).toBe("Retrato de Normal");
+    expect(app.get(".config-previa .previa-rival-nombre").text()).toBe("Normal");
+    await app.findAll(".tarjeta.nivel")[4]?.get("input").setValue(true);
+    expect(app.get(".config-previa .previa-retrato").attributes("src")).toBe("/art/rival-4.webp");
+    expect(app.get(".config-previa .previa-retrato").attributes("alt")).toBe("Retrato de Experto");
+    expect(app.get(".config-previa .previa-rival-nombre").text()).toBe("Experto");
   });
 });
 
@@ -147,6 +198,46 @@ describe("partida contra la máquina", () => {
     for (const columna of columnas) expect(columna.attributes("disabled")).toBeDefined();
     await vi.advanceTimersByTimeAsync(1200);
   });
+
+  it("la arena coloca retrato humano y estado, tablero y rival con acciones", async () => {
+    vi.useFakeTimers();
+    const app = montar();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    const arena = app.get(".arena");
+    const humano = arena.get(".panel-jugador.humano");
+    expect(humano.get(".retrato").attributes("src")).toBe("/art/human.webp");
+    expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de tu estratega");
+    expect(humano.get(".estado").text()).toBe("Tu turno");
+    expect(humano.findAll(".jugador-datos > div")).toHaveLength(3);
+    expect(arena.find(".mesa-juego .tablero-connect").exists()).toBe(true);
+    const rival = arena.get(".panel-jugador.rival");
+    expect(rival.get(".retrato").attributes("src")).toBe("/art/rival-2.webp");
+    expect(rival.get(".retrato").attributes("alt")).toBe("Retrato de Normal");
+    expect(rival.get(".jugador-nombre").text()).toBe("Normal");
+    const acciones = rival.findAll(".juego-acciones .boton");
+    expect(acciones.length).toBeGreaterThanOrEqual(2);
+    const textos = acciones.map((boton) => boton.text()).join(" ");
+    expect(textos).toContain("Sugerir columna");
+    expect(textos).toContain("Nueva partida");
+    await vi.advanceTimersByTimeAsync(100);
+  });
+
+  it("el diálogo de confirmación conserva la identidad CONNECT IV", async () => {
+    const app = montar();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    const nueva = app
+      .findAll(".juego-acciones .boton")
+      .find((boton) => boton.text().includes("Nueva partida"));
+    await nueva?.trigger("click");
+    expect(app.find(".dialogo.confirmacion").exists()).toBe(true);
+    expect(app.get(".dialogo.confirmacion .dialogo-marca").text()).toContain("CONNECT IV");
+    const seguir = app.get(".dialogo.confirmacion .boton.secundario");
+    expect(document.activeElement).toBe(seguir.element);
+    expect(app.get(".arena").attributes("inert")).toBeDefined();
+    await seguir.trigger("keydown", { key: "Escape" });
+    expect(app.find(".dialogo.confirmacion").exists()).toBe(false);
+    expect(document.activeElement).toBe(nueva?.element);
+  });
 });
 
 describe("resultado y progresión", () => {
@@ -164,6 +255,7 @@ describe("resultado y progresión", () => {
     expuesta(app).finalizarPartida();
     await app.vm.$nextTick();
     expect(app.find(".dialogo.resultado").exists()).toBe(true);
+    expect(app.get(".dialogo.resultado .dialogo-marca").text()).toContain("CONNECT IV");
     expect(app.get("#titulo-resultado").text()).toBe("Victoria");
     expect(window.localStorage.getItem("connect4.historial")).toContain('"resultado":"victoria"');
     expect(window.localStorage.getItem("connect4.logros")).toContain("primera_victoria");

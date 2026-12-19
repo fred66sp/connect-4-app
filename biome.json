@@ -6,6 +6,7 @@
       "**",
       "!**/dist",
       "!**/node_modules",
+      "!docs/prototype-old-style",
       "!**/.tasks-ai",
       "!**/.agent-memory",
       "!**/.codegraph",

@@ -1,94 +1,151 @@
-# DESIGN — CONNECT 4 Studio
+# DESIGN — CONNECT IV — El arte de la estrategia
 
 Sistema visual del producto. Los tokens viven en `src/interfaz/tema.css`; este
-documento explica el criterio, no los duplica enteros.
+documento explica el criterio, no los duplica enteros. La dirección artística de
+referencia está en `docs/prototype-old-style/concepto.webp` y el prototipo de
+`docs/prototype-old-style/` (ver su README); el prototipo es referencia de
+composición y no sustituye al producto.
 
 ## 1. Concepto
 
-Un juego de estrategia con mesa de noche azul, fichas con volumen y una
-interfaz serena alrededor. La referencia de familia es LEXIGRID Studio, pero
-CONNECT 4 Studio tiene identidad propia: el tablero es el protagonista y la
-paleta gira en torno a turquesa, violeta y oro sobre azul noche.
+CONNECT IV — El arte de la estrategia se presenta como un gabinete victoriano
+de estrategia: una mesa física de nogal y latón sobre un ambiente de papel
+envejecido o de gabinete de aceite. La referencia de familia es LEXIGRID
+Studio, pero la identidad es propia (ADR-004 y ADR-003).
 
-- **Mesa de juego**: el tablero conserva su azul noche en ambos temas; es un
-  objeto físico, no una tarjeta administrativa.
-- **Superficies con profundidad**: degradados suaves, borde fino, reflejo
-  superior y sombra amplia y difusa.
-- **Luz contenida**: el acento aparece en bordes, etiquetas y estados, nunca
-  como bloques saturados.
+- **Dos temas equivalentes**:
+  - **Claro, pergamino**: papel envejecido, tinta sepia, acento verde petróleo
+    y detalles de cobre y latón.
+  - **Oscuro, gabinete de aceite**: nogal profundo, marfil y luz ámbar; es la
+    expresión de marca y el modo por defecto.
+- **Mesa de juego**: el tablero es un objeto físico de nogal con marco, remaches
+  y postes de latón y fieltro verde petróleo; conserva los mismos materiales en
+  ambos temas.
+- **Fichas**: el desafiante juega en cobre rojo y el adversario en oro.
+- **Arte local**: `public/art/` contiene las piezas de cabecera (`sky.webp` y
+  `crest.webp`), el retrato del estratega (`human.webp`) y los retratos de los
+  cinco niveles (`rival-0.webp` a `rival-4.webp`), el poste de latón
+  (`pillar.webp`), la textura de madera (`grain.webp`) y los grabados del
+  pie (`library.webp`, `sphere.webp`).
+  No hay arte externo.
+- **Producto local y bilingüe**: textos en castellano e inglés y PWA offline con
+  los mismos recursos locales.
+- **Superficies con profundidad**: filo cálido, reflejo superior, sombra de
+  gabinete y grano contenido.
+- **Luz contenida**: el acento aparece en bordes, etiquetas, cifras y estados,
+  nunca como bloques saturados.
 - **Movimiento al servicio del juego**: caída de ficha, resaltado de victoria y
   transición de vista; nada decorativo compite con el tablero.
 
 ## 2. Color
 
-Valores oscuros (marca) y claros equivalentes, ambos en `tema.css`:
+Valores oscuros (gabinete de aceite) y claros equivalentes (pergamino), ambos
+en `tema.css`:
 
 | Token | Oscuro | Claro | Uso |
 |---|---|---|---|
-| `--c4-fondo` | `#070d18` | `#f5f3ec` | Fondo de la aplicación |
-| `--c4-superficie` | `#0d1726` | `#ffffff` | Tarjetas, paneles, controles |
-| `--c4-superficie-2` | `#142235` | `#e9ede3` | Superficies secundarias |
-| `--c4-texto` | `#eaf2fb` | `#14201b` | Texto principal |
-| `--c4-texto-suave` | `#a2b4c9` | `#51625a` | Texto secundario |
-| `--c4-borde` | `#223650` | `#d3d8cc` | Bordes de control |
-| `--c4-acento` | `#4ee0c8` | `#146c58` | Turquesa: acción y foco |
-| `--c4-acento-2` | `#a995ff` | `#5b45b0` | Violeta: máquina y gráficos |
-| `--c4-acento-3` | `#f0c674` | `#8a5a00` | Oro: victoria y serie |
-| `--c4-tablero` | `#0a1b2a` | `#0a1b2a` | Mesa de juego, constante |
-| `--c4-hueco` | `#051019` | `#051019` | Huecos del tablero |
+| `--c4-fondo` | `#17110d` | `#f5ead1` | Fondo de la aplicación |
+| `--c4-fondo-2` | `#221811` | `#e8d6b3` | Fondo inferior del degradado |
+| `--c4-superficie` | `#241a13` | `#fbf2dc` | Tarjetas, paneles, controles |
+| `--c4-superficie-2` | `#2f2118` | `#f0dfbd` | Superficies secundarias |
+| `--c4-superficie-3` | `#3c2a1e` | `#e3cda4` | Tercer nivel de superficie |
+| `--c4-texto` | `#f5ead1` | `#3f2a1c` | Texto principal |
+| `--c4-texto-suave` | `#cbb694` | `#5f4835` | Texto secundario |
+| `--c4-texto-tenue` | `#a68f70` | `#6b533b` | Texto auxiliar |
+| `--c4-borde` | `#8c7259` | `#8f7046` | Bordes de control |
+| `--c4-borde-fuerte` | `#b89a6a` | `#5e4326` | Bordes destacados y marca |
+| `--c4-acento` | `#8fd4c8` | `#1e5b54` | Verde petróleo: acción y foco |
+| `--c4-acento-tinta` | `#082823` | `#fff8e6` | Tinta sobre acento |
+| `--c4-acento-2` | `#e08a6f` | `#9b4235` | Cobre: contraste y gráficos |
+| `--c4-acento-3` | `#f4cf85` | `#8a5a00` | Oro: victoria y serie |
+| `--c4-foco` | `#a6e3d9` | `#1e5b54` | Contorno de foco |
+| `--c4-victoria` | `#f4cf85` | `#8a5a00` | Estado de victoria |
+| `--c4-peligro` | `#ff9f8f` | `#9e2f2f` | Estado de derrota y error |
+| `--c4-luz` | `#f4cf85` | `#fff8e6` | Luz ambiental y reflejo |
 
-Fichas: la humana usa coral cálido (`--c4-ficha-humana-*`) y la máquina violeta
-frío (`--c4-ficha-maquina-*`). **Nunca se identifican solo por color**: la ficha
-humana lleva un anillo interior y la de la máquina un rombo de cuatro puntas,
-también en la previsualización y en las muestras de jugador.
+La mesa y las fichas se definen en el ámbito del tablero
+(`src/interfaz/TableroConnect.vue`: `--mesa-madera-*`, `--mesa-laton-*`,
+`--mesa-hueco-*`, `--mesa-roja-*`, `--mesa-oro-*`); `tema.css` expone además
+`--c4-ficha-humana-*` y `--c4-ficha-maquina-*` para muestras de jugador. **La
+humana usa cobre rojo y la máquina oro**, y **nunca se identifican solo por
+color**: la ficha humana lleva un anillo interior y la de la máquina un rombo
+de cuatro puntas, también en la previsualización y en las muestras de jugador.
 
-El modo claro se activa por `prefers-color-scheme` o por `data-theme="light"`;
-`tema.test.ts` comprueba que ambos bloques no divergen.
+El tema oscuro es el valor por defecto. El claro se activa por
+`prefers-color-scheme: light` (salvo `data-theme="dark"`) o por
+`data-theme="light"` forzado; la preferencia de apariencia admite automático,
+claro y oscuro. El bloque claro está duplicado a propósito entre la media query
+y el atributo: ambos deben permanecer equivalentes.
 
 ## 3. Tipografía
 
-- **Fira Sans** (400/500/600/700), local en `public/fonts`, para interfaz y
-  prosa. Licencia OFL junto a los ficheros.
-- **Inconsolata** variable para cifras, chips, marcadores y reloj; da el tono de
-  marcador de juego.
-- Escala: h1 `clamp(28px, 4.4vw, 46px)`, h2 `clamp(19px, 2.2vw, 24px)`, cuerpo
-  15px, texto auxiliar 12,5–13,5px. Interlineado 1,5 en prosa y 1,15 en títulos.
+- **Pila serif del sistema** (`--c4-fuente`: Georgia, Iowan Old Style, Palatino
+  Linotype, Book Antiqua, Times New Roman, serif) para interfaz y prosa; no
+  descarga fuentes para esta pila.
+- **Inconsolata** variable, local en `public/fonts/inconsolata-var.woff2` con
+  licencia OFL (`OFL-Inconsolata.txt`), para cifras, chips, etiquetas y
+  marcador; es la única cara `@font-face` de `tema.css`, con
+  `font-display: swap`. Fira Sans conserva sus ficheros y licencia en
+  `public/fonts/`, pero `tema.css` no la declara.
+- Escala general: h1 `clamp(30px, 4.2vw, 48px)`, h2 `clamp(20px, 2.4vw, 26px)`, cuerpo
+  15px, texto auxiliar 12–13,5px. Interlineado 1,5 en prosa y 1,15 en títulos.
+  Mayúsculas espaciadas en etiquetas de capítulo y sección.
 
 ## 4. Forma y profundidad
 
-- Radios pequeños: `3px`, `4px` en controles y tarjetas, `8px` en paneles,
-  `14px` en el tablero y la mesa. Solo fichas y huecos son círculos.
-- Sombra en dos niveles (`--c4-sombra`, `--c4-sombra-suave`), siempre difusa.
-- Grano de película en SVG data-URI al 6 % sobre el ambiente; nunca sobre el
-  contenido.
-- Ambiente: tres radial-gradients de baja intensidad (turquesa, violeta, oro)
-  con animación lenta `alternate`, desactivada con movimiento reducido.
+- Radios pequeños en controles y paneles. Retratos circulares en la mesa y
+  rectangulares en la galería de adversarios.
+- Sombra en dos niveles (`--c4-sombra`, `--c4-sombra-suave`), con filo cálido y
+  sombra de gabinete; más un reflejo superior (`--c4-reflejo`) en las
+  superficies con profundidad.
+- Grano en SVG data-URI (`--c4-grano`) en el fondo y el papel de los paneles,
+  por debajo del contenido.
+- Fondo: luz radial cenital, trama diagonal tenue (`repeating-linear-gradient` a
+  105°) y degradado de `--c4-fondo` a `--c4-fondo-2`.
+- Iluminación estática con degradados radiales de petróleo, cobre y oro.
 
 ## 5. Componentes
 
 ### Tablero SVG (`TableroConnect.vue`)
-- `viewBox 0 0 700 660`: franja superior para la ficha fantasma y tablero de
-  700×600, celda 96, margen 14.
-- Huecos con gradiente radial, borde y sombra interior; fichas con gradiente
-  radial, aro, reflejo elíptico y marca interior propia.
+- `viewBox 0 0 700 660`: franja superior para la ficha fantasma y mesa de 7 × 6
+  con celda 96 y margen 14.
+- Mesa de nogal con veta, marco de latón con bisel, postes torneados con
+  anillos, esquinas decoradas, remaches y placa de latón; huecos con aro de
+  latón, gradiente radial y brillo; fichas con volumen, aro, reflejo elíptico y
+  marca interior propia (anillo en la humana, rombo en la máquina).
 - Columna activa resaltada al pasar el ratón o enfocar; ficha fantasma
   translúcida antes de soltar.
-- Línea ganadora: halo dorado con `filter: drop-shadow`.
+- Línea ganadora: halo y aro destacados sobre las fichas ganadoras.
 - Caída animada solo de la última ficha, con `--c4-dur-ficha` y
   `--c4-curva-caida`; con movimiento reducido no hay animación.
-- Debajo, siete botones de columna (40px de alto mínimo) con nombre accesible y
-  navegación con flechas. Es la vía de ratón, tacto y teclado.
+- Encima, siete botones de columna con nombre accesible y navegación con
+  flechas. Es la vía de ratón, tacto y teclado.
+
+### Cabecera, arte y retratos
+- Cabecera con marca CONNECT IV, navegación principal, acciones de sonido,
+  apariencia e idioma; el arte de cabecera (`sky.webp`, `crest.webp`) y los
+  retratos (`human.webp`, `rival-0.webp` a `rival-4.webp`) viven en
+  `public/art/` y se precargan en la PWA.
+- Los textos de marca y retratos están en `src/interfaz/textos.ts` (`marca.*`,
+  `retrato.*`); el retrato rival se asigna por nivel con `retratoRival`.
+- La marca se compone sobre una cartela con engranajes; el icono
+  de la PWA (`public/favicon.svg`) comparte mesa verde petróleo, marco de latón
+  y fichas roja y oro.
 
 ### Botones y controles
-- Primario: turquesa a violeta, tinta oscura, sombra de acento.
-- Secundario: superficie con borde; el hover enciende el acento.
-- Iconos de 34×34 con borde; segmentados con `aria-pressed`; interruptores
+- Primario: degradado del acento verde petróleo hacia su mezcla con cobre, tinta
+  de acento, sombra de acento.
+- Secundario: superficie con borde; el hover enciende el acento. Fantasma: sin
+  fondo para acciones de cierre.
+- Tarjetas con borde y sombra suave; selección por borde de acento y
+  `aria-pressed` o `:has(input:checked)`.
+- Botones de icono de 40×40 con borde; segmentados con `aria-pressed`; interruptores
   nativos estilizados.
 
 ### Gráficos
 - Donut de resultados, línea de evolución, barras por dificultad y actividad de
-  14 días, todos en SVG propio a partir de props; sin librerías.
-- Medallas hexagonales con glifo por logro y candado cuando están bloqueadas.
+  14 días, en SVG y CSS a partir de datos reales; sin librerías.
+- Medallas con glifo por logro y estado apagado cuando están bloqueadas.
 
 ## 6. Movimiento
 
@@ -96,19 +153,25 @@ El modo claro se activa por `prefers-color-scheme` o por `data-theme="light"`;
 |---|---|---|
 | `--c4-dur-micro` | 140 ms | Hover y estados |
 | `--c4-dur-entrada` | 220 ms | Entrada de vista |
+| `--c4-dur-progreso` | 320 ms | Gráficos y progreso |
 | `--c4-dur-panel` | 340 ms | Diálogos |
 | `--c4-dur-ficha` | 330 ms | Caída de ficha |
 | `--c4-dur-celebracion` | 1100 ms | Celebración |
-| `--c4-dur-ambiente` | 26 s | Aurora de fondo |
 
-Con `prefers-reduced-motion: reduce` todos los tokens caen a `0.01ms` y los
-componentes cortan además sus animaciones decorativas.
+Curvas: `--c4-curva` para transiciones de interfaz y `--c4-curva-caida` para la
+caída de ficha. Con `prefers-reduced-motion: reduce` todos los tokens caen a
+`0.01ms` y los componentes cortan además sus animaciones decorativas.
 
 ## 7. Criterios de calidad
 
-1. Ninguna pantalla parece un panel administrativo: hay mesa, fichas y marcador.
-2. El tablero es legible antes que decorativo; el contraste de fichas y huecos
-   se mantiene.
-3. Cada estado tiene texto además de color.
-4. Ningún recurso externo: tipografías locales, SVG en línea y grano data-URI.
-5. La interfaz responde de 360px a escritorio sin perder el tablero.
+1. Ninguna pantalla parece un panel administrativo: hay gabinete, mesa, fichas
+   y marcador.
+2. Los temas claro (pergamino) y oscuro (gabinete de aceite) son equivalentes y
+   conservan el contrato funcional.
+3. El tablero es legible antes que decorativo; el contraste de fichas, huecos y
+   texto se mantiene en ambos temas.
+4. Cada estado tiene texto además de color; las fichas se distinguen por marca
+   interior, no solo por color.
+5. Ningún recurso externo: arte local en `public/art/`, Inconsolata local, SVG
+   en línea y grano data-URI.
+6. La interfaz responde de 360px a escritorio sin perder el tablero.

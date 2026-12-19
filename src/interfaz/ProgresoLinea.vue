@@ -77,9 +77,14 @@ export default defineComponent({
     <defs>
       <linearGradient :id="idGradiente" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" class="parada-acento" />
-        <stop offset="100%" class="parada-violeta" />
+        <stop offset="100%" class="parada-cobre" />
       </linearGradient>
     </defs>
+    <g aria-hidden="true">
+      <line class="rejilla" x1="0" y1="32.5" :x2="ancho" y2="32.5" />
+      <line class="rejilla" x1="0" y1="55" :x2="ancho" y2="55" />
+      <line class="rejilla" x1="0" y1="77.5" :x2="ancho" y2="77.5" />
+    </g>
     <line class="eje" x1="0" :y1="base" :x2="ancho" :y2="base" />
     <path v-if="puntos.length > 1" class="area" :d="area" :fill="`url(#${idGradiente})`" />
     <polyline
@@ -90,6 +95,16 @@ export default defineComponent({
       stroke-linecap="round"
       stroke-linejoin="round"
     />
+    <g v-if="puntos.length > 1" class="puntos" aria-hidden="true">
+      <circle
+        v-for="(punto, indice) in coordenadas"
+        :key="indice"
+        class="punto-linea"
+        :cx="punto.x"
+        :cy="punto.y"
+        r="2.2"
+      />
+    </g>
     <circle v-if="puntoUnico" class="punto" :cx="puntoUnico.x" :cy="puntoUnico.y" r="4" />
   </svg>
 </template>
@@ -100,23 +115,35 @@ export default defineComponent({
   width: 100%;
   height: auto;
 }
-.eje {
+.rejilla {
   stroke: var(--c4-borde);
   stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.7;
+}
+.eje {
+  stroke: var(--c4-borde-fuerte);
+  stroke-width: 1.2;
 }
 .parada-acento {
   stop-color: var(--c4-acento);
-  stop-opacity: 0.38;
+  stop-opacity: 0.34;
 }
-.parada-violeta {
+.parada-cobre {
   stop-color: var(--c4-acento-2);
-  stop-opacity: 0.04;
+  stop-opacity: 0.03;
 }
 .trazo {
   stroke: var(--c4-acento);
   stroke-width: 2.5;
 }
-.punto {
+.punto,
+.punto-linea {
   fill: var(--c4-acento);
+  stroke: var(--c4-superficie);
+  stroke-width: 1;
+}
+.punto {
+  stroke-width: 1.2;
 }
 </style>

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "CONNECT 4 Studio — Conecta 4 contra la máquina, local, sin servidor y sin cuentas",
+  "description": "CONNECT IV — El arte de la estrategia. Conecta 4 contra la máquina, local, sin servidor y sin cuentas",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",

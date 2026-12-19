@@ -6,11 +6,12 @@
 import type { Idioma } from "../comun/idioma.ts";
 
 const ES = {
-  "marca.nombre": "CONNECT 4",
-  "marca.sufijo": "Studio",
-  "marca.lema": "Conecta cuatro. Gana a la máquina.",
+  "marca.nombre": "CONNECT IV",
+  "marca.sufijo": "Gabinete de estrategia",
+  "marca.lema": "El arte de la estrategia",
 
   "nav.saltar": "Saltar al contenido",
+  "nav.principal": "Navegación principal",
   "nav.inicio": "Inicio",
   "nav.jugar": "Jugar",
   "nav.configuracion": "Configuración",
@@ -19,6 +20,7 @@ const ES = {
   "nav.apariencia": "Cambiar apariencia",
   "nav.idioma": "Cambiar idioma",
 
+  "inicio.capitulo": "Capítulo I · La mesa de juego",
   "inicio.etiqueta": "Estrategia · 7 × 6 · un jugador",
   "inicio.titulo": "Cuatro en línea contra la máquina.",
   "inicio.descripcion":
@@ -32,6 +34,8 @@ const ES = {
   "inicio.regla1": "Elige una columna: la ficha cae hasta el primer hueco libre.",
   "inicio.regla2": "Alinea cuatro fichas en horizontal, vertical o diagonal.",
   "inicio.regla3": "Si el tablero se llena sin línea de cuatro, es empate.",
+  "inicio.rivalesTitulo": "Cinco adversarios",
+  "inicio.rivalesDesc": "Elige con quién medirte: cada rostro esconde un nivel de la máquina.",
 
   "modo.clasica": "Clásica",
   "modo.clasica.desc": "Una partida contra la máquina con el nivel y las ayudas que elijas.",
@@ -43,6 +47,11 @@ const ES = {
   "modo.entrenamiento.desc": "Juega sin presión y deshaz tu última jugada con su respuesta.",
 
   "nivel.principiante": "Principiante",
+  "rival.principiante": "El Aprendiz",
+  "rival.facil": "El Relojero",
+  "rival.normal": "La Ingeniera",
+  "rival.dificil": "El Inventor",
+  "rival.experto": "El Autómata",
   "nivel.principiante.desc": "Juega suelta y a veces comete errores a propósito: ideal para aprender.",
   "nivel.facil": "Fácil",
   "nivel.facil.desc": "Aprovecha victorias claras y a veces bloquea tus amenazas.",
@@ -53,9 +62,13 @@ const ES = {
   "nivel.experto": "Experto",
   "nivel.experto.desc": "La búsqueda más profunda: ataca y defiende con consistencia.",
 
+  "config.capitulo": "Capítulo II · Preparativos",
   "config.titulo": "Prepara la partida",
   "config.descripcion": "Elige rival, modo y ayudas. La configuración se recuerda en este navegador.",
   "config.nivel": "Rival",
+  "config.rivalElegido": "Adversario elegido",
+  "retrato.humano": "Retrato de tu estratega",
+  "retrato.rival": "Retrato de {rival}",
   "config.modo": "Modo",
   "config.comienza": "Empieza",
   "config.comienza.humano": "Tú",
@@ -74,6 +87,12 @@ const ES = {
   "config.resumen": "{nivel} · {modo} · empieza {quien}",
   "config.rondaSerie": "La serie se juega al mejor de tres partidas.",
 
+  "juego.duelo": "El duelo",
+  "juego.desafiante": "El desafiante",
+  "juego.adversario": "El adversario",
+  "juego.acciones": "Acciones",
+  "juego.fichasHumano": "Fichas de cobre rojo",
+  "juego.fichasMaquina": "Fichas de latón",
   "juego.tuTurno": "Tu turno",
   "juego.turnoMaquina": "La máquina piensa…",
   "juego.victoria": "¡Has ganado!",
@@ -104,7 +123,7 @@ const ES = {
   "juego.verProgreso": "Ver progreso",
   "juego.tiempo": "Tiempo",
   "juego.movimientos": "Movimientos",
-  "juego.ayudasUsadas": "Ayudas: {n}",
+  "juego.ayudasUsadas": "Ayudas",
   "juego.confirmarNueva": "¿Empezar una partida nueva? La actual se perderá.",
   "juego.confirmarSi": "Sí, empezar",
   "juego.confirmarNo": "Seguir jugando",
@@ -117,6 +136,7 @@ const ES = {
   "resultado.empate.texto": "Tablero lleno sin línea de cuatro.",
   "resultado.cerrar": "Cerrar",
 
+  "progreso.capitulo": "Capítulo III · Crónicas",
   "progreso.titulo": "Tu progreso",
   "progreso.descripcion": "Todo se calcula con tus partidas reales guardadas en este navegador.",
   "progreso.partidas": "Partidas",
@@ -132,8 +152,8 @@ const ES = {
   "progreso.dificultad": "Por dificultad",
   "progreso.actividad": "Actividad",
   "progreso.actividadDesc": "Partidas de los últimos 14 días.",
-  "progreso.logros": "Logros",
-  "progreso.logrosDesc": "{n} de {total} desbloqueados.",
+  "progreso.logros": "Condecoraciones",
+  "progreso.logrosDesc": "{n} de {total} desbloqueadas.",
   "progreso.historial": "Historial reciente",
   "progreso.vacio": "Aún no hay partidas registradas",
   "progreso.vacioDesc": "Juega tu primera partida y aquí aparecerán tus resultados reales.",
@@ -180,11 +200,12 @@ const ES = {
 export type ClaveTexto = keyof typeof ES;
 
 const EN: Record<ClaveTexto, string> = {
-  "marca.nombre": "CONNECT 4",
-  "marca.sufijo": "Studio",
-  "marca.lema": "Connect four. Beat the machine.",
+  "marca.nombre": "CONNECT IV",
+  "marca.sufijo": "Strategy cabinet",
+  "marca.lema": "The art of strategy",
 
   "nav.saltar": "Skip to content",
+  "nav.principal": "Main navigation",
   "nav.inicio": "Home",
   "nav.jugar": "Play",
   "nav.configuracion": "Settings",
@@ -193,6 +214,7 @@ const EN: Record<ClaveTexto, string> = {
   "nav.apariencia": "Toggle appearance",
   "nav.idioma": "Toggle language",
 
+  "inicio.capitulo": "Chapter I · The gaming table",
   "inicio.etiqueta": "Strategy · 7 × 6 · single player",
   "inicio.titulo": "Four in a row against the machine.",
   "inicio.descripcion":
@@ -206,6 +228,8 @@ const EN: Record<ClaveTexto, string> = {
   "inicio.regla1": "Pick a column: the disc falls to the lowest free slot.",
   "inicio.regla2": "Line up four discs horizontally, vertically or diagonally.",
   "inicio.regla3": "If the board fills with no line of four, it is a draw.",
+  "inicio.rivalesTitulo": "Five opponents",
+  "inicio.rivalesDesc": "Choose whom to face: every face hides a different machine level.",
 
   "modo.clasica": "Classic",
   "modo.clasica.desc": "One game against the machine with the level and aids you choose.",
@@ -217,6 +241,11 @@ const EN: Record<ClaveTexto, string> = {
   "modo.entrenamiento.desc": "Play relaxed and undo your last move with its reply.",
 
   "nivel.principiante": "Beginner",
+  "rival.principiante": "The Apprentice",
+  "rival.facil": "The Watchmaker",
+  "rival.normal": "The Engineer",
+  "rival.dificil": "The Inventor",
+  "rival.experto": "The Automaton",
   "nivel.principiante.desc": "Loose play and occasional deliberate mistakes: good for learning.",
   "nivel.facil": "Easy",
   "nivel.facil.desc": "Takes clear wins and sometimes blocks your threats.",
@@ -227,9 +256,13 @@ const EN: Record<ClaveTexto, string> = {
   "nivel.experto": "Expert",
   "nivel.experto.desc": "The deepest search: consistent attack and defence.",
 
+  "config.capitulo": "Chapter II · Preparations",
   "config.titulo": "Set up the game",
   "config.descripcion": "Choose rival, mode and aids. Settings are remembered in this browser.",
   "config.nivel": "Rival",
+  "config.rivalElegido": "Chosen rival",
+  "retrato.humano": "Portrait of your strategist",
+  "retrato.rival": "Portrait of {rival}",
   "config.modo": "Mode",
   "config.comienza": "Starts",
   "config.comienza.humano": "You",
@@ -248,6 +281,12 @@ const EN: Record<ClaveTexto, string> = {
   "config.resumen": "{nivel} · {modo} · {quien} starts",
   "config.rondaSerie": "The series is best of three games.",
 
+  "juego.duelo": "The duel",
+  "juego.desafiante": "The challenger",
+  "juego.adversario": "The opponent",
+  "juego.acciones": "Actions",
+  "juego.fichasHumano": "Red copper discs",
+  "juego.fichasMaquina": "Brass discs",
   "juego.tuTurno": "Your turn",
   "juego.turnoMaquina": "The machine is thinking…",
   "juego.victoria": "You win!",
@@ -278,7 +317,7 @@ const EN: Record<ClaveTexto, string> = {
   "juego.verProgreso": "See progress",
   "juego.tiempo": "Time",
   "juego.movimientos": "Moves",
-  "juego.ayudasUsadas": "Aids: {n}",
+  "juego.ayudasUsadas": "Aids",
   "juego.confirmarNueva": "Start a new game? The current one will be lost.",
   "juego.confirmarSi": "Yes, start",
   "juego.confirmarNo": "Keep playing",
@@ -291,6 +330,7 @@ const EN: Record<ClaveTexto, string> = {
   "resultado.empate.texto": "Full board with no line of four.",
   "resultado.cerrar": "Close",
 
+  "progreso.capitulo": "Chapter III · Chronicles",
   "progreso.titulo": "Your progress",
   "progreso.descripcion": "Everything is computed from your real games saved in this browser.",
   "progreso.partidas": "Games",
@@ -306,7 +346,7 @@ const EN: Record<ClaveTexto, string> = {
   "progreso.dificultad": "By difficulty",
   "progreso.actividad": "Activity",
   "progreso.actividadDesc": "Games in the last 14 days.",
-  "progreso.logros": "Achievements",
+  "progreso.logros": "Decorations",
   "progreso.logrosDesc": "{n} of {total} unlocked.",
   "progreso.historial": "Recent history",
   "progreso.vacio": "No games recorded yet",

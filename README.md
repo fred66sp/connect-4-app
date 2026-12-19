@@ -16,6 +16,14 @@ npm run build     # build de producción en dist/
 npm run preview   # sirve el build
 ```
 
+En segundo plano, con registro y pid en `.run/`:
+
+```bash
+./serve-web.sh    # servidor de desarrollo en http://localhost:5174
+./serve.sh        # tablero Tasks-AI en http://127.0.0.1:8891
+# ambos aceptan status y stop
+```
+
 Requiere Node 22 o superior (probado con Node 26).
 
 ## Qué hay dentro

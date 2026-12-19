@@ -31,6 +31,10 @@ contradecirlo.
 
 ## Arrancar el tablero
 
+Para los servidores en segundo plano: `./serve.sh` (tablero, puerto 8891) y
+`./serve-web.sh` (aplicación, puerto 5174); ambos aceptan `status` y `stop` y
+dejan su registro en `.run/`.
+
 @.tasks-ai/AGENTS.md
 
 @.tasks-ai/CONTRATO_ETIQUETAS.md

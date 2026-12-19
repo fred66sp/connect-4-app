@@ -70,10 +70,12 @@ describe("tema", () => {
   });
 
   it("usa tipografía serif local y conserva el marcador mono con intercambio", () => {
-    expect(css).toMatch(/--c4-fuente:\s*Georgia[^;]*serif;/);
+    expect(css).toMatch(/--c4-fuente:\s*"Alegreya"[^;]*serif;/);
+    expect(css).toContain('url("/fonts/cinzel-latin.woff2")');
+    expect(css).toContain('url("/fonts/alegreya-latin.woff2")');
     const caras = css.match(/@font-face/g) ?? [];
-    expect(caras).toHaveLength(1);
-    expect(css.match(/font-display: swap/g) ?? []).toHaveLength(1);
+    expect(caras).toHaveLength(3);
+    expect(css.match(/font-display: swap/g) ?? []).toHaveLength(3);
     expect(css).toContain('url("/fonts/inconsolata-var.woff2")');
   });
 

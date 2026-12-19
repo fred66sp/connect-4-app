@@ -22,10 +22,9 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   y postes de latón y fieltro verde petróleo; conserva los mismos materiales en
   ambos temas.
 - **Fichas**: el desafiante juega en cobre rojo y el adversario en oro.
-- **Arte local**: `public/art/` contiene las piezas de cabecera (`sky.webp` y
-  `crest.webp`), el retrato del estratega (`human.webp`) y los retratos de los
-  cinco niveles (`rival-0.webp` a `rival-4.webp`), el poste de latón
-  (`pillar.webp`), la textura de madera (`grain.webp`) y los grabados del
+- **Arte local**: `public/art/` contiene las piezas de cabecera (`sky-original.webp` y
+  `crest-original.svg`), el retrato del estratega (`human-original.webp`) y los retratos de los
+  cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera (`grain.webp`) y los grabados del
   pie (`library.webp`, `sphere.webp`).
   No hay arte externo.
 - **Producto local y bilingüe**: textos en castellano e inglés y PWA offline con
@@ -79,17 +78,16 @@ y el atributo: ambos deben permanecer equivalentes.
 
 ## 3. Tipografía
 
-- **Pila serif del sistema** (`--c4-fuente`: Georgia, Iowan Old Style, Palatino
-  Linotype, Book Antiqua, Times New Roman, serif) para interfaz y prosa; no
-  descarga fuentes para esta pila.
-- **Inconsolata** variable, local en `public/fonts/inconsolata-var.woff2` con
-  licencia OFL (`OFL-Inconsolata.txt`), para cifras, chips, etiquetas y
-  marcador; es la única cara `@font-face` de `tema.css`, con
-  `font-display: swap`. Fira Sans conserva sus ficheros y licencia en
-  `public/fonts/`, pero `tema.css` no la declara.
-- Escala general: h1 `clamp(30px, 4.2vw, 48px)`, h2 `clamp(20px, 2.4vw, 26px)`, cuerpo
-  15px, texto auxiliar 12–13,5px. Interlineado 1,5 en prosa y 1,15 en títulos.
-  Mayúsculas espaciadas en etiquetas de capítulo y sección.
+- **Cinzel variable**, local y con licencia OFL, para la marca y los encabezados:
+  sus capitales de inspiración epigráfica dan carácter a las cartelas.
+- **Alegreya variable**, local y con licencia OFL, para la lectura y los controles:
+  sus minúsculas y cifras mantienen una textura editorial legible en dos idiomas.
+- **Inconsolata**, local y con licencia OFL, se conserva en indicadores y cifras
+  breves. Los archivos de licencia están junto a las fuentes en `public/fonts/`.
+- Las fuentes usan `font-display: swap` y tienen alternativas locales. Los subconjuntos latinos y pesos variables cubren las necesidades del producto
+  sin peticiones externas. La muestra de Cinzel frente a Cormorant Garamond
+  está en `docs/art-exploration/muestras-tipograficas.png`: Cinzel conserva más
+  presencia en cartelas pequeñas; Alegreya resulta más cómoda para la lectura.
 
 ## 4. Forma y profundidad
 
@@ -123,8 +121,8 @@ y el atributo: ambos deben permanecer equivalentes.
 
 ### Cabecera, arte y retratos
 - Cabecera con marca CONNECT IV, navegación principal, acciones de sonido,
-  apariencia e idioma; el arte de cabecera (`sky.webp`, `crest.webp`) y los
-  retratos (`human.webp`, `rival-0.webp` a `rival-4.webp`) viven en
+  apariencia e idioma; el arte de cabecera (`sky-original.webp`, `crest-original.svg`) y los
+  retratos (`human-original.webp`, `rival-0-original.webp` a `rival-4-original.webp`) viven en
   `public/art/` y se precargan en la PWA.
 - Los textos de marca y retratos están en `src/interfaz/textos.ts` (`marca.*`,
   `retrato.*`); el retrato rival se asigna por nivel con `retratoRival`.
@@ -133,8 +131,8 @@ y el atributo: ambos deben permanecer equivalentes.
   y fichas roja y oro.
 
 ### Botones y controles
-- Primario: degradado del acento verde petróleo hacia su mezcla con cobre, tinta
-  de acento, sombra de acento.
+- Primario: placa de esmalte verde petróleo con texto marfil, marco de latón,
+  reflejo interior y sombra de profundidad.
 - Secundario: superficie con borde; el hover enciende el acento. Fantasma: sin
   fondo para acciones de cierre.
 - Tarjetas con borde y sombra suave; selección por borde de acento y
@@ -172,6 +170,6 @@ caída de ficha. Con `prefers-reduced-motion: reduce` todos los tokens caen a
    texto se mantiene en ambos temas.
 4. Cada estado tiene texto además de color; las fichas se distinguen por marca
    interior, no solo por color.
-5. Ningún recurso externo: arte local en `public/art/`, Inconsolata local, SVG
+5. Ningún recurso externo: arte local en `public/art/`, fuentes locales, SVG
    en línea y grano data-URI.
 6. La interfaz responde de 360px a escritorio sin perder el tablero.

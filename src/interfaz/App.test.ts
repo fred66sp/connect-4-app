@@ -68,8 +68,10 @@ describe("portada", () => {
     const app = montar();
     expect(app.get(".marca-texto").text()).toContain("CONNECT IV");
     expect(app.get(".marca-texto").text()).toContain("El arte de la estrategia");
-    expect(app.get(".marca-sky").attributes("src")).toBe("/art/sky.webp");
-    expect(app.get(".marca-crest").attributes("src")).toBe("/art/crest.webp");
+    expect(app.get(".marca-sky").attributes("src")).toBe("/art/sky-original.webp");
+    expect(app.get(".marca-crest").attributes("src")).toMatch(
+      /^(?:\/art\/crest-original\.svg|data:image\/svg\+xml)/,
+    );
     expect(app.get("#titulo-inicio").text().length).toBeGreaterThan(10);
     expect(app.findAll(".tarjeta.modo")).toHaveLength(4);
     expect(app.get(".navegacion").element).toBeTruthy();
@@ -78,14 +80,14 @@ describe("portada", () => {
 
   it("el inicio cuida la escena y presenta los cinco adversarios en orden", async () => {
     const app = montar();
-    expect(app.get(".hero-duelo img").attributes("src")).toBe("/art/human.webp");
+    expect(app.get(".hero-duelo img").attributes("src")).toBe("/art/human-original.webp");
     const retratos = app.findAll(".rejilla-rivales .rival-mini img").map((img) => img.attributes("src"));
     expect(retratos).toEqual([
-      "/art/rival-0.webp",
-      "/art/rival-1.webp",
-      "/art/rival-2.webp",
-      "/art/rival-3.webp",
-      "/art/rival-4.webp",
+      "/art/rival-0-original.webp",
+      "/art/rival-1-original.webp",
+      "/art/rival-2-original.webp",
+      "/art/rival-3-original.webp",
+      "/art/rival-4-original.webp",
     ]);
     const nombres = app.findAll(".rejilla-rivales .rival-mini span").map((span) => span.text());
     expect(nombres).toEqual(["Principiante", "Fácil", "Normal", "Difícil", "Experto"]);
@@ -98,7 +100,7 @@ describe("portada", () => {
     ]);
     await app.findAll(".rejilla-rivales .rival-mini")[4]?.trigger("click");
     expect(app.find("#titulo-configuracion").exists()).toBe(true);
-    expect(app.get(".config-previa .previa-retrato").attributes("src")).toBe("/art/rival-4.webp");
+    expect(app.get(".config-previa .previa-retrato").attributes("src")).toBe("/art/rival-4-original.webp");
   });
 
   it("tiene una región de anuncios accesible", () => {
@@ -137,18 +139,18 @@ describe("configuración", () => {
     await app.get(".hero-acciones .boton.secundario").trigger("click");
     const retratos = app.findAll(".tarjeta.nivel .nivel-retrato").map((img) => img.attributes("src"));
     expect(retratos).toEqual([
-      "/art/rival-0.webp",
-      "/art/rival-1.webp",
-      "/art/rival-2.webp",
-      "/art/rival-3.webp",
-      "/art/rival-4.webp",
+      "/art/rival-0-original.webp",
+      "/art/rival-1-original.webp",
+      "/art/rival-2-original.webp",
+      "/art/rival-3-original.webp",
+      "/art/rival-4-original.webp",
     ]);
     const previa = app.get(".config-previa .previa-retrato");
-    expect(previa.attributes("src")).toBe("/art/rival-2.webp");
+    expect(previa.attributes("src")).toBe("/art/rival-2-original.webp");
     expect(previa.attributes("alt")).toBe("Retrato de Normal");
     expect(app.get(".config-previa .previa-rival-nombre").text()).toBe("Normal");
     await app.findAll(".tarjeta.nivel")[4]?.get("input").setValue(true);
-    expect(app.get(".config-previa .previa-retrato").attributes("src")).toBe("/art/rival-4.webp");
+    expect(app.get(".config-previa .previa-retrato").attributes("src")).toBe("/art/rival-4-original.webp");
     expect(app.get(".config-previa .previa-retrato").attributes("alt")).toBe("Retrato de Experto");
     expect(app.get(".config-previa .previa-rival-nombre").text()).toBe("Experto");
   });
@@ -205,13 +207,13 @@ describe("partida contra la máquina", () => {
     await app.get(".hero-acciones .boton.primario").trigger("click");
     const arena = app.get(".arena");
     const humano = arena.get(".panel-jugador.humano");
-    expect(humano.get(".retrato").attributes("src")).toBe("/art/human.webp");
+    expect(humano.get(".retrato").attributes("src")).toBe("/art/human-original.webp");
     expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de tu estratega");
     expect(humano.get(".estado").text()).toBe("Tu turno");
     expect(humano.findAll(".jugador-datos > div")).toHaveLength(3);
     expect(arena.find(".mesa-juego .tablero-connect").exists()).toBe(true);
     const rival = arena.get(".panel-jugador.rival");
-    expect(rival.get(".retrato").attributes("src")).toBe("/art/rival-2.webp");
+    expect(rival.get(".retrato").attributes("src")).toBe("/art/rival-2-original.webp");
     expect(rival.get(".retrato").attributes("alt")).toBe("Retrato de Normal");
     expect(rival.get(".jugador-nombre").text()).toBe("Normal");
     const acciones = rival.findAll(".juego-acciones .boton");

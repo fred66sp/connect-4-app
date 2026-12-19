@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 132">
+  <title>Cartela de pergamino y latón</title>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fff5d5" />
+      <stop offset=".56" stop-color="#e5c992" />
+      <stop offset="1" stop-color="#ba8c53" />
+    </linearGradient>
+    <linearGradient id="metal" x2=".8" y2="1">
+      <stop stop-color="#fff0ad" />
+      <stop offset=".35" stop-color="#b78842" />
+      <stop offset=".7" stop-color="#725025" />
+      <stop offset="1" stop-color="#e9c47a" />
+    </linearGradient>
+    <g id="gear" fill="url(#metal)" stroke="#493017" stroke-width="2">
+      <path
+        d="M-7-40H7L9-32 19-28 26-32 34-23 29-16 32-7 40-5V7L32 9 28 19 32 26 23 34 16 29 7 32 5 40H-7L-9 32-19 28-26 32-34 23-29 16-32 7-40 5V-7L-32-9-28-19-32-26-23-34-16-29-7-32Z"
+      />
+      <circle r="24" fill="none" stroke="#f7d88e" stroke-width="3" />
+      <circle r="9" fill="#69471f" />
+      <circle r="4" fill="#f7d88e" />
+    </g>
+  </defs>
+  <use href="#gear" transform="translate(64 66) rotate(12)" />
+  <use href="#gear" transform="translate(496 66) rotate(-12)" />
+  <path
+    d="M58 31 Q165 -3 280 14 Q395 -3 502 31 L488 101 Q391 77 280 100 Q169 77 72 101Z"
+    fill="url(#paper)"
+    stroke="#523319"
+    stroke-width="4"
+  />
+  <path
+    d="M67 36 Q166 7 280 22 Q394 7 493 36 L482 92 Q388 70 280 92 Q172 70 78 92Z"
+    fill="none"
+    stroke="#a4773e"
+    stroke-width="1.5"
+  />
+  <path
+    d="M61 35 Q49 54 62 68 L72 101 58 112 Q39 102 37 81 L43 55Z M499 35 Q511 54 498 68 L488 101 502 112 Q521 102 523 81 L517 55Z"
+    fill="url(#paper)"
+    stroke="#523319"
+    stroke-width="3"
+  />
+  <path
+    d="M247 101 Q263 91 280 101 Q297 91 313 101 Q297 114 280 108 Q263 114 247 101Z"
+    fill="url(#metal)"
+    stroke="#523319"
+    stroke-width="2"
+  />
+  <circle cx="280" cy="101" r="3" fill="#fff0ba" />
+</svg>

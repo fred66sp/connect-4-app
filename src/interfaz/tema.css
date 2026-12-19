@@ -18,9 +18,26 @@
   src: url("/fonts/inconsolata-var.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: "Alegreya";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/alegreya-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/cinzel-latin.woff2") format("woff2");
+}
+
 :root {
   color-scheme: dark;
-  --c4-fuente: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  --c4-fuente:
+    "Alegreya", Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  --c4-fuente-titulo: "Cinzel", Georgia, serif;
   --c4-fuente-mono: "Inconsolata", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Radios: la casa usa esquinas contenidas, casi rectas. */

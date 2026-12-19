@@ -476,18 +476,6 @@ export default defineComponent({
         <circle cx="22" cy="0" r="1.5" fill="#3a2310" opacity="0.6" />
       </g>
 
-      <g aria-hidden="true">
-        <image href="/art/pillar.webp" x="-54" y="46" width="72" height="618" preserveAspectRatio="none" />
-        <image
-          href="/art/pillar.webp"
-          x="-54"
-          y="46"
-          width="72"
-          height="618"
-          preserveAspectRatio="none"
-          transform="translate(700 0) scale(-1 1)"
-        />
-      </g>
       <g v-for="hueco in huecos" :key="`hueco-${hueco.columna}-${hueco.fila}`" class="hueco-grupo">
         <circle
           class="hueco-aro"

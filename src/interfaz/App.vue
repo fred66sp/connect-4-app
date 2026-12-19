@@ -397,7 +397,7 @@ export default defineComponent({
       return this.texto(`rival.${nivel}`);
     },
     retratoRival(nivel: NivelIa): string {
-      return `/art/rival-${NIVELES_IA.indexOf(nivel)}.webp`;
+      return `/art/rival-${NIVELES_IA.indexOf(nivel)}-original.webp`;
     },
     elegirRival(nivel: NivelIa): void {
       this.nivel = nivel;
@@ -810,9 +810,16 @@ export default defineComponent({
 
     <header class="cabecera" :inert="!!modal">
       <button class="marca" type="button" @click="cambiarVista('inicio')">
-        <img class="marca-sky" src="/art/sky.webp" alt="" aria-hidden="true">
+        <img class="marca-sky" src="/art/sky-original.webp" alt="" aria-hidden="true">
         <span class="marca-cartela">
-          <img class="marca-crest" src="/art/crest.webp" alt="" aria-hidden="true" width="560" height="132">
+          <img
+            class="marca-crest"
+            src="/art/crest-original.svg"
+            alt=""
+            aria-hidden="true"
+            width="560"
+            height="132"
+          >
           <span class="marca-texto">
             <span class="marca-nombre">{{ texto("marca.nombre") }}</span>
             <span class="marca-lema">{{ texto("marca.lema") }}</span>
@@ -894,7 +901,7 @@ export default defineComponent({
           <div class="hero-escena" aria-hidden="true">
             <div class="hero-duelo">
               <figure class="hero-jugador">
-                <img class="retrato" src="/art/human.webp" alt="" width="144" height="144">
+                <img class="retrato" src="/art/human-original.webp" alt="" width="144" height="144">
                 <figcaption>{{ texto("juego.tu") }}</figcaption>
               </figure>
               <span class="versus">vs</span>
@@ -1132,7 +1139,7 @@ export default defineComponent({
             <div class="retrato-marco">
               <img
                 class="retrato"
-                src="/art/human.webp"
+                src="/art/human-original.webp"
                 :alt="texto('retrato.humano')"
                 width="144"
                 height="144"
@@ -1572,12 +1579,12 @@ export default defineComponent({
   display: grid;
   justify-items: center;
   gap: 0.15em;
-  padding-bottom: 1.6cqw;
+  padding-bottom: 4cqw;
   text-align: center;
   color: #3b2417;
 }
 .marca-nombre {
-  font-family: var(--c4-fuente);
+  font-family: var(--c4-fuente-titulo);
   font-size: 8.3cqw;
   font-weight: 700;
   line-height: 1;
@@ -1762,8 +1769,8 @@ export default defineComponent({
 .aplicacion h2,
 .aplicacion h3 {
   margin: 0;
-  font-family: var(--c4-fuente);
-  line-height: 1.15;
+  font-family: var(--c4-fuente-titulo);
+  line-height: 1.2;
 }
 .aplicacion h1 {
   font-size: clamp(30px, 4.2vw, 48px);
@@ -1812,12 +1819,14 @@ export default defineComponent({
 }
 .aplicacion .pergamino::before,
 .aplicacion .pergamino::after {
-  content: "❧";
+  content: "";
   position: absolute;
-  top: 4px;
-  color: var(--ui-oro);
-  font-size: 18px;
-  line-height: 1;
+  top: 6px;
+  width: 18px;
+  height: 18px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 20C3 10 8 4 20 3M5 15C3 12 4 8 8 6M8 11C9 7 12 6 15 7M12 8C14 4 18 4 20 3M5 16C8 18 12 16 13 13' fill='none' stroke='%23b88d4c' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='4' cy='19' r='1.5' fill='%23b88d4c'/%3E%3C/svg%3E")
+    center / contain no-repeat;
   pointer-events: none;
   opacity: 0.85;
 }
@@ -1861,21 +1870,25 @@ export default defineComponent({
   cursor: not-allowed;
 }
 .aplicacion .boton.primario {
-  background: linear-gradient(
-    180deg,
-    var(--c4-acento),
-    color-mix(in srgb, var(--c4-acento) 76%, var(--c4-acento-3))
-  );
-  color: var(--c4-acento-tinta);
-  border-color: var(--c4-acento-3);
-  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--c4-acento) 70%, transparent);
+  color: #fff8df;
+  background: linear-gradient(180deg, #397b71 0%, #205b55 12%, #123e3c 56%, #102e2e 100%);
+  border: 2px solid #bd985a;
+  box-shadow:
+    inset 0 1px 0 #c6e2bf80,
+    inset 0 0 0 2px #dfc18138,
+    0 3px 0 #5f3d20,
+    0 6px 12px #100a0870;
+  text-shadow: 0 1px 2px #071b1a;
 }
 .aplicacion .boton.primario:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.16);
 }
 .aplicacion .boton.secundario {
   background: linear-gradient(180deg, var(--c4-superficie), var(--c4-superficie-2));
-  border-color: var(--ui-borde-oro);
+  border: 2px solid var(--ui-borde-oro);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--ui-oro) 22%, transparent),
+    0 3px 5px #1c100e45;
   color: var(--c4-texto);
 }
 .aplicacion .boton.secundario:hover:not(:disabled) {
@@ -2331,7 +2344,7 @@ export default defineComponent({
   border-radius: var(--c4-radio-m);
 }
 .segmentado button {
-  min-height: 34px;
+  min-height: 44px;
   padding: 7px 12px;
   background: none;
   border: 0;
@@ -2343,8 +2356,11 @@ export default defineComponent({
   cursor: pointer;
 }
 .segmentado button[aria-pressed="true"] {
-  background: var(--c4-acento);
-  color: var(--c4-acento-tinta);
+  background: linear-gradient(180deg, #397b71, #154540);
+  color: #fff8df;
+  box-shadow:
+    inset 0 0 0 1px #d6b778,
+    0 2px 3px #1c100e80;
 }
 .ajustes {
   gap: 12px;
@@ -2368,7 +2384,10 @@ export default defineComponent({
   margin-top: 2px;
   background: var(--c4-superficie-2);
   border: 1px solid var(--c4-borde);
-  border-radius: 11px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 2px 4px #0006,
+    0 1px 0 #f5d89466;
   transition:
     background var(--c4-dur-micro) var(--c4-curva),
     border-color var(--c4-dur-micro) var(--c4-curva);
@@ -2381,7 +2400,8 @@ export default defineComponent({
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--c4-texto-suave);
+  background: linear-gradient(135deg, #fff1bd, #bc8e4a 55%, #714b24);
+  box-shadow: 0 1px 3px #0009;
   transition:
     transform var(--c4-dur-micro) var(--c4-curva),
     background var(--c4-dur-micro) var(--c4-curva);
@@ -2392,7 +2412,7 @@ export default defineComponent({
 }
 .interruptor input:checked + .interruptor-pista::after {
   transform: translateX(16px);
-  background: var(--c4-acento);
+  background: linear-gradient(135deg, #fff1bd, #d6aa59 55%, #805121);
 }
 .interruptor input:focus-visible + .interruptor-pista {
   outline: 2px solid var(--c4-foco);
@@ -2691,7 +2711,6 @@ export default defineComponent({
   padding: 8px 12px;
   background: color-mix(in srgb, var(--c4-acento-3) 12%, var(--c4-superficie));
   border: 1px solid color-mix(in srgb, var(--c4-acento-3) 45%, var(--c4-borde));
-  border-left: 4px solid var(--c4-acento-3);
   border-radius: var(--c4-radio-m);
   color: var(--c4-texto);
   font-size: 13.5px;

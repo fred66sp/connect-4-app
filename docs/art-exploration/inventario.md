@@ -1,0 +1,34 @@
+# Inventario visual de la iteración
+
+La referencia `docs/prototype-old-style/concepto.webp` mide 1536 × 1024. Los
+archivos del prototipo incluyen además `concepto-2.webp` (1672 × 941),
+`panorama.webp` (1536 × 130), una copia del concepto y cinco retratos de
+176 × 206. Son material de referencia; no son originales independientes.
+
+| Recurso anterior | Función y tamaño original | Evaluación |
+|---|---|---|
+| `rival-0.webp` a `rival-4.webp` | Rivales, 176 × 206 cada uno | El retrato de configuración se presenta hasta 180 × 180 CSS; a densidad 2 su resolución efectiva es inferior a 1 píxel de origen por píxel físico. Grabado y detalles ya mezclados por la compresión. Sustituidos por originales. |
+| `human.webp` | Jugador, 144 × 144 | Insuficiente para las vistas ampliadas y pantallas de alta densidad; sustituido por un original. |
+| `sky.webp` | Cabecera, 1152 × 130 | Puede ampliarse a todo el ancho del escritorio y perder definición. Sustituido por un panorama independiente. |
+| `crest.webp` | Cartela de marca, 560 × 132, alfa | Presenta restos rectangulares visibles alrededor de la silueta y detalle limitado a alta densidad. Sustituida por `crest-original.svg`, cartela vectorial con engranajes. |
+| `library.webp` | Libros del pie, 310 × 150, alfa | Se presenta hasta 310 CSS px; resolución insuficiente para 2×. Se mantiene y requiere revisión detallada del recorte. |
+| `sphere.webp` | Esfera del pie, 118 × 160, alfa | Se presenta hasta 118 CSS px; resolución insuficiente para 2×. Se mantiene y requiere revisión detallada del recorte. |
+| `pillar.webp` | Poste rasterizado, 65 × 490, alfa | Se estiraba a 72 × 618 CSS px. Retirado del tablero, que conserva sus postes vectoriales. El archivo permanece en el repositorio. |
+| `grain.webp` | Textura, 240 × 180 | No se usa directamente en la interfaz actual. Se mantiene sin ampliación nueva. |
+
+Los nuevos `rival-0-original.webp` a `rival-4-original.webp` son
+ilustraciones independientes de 1254 × 1254; `human-original.webp` mide
+1536 × 1024 y `sky-original.webp` 2172 × 724. Generados con la herramienta
+nativa de imágenes a partir de indicaciones de grabado victoriano coloreado y,
+para los retratos, con el concepto como referencia de estilo. Todos usan fondos
+integrados opacos: no se ha forzado una máscara alrededor del cabello o los
+engranajes. Sus WebP proceden de los originales PNG sin escalado, a calidad
+0,88 en Chromium; cada rival pesa entre 782 y 844 KiB.
+
+La comparación visual todavía no cubre todos los detalles de contorno de los
+recortes antiguos, ni todos los estados de interacción. Las capturas son de
+Chromium local; no equivalen a una revisión en otros navegadores o dispositivos.
+
+Las propuestas transparentes de esfera y libros se descartaron: la primera mostró
+artefactos de borde y la segunda incluyó un fondo opaco. Los recursos antiguos
+del pie permanecen pendientes de sustitución con recortes limpios.

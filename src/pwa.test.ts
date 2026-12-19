@@ -74,9 +74,15 @@ describe("service worker", () => {
 
   it("precarga el marcador y las ilustraciones locales del gabinete", () => {
     expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
-    const arte = ["sky", "crest", "human", "pillar", "grain", "library", "sphere"];
-    for (const nombre of [...arte, "rival-0", "rival-1", "rival-2", "rival-3", "rival-4"]) {
+    const arte = ["sky-original", "human-original", "pillar", "grain", "library", "sphere"];
+    for (const nombre of arte) {
       const ruta = `/art/${nombre}.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+    expect(serviceWorker).toContain('"/art/crest-original.svg"');
+    for (let nivel = 0; nivel < 5; nivel++) {
+      const ruta = `/art/rival-${nivel}-original.webp`;
       expect(serviceWorker).toContain(`"${ruta}"`);
       expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
     }

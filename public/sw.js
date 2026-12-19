@@ -7,25 +7,27 @@
  * ignoran `Vary` para que el offline no quede en blanco con servidores que
  * emiten `Vary: Origin`. Sin backend ni servicios externos.
  */
-const CACHE = "connect-iv-v1";
+const CACHE = "connect-iv-v2";
 const FIJOS = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
   "/favicon.svg",
   "/fonts/inconsolata-var.woff2",
-  "/art/sky.webp",
-  "/art/crest.webp",
-  "/art/human.webp",
+  "/fonts/alegreya-latin.woff2",
+  "/fonts/cinzel-latin.woff2",
+  "/art/sky-original.webp",
+  "/art/crest-original.svg",
+  "/art/human-original.webp",
   "/art/pillar.webp",
   "/art/grain.webp",
   "/art/library.webp",
   "/art/sphere.webp",
-  "/art/rival-0.webp",
-  "/art/rival-1.webp",
-  "/art/rival-2.webp",
-  "/art/rival-3.webp",
-  "/art/rival-4.webp",
+  "/art/rival-0-original.webp",
+  "/art/rival-1-original.webp",
+  "/art/rival-2-original.webp",
+  "/art/rival-3-original.webp",
+  "/art/rival-4-original.webp",
 ];
 
 self.addEventListener("install", (evento) => {

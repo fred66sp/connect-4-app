@@ -72,7 +72,9 @@ export function crearGestorIa(crearFuente: () => FuenteIa | null): GestorIa {
     if (!actual) return Promise.resolve(null);
     return new Promise((resolver) => {
       pendiente = { id, resolver };
-      actual.postMessage({ id, tablero, jugador, nivel });
+      // Copia plana: el estado reactivo de Vue no es clonable por el Worker
+      // (DataCloneError) y el cálculo no debe compartir memoria con la vista.
+      actual.postMessage({ id, tablero: { celdas: [...tablero.celdas] }, jugador, nivel });
     });
   }
 

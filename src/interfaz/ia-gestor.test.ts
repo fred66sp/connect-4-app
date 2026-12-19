@@ -2,7 +2,9 @@
  * Pruebas del gestor de la IA: respuestas emparejadas por identidad, descarte
  * de respuestas viejas y cancelación con terminación de la fuente.
  */
+
 import { describe, expect, it, vi } from "vitest";
+import { reactive } from "vue";
 import { crearTablero } from "../motor/index.ts";
 import { crearGestorIa, type FuenteIa, type PeticionIa, type RespuestaIa } from "./ia-gestor.ts";
 
@@ -65,6 +67,18 @@ describe("gestor de la IA", () => {
     gestor.cancelar();
     await expect(pendiente).resolves.toBeNull();
     expect(fuente.terminada).toBe(true);
+  });
+
+  it("envía una copia plana clonable aunque el tablero sea reactivo", async () => {
+    const fuente = fuenteFalsa();
+    const gestor = crearGestorIa(() => fuente);
+    const tablero = reactive(crearTablero());
+    const pendiente = gestor.pedir(tablero, 1, "normal");
+    const enviado = fuente.peticiones[0];
+    expect(enviado).toBeDefined();
+    expect(() => structuredClone(enviado)).not.toThrow();
+    fuente.responder({ id: 1, columna: 3 });
+    await expect(pendiente).resolves.toBe(3);
   });
 
   it("sin fuente disponible devuelve null sin romper", async () => {

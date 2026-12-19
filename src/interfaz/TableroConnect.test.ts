@@ -106,6 +106,41 @@ describe("TableroConnect", () => {
     expect(ganadoras).toHaveLength(4);
     expect(ganadoras[0]?.find(".halo").exists()).toBe(true);
     expect(wrapper.findAll("g.ficha")).toHaveLength(7);
+    expect(wrapper.findAll("g.ficha.victoria-humana")).toHaveLength(4);
+    expect(wrapper.findAll("g.ficha.victoria-maquina")).toHaveLength(0);
+    expect(wrapper.findAll("g.ficha.victoria-humana .destello-victoria")).toHaveLength(4);
+    expect(ganadoras.map((ficha) => ficha.attributes("style"))).toEqual([
+      expect.stringContaining("--orden-victoria: 0"),
+      expect.stringContaining("--orden-victoria: 1"),
+      expect.stringContaining("--orden-victoria: 2"),
+      expect.stringContaining("--orden-victoria: 3"),
+    ]);
+  });
+
+  it("marca la victoria de la máquina con tratamiento sobrio y sin destello", () => {
+    const tablero = tableroCon([
+      [6, 2],
+      [0, 1],
+      [6, 2],
+      [1, 1],
+      [6, 2],
+      [2, 1],
+      [6, 2],
+    ]);
+    const wrapper = montar({
+      tablero,
+      linea: [
+        { fila: 0, columna: 6 },
+        { fila: 1, columna: 6 },
+        { fila: 2, columna: 6 },
+        { fila: 3, columna: 6 },
+      ],
+    });
+    const ganadoras = wrapper.findAll("g.ficha.ganadora.victoria-maquina");
+    expect(ganadoras).toHaveLength(4);
+    expect(wrapper.findAll("g.ficha.victoria-humana")).toHaveLength(0);
+    expect(wrapper.findAll(".destello-victoria")).toHaveLength(0);
+    expect(wrapper.findAll("g.ficha.victoria-maquina .halo")).toHaveLength(4);
   });
 
   it("anima solo la última ficha cuando animar está activo", () => {

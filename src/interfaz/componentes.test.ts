@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /** Pruebas de los componentes visuales de interfaz y su accesibilidad básica. */
+import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import Icono, { type NombreIcono } from "./Icono.vue";
-import MedallaLogro from "./MedallaLogro.vue";
+import MedallaLogro, { type FormaMedalla, IMAGEN_MEDALLA } from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
@@ -153,7 +154,9 @@ describe("ProgresoActividad", () => {
 });
 
 describe("MedallaLogro", () => {
-  it("muestra el estado desbloqueado en texto, con hexágono degradado y sin candado", () => {
+  const estilos = readFileSync("src/interfaz/MedallaLogro.vue", "utf8");
+
+  it("muestra la ilustración a color y el estado desbloqueado en texto, sin candado ni filtro", () => {
     const wrapper = mount(MedallaLogro, {
       props: {
         nombre: "Primera victoria",
@@ -169,11 +172,19 @@ describe("MedallaLogro", () => {
     expect(wrapper.text()).toContain("Gana tu primera partida.");
     expect(wrapper.text()).toContain("1 de 1");
     expect(wrapper.find(".candado").exists()).toBe(false);
-    expect(wrapper.get(".hexagono").attributes("fill")).toContain("url(#");
-    expect(wrapper.find("svg").attributes("width")).toBe("96");
+    expect(wrapper.find("svg").exists()).toBe(false);
+    const img = wrapper.get("img.medalla-imagen");
+    expect(img.attributes("src")).toBe("/art/medalla-primera-victoria.webp");
+    expect(img.attributes("alt")).toBe("");
+    expect(img.attributes("aria-hidden")).toBe("true");
+    expect(img.attributes("width")).toBe("400");
+    expect(img.attributes("height")).toBe("480");
+    expect(img.attributes("style")).toBeUndefined();
+    expect(estilos).toMatch(/\.bloqueada \.medalla-imagen\s*\{[^}]*filter:/);
+    expect(estilos).not.toMatch(/\.desbloqueada \.medalla-imagen\s*\{[^}]*filter:/);
   });
 
-  it("bloqueada muestra candado, contorno apagado y estado en texto", () => {
+  it("bloqueada muestra candado pequeño, imagen apagada y estado en texto", () => {
     const wrapper = mount(MedallaLogro, {
       props: {
         nombre: "En racha",
@@ -185,11 +196,14 @@ describe("MedallaLogro", () => {
     });
     expect(wrapper.classes()).toContain("bloqueada");
     expect(wrapper.text()).toContain("Bloqueado");
-    expect(wrapper.find(".candado").exists()).toBe(true);
+    expect(wrapper.get("img.medalla-imagen").attributes("src")).toBe("/art/medalla-a-pulso.webp");
+    const candado = wrapper.get(".candado");
+    expect(candado.attributes("aria-hidden")).toBe("true");
+    expect(candado.attributes("viewBox")).toBe("0 0 24 24");
   });
 
-  it("cambia el glifo y la identidad visual según la forma", () => {
-    const formas = [
+  it("asigna una ilustración distinta y coherente a cada forma", () => {
+    const formas: readonly FormaMedalla[] = [
       "estrella",
       "engranajes",
       "torre",
@@ -198,8 +212,8 @@ describe("MedallaLogro", () => {
       "rayo",
       "corona",
       "tres_estrellas",
-    ] as const;
-    const d = formas.map((forma) => {
+    ];
+    const srcs = formas.map((forma) => {
       const wrapper = mount(MedallaLogro, {
         props: {
           nombre: "Logro",
@@ -210,8 +224,14 @@ describe("MedallaLogro", () => {
         },
       });
       expect(wrapper.classes()).toContain(`forma-${forma}`);
-      return wrapper.get(".glifo path").attributes("d");
+      const img = wrapper.get(".medalla-imagen");
+      expect(img.attributes("width")).toBe("400");
+      expect(img.attributes("height")).toBe("480");
+      const src = img.attributes("src");
+      expect(src).toBe(IMAGEN_MEDALLA[forma]);
+      expect(src).toMatch(/^\/art\/medalla-[a-z-]+\.webp$/);
+      return src;
     });
-    expect(new Set(d).size).toBe(formas.length);
+    expect(new Set(srcs).size).toBe(formas.length);
   });
 });

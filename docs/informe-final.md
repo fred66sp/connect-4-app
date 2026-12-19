@@ -23,10 +23,10 @@ offline, textos en castellano, sonido sintético y pruebas automatizadas.
 | Diseño visual propio | Entregado (`tema.css`, `docs/DESIGN.md`) |
 | Configuración | Entregada: nivel, modo, quién empieza, ayudas, apariencia, idioma, sonido, previa |
 | Progresión y estadísticas | Entregadas: KPIs, donut, evolución, dificultad, actividad, historial |
-| Logros | 8 logros con medallas SVG, criterio objetivo y persistencia |
+| Logros | 8 logros con ilustraciones WebP y presentación de desbloqueo, criterio objetivo y persistencia |
 | Persistencia | Versionada con claves `connect4.*`, descarte de datos corruptos y reanudación segura |
 | PWA | Manifiesto, service worker cache-first y favicon propios |
-| Pruebas | 14 ficheros, 133 pruebas en verde |
+| Pruebas | 14 ficheros, 147 pruebas en verde |
 | Tasks-AI operativo | Inicializado, épica `c4-1` con 9 subtareas, ADR-001 a ADR-005 |
 | ACM operativo | Memoria inicializada en el proyecto; sesión abierta |
 | Git inicializado | Repositorio `main` propio con historial limpio |
@@ -56,14 +56,21 @@ antigua se descarta y una petición nueva cancela la anterior.
 
 Resumen (detalle en `docs/verificacion.md`):
 
-- `npm test`: **133 pruebas en verde** en 14 ficheros.
+- `npm test`: **147 pruebas en verde** en 14 ficheros.
 - `npm run typecheck`: sin errores.
-- `npm run lint`: 0 errores, 3 avisos de estilo.
-- `npm run build`: correcto; el worker se emite como chunk propio.
+- `npm run lint`: 0 errores, 17 avisos y 1 información de estilo preexistentes.
+- `npm run build`: correcto, 65 módulos; el worker se emite como chunk propio.
 
-**No verificado en esta ronda**: interacción en navegador real, lector de
-pantalla, PWA instalada y offline, y rendimiento del nivel Experto en hardware
-lento. La verificación visual corresponde al PO.
+Nota de la iteración final (2026-12-19): se integraron y verificaron en
+Chromium headless las medallas WebP con estados, la celebración de victoria, la
+presentación de desbloqueo, las microinteracciones, el sonido `recompensa` y la
+caché PWA `connect-iv-v13`; el detalle y las capturas no versionadas en
+`.run/v4-final/` están en `docs/verificacion.md`. No incluye aceptación del PO
+ni despliegue.
+
+**No verificado**: emulación táctil real, lector de pantalla, PWA instalada y
+offline en navegador real, Web Worker real y rendimiento del nivel Experto en
+hardware lento. La aceptación visual final corresponde al PO.
 
 ## 5. Decisiones registradas
 
@@ -81,21 +88,21 @@ Los del encargo, con su estado:
 
 | # | Criterio | Estado |
 |---|---|---|
-| 1 | Partidas completas contra la IA | Cubierto por pruebas de dominio e integración; revisión en navegador pendiente |
+| 1 | Partidas completas contra la IA | Cubierto por pruebas de dominio e integración; recorrido visual comprobado en Chromium |
 | 2 | Reglas correctas | Cubierto por 18 pruebas del motor |
 | 3 | Máquina en todos los niveles | Cubierto por pruebas de IA; los cinco perfiles difieren |
 | 4 | Calidad visual comparable a LEXIGRID Studio | Implementada según `docs/DESIGN.md`; juicio visual del PO pendiente |
-| 5 | Fichas y animaciones fluidas | Animación implementada; fluidez real pendiente de navegador |
+| 5 | Fichas y animaciones fluidas | Animación implementada y observada en Chromium; fluidez en hardware real pendiente |
 | 6 | Sin bloqueos de interfaz | IA en Web Worker; pendiente de medir en navegador |
 | 7 | Configuración funcional | Cubierta por pruebas de App |
 | 8 | Recuperación de partidas | Cubierta por pruebas de persistencia y App |
 | 9 | Estadísticas y logros reales | Cubierto por pruebas de progresión |
-| 10 | Responsive y accesible | Diseño adaptable y ARIA revisables en `docs/accesibilidad.md`; auditoría pendiente |
+| 10 | Responsive y accesible | Diseño adaptable comprobado en 390 y 320 px; auditoría accesible pendiente (`docs/accesibilidad.md`) |
 | 11 | PWA offline tras instalar | Manifiesto y worker entregados; instalación y offline pendientes de navegador |
 | 12 | Tasks-AI inicializado y usado | Épica y subtareas con criterios; ADR exportados |
 | 13 | ACM integrado | Memoria propia inicializada |
 | 14 | Git inicializado | Repositorio `main` con commits coherentes |
-| 15 | Pruebas, lint, typecheck y build en verde | Sí: 133 pruebas, 0 errores de tipos, 0 errores de lint, build correcto |
+| 15 | Pruebas, lint, typecheck y build en verde | Sí: 147 pruebas, 0 errores de tipos, 0 errores de lint, build correcto |
 | 16 | Documentación actualizada | Sí |
 | 17 | Sin defectos críticos conocidos | Ninguno conocido; límites declarados abajo |
 | 18 | Preparado para revisión y publicación | Sí, sin publicar |
@@ -110,8 +117,11 @@ revisión.
 - La selección de columna se hace con botones (ratón, tacto y teclado); el
   tablero SVG no tiene zonas clicables propias para no duplicar controles
   interactivos sobre elementos estáticos.
-- Los diálogos mueven el foco al abrir y cierran con Escape, pero no atrapan el
-  foco por completo.
+- Los diálogos (resultado, confirmación y desbloqueo) mueven el foco al abrir y
+  cierran con Escape, pero no atrapan el foco por completo; el de desbloqueo
+  sigue el mismo patrón que el de resultado, con el fondo `inert`.
+- El temporizador de la celebración de victoria no se limpia si se cambia de
+  vista durante la celebración; no reabre el diálogo al volver.
 - La duración de una partida se conserva al recuperarla; si el navegador se
   cierra a mitad de una búsqueda de la IA, al reabrir se lanza una búsqueda
   nueva con identidad nueva y no se duplica ningún movimiento.

@@ -161,6 +161,10 @@ const TEXTOS_ES = {
   "progreso.progresoLogro": "{valor} de {meta}",
   "progreso.sinDatos": "Sin datos todavía",
 
+  "desbloqueo.etiqueta": "Nueva condecoración",
+  "desbloqueo.distincion": "Distinción honorífica",
+  "desbloqueo.continuar": "Continuar",
+
   "logro.primera_victoria": "Primera victoria",
   "logro.primera_victoria.desc": "Gana tu primera partida.",
   "logro.racha_tres": "En racha",

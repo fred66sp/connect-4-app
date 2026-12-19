@@ -57,7 +57,7 @@ import {
 import { crearAlmacenLocal } from "./almacen-local.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
-import MedallaLogro, { type FormaMedalla } from "./MedallaLogro.vue";
+import MedallaLogro, { type FormaMedalla, IMAGEN_MEDALLA } from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
@@ -72,6 +72,8 @@ type Vista = "inicio" | "configuracion" | "juego" | "progreso";
 export const DURACION_MAQUINA_MINIMA_MS = 520;
 /** Duración de la caída visual; el estado lógico ya está aplicado antes. */
 export const DURACION_CAIDA_MS = 340;
+/** Duración de la celebración de victoria antes de abrir el cierre de partida. */
+export const DURACION_CELEBRACION_MS = 2400;
 
 const FORMAS_LOGRO: Readonly<Record<Logro, FormaMedalla>> = {
   primera_victoria: "estrella",
@@ -145,6 +147,10 @@ export default defineComponent({
       mensajeAyuda: "",
       animando: false,
       pensando: false,
+      celebracionVictoria: false,
+      logroActual: null as Logro | null,
+      logrosPendientes: [] as Logro[],
+      temporizadorCelebracion: null as number | null,
       resultadoAbierto: false,
       confirmacion: false,
       columnaSugerida: null as number | null,
@@ -204,10 +210,31 @@ export default defineComponent({
       }
       return "dark";
     },
-    modal(): "resultado" | "confirmacion" | null {
+    modal(): "logro" | "resultado" | "confirmacion" | null {
       if (this.vista !== "juego") return null;
+      if (this.logroActual) return "logro";
       if (this.resultadoAbierto) return "resultado";
       return this.confirmacion ? "confirmacion" : null;
+    },
+    logroActualVista(): { nombre: string; descripcion: string; imagen: string } {
+      const id = this.logroActual;
+      const forma = id ? (FORMAS_LOGRO[id] ?? "estrella") : "estrella";
+      return {
+        nombre: id ? this.texto(`logro.${id}` as ClaveTexto) : "",
+        descripcion: id ? this.texto(`logro.${id}.desc` as ClaveTexto) : "",
+        imagen: IMAGEN_MEDALLA[forma],
+      };
+    },
+    particulasVictoria(): Record<string, string>[] {
+      return Array.from({ length: 14 }, (_, indice) => ({
+        "--p-x": `${6 + ((indice * 37 + 11) % 88)}%`,
+        "--p-y": `${18 + ((indice * 29 + 7) % 72)}%`,
+        "--p-tam": `${2 + (indice % 4)}px`,
+        "--p-dx": `${((indice * 17) % 17) - 8}px`,
+        "--p-dy": `${-(46 + ((indice * 23) % 42))}px`,
+        "--p-retardo": `${(indice * 71) % 360}ms`,
+        "--p-dur": `${1400 + ((indice * 137) % 401)}ms`,
+      }));
     },
     puedeJugar(): boolean {
       return (
@@ -356,7 +383,16 @@ export default defineComponent({
     modal: {
       flush: "post",
       handler(tipo: string | null) {
+        if (tipo === "logro") return;
         const destino = this.$refs[tipo ?? "nueva"];
+        if (destino instanceof HTMLElement) destino.focus();
+      },
+    },
+    logroActual: {
+      flush: "post",
+      handler(logro: Logro | null) {
+        if (!logro) return;
+        const destino = this.$refs.logro;
         if (destino instanceof HTMLElement) destino.focus();
       },
     },
@@ -390,6 +426,11 @@ export default defineComponent({
   },
   mounted() {
     this.aplicarApariencia();
+  },
+  beforeUnmount() {
+    this.limpiarCelebracion();
+    this.detenerReloj();
+    this.cancelarIa();
   },
   methods: {
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
@@ -454,6 +495,7 @@ export default defineComponent({
     },
     empezarPartida(): void {
       this.cancelarIa();
+      this.limpiarCelebracion();
       this.idPartida += 1;
       this.serie = this.modo === "mejor_de_tres" ? crearSerie(this.nivel) : null;
       this.partida = crearPartida({
@@ -537,6 +579,7 @@ export default defineComponent({
     finalizarPartida(): void {
       const partida = this.partida;
       if (!partida || partida.estado === "jugando") return;
+      this.limpiarCelebracion();
       this.detenerReloj();
       this.duracionFinalMs = Math.max(0, Date.now() - this.inicioMs);
       this.ahoraMs = Date.now();
@@ -561,9 +604,6 @@ export default defineComponent({
         this.logros = [...this.logros, ...desbloqueados];
         if (this.almacen) guardarLogros(this.almacen, this.logros);
       }
-      this.reproducir(
-        partida.estado === "empate" ? "empate" : partida.estado === "victoria" ? "victoria" : "derrota",
-      );
       this.anuncio = this.texto(
         partida.estado === "victoria"
           ? "anuncio.victoria"
@@ -572,10 +612,60 @@ export default defineComponent({
             : "anuncio.empate",
       );
       this.confirmacion = false;
-      this.resultadoAbierto = true;
+      this.resultadoAbierto = false;
+      this.logrosPendientes = [...desbloqueados];
+      if (partida.estado === "victoria") {
+        this.celebracionVictoria = true;
+        this.reproducir("victoria");
+        this.temporizadorCelebracion = window.setTimeout(() => {
+          this.temporizadorCelebracion = null;
+          this.terminarCelebracion();
+        }, DURACION_CELEBRACION_MS);
+      } else {
+        this.reproducir(partida.estado === "empate" ? "empate" : "derrota");
+        this.terminarCelebracion();
+      }
       this.persistirPartida();
     },
+    limpiarCelebracion(): void {
+      if (this.temporizadorCelebracion !== null) {
+        window.clearTimeout(this.temporizadorCelebracion);
+        this.temporizadorCelebracion = null;
+      }
+      this.celebracionVictoria = false;
+      this.logroActual = null;
+      this.logrosPendientes = [];
+    },
+    terminarCelebracion(): void {
+      this.celebracionVictoria = false;
+      if (this.logrosPendientes.length > 0) {
+        this.mostrarSiguienteLogro();
+        return;
+      }
+      this.logroActual = null;
+      this.resultadoAbierto = true;
+    },
+    mostrarSiguienteLogro(): void {
+      const [siguiente, ...resto] = this.logrosPendientes;
+      this.logrosPendientes = resto;
+      this.logroActual = siguiente ?? null;
+      if (!siguiente) {
+        this.resultadoAbierto = true;
+        return;
+      }
+      this.resultadoAbierto = false;
+      this.reproducir("recompensa");
+    },
+    cerrarLogro(): void {
+      if (this.logrosPendientes.length > 0) {
+        this.mostrarSiguienteLogro();
+        return;
+      }
+      this.logroActual = null;
+      this.resultadoAbierto = true;
+    },
     siguienteRonda(): void {
+      this.limpiarCelebracion();
       this.resultadoAbierto = false;
       if (!this.serie || serieTerminada(this.serie)) {
         this.empezarPartida();
@@ -619,6 +709,7 @@ export default defineComponent({
       this.cancelarIa();
       const deshecha = deshacerRonda(this.partida);
       if (!deshecha) return;
+      this.limpiarCelebracion();
       this.partida = deshecha;
       this.resultadoAbierto = false;
       this.reproducir("deshacer");
@@ -638,6 +729,7 @@ export default defineComponent({
     },
     abandonar(): void {
       this.cancelarIa();
+      this.limpiarCelebracion();
       this.detenerReloj();
       this.pensando = false;
       this.animando = false;
@@ -652,6 +744,9 @@ export default defineComponent({
       const instantanea = this.instantaneaPendiente;
       if (!instantanea) return;
       this.cancelarIa();
+      this.limpiarCelebracion();
+      this.resultadoAbierto = false;
+      this.confirmacion = false;
       this.partida = instantanea.partida;
       this.serie = instantanea.serie;
       this.nivel = instantanea.configuracion.nivel;
@@ -1165,6 +1260,16 @@ export default defineComponent({
                   @jugar="jugarColumna"
                 />
               </div>
+              <div v-if="celebracionVictoria" class="celebracion-victoria" aria-hidden="true">
+                <p class="cartel-victoria">{{ texto("resultado.victoria.titulo") }}</p>
+                <i
+                  v-for="(particula, indice) in particulasVictoria"
+                  :key="indice"
+                  class="particula"
+                  :style="particula"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
             <div v-if="avisos.length > 0" class="avisos">
               <p v-for="aviso in avisos" :key="aviso" class="aviso">{{ aviso }}</p>
@@ -1220,6 +1325,46 @@ export default defineComponent({
               </button>
             </div>
           </aside>
+        </div>
+
+        <div v-if="logroActual" class="velo">
+          <section
+            ref="logro"
+            class="dialogo desbloqueo panel pergamino"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-desbloqueo"
+            tabindex="-1"
+            @keydown.esc="cerrarLogro"
+          >
+            <p class="dialogo-marca">{{ texto("marca.nombre") }} <span>· {{ texto("marca.lema") }}</span></p>
+            <p class="desbloqueo-etiqueta">{{ texto("desbloqueo.etiqueta") }}</p>
+            <div class="desbloqueo-figura">
+              <span class="desbloqueo-halo" aria-hidden="true" />
+              <img
+                class="desbloqueo-medalla"
+                :src="logroActualVista.imagen"
+                alt=""
+                aria-hidden="true"
+                draggable="false"
+                width="400"
+                height="480"
+              >
+              <span
+                class="desbloqueo-destello"
+                :style="{ '--medalla': `url(${logroActualVista.imagen})` }"
+                aria-hidden="true"
+              />
+            </div>
+            <p class="desbloqueo-distincion">{{ texto("desbloqueo.distincion") }}</p>
+            <h2 id="titulo-desbloqueo" class="desbloqueo-nombre">{{ logroActualVista.nombre }}</h2>
+            <p class="desbloqueo-descripcion">{{ logroActualVista.descripcion }}</p>
+            <div class="dialogo-acciones">
+              <button class="boton primario" type="button" @click="cerrarLogro">
+                {{ texto("desbloqueo.continuar") }}
+              </button>
+            </div>
+          </section>
         </div>
 
         <div v-if="resultadoAbierto" class="velo">
@@ -1660,10 +1805,14 @@ export default defineComponent({
   color: var(--ui-crema);
   background: linear-gradient(180deg, rgba(255, 246, 218, 0.16), rgba(0, 0, 0, 0.08)), transparent;
   border-color: color-mix(in srgb, var(--ui-oro) 58%, transparent);
+  transform: translateY(-1px);
   box-shadow: inset 0 1px 0 rgba(255, 246, 218, 0.16);
 }
 .nav-boton:active {
   transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 246, 218, 0.12);
 }
 .nav-boton.activa {
   color: #fff8e6;
@@ -1674,10 +1823,17 @@ export default defineComponent({
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.34),
     inset 0 0 0 1px rgba(230, 201, 135, 0.22),
+    inset 0 0 14px rgba(255, 226, 160, 0.16),
     inset 0 -8px 12px rgba(0, 0, 0, 0.28),
     0 2px 0 #0a2423,
     0 4px 10px rgba(0, 0, 0, 0.38);
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+.nav-boton.activa:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 246, 218, 0.16);
 }
 .nav-boton:focus-visible {
   outline: 2px solid #f4d58c;
@@ -1716,6 +1872,7 @@ export default defineComponent({
 }
 .aplicacion .boton-icono:hover {
   filter: brightness(1.08);
+  transform: translateY(-1px);
   box-shadow:
     inset 0 0 0 1px rgba(255, 250, 235, 0.62),
     inset 0 0 0 2px rgba(30, 91, 84, 0.48),
@@ -1724,6 +1881,10 @@ export default defineComponent({
 }
 .aplicacion .boton-icono:active {
   transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(20, 10, 4, 0.5),
+    inset 0 0 0 1px rgba(255, 250, 235, 0.45),
+    0 1px 1px rgba(20, 10, 4, 0.3);
 }
 .aplicacion .boton-icono .icono {
   width: 19px;
@@ -1814,6 +1975,71 @@ export default defineComponent({
   animation: vista-entrar var(--c4-dur-entrada) var(--c4-curva) backwards;
 }
 @keyframes vista-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Aparición progresiva al montar la vista: una sola vez y sin bucles. */
+.aplicacion .panel:not(.dialogo),
+.tarjeta,
+.kpi,
+.rejilla-logros > * {
+  animation: aparicion var(--c4-dur-panel) var(--c4-curva) backwards;
+}
+.rejilla-modos > :nth-child(2),
+.niveles > :nth-child(2),
+.modos-config > :nth-child(2),
+.rejilla-rivales > :nth-child(2),
+.kpis > :nth-child(2),
+.progreso-rejilla > :nth-child(2),
+.rejilla-logros > :nth-child(2),
+.config-formulario > :nth-child(2) {
+  animation-delay: 35ms;
+}
+.rejilla-modos > :nth-child(3),
+.niveles > :nth-child(3),
+.modos-config > :nth-child(3),
+.rejilla-rivales > :nth-child(3),
+.kpis > :nth-child(3),
+.progreso-rejilla > :nth-child(3),
+.rejilla-logros > :nth-child(3),
+.config-formulario > :nth-child(3) {
+  animation-delay: 70ms;
+}
+.rejilla-modos > :nth-child(4),
+.niveles > :nth-child(4),
+.modos-config > :nth-child(4),
+.rejilla-rivales > :nth-child(4),
+.kpis > :nth-child(4),
+.progreso-rejilla > :nth-child(4),
+.rejilla-logros > :nth-child(4),
+.config-formulario > :nth-child(4) {
+  animation-delay: 105ms;
+}
+.rejilla-modos > :nth-child(5),
+.niveles > :nth-child(5),
+.modos-config > :nth-child(5),
+.rejilla-rivales > :nth-child(5),
+.progreso-rejilla > :nth-child(5),
+.rejilla-logros > :nth-child(5),
+.config-formulario > :nth-child(5) {
+  animation-delay: 140ms;
+}
+.rejilla-modos > :nth-child(n + 6),
+.niveles > :nth-child(n + 6),
+.modos-config > :nth-child(n + 6),
+.rejilla-rivales > :nth-child(n + 6),
+.progreso-rejilla > :nth-child(n + 6),
+.rejilla-logros > :nth-child(n + 6),
+.config-formulario > :nth-child(n + 6) {
+  animation-delay: 175ms;
+}
+@keyframes aparicion {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -2018,6 +2244,9 @@ export default defineComponent({
 }
 .aplicacion .boton:active:not(:disabled) {
   transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(28, 16, 8, 0.38),
+    inset 0 1px 0 rgba(255, 248, 224, 0.28);
 }
 .aplicacion .boton:focus-visible {
   outline: 2px solid var(--c4-foco);
@@ -2090,6 +2319,13 @@ export default defineComponent({
     inset 0 0 0 1px rgba(30, 91, 84, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
     0 4px 8px rgba(28, 16, 8, 0.3);
+}
+.aplicacion .boton.secundario:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(90, 62, 30, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(28, 16, 8, 0.3);
 }
 .aplicacion .boton.destructivo {
   border-radius: 9px;
@@ -2196,7 +2432,15 @@ export default defineComponent({
 .continuar:hover {
   border-color: var(--c4-acento);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px -8px rgba(40, 24, 12, 0.5);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--c4-luz) 22%, transparent),
+    0 4px 12px -8px rgba(40, 24, 12, 0.5);
+}
+.continuar:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(40, 24, 12, 0.28),
+    inset 0 1px 0 color-mix(in srgb, var(--c4-luz) 14%, transparent);
 }
 .continuar-titulo {
   font-weight: 700;
@@ -2339,8 +2583,16 @@ export default defineComponent({
 .tarjeta.modo:hover,
 .tarjeta.modo:focus-visible {
   border-color: var(--c4-acento);
-  transform: translateY(-2px);
-  box-shadow: var(--c4-sombra);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--c4-luz) 22%, transparent),
+    var(--c4-sombra);
+}
+.tarjeta.modo:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(40, 24, 12, 0.28),
+    var(--c4-sombra-suave);
 }
 .modo-cabecera {
   display: flex;
@@ -2456,7 +2708,16 @@ export default defineComponent({
 .tarjeta.rival-mini:hover,
 .tarjeta.rival-mini:focus-visible {
   border-color: var(--c4-acento);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--c4-luz) 22%, transparent),
+    var(--c4-sombra-suave);
+}
+.tarjeta.rival-mini:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(40, 24, 12, 0.28),
+    var(--c4-sombra-suave);
 }
 
 /* --- Configuración --- */
@@ -2554,6 +2815,9 @@ export default defineComponent({
 .tarjeta.nivel:hover {
   border-color: color-mix(in srgb, var(--c4-acento) 65%, var(--ui-borde-oro));
   transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--c4-luz) 22%, transparent),
+    var(--c4-sombra-suave);
 }
 .tarjeta.nivel:has(input:checked) {
   border-color: var(--c4-acento);
@@ -2565,6 +2829,13 @@ export default defineComponent({
   box-shadow:
     inset 0 0 0 1px var(--c4-acento),
     inset 0 0 18px color-mix(in srgb, var(--c4-acento) 10%, transparent),
+    inset 0 0 22px var(--c4-luz-activa),
+    var(--c4-sombra-suave);
+}
+.tarjeta.nivel:has(input):active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(40, 24, 12, 0.26),
     var(--c4-sombra-suave);
 }
 .tarjeta.nivel:has(input:focus-visible),
@@ -2625,6 +2896,9 @@ export default defineComponent({
 .tarjeta.modo-config:hover {
   border-color: color-mix(in srgb, var(--c4-acento) 65%, var(--ui-borde-oro));
   transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--c4-luz) 22%, transparent),
+    var(--c4-sombra-suave);
 }
 .tarjeta.modo-config:has(input:checked) {
   border-color: var(--c4-acento);
@@ -2635,7 +2909,14 @@ export default defineComponent({
   box-shadow:
     inset 0 0 0 1px rgba(230, 201, 135, 0.72),
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 14px var(--c4-luz-activa),
     0 2px 4px rgba(28, 16, 8, 0.35);
+}
+.tarjeta.modo-config:has(input):active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(28, 16, 8, 0.34),
+    0 1px 2px rgba(28, 16, 8, 0.3);
 }
 .config-ajustes {
   display: grid;
@@ -2681,9 +2962,16 @@ export default defineComponent({
   color: var(--c4-texto);
   border-color: #7a5a33;
   background: linear-gradient(180deg, rgba(255, 250, 235, 0.85), rgba(190, 155, 95, 0.18));
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 4px rgba(28, 16, 8, 0.22);
 }
 .segmentado button:active {
   transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(58, 34, 18, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .segmentado button[aria-pressed="true"] {
   color: #fff8e6;
@@ -2694,8 +2982,15 @@ export default defineComponent({
   box-shadow:
     inset 0 0 0 1px rgba(230, 201, 135, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 12px var(--c4-luz-activa),
     0 2px 3px rgba(28, 16, 8, 0.42);
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+.segmentado button[aria-pressed="true"]:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(4, 24, 22, 0.55),
+    inset 0 0 0 1px rgba(230, 201, 135, 0.45);
 }
 .segmentado button:focus-visible {
   outline: 2px solid var(--c4-foco);
@@ -2773,6 +3068,7 @@ export default defineComponent({
   box-shadow:
     inset 0 2px 5px rgba(4, 24, 22, 0.58),
     inset 0 0 0 1px rgba(217, 180, 106, 0.35),
+    inset 0 0 8px var(--c4-luz-activa),
     0 1px 0 rgba(255, 248, 224, 0.4);
 }
 .interruptor input:checked + .interruptor-pista::after {
@@ -2959,6 +3255,13 @@ export default defineComponent({
     radial-gradient(120% 90% at 50% 0%, rgba(255, 232, 214, 0.3), transparent 56%),
     linear-gradient(180deg, #b35749 0%, #8a352f 28%, #682321 64%, #4e1918 100%);
 }
+.aplicacion .juego-cabecera > .boton-icono:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(20, 10, 4, 0.42),
+    inset 0 0 0 1px rgba(255, 250, 235, 0.35),
+    0 1px 1px rgba(0, 0, 0, 0.3);
+}
 
 .arena {
   display: grid;
@@ -3021,6 +3324,7 @@ export default defineComponent({
 .aplicacion .pergamino.panel-jugador.activo {
   border-color: #e6c987;
   box-shadow:
+    inset 0 0 24px var(--c4-luz-activa),
     0 0 0 1px rgba(230, 201, 135, 0.65),
     0 0 26px -6px rgba(143, 212, 200, 0.35),
     0 20px 46px -26px rgba(0, 0, 0, 0.75);
@@ -3173,12 +3477,95 @@ export default defineComponent({
 }
 
 .mesa-marco {
+  position: relative;
   filter: drop-shadow(0 7px 7px #26100055);
 }
 .tablero-juego {
   width: 100%;
   max-width: 700px;
   margin-inline: auto;
+}
+.celebracion-victoria {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cartel-victoria {
+  position: absolute;
+  top: clamp(2px, 1.2vw, 8px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 4px clamp(14px, 3vw, 22px);
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.94), rgba(235, 215, 172, 0.94));
+  border: 1px solid #b08a4a;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    inset 0 0 0 3px rgba(176, 138, 74, 0.26),
+    0 4px 12px -6px rgba(20, 10, 4, 0.65);
+  color: #4a2d12;
+  font-family: var(--c4-fuente-titulo);
+  font-size: clamp(15px, 2.4vw, 22px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.7);
+  transform: translateX(-50%);
+  animation: cartel-victoria 520ms var(--c4-curva) both;
+}
+.cartel-victoria::before,
+.cartel-victoria::after {
+  content: "";
+  width: clamp(18px, 4vw, 42px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #8a5a00);
+}
+.cartel-victoria::after {
+  background: linear-gradient(90deg, #8a5a00, transparent);
+}
+@keyframes cartel-victoria {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+.particula {
+  position: absolute;
+  left: var(--p-x);
+  top: var(--p-y);
+  width: var(--p-tam);
+  height: var(--p-tam);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff7d6, #e8c46a 60%, #a97824);
+  box-shadow: 0 0 4px rgba(255, 220, 140, 0.55);
+  opacity: 0;
+  animation: particula-oro var(--p-dur) ease-out both;
+  animation-delay: var(--p-retardo);
+}
+@keyframes particula-oro {
+  0% {
+    opacity: 0;
+    transform: translate(0, 8px) scale(0.7);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--p-dx), var(--p-dy)) scale(1);
+  }
 }
 .avisos {
   display: grid;
@@ -3249,6 +3636,13 @@ export default defineComponent({
   box-shadow:
     inset 0 0 0 1px rgba(30, 91, 84, 0.14),
     0 3px 7px rgba(0, 0, 0, 0.38);
+}
+.aplicacion .juego-acciones .boton:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(90, 62, 30, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.3);
 }
 .aplicacion .juego-acciones .boton:disabled {
   opacity: 0.5;
@@ -3371,6 +3765,146 @@ export default defineComponent({
 .aplicacion .dialogo.confirmacion h2 {
   margin-bottom: 16px;
   font-size: 21px;
+}
+.aplicacion .dialogo.desbloqueo {
+  width: min(440px, 100%);
+}
+.desbloqueo-etiqueta {
+  margin: 0;
+  color: var(--c4-acento);
+  font-family: var(--c4-fuente-titulo);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.desbloqueo-figura {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: clamp(152px, 42vw, 196px);
+  margin: 10px auto 4px;
+}
+.desbloqueo-halo {
+  position: absolute;
+  inset: -16%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(244, 207, 133, 0.5),
+    rgba(244, 207, 133, 0.15) 48%,
+    transparent 72%
+  );
+  filter: blur(2px);
+  animation: desbloqueo-halo 900ms var(--c4-curva) 60ms both;
+}
+@keyframes desbloqueo-halo {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.desbloqueo-medalla {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 6;
+  animation: desbloqueo-medalla 560ms var(--c4-curva) 80ms both;
+}
+@keyframes desbloqueo-medalla {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.desbloqueo-destello {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: var(--medalla);
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: var(--medalla);
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+.desbloqueo-destello::before {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: -45%;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 232, 0.9), transparent);
+  opacity: 0;
+  transform: rotate(18deg);
+  animation: desbloqueo-brillo 820ms ease-in-out 250ms both;
+}
+@keyframes desbloqueo-brillo {
+  0% {
+    opacity: 0;
+    transform: rotate(18deg) translateX(0);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(18deg) translateX(520%);
+  }
+}
+.desbloqueo-distincion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 2px;
+  color: var(--c4-acento-3);
+  font-family: var(--c4-fuente-titulo);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.desbloqueo-distincion::before,
+.desbloqueo-distincion::after {
+  content: "";
+  width: min(52px, 14vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.desbloqueo-distincion::after {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+.aplicacion .desbloqueo-nombre {
+  margin-top: 2px;
+  color: var(--c4-texto);
+  font-size: clamp(25px, 4vw, 32px);
+}
+.desbloqueo-descripcion {
+  margin: 8px 0 18px;
+  color: var(--c4-texto-suave);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 /* --- Progreso --- */
@@ -3811,11 +4345,22 @@ export default defineComponent({
   .vista:not(.juego),
   .arena,
   .velo,
-  .dialogo {
+  .aplicacion .dialogo,
+  .aplicacion .panel:not(.dialogo),
+  .tarjeta,
+  .kpi,
+  .rejilla-logros > *,
+  .estado.pensando::after,
+  .cartel-victoria,
+  .particula,
+  .desbloqueo-halo,
+  .desbloqueo-medalla,
+  .desbloqueo-destello::before {
     animation: none;
   }
-  .estado.pensando::after {
-    animation: none;
+  .particula,
+  .desbloqueo-destello {
+    display: none;
   }
   .nav-boton,
   .aplicacion .boton,
@@ -3826,7 +4371,7 @@ export default defineComponent({
   .tarjeta.rival-mini img,
   .modo-emblema .icono,
   .segmentado button,
-  .boton-icono,
+  .aplicacion .boton-icono,
   .marca-imagen,
   .continuar,
   .interruptor-pista,
@@ -3839,15 +4384,34 @@ export default defineComponent({
   }
   .nav-boton:hover,
   .nav-boton:active,
+  .nav-boton.activa:active,
   .tarjeta.modo:hover,
+  .tarjeta.modo:active,
   .tarjeta.nivel:hover,
+  .tarjeta.nivel:has(input):active,
   .tarjeta.modo-config:hover,
+  .tarjeta.modo-config:has(input):active,
   .tarjeta.rival-mini:hover,
+  .tarjeta.rival-mini:active,
+  .segmentado button:hover,
   .segmentado button:active,
-  .boton-icono:active,
+  .segmentado button[aria-pressed="true"]:active,
+  .aplicacion .boton-icono:hover,
+  .aplicacion .boton-icono:active,
+  .aplicacion .juego-cabecera > .boton-icono:active,
   .continuar:hover,
+  .continuar:active,
   .aplicacion .boton:hover:not(:disabled),
-  .aplicacion .boton:active:not(:disabled) {
+  .aplicacion .boton:active:not(:disabled),
+  .aplicacion .boton.primario:hover:not(:disabled),
+  .aplicacion .boton.primario:active:not(:disabled),
+  .aplicacion .boton.secundario:hover:not(:disabled),
+  .aplicacion .boton.secundario:active:not(:disabled),
+  .aplicacion .boton.destructivo:hover:not(:disabled),
+  .aplicacion .boton.destructivo:active:not(:disabled),
+  .aplicacion .boton.fantasma:hover:not(:disabled),
+  .aplicacion .juego-acciones .boton:hover:not(:disabled),
+  .aplicacion .juego-acciones .boton:active:not(:disabled) {
     transform: none;
   }
 }

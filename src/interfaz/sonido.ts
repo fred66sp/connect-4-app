@@ -4,7 +4,8 @@
  * activo; desactivado no se construye ni se reproduce nada.
  */
 
-export type EventoSonido = "ficha" | "maquina" | "victoria" | "derrota" | "empate" | "deshacer";
+export type EventoSonido =
+  "ficha" | "maquina" | "victoria" | "derrota" | "empate" | "deshacer" | "recompensa";
 
 interface ParametroAudio {
   value: number;
@@ -93,11 +94,22 @@ function tonosDe(evento: EventoSonido, ahora: number): readonly Tono[] {
         { frecuencia: 311, inicio: ahora + 0.015, duracion: 0.08, volumen: 0.07 },
       ];
     case "victoria":
-      return [523.25, 659.25, 783.99, 1046.5].map((frecuencia, paso) => ({
+      return [
+        ...[523.25, 659.25, 783.99, 1046.5].map((frecuencia, paso) => ({
+          frecuencia,
+          inicio: ahora + paso * 0.11,
+          duracion: 0.22,
+          volumen: 0.18,
+        })),
+        { frecuencia: 261.63, inicio: ahora + 0.33, duracion: 0.42, volumen: 0.1, tipo: "triangle" },
+      ];
+    case "recompensa":
+      return [659.25, 783.99, 987.77].map((frecuencia, paso) => ({
         frecuencia,
-        inicio: ahora + paso * 0.11,
-        duracion: 0.22,
-        volumen: 0.18,
+        inicio: ahora + paso * 0.12,
+        duracion: 0.32,
+        volumen: 0.13,
+        tipo: "triangle",
       }));
     case "derrota":
       return [392, 329.63, 261.63].map((frecuencia, paso) => ({

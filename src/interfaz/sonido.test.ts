@@ -65,7 +65,9 @@ describe("reproductor de sonido", () => {
   it("desactivado no construye contexto ni reproduce", () => {
     const crear = vi.fn(() => null);
     const reproductor = crearReproductorSonido({ activo: () => false, crearContexto: crear });
-    reproductor.reproducir("ficha");
+    for (const evento of ["ficha", "victoria", "recompensa"] as EventoSonido[]) {
+      reproductor.reproducir(evento);
+    }
     expect(crear).not.toHaveBeenCalled();
   });
 
@@ -80,6 +82,7 @@ describe("reproductor de sonido", () => {
       "derrota",
       "empate",
       "deshacer",
+      "recompensa",
     ] as EventoSonido[]) {
       reproductor.reproducir(evento);
     }

@@ -98,4 +98,23 @@ describe("service worker", () => {
       expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
     }
   });
+
+  it("precarga las ocho condecoraciones WebP y usa la versión de caché actual", () => {
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v13"');
+    const medallas = [
+      "primera-victoria",
+      "en-racha",
+      "rival-domado",
+      "cabeza-fria",
+      "maestro-de-la-maquina",
+      "a-pulso",
+      "veterano",
+      "serie-ganada",
+    ];
+    for (const nombre of medallas) {
+      const ruta = `/art/medalla-${nombre}.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+  });
 });

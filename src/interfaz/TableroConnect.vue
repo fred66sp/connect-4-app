@@ -34,6 +34,7 @@ interface FichaVista {
   readonly x: number;
   readonly y: number;
   readonly ganadora: boolean;
+  readonly ordenVictoria: number;
   readonly cayendo: boolean;
   readonly desde: number;
 }
@@ -200,8 +201,9 @@ export default defineComponent({
           const jugador = celdaEn(this.tablero, fila, columna);
           if (jugador !== 1 && jugador !== 2) continue;
           const y = centroFila(fila);
-          const ganadora =
-            this.linea?.some((posicion) => posicion.fila === fila && posicion.columna === columna) ?? false;
+          const ordenVictoria =
+            this.linea?.findIndex((posicion) => posicion.fila === fila && posicion.columna === columna) ?? -1;
+          const ganadora = ordenVictoria >= 0;
           const esUltima =
             this.ultima !== null &&
             this.ultima.fila === fila &&
@@ -214,6 +216,7 @@ export default defineComponent({
             x: centroColumna(columna),
             y,
             ganadora,
+            ordenVictoria,
             cayendo: this.animar && esUltima,
             desde: 28 - y,
           });
@@ -264,8 +267,12 @@ export default defineComponent({
         }
       }
     },
-    estiloCaida(desde: number): Record<string, string> {
-      return { "--caida-desde": `${desde}px` };
+    estiloFicha(celda: FichaVista): Record<string, string> | undefined {
+      if (!celda.cayendo && !celda.ganadora) return undefined;
+      const estilo: Record<string, string> = {};
+      if (celda.cayendo) estilo["--caida-desde"] = `${celda.desde}px`;
+      if (celda.ganadora) estilo["--orden-victoria"] = String(celda.ordenVictoria);
+      return estilo;
     },
   },
 });
@@ -550,7 +557,7 @@ export default defineComponent({
           stroke="#3a2310"
           stroke-width="1.1"
         />
-        <circle cx="-2.2" cy="33.4" r="1.8" fill="#fff7dd" opacity="0.68" />
+        <circle class="poste-remate-brillo" cx="-2.2" cy="33.4" r="1.8" fill="#fff7dd" opacity="0.68" />
         <ellipse
           class="poste-collarin"
           cx="0"
@@ -569,6 +576,7 @@ export default defineComponent({
           stroke-width="1.2"
         />
         <path
+          class="poste-capital-brillo"
           d="M -5.6 58 C -5.4 62 -5.6 65 -4 68"
           fill="none"
           stroke="#fff5d4"
@@ -1000,13 +1008,28 @@ export default defineComponent({
       >
         <g
           class="ficha"
-          :class="[`jugador-${celda.jugador}`, { ganadora: celda.ganadora, cayendo: celda.cayendo }]"
+          :class="[
+            `jugador-${celda.jugador}`,
+            {
+              ganadora: celda.ganadora,
+              'victoria-humana': celda.ganadora && celda.jugador === 1,
+              'victoria-maquina': celda.ganadora && celda.jugador === 2,
+              cayendo: celda.cayendo,
+            },
+          ]"
           :data-fila="celda.fila"
           :data-columna="celda.columna"
           :data-jugador="celda.jugador"
-          :style="celda.cayendo ? estiloCaida(celda.desde) : undefined"
+          :style="estiloFicha(celda)"
         >
           <circle v-if="celda.ganadora" class="halo" :r="radioHueco" fill="none" stroke-width="4" />
+          <circle
+            v-if="celda.ganadora && celda.jugador === 1"
+            class="destello-victoria"
+            :r="radioFicha - 2"
+            fill="none"
+            stroke-width="3"
+          />
           <ellipse
             class="sombra-ficha"
             cx="1"
@@ -1220,6 +1243,37 @@ export default defineComponent({
 .esquina-hoja {
   stroke-linejoin: round;
 }
+/* Reflejo metálico de una pasada al montar: latón pulido, sin bucle. */
+.poste-llama-brillo,
+.poste-remate-brillo,
+.poste-capital-brillo {
+  --brillo-laton: 0.62;
+  animation: destello-laton var(--c4-dur-laton) var(--c4-curva) both;
+}
+.poste-remate-brillo {
+  --brillo-laton: 0.68;
+}
+.poste-capital-brillo {
+  --brillo-laton: 0.45;
+}
+@keyframes destello-laton {
+  0% {
+    opacity: 0.12;
+    transform: translate(-1px, 1px);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  60% {
+    opacity: 0.5;
+    transform: translate(0.6px, -0.4px);
+  }
+  100% {
+    opacity: var(--brillo-laton, 0.62);
+    transform: none;
+  }
+}
 .esquina-placa {
   stroke-linejoin: round;
 }
@@ -1339,24 +1393,69 @@ export default defineComponent({
   fill: #40250c;
   opacity: 0.82;
 }
+.reflejo {
+  --brillo-ficha: 0.32;
+}
+.reflejo-punto {
+  --brillo-ficha: 0.5;
+}
 .reflejo-arco {
+  --brillo-ficha: 0.32;
   pointer-events: none;
 }
 .halo {
   stroke: #ffe7a3;
-  filter: drop-shadow(0 0 6px rgba(255, 210, 94, 0.95));
-  animation: halo-victoria var(--c4-dur-celebracion) var(--c4-curva) infinite alternate;
+}
+.ficha.victoria-humana .halo {
+  filter: drop-shadow(0 0 6px rgba(255, 210, 94, 0.9));
+  animation: halo-victoria var(--c4-dur-celebracion) var(--c4-curva) both;
 }
 @keyframes halo-victoria {
-  from {
-    opacity: 0.62;
+  0% {
+    opacity: 0.35;
   }
-  to {
+  35% {
     opacity: 1;
+  }
+  100% {
+    opacity: 0.82;
+  }
+}
+.ficha.victoria-maquina .halo {
+  stroke: #ad8a70;
+  stroke-width: 2.5;
+  opacity: 0.4;
+  filter: none;
+  animation: none;
+}
+.destello-victoria {
+  opacity: 0;
+  stroke: #fff4cc;
+  filter: drop-shadow(0 0 6px rgba(255, 224, 150, 0.85));
+  pointer-events: none;
+}
+.ficha.victoria-humana .destello-victoria {
+  animation: destello-victoria 620ms var(--c4-curva) both;
+  animation-delay: calc(600ms + var(--orden-victoria, 0) * 150ms);
+}
+@keyframes destello-victoria {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
   }
 }
 .ficha.cayendo {
   animation: caida-ficha var(--c4-dur-ficha) var(--c4-curva-caida) both;
+}
+.ficha.cayendo .reflejo,
+.ficha.cayendo .reflejo-arco,
+.ficha.cayendo .reflejo-punto {
+  animation: brillo-caida var(--c4-dur-ficha) var(--c4-curva-caida) both;
 }
 @keyframes caida-ficha {
   from {
@@ -1366,16 +1465,15 @@ export default defineComponent({
     transform: translateY(0);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ficha.cayendo,
-  .halo {
-    animation: none;
+@keyframes brillo-caida {
+  0% {
+    opacity: 0.12;
   }
-  .columna {
-    transition: none;
+  45% {
+    opacity: 0.72;
   }
-  .columna:is(:hover, :focus-visible):not(:disabled) {
-    transform: none;
+  100% {
+    opacity: var(--brillo-ficha, 0.32);
   }
 }
 .columnas {
@@ -1440,13 +1538,6 @@ export default defineComponent({
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   pointer-events: none;
 }
-.columna:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow:
-    inset 0 2px 4px rgba(20, 8, 2, 0.6),
-    inset 0 1px 0 rgba(255, 247, 214, 0.4),
-    0 1px 2px rgba(0, 0, 0, 0.45);
-}
 .columna:disabled {
   opacity: 0.48;
   cursor: not-allowed;
@@ -1473,7 +1564,19 @@ export default defineComponent({
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     inset 0 -2px 4px rgba(4, 22, 21, 0.55),
+    inset 0 0 12px rgba(244, 207, 133, 0.26),
     0 4px 9px rgba(0, 0, 0, 0.45);
+}
+.columna:active:not(:disabled) {
+  background:
+    radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.2), transparent 58%),
+    linear-gradient(180deg, #2f6e64 0%, #1c4f4b 46%, #0b2f2e 100%);
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(4, 20, 19, 0.66),
+    inset 0 1px 0 rgba(255, 247, 214, 0.32),
+    inset 0 0 10px rgba(244, 207, 133, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.45);
 }
 @media (max-width: 480px) {
   .columnas {
@@ -1483,6 +1586,28 @@ export default defineComponent({
   .columna {
     min-width: 0;
     padding: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ficha.cayendo,
+  .ficha.victoria-humana .halo,
+  .ficha.victoria-humana .destello-victoria,
+  .ficha.cayendo .reflejo,
+  .ficha.cayendo .reflejo-arco,
+  .ficha.cayendo .reflejo-punto,
+  .poste-llama-brillo,
+  .poste-remate-brillo,
+  .poste-capital-brillo {
+    animation: none;
+  }
+  .ficha.victoria-humana .halo {
+    opacity: 0.9;
+  }
+  .columna {
+    transition: none;
+  }
+  .columna:is(:hover, :focus-visible, :active):not(:disabled) {
+    transform: none;
   }
 }
 </style>

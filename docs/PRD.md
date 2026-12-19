@@ -13,7 +13,7 @@
 | Nombre | CONNECT IV — El arte de la estrategia |
 | Descripción del paquete | Conecta 4 contra la máquina en un gabinete de estrategia, local, sin servidor y sin cuentas |
 | Versión | 0.1.0 |
-| Estado | Implementación en curso (núcleo de juego, IA, persistencia, progresión e interfaz presentes; identidad CONNECT IV y recursos PWA en código; verificación visual del PO pendiente) |
+| Estado | Implementación en curso (núcleo de juego, IA, persistencia, progresión e interfaz presentes; identidad CONNECT IV y recursos PWA en código; verificación visual en Chromium en `docs/verificacion.md`; aceptación visual del PO pendiente) |
 | Idioma de la interfaz | Español (castellano), idioma único |
 | Fuentes | `src/motor/`, `src/ia/`, `src/dominio/`, `src/persistencia/`, `src/progresion/`, `src/interfaz/`, `package.json`, `index.html`, `vite.config.ts` |
 
@@ -98,7 +98,7 @@ almacena el modo en cada `Partida` y aplica las reglas específicas que existen:
 
 | Modo | Identificador | Comportamiento implementado | Límite actual |
 |---|---|---|---|
-| Clásica | `clasica` | Partida única contra la máquina con nivel, comienzo y ayudas configurados; turnos, terminal y ayudas de dominio. | Interfaz en `src/interfaz/App.vue`; verificación visual pendiente. |
+| Clásica | `clasica` | Partida única contra la máquina con nivel, comienzo y ayudas configurados; turnos, terminal y ayudas de dominio. | Interfaz en `src/interfaz/App.vue`; verificada visualmente en Chromium (ver `docs/verificacion.md`); aceptación visual del PO pendiente. |
 | Rápida | `rapida` | Declarado en `MODOS_JUEGO`; la interfaz la inicia con comienzo humano y la configuración vigente. | El dominio no le añade reglas propias ni un temporizador. |
 | Mejor de tres | `mejor_de_tres` | Serie de hasta **3 rondas** (`RONDAS_MAXIMAS = 3`): termina al alcanzar **2 victorias** o 2 derrotas (`VICTORIAS_PARA_GANAR = 2`) o al agotar las 3 rondas; con 1 victoria, 1 derrota y 1 empate, o sin mayoría, el resultado es empate. El empate cuenta como ronda jugada y no suma victoria. | Persistencia en instantánea e interfaz de rondas en `App.vue`; verificación en navegador pendiente. |
 | Entrenamiento | `entrenamiento` | Permite deshacer la última jugada humana y todo lo posterior (incluida la respuesta de la máquina si ya llegó), reconstruye el tablero desde el historial, devuelve el turno a la persona y contabiliza el deshacer. | Deshacer presentado en la interfaz de juego; verificación en navegador pendiente. |
@@ -188,9 +188,13 @@ Lo existente: textos de anuncios para lectores de pantalla (`anuncio.*` en
 `textos.ts`, con turno, columnas disponibles, jugada, victoria, derrota,
 empate y columna llena), foco visible (`:focus-visible` con contorno de 2 px y
 desplazamiento en `tema.css`), respeto de `prefers-reduced-motion` (los tokens
-de duración bajan a 0.01 ms) y contraste de los tokens de ambos temas. Los
-componentes de interfaz consumen estos recursos; no hay verificación WCAG sobre
-interfaz montada.
+de duración bajan a 0.01 ms y las animaciones y transiciones nuevas se anulan;
+verificado en Chromium en `docs/verificacion.md`) y contraste de los tokens de
+ambos temas. Los diálogos (resultado, confirmación y desbloqueo) usan
+`role="dialog"`, `aria-modal="true"`, foco inicial y cierre con `Escape`; el de
+desbloqueo no atrapa el foco, igual que el de resultado. Los componentes de
+interfaz consumen estos recursos; no hay verificación WCAG sobre interfaz
+montada.
 
 ### 7.5 Idioma
 
@@ -204,11 +208,14 @@ antiguos que guardaban `idioma` se cargan tolerándolo.
 ### 7.6 Sonido
 
 `src/interfaz/sonido.ts` genera efectos con Web Audio, sin ficheros ni
-licencias: `ficha`, `maquina`, `victoria`, `derrota`, `empate` y `deshacer`.
-El `AudioContext` se crea de forma perezosa en el primer tono con el sonido
-activo; desactivado no se construye ni se reproduce nada. Si el navegador no
-ofrece Web Audio, no falla. Los tonos duran como máximo 0.8 s
-(`MAXIMA_DURACION_TONO_SEGUNDOS`).
+licencias: `ficha`, `maquina`, `victoria`, `derrota`, `empate`, `deshacer` y
+`recompensa`. `recompensa` (presentación de desbloqueo) emite tres notas
+`triangle` (659.25, 783.99 y 987.77 Hz), con inicio cada 0.12 s, duración
+0.32 s y volumen 0.13; `victoria` conserva sus cuatro notas y añade una nota
+grave `triangle` de 0.42 s. El `AudioContext` se crea de forma perezosa en el
+primer tono con el sonido activo; desactivado no se construye ni se reproduce
+nada. Si el navegador no ofrece Web Audio, no falla. Los tonos duran como
+máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 
 ### 7.7 Presentación, identidad y PWA
 
@@ -229,8 +236,17 @@ ofrece Web Audio, no falla. Los tonos duran como máximo 0.8 s
   cobre rojo y de la máquina en oro, distinguidas además por anillo interior y
   rombo, no solo por color. Los controles comparten el lenguaje victoriano de
   esmalte verde petróleo, pergamino envejecido, placa grabada y esmalte burdeos
-  para acciones destructivas; las ocho condecoraciones tienen identidad propia
-  y estado bloqueado diferenciado (ver `docs/DESIGN.md`).
+  para acciones destructivas; las ocho condecoraciones tienen ilustración WebP
+  propia y estado bloqueado diferenciado con filtro CSS y candado (ver
+  `docs/DESIGN.md`).
+- Acabado de interacción: la victoria humana se celebra sobre el marco del
+  tablero con cartel «Victoria», 14 partículas deterministas, halo y destello
+  secuencial en las fichas ganadoras y sonido `victoria`; la victoria de la
+  máquina y el empate no celebran. Los desbloqueos se presentan al terminar
+  una partida real en un diálogo modal en cola (medalla, halo, aparición y
+  destello) con sonido `recompensa`; después se abre el diálogo de resultado.
+  Las microinteracciones de latón, caída, pulsación y luz de controles activos
+  usan `--c4-dur-laton` y `--c4-luz-activa` y se anulan con movimiento reducido.
 - Arte local en `public/art/`: piezas de cabecera (`sky-original.webp` y
   `cartela.webp`), ornamentos vectoriales (`esquina.svg`, `filigrana.svg` y
   `separador.svg`), retrato del estratega (`human-original.webp`) y retratos de
@@ -238,14 +254,20 @@ ofrece Web Audio, no falla. Los tonos duran como máximo 0.8 s
   de madera (`grain.webp`), banda ilustrada del pie (`footer-original.webp`) y
   las escenas ilustradas de fondo
   (`parlor-original.webp`, `study-original.webp` y
-  `parlor-variant-original.webp`); `retratoRival` asigna el retrato según el
-  nivel y los textos `retrato.*` y `marca.*` están en castellano. Los ficheros
-  servidos se reencodaron a doble del tamaño de uso y las fuentes de diseño
-  viven en `docs/connect-iv-v3/assets/`.
+  `parlor-variant-original.webp`), y las ocho medallas WebP con transparencia
+  de 400 × 480 px (`medalla-primera-victoria.webp`, `medalla-en-racha.webp`,
+  `medalla-rival-domado.webp`, `medalla-cabeza-fria.webp`,
+  `medalla-maestro-de-la-maquina.webp`, `medalla-a-pulso.webp`,
+  `medalla-veterano.webp` y `medalla-serie-ganada.webp`), cuyos PNG originales
+  se conservan en `docs/connect-iv-v3/medallas/`; `retratoRival` asigna el
+  retrato según el nivel y los textos `retrato.*` y `marca.*` están en
+  castellano. Los ficheros servidos se reencodaron a doble del tamaño de uso y
+  las fuentes de diseño viven en `docs/connect-iv-v3/assets/`.
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
   producción si el navegador soporta service workers. El service worker
-  precarga el shell, las fuentes, el arte local y los assets del build, sirve
+  (`public/sw.js`, caché `connect-iv-v13`) precarga el shell, las fuentes, el
+  arte local —incluidas las ocho medallas WebP— y los assets del build, sirve
   navegación con red primero y respaldo cacheado, y assets con caché primero
   ignorando `Vary`. La operación offline en navegador real no está verificada.
 - La interfaz `src/interfaz/App.vue` conecta las vistas de inicio,
@@ -282,14 +304,14 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RF-21 | Guardar y recuperar la instantánea de la partida y de la serie con validación de coherencia. | `src/persistencia/instantanea.ts`: `Instantanea`, `esPartida`, `esSerie`, `esInstantanea`, `cargarInstantanea`, `guardarInstantanea`, `borrarInstantanea` | Implementado |
 | RF-22 | Derivar una entrada de historial por partida terminada y rechazar las que siguen en juego. | `src/progresion/historial.ts`: `crearRegistro`, `cargarHistorial`, `guardarHistorial`, `esHistorial` | Implementado |
 | RF-23 | Calcular estadísticas solo desde el historial real, sin inventar ceros: porcentaje, rachas, duración media, grupos por nivel y modo, actividad de 14 días y recientes. | `src/progresion/estadisticas.ts`: `calcularEstadisticas`, `porcentaje`, `rachas`, `duracionMedia`, `porNivel`, `porModo`, `actividad` | Implementado |
-| RF-24 | Evaluar ocho logros objetivos desde el historial, desbloquearlos una vez y persistirlos. | `src/progresion/logros.ts`: `LOGROS`, `cumpleLogro`, `logrosCumplidos`, `nuevosLogros`, `valorLogro`, `cargarLogros`, `guardarLogros` | Implementado |
+| RF-24 | Evaluar ocho logros objetivos desde el historial, desbloquearlos una vez, persistirlos y presentarlos al desbloqueo con su medalla. | `src/progresion/logros.ts`: `LOGROS`, `cumpleLogro`, `logrosCumplidos`, `nuevosLogros`, `valorLogro`, `cargarLogros`, `guardarLogros`; `src/interfaz/MedallaLogro.vue` (`IMAGEN_MEDALLA`); `src/interfaz/App.vue` (presentación de desbloqueo) | Implementado |
 | RF-25 | Ofrecer todos los textos de interfaz en castellano con interpolación. | `src/interfaz/textos.ts`: `TEXTOS`, `ClaveTexto`, `t`, `interpolar` | Implementado |
-| RF-26 | Sintetizar efectos de sonido reales para jugada humana, máquina, victoria, derrota, empate y deshacer, sin ficheros ni fallo si no hay Web Audio. | `src/interfaz/sonido.ts`: `crearReproductorSonido`, `EventoSonido`, `MAXIMA_DURACION_TONO_SEGUNDOS` | Implementado |
+| RF-26 | Sintetizar efectos de sonido reales para jugada humana, máquina, victoria (con nota grave añadida), derrota, empate, deshacer y recompensa, sin ficheros ni fallo si no hay Web Audio. | `src/interfaz/sonido.ts`: `crearReproductorSonido`, `EventoSonido`, `MAXIMA_DURACION_TONO_SEGUNDOS` | Implementado |
 | RF-27 | Ofrecer tokens de tema oscuro (gabinete de aceite) y claro (pergamino) equivalentes, tipografía serif del sistema e Inconsolata local, y estilos de foco y movimiento reducido. | `src/interfaz/tema.css`; `public/fonts/inconsolata-var.woff2` y `OFL-Inconsolata.txt` | Implementado en estilos |
 | RF-28 | Mantener textos de anuncios accesibles para turno, jugadas, victoria, derrota, empate y columna llena. | `textos.ts`: claves `anuncio.*` | Implementado como textos |
 | RF-29 | Preparar el registro de service worker en producción, el manifiesto y el icono, con caché offline de shell, fuentes y arte local. | `src/main.ts`; `index.html`; `public/manifest.webmanifest`; `public/sw.js`; `public/favicon.svg` | Implementado en código; offline pendiente de verificación en navegador |
 | RF-30 | No realizar peticiones de red ni recoger datos personales o telemetría. | Ausencia de red en `src/`; `persistencia/registro.ts` con claves locales `connect4.*` | Implementado en el código existente |
-| RF-31 | Mantener la interfaz gráfica de inicio, juego, configuración y progreso. | `src/interfaz/App.vue` | Implementado en código; verificación visual pendiente |
+| RF-31 | Mantener la interfaz gráfica de inicio, juego, configuración y progreso. | `src/interfaz/App.vue` | Implementado en código; verificación visual en Chromium realizada (1440, 390 y 320 px, ambos temas y movimiento reducido); aceptación visual del PO pendiente |
 | RF-32 | Mantener la identidad CONNECT IV — El arte de la estrategia con arte local y retratos por nivel. | `index.html`; `public/manifest.webmanifest`; `public/art/`; `textos.ts` (`marca.*`, `retrato.*`); `App.vue` (`retratoRival`) | Implementado en código |
 
 ## 9. Requisitos no funcionales
@@ -315,8 +337,8 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 
 1. `npx vitest run src/motor src/ia src/dominio` termina en verde con las 47
    pruebas de motor (18), IA (14) y dominio (15).
-2. `npx vitest run` termina en verde con las 141 pruebas de las 14 suites
-   (motor, IA, dominio, persistencia, progresión, textos, tema, PWA, SVG e
+2. `npx vitest run` termina en verde con las 147 pruebas de las 14 suites
+   (motor, IA, dominio, persistencia, progresión, textos, tema, PWA —8—, SVG e
    interfaz, gestor de IA, sonido, App y arquitectura).
 3. Los valores de los cinco perfiles en `docs/ia.md` coinciden exactamente con
    `src/ia/niveles.ts` en `profundidad`, `azar`, `omiteVictoria`,
@@ -334,8 +356,11 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 8. La cobertura de textos en `textos.ts` es completa por tipo: toda clave del
    diccionario castellano está tipada y sin duplicados, y ninguna queda vacía.
 9. Los recursos PWA referenciados (`/manifest.webmanifest`, `/sw.js`,
-   `/favicon.svg`) existen y el registro del service worker se completa; la
-   operación offline en navegador real no está verificada.
+   `/favicon.svg`) existen, el service worker precarga las ocho medallas WebP
+   con la caché `connect-iv-v13` y el registro se completa; la operación
+   offline en navegador real no está verificada.
 10. La interfaz cubre inicio, configuración, juego, resultado y progreso en
-    castellano, en ambos temas y a 1440, 390 y 320 px; la aceptación visual del
-    PO está pendiente.
+    castellano, en ambos temas y a 1440, 390 y 320 px, incluidas la
+    celebración, la presentación de desbloqueo y el movimiento reducido,
+    verificadas en Chromium el 2026-12-19 (ver `docs/verificacion.md`); la
+    aceptación visual del PO está pendiente.

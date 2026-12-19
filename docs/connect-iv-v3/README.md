@@ -8,13 +8,16 @@ Abrir index.html para la muestra HTML y assets.html para el catálogo. No requie
 - referencias/: imágenes de dirección artística; no son assets de producción ni deben recortarse.
 - style.css: muestra de controles y superficies; adaptar a tokens y componentes existentes, sin sustituir el motor, estadísticas, accesibilidad ni PWA.
 
-## Recursos rasterizados opcionales
-La interfaz actual resuelve marcos, tablero y condecoraciones con SVG y CSS reutilizables; no necesita recursos rasterizados nuevos para esta iteración. Si el PO decide sustituir las ocho medallas por ilustraciones definitivas, el contrato de integración es:
-- Finalidad: medallas de colección individuales para Primera victoria, En racha, Rival domado, Cabeza fría, Maestro de la máquina, A pulso, Veterano y Serie ganada.
-- Dimensiones: 512 × 512 px para fondo de alta densidad, mostradas a 96 px CSS.
-- Formato: WebP o PNG con transparencia; fondo transparente real en todo el contorno (sin halo ni rectángulo opaco) y sin texto incrustado.
-- Requisito: la variante bloqueada puede derivarse en CSS/SVG, pero conviene que exista una versión apagada o un tratamiento compatible con `filter` y superposición de candado sin tapar el emblema.
-- Integración: sustituir únicamente el bloque `<svg class="medalla-svg">` de `MedallaLogro.vue` por `<img>` con las mismas dimensiones lógicas y `alt=""` decorativo; el nombre, estado y progreso siguen en texto HTML.
+## Medallas integradas
+Las ocho condecoraciones ya usan ilustraciones originales en lugar del SVG anterior:
+- Fuentes: `medallas/` conserva los ocho PNG originales (400 × 480 px, RGBA con fondo transparente real) para Primera victoria, En racha, Rival domado, Cabeza fría, Maestro de la máquina, A pulso, Veterano y Serie ganada.
+- Producción: `public/art/medalla-*.webp` contiene las ocho versiones optimizadas a WebP con alfa, 400 × 480 px y calidad 0.84; se muestran a 96 px CSS de ancho conservando la proporción 5:6.
+- Componente: `MedallaLogro.vue` exporta `IMAGEN_MEDALLA` y sustituye el SVG por `<img class="medalla-imagen" alt="" aria-hidden="true">` decorativo. El nombre, la descripción, el estado y el progreso siguen en texto HTML y las condiciones de desbloqueo no cambian.
+- Estados: las desbloqueadas muestran la ilustración a color completo; las bloqueadas aplican un filtro CSS desaturado y envejecido y un candado pequeño superpuesto en la esquina superior izquierda, sin tapar el emblema.
+- PWA: `public/sw.js` precarga las ocho rutas en `FIJOS` y usa la caché `connect-iv-v13`.
+
+## Acabado final
+La celebración de victoria, la presentación de desbloqueo y las microinteracciones (destello de latón, brillo de caída, pulsación de botones y luz de controles activos) se resuelven con CSS, SVG en línea y Vue; no añaden recursos rasterizados nuevos ni modifican los PNG de `medallas/`.
 
 ## Pendientes
 Retratos, panorama, ambientes, escudo, instrumentos y texturas independientes de alta resolución todavía no se han generado. Conservar los actuales hasta aprobar sustitutos. No usar las láminas como sprites. No desplegar sin autorización del PO.

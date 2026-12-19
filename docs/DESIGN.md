@@ -36,10 +36,15 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
   (`grain.webp`), la banda ilustrada del pie (`footer-original.webp`) y las
   escenas ilustradas (`parlor-original.webp`, `study-original.webp` y
-  `parlor-variant-original.webp`). Los ficheros servidos
-  están reencodados a doble del tamaño CSS de uso; las fuentes de alta
-  resolución viven en `docs/connect-iv-v3/assets/originales/`. No hay arte
-  externo.
+  `parlor-variant-original.webp`). Las ocho condecoraciones viven como WebP con
+  transparencia de 400 × 480 px (`medalla-primera-victoria.webp`,
+  `medalla-en-racha.webp`, `medalla-rival-domado.webp`,
+  `medalla-cabeza-fria.webp`, `medalla-maestro-de-la-maquina.webp`,
+  `medalla-a-pulso.webp`, `medalla-veterano.webp` y `medalla-serie-ganada.webp`);
+  sus PNG originales se conservan en `docs/connect-iv-v3/medallas/`. Los
+  ficheros servidos están reencodados a doble del tamaño CSS de uso; las
+  fuentes de alta resolución viven en
+  `docs/connect-iv-v3/assets/originales/`. No hay arte externo.
 - **Producto local**: interfaz en castellano y PWA offline con
   los mismos recursos locales.
 - **Superficies con profundidad**: filo cálido, reflejo superior, sombra de
@@ -80,6 +85,7 @@ en `tema.css`:
 | `--c4-victoria` | `#f4cf85` | `#8a5a00` | Estado de victoria |
 | `--c4-peligro` | `#ff9f8f` | `#9e2f2f` | Estado de derrota y error |
 | `--c4-luz` | `#f4cf85` | `#fff8e6` | Luz ambiental y reflejo |
+| `--c4-luz-activa` | `rgba(244, 207, 133, 0.2)` | `rgba(255, 240, 200, 0.6)` | Luz interior de controles activos |
 
 La mesa y las fichas se definen en el ámbito del tablero
 (`src/interfaz/TableroConnect.vue`: `--mesa-madera-*`, `--mesa-laton-*`,
@@ -163,11 +169,21 @@ los mismos tokens.
 - Los siete controles de columna son placas de latón envejecido con remache
   inferior que enlaza con la columna; al pasar el ratón o enfocar cambian a
   esmalte verde petróleo.
-- Columna activa resaltada al pasar el ratón o enfocar; ficha fantasma
-  translúcida antes de soltar.
-- Línea ganadora: halo y aro destacados sobre las fichas ganadoras.
+- Columna activa resaltada al pasar el ratón, enfocar o pulsar, con luz
+  interior (`--c4-luz-activa`); ficha fantasma translúcida antes de soltar.
+- Postes de latón con reflejo metálico de una pasada (`destello-laton` sobre
+  `.poste-llama-brillo`, `.poste-remate-brillo` y `.poste-capital-brillo`, con
+  `--c4-dur-laton`); los reflejos de la ficha caen con `brillo-caida` durante
+  `.ficha.cayendo`.
+- Línea ganadora humana: cuatro fichas con `victoria-humana`, halo dorado
+  (`halo-victoria`, una pasada que termina en opacidad 0.82) y destello
+  secuencial `destello-victoria` (620 ms, retraso `600ms + orden * 150ms` según
+  la posición en `linea`). Victoria de la máquina: cuatro fichas
+  `victoria-maquina` con halo estático sobrio (`stroke #ad8a70`, opacidad 0.4,
+  sin animación ni filtro), sin destello.
 - Caída animada solo de la última ficha, con `--c4-dur-ficha` y
-  `--c4-curva-caida`; con movimiento reducido no hay animación.
+  `--c4-curva-caida`; con movimiento reducido no hay animación y el estado es
+  estático y visible.
 - Encima, siete botones de columna con nombre accesible y navegación con
   flechas. Es la vía de ratón, tacto y teclado.
 
@@ -210,6 +226,11 @@ los mismos tokens.
   y émbolo desplazable; checked pasa a esmalte verde con marco dorado.
 - Botones de icono de 42×42 con marco metálico; hover, active, focus visible y
   disabled diferenciados. El foco usa `--c4-foco` con 2–3 px de contorno.
+- Microinteracciones (`App.vue`): pulsación mecánica de botones, placas y
+  tarjetas (hundido de 1 px y sombra interior), iluminación tenue de controles
+  activos (navegación, segmentados, tarjeta seleccionada, interruptor y panel
+  activo) con `--c4-luz-activa`, y transición de vista `vista-entrar` con
+  desplazamiento vertical de 6 px.
 
 ### Iconografía
 - `Icono.vue` dibuja siluetas grabadas de 24 px con huecos y trazo de color
@@ -225,17 +246,50 @@ los mismos tokens.
 ### Gráficos y condecoraciones
 - Donut de resultados, línea de evolución, barras por dificultad y actividad de
   14 días, en SVG y CSS a partir de datos reales; sin librerías.
-- Ocho medallas victorianas con identidad propia en `MedallaLogro.vue`:
-  Primera victoria (estrella), En racha (engranajes entrelazados), Rival domado
-  (torre de ajedrez), Cabeza fría (cristal de hielo), Maestro de la máquina
-  (copa ornamental), A pulso (relámpago), Veterano (corona y laureles) y Serie
-  ganada (tres estrellas). Cada forma tiene cinta, campo de esmalte y glifo
-  propios.
-- Las medallas bloqueadas se muestran en metal apagado, cinta discontinua,
-  candado superpuesto y fondo rayado; las desbloqueadas lucen esmalte, brillo y
-  sello de verificación. El estado siempre se acompaña de texto.
-- La integración de raster definitivo, si el PO lo aporta, se especifica en
-  `docs/connect-iv-v3/README.md` y solo sustituye el SVG decorativo.
+- Ocho medallas victorianas con ilustración original propia en
+  `MedallaLogro.vue`: Primera victoria, En racha, Rival domado, Cabeza fría,
+  Maestro de la máquina, A pulso, Veterano y Serie ganada. Cada forma enlaza su
+  WebP transparente de 400 × 480 px desde `IMAGEN_MEDALLA`; la imagen es
+  decorativa (`alt=""`) y se muestra a 96 px de ancho con proporción 5:6.
+- Las desbloqueadas lucen la ilustración a color completo (`filter: none`). Las
+  bloqueadas aplican un filtro CSS desaturado y envejecido
+  (`grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9)`),
+  opacidad 0.78 y un candado pequeño sobre una placa discreta en la esquina
+  superior izquierda, que no tapa el emblema; el fondo de la tarjeta pasa a
+  discontinuo y el estado se refleja siempre en texto.
+- Los detalles de integración y la conservación de las fuentes PNG están en
+  `docs/connect-iv-v3/README.md`.
+
+### Celebración y presentación de desbloqueo
+- **Victoria humana** (`App.vue`): capa `.celebracion-victoria` superpuesta al
+  marco del tablero sin velo ni modal, cartel ornamental «Victoria» sobre la
+  zona superior del marco y 14 partículas doradas deterministas de 2–5 px con
+  animación finita de una pasada; suena `victoria`. `DURACION_CELEBRACION_MS`
+  fija la duración en 2400 ms.
+- **Victoria de la máquina y empate**: sin capa de celebración, cartel,
+  partículas ni destello; en la victoria de la máquina suena `derrota` y el
+  diálogo de resultado se abre directamente.
+- **Presentación de desbloqueo**: solo se dispara desde `nuevosLogros` al
+  terminar una partida real, nunca al cargar; si hay varios logros se encolan.
+  Modal `.dialogo.desbloqueo.panel.pergamino` con `role="dialog"`,
+  `aria-modal="true"`, `aria-labelledby="titulo-desbloqueo"` y `tabindex="-1"`;
+  el foco va al diálogo al abrir y al siguiente, y se cierra con «Continuar» o
+  `Escape`; el fondo `.arena` y la cabecera quedan `inert`. Contiene overline
+  «Nueva condecoración», «Distinción honorífica», la medalla
+  (`IMAGEN_MEDALLA`), halo cálido `.desbloqueo-halo`, aparición progresiva
+  `.desbloqueo-medalla` (560 ms), destello diagonal `.desbloqueo-destello` con
+  máscara de la medalla (820 ms, retraso 250 ms), nombre y descripción en HTML
+  (`logro.<id>` y `logro.<id>.desc`) y botón primario «Continuar». Claves en
+  `textos.ts`: `desbloqueo.etiqueta`, `desbloqueo.distincion` y
+  `desbloqueo.continuar`; suena `recompensa`.
+- **Secuencia de cierre**: celebración → presentación de desbloqueo en cola →
+  diálogo de resultado existente. El temporizador de celebración se limpia al
+  iniciar, reiniciar, abandonar, deshacer, continuar o desmontar.
+- **Sonido**: `recompensa` añade tres notas `triangle` (659.25, 783.99 y
+  987.77 Hz), con inicio cada 0.12 s, duración 0.32 s y volumen 0.13; respeta
+  `sonidoActivo` (apagado no construye `AudioContext`). `victoria` conserva
+  sus cuatro notas y añade una nota grave `triangle` de 0.42 s; todos los tonos
+  duran como máximo 0.8 s.
 
 ## 6. Movimiento
 
@@ -247,10 +301,22 @@ los mismos tokens.
 | `--c4-dur-panel` | 340 ms | Diálogos |
 | `--c4-dur-ficha` | 330 ms | Caída de ficha |
 | `--c4-dur-celebracion` | 1100 ms | Celebración |
+| `--c4-dur-laton` | 1500 ms | Reflejo metálico de latón de una pasada (colapsa a 0.01ms con reduce) |
 
 Curvas: `--c4-curva` para transiciones de interfaz y `--c4-curva-caida` para la
-caída de ficha. Con `prefers-reduced-motion: reduce` todos los tokens caen a
-`0.01ms` y los componentes cortan además sus animaciones decorativas.
+caída de ficha.
+
+`DURACION_CELEBRACION_MS` (`App.vue`) fija en 2400 ms la celebración de victoria.
+`--c4-luz-activa` ilumina el interior de controles activos. La coreografía de
+entrada usa `vista-entrar` (translateY de 6 px) y `aparicion` progresiva en
+paneles, tarjetas, KPIs y medallas con retrasos escalonados hasta 175 ms. No hay
+animaciones infinitas nuevas: solo persiste `.estado.pensando::after`.
+
+Con `prefers-reduced-motion: reduce` todos los tokens caen a `0.01ms` (incluido
+`--c4-dur-laton`), las animaciones y transiciones nuevas quedan anuladas,
+`.particula` y `.desbloqueo-destello` se ocultan con `display: none`, y el
+cartel, el halo (opacidad 0.9), la medalla (opacidad 1), el nombre, la
+descripción y el botón permanecen visibles.
 
 ## 7. Criterios de calidad
 

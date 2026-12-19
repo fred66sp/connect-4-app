@@ -7,7 +7,7 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aplicarJugada, crearPartida, type Partida } from "../dominio/index.ts";
-import App from "./App.vue";
+import App, { DURACION_CELEBRACION_MS } from "./App.vue";
 
 interface AppExpuesta {
   partida: Partida | null;
@@ -242,24 +242,177 @@ describe("partida contra la máquina", () => {
 });
 
 describe("resultado y progresión", () => {
-  it("al terminar una victoria abre el diálogo, registra la partida y desbloquea el logro", async () => {
-    const app = montar();
+  function partidaVictoriaHumana(): Partida {
     let partida = crearPartida({ modo: "clasica", nivel: "normal", comienza: "humano", id: 50 });
     for (const columna of [0, 6, 1, 6, 2, 6, 3]) {
       const siguiente = aplicarJugada(partida, columna);
       if (!siguiente) throw new Error("fixture ilegal");
       partida = siguiente;
     }
+    return partida;
+  }
+
+  function partidaDerrota(): Partida {
+    let partida = crearPartida({ modo: "clasica", nivel: "normal", comienza: "maquina", id: 51 });
+    for (const columna of [6, 0, 6, 1, 6, 2, 6]) {
+      const siguiente = aplicarJugada(partida, columna);
+      if (!siguiente) throw new Error("fixture ilegal");
+      partida = siguiente;
+    }
+    return partida;
+  }
+
+  it("la victoria humana celebra, presenta los desbloqueos y después abre el resultado", async () => {
+    vi.useFakeTimers();
+    const app = montar();
+    const partida = partidaVictoriaHumana();
     expect(partida.estado).toBe("victoria");
     expuesta(app).partida = partida;
     expuesta(app).vista = "juego";
+    await app.vm.$nextTick();
     expuesta(app).finalizarPartida();
     await app.vm.$nextTick();
+
+    expect(app.find(".dialogo.resultado").exists()).toBe(false);
+    expect(app.find(".dialogo.desbloqueo").exists()).toBe(false);
+    expect(app.find(".celebracion-victoria").exists()).toBe(true);
+    expect(app.get(".cartel-victoria").text()).toBe("Victoria");
+    const particulas = app.findAll(".celebracion-victoria .particula");
+    expect(particulas.length).toBeGreaterThanOrEqual(12);
+    expect(particulas.length).toBeLessThanOrEqual(16);
+    expect(particulas.every((particula) => particula.attributes("aria-hidden") === "true")).toBe(true);
+    expect(app.find(".mesa-juego .tablero-connect").exists()).toBe(true);
+    expect(app.findAll("g.ficha.ganadora.victoria-humana")).toHaveLength(4);
+    expect(window.localStorage.getItem("connect4.historial")).toContain('"resultado":"victoria"');
+    expect(window.localStorage.getItem("connect4.logros")).toContain("primera_victoria");
+
+    await vi.advanceTimersByTimeAsync(DURACION_CELEBRACION_MS - 1);
+    await app.vm.$nextTick();
+    expect(app.find(".celebracion-victoria").exists()).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(1);
+    await app.vm.$nextTick();
+    expect(app.find(".celebracion-victoria").exists()).toBe(false);
+    expect(app.find(".dialogo.resultado").exists()).toBe(false);
+
+    const primero = app.get(".dialogo.desbloqueo");
+    expect(primero.attributes("role")).toBe("dialog");
+    expect(primero.attributes("aria-modal")).toBe("true");
+    expect(primero.text()).toContain("Primera victoria");
+    expect(primero.text()).toContain("Gana tu primera partida.");
+    const imagenPrimero = primero.get("img.desbloqueo-medalla");
+    expect(imagenPrimero.attributes("src")).toBe("/art/medalla-primera-victoria.webp");
+    expect(imagenPrimero.attributes("alt")).toBe("");
+    expect(imagenPrimero.attributes("width")).toBe("400");
+    expect(imagenPrimero.attributes("height")).toBe("480");
+    expect(document.activeElement).toBe(primero.element);
+
+    await primero.get(".boton.primario").trigger("click");
+    await app.vm.$nextTick();
+    const segundo = app.get(".dialogo.desbloqueo");
+    expect(segundo.text()).toContain("A pulso");
+    expect(segundo.text()).toContain("Gana sin usar ayudas.");
+    expect(segundo.get("img.desbloqueo-medalla").attributes("src")).toBe("/art/medalla-a-pulso.webp");
+    expect(document.activeElement).toBe(segundo.element);
+
+    await segundo.trigger("keydown", { key: "Escape" });
+    await app.vm.$nextTick();
+    expect(app.find(".dialogo.desbloqueo").exists()).toBe(false);
     expect(app.find(".dialogo.resultado").exists()).toBe(true);
     expect(app.get(".dialogo.resultado .dialogo-marca").text()).toContain("CONNECT IV");
     expect(app.get("#titulo-resultado").text()).toBe("Victoria");
-    expect(window.localStorage.getItem("connect4.historial")).toContain('"resultado":"victoria"');
-    expect(window.localStorage.getItem("connect4.logros")).toContain("primera_victoria");
+    expect(window.localStorage.getItem("connect4.logros")).toContain("victoria_sin_ayudas");
+  });
+
+  it("la victoria de la máquina no celebra y abre el resultado con fichas tratadas con sobriedad", async () => {
+    const app = montar();
+    const partida = partidaDerrota();
+    expect(partida.estado).toBe("derrota");
+    expuesta(app).partida = partida;
+    expuesta(app).vista = "juego";
+    await app.vm.$nextTick();
+    expuesta(app).finalizarPartida();
+    await app.vm.$nextTick();
+    expect(app.find(".celebracion-victoria").exists()).toBe(false);
+    expect(app.find(".cartel-victoria").exists()).toBe(false);
+    expect(app.find(".particula").exists()).toBe(false);
+    expect(app.find(".dialogo.desbloqueo").exists()).toBe(false);
+    expect(app.find(".dialogo.resultado").exists()).toBe(true);
+    expect(app.get("#titulo-resultado").text()).toBe("Derrota");
+    expect(app.findAll("g.ficha.ganadora.victoria-maquina")).toHaveLength(4);
+    expect(app.findAll("g.ficha.victoria-humana")).toHaveLength(0);
+    expect(app.findAll(".destello-victoria")).toHaveLength(0);
+    expect(app.findAll("g.ficha.victoria-maquina .halo")).toHaveLength(4);
+  });
+
+  it("presenta un desbloqueo tras una derrota antes de abrir el resultado", async () => {
+    const registro = {
+      fecha: "2026-12-18T10:00:00.000Z",
+      modo: "clasica",
+      nivel: "normal",
+      resultado: "derrota",
+      duracionMs: 60_000,
+      movimientos: 14,
+      ayudas: 0,
+      serie: null,
+    };
+    window.localStorage.setItem(
+      "connect4.historial",
+      JSON.stringify({ version: 1, datos: Array.from({ length: 9 }, () => registro) }),
+    );
+    const app = montar();
+    const partida = partidaDerrota();
+    expuesta(app).partida = partida;
+    expuesta(app).vista = "juego";
+    await app.vm.$nextTick();
+    expuesta(app).finalizarPartida();
+    await app.vm.$nextTick();
+    expect(app.find(".celebracion-victoria").exists()).toBe(false);
+    const dialogo = app.get(".dialogo.desbloqueo");
+    expect(dialogo.text()).toContain("Veterano");
+    expect(dialogo.text()).toContain("Completa diez partidas.");
+    expect(document.activeElement).toBe(dialogo.element);
+    await dialogo.get(".boton.primario").trigger("click");
+    await app.vm.$nextTick();
+    expect(app.find(".dialogo.desbloqueo").exists()).toBe(false);
+    expect(app.find(".dialogo.resultado").exists()).toBe(true);
+  });
+
+  it("no muestra la presentación de desbloqueo al cargar logros ya persistidos", async () => {
+    window.localStorage.setItem(
+      "connect4.logros",
+      JSON.stringify({ version: 1, datos: ["primera_victoria", "victoria_sin_ayudas"] }),
+    );
+    const app = montar();
+    await app.vm.$nextTick();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    expect(app.find(".dialogo.desbloqueo").exists()).toBe(false);
+    expect(app.find(".velo").exists()).toBe(false);
+    expect(app.text()).not.toContain("Nueva condecoración");
+  });
+
+  it("con el sonido desactivado no construye AudioContext al celebrar ni al desbloquear", async () => {
+    vi.useFakeTimers();
+    const global = globalThis as { AudioContext?: unknown };
+    const original = global.AudioContext;
+    const crearContexto = vi.fn();
+    global.AudioContext = crearContexto;
+    try {
+      const app = montar();
+      await app.get('.acciones-cabecera .boton-icono[aria-label="Sonido"]').trigger("click");
+      expuesta(app).partida = partidaVictoriaHumana();
+      expuesta(app).vista = "juego";
+      await app.vm.$nextTick();
+      expuesta(app).finalizarPartida();
+      await app.vm.$nextTick();
+      await vi.advanceTimersByTimeAsync(DURACION_CELEBRACION_MS);
+      await app.vm.$nextTick();
+      expect(app.find(".dialogo.desbloqueo").exists()).toBe(true);
+      expect(crearContexto).not.toHaveBeenCalled();
+    } finally {
+      if (original === undefined) delete global.AudioContext;
+      else global.AudioContext = original;
+    }
   });
 
   it("sin historial, progreso muestra el estado inicial con una acción", async () => {

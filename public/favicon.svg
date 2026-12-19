@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>CONNECT 4 Studio</title>
+  <defs>
+    <linearGradient id="linea" x1="7" y1="25" x2="25" y2="7" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4ee0c8" />
+      <stop offset="0.55" stop-color="#a995ff" />
+      <stop offset="1" stop-color="#f0c674" />
+    </linearGradient>
+    <radialGradient id="brillo" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.5" />
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="#0a1b2a" stroke="#24506b" />
+  <g>
+    <circle cx="9" cy="23" r="4.1" fill="url(#linea)" />
+    <circle cx="14" cy="18" r="4.1" fill="url(#linea)" />
+    <circle cx="19" cy="13" r="4.1" fill="url(#linea)" />
+    <circle cx="24" cy="8" r="4.1" fill="url(#linea)" />
+    <circle cx="9" cy="23" r="4.1" fill="url(#brillo)" />
+    <circle cx="14" cy="18" r="4.1" fill="url(#brillo)" />
+    <circle cx="19" cy="13" r="4.1" fill="url(#brillo)" />
+    <circle cx="24" cy="8" r="4.1" fill="url(#brillo)" />
+  </g>
+</svg>

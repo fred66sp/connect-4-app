@@ -1,0 +1,29 @@
+{
+  "name": "connect-4-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CONNECT 4 Studio — Conecta 4 contra la máquina, local, sin servidor y sin cuentas",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.4",
+    "vue-tsc": "^3.4.1"
+  },
+  "dependencies": {
+    "vue": "^3.5.47"
+  }
+}

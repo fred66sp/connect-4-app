@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "CONNECT 4 Studio",
+  "short_name": "Connect 4",
+  "description": "Conecta 4 contra la máquina, local y sin servidor.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070d18",
+  "theme_color": "#070d18",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

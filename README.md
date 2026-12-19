@@ -3,8 +3,8 @@
 Conecta 4 contra la máquina en un gabinete de estrategia. Aplicación web local,
 sin cuentas, sin servidor y sin servicios externos: Vue 3 + TypeScript + Vite,
 tablero SVG nativo de nogal y latón, IA local de cinco niveles, temas claro
-(pergamino) y oscuro (gabinete de aceite), arte local, textos en castellano e
-inglés, PWA offline y todo el progreso guardado en el navegador.
+(pergamino) y oscuro (gabinete de aceite), arte local, textos en castellano,
+PWA offline y todo el progreso guardado en el navegador.
 
 ## Arranque
 
@@ -37,8 +37,8 @@ Requiere Node 22 o superior (probado con Node 26).
 | `src/dominio/` | Ciclo de partida, modos, serie al mejor de tres, deshacer de entrenamiento y ayudas |
 | `src/persistencia/` | Almacén versionado, preferencias e instantánea de partida con reanudación segura |
 | `src/progresion/` | Historial real, estadísticas derivadas y logros objetivos |
-| `src/interfaz/` | App Vue (Options API), tablero SVG, gráficos, textos es/en, sonido sintético y tokens visuales |
-| `public/art/` | Arte local de identidad: cabecera (`sky`, `crest`), retrato del estratega y retratos de los cinco niveles |
+| `src/interfaz/` | App Vue (Options API), tablero SVG, gráficos, textos en castellano, sonido sintético y tokens visuales |
+| `public/art/` | Arte local de identidad: cabecera (`sky`, `cartela`), ornamentos, retrato del estratega y retratos de los cinco niveles |
 | `docs/` | PRD, diseño, motor, IA, accesibilidad, verificación e informe final |
 
 ## Documentación

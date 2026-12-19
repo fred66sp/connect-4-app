@@ -5,7 +5,6 @@
  * ciclo de partida, en el dominio; aquí solo se conecta todo.
  */
 import { defineComponent, markRaw } from "vue";
-import type { Idioma } from "../comun/idioma.ts";
 import {
   amenazaInmediata,
   aplicarJugadaHumana,
@@ -131,7 +130,6 @@ export default defineComponent({
   data() {
     return {
       vista: "inicio" as Vista,
-      idioma: "es" as Idioma,
       apariencia: "" as Apariencia,
       sonidoActivo: true,
       nivel: "normal" as NivelIa,
@@ -351,10 +349,6 @@ export default defineComponent({
       this.aplicarApariencia();
       this.persistirPreferencias();
     },
-    idioma() {
-      this.aplicarIdioma();
-      this.persistirPreferencias();
-    },
     sonidoActivo() {
       this.persistirPreferencias();
     },
@@ -381,11 +375,10 @@ export default defineComponent({
   },
   mounted() {
     this.aplicarApariencia();
-    this.aplicarIdioma();
   },
   methods: {
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
-      return valores ? t(this.idioma, clave, valores) : t(this.idioma, clave);
+      return t(clave, valores);
     },
     nombreNivel(nivel: NivelIa): string {
       return this.texto(`nivel.${nivel}` as ClaveTexto);
@@ -650,7 +643,6 @@ export default defineComponent({
       this.modo = instantanea.configuracion.modo;
       this.comienza = instantanea.configuracion.comienza;
       this.ayudasActivas = instantanea.configuracion.ayudas;
-      this.idioma = instantanea.idioma;
       this.idPartida = Math.max(this.idPartida, instantanea.partida.id);
       this.inicioMs = Date.now() - instantanea.transcurridoMs;
       this.ahoraMs = Date.now();
@@ -669,9 +661,6 @@ export default defineComponent({
       this.sonidoActivo = !this.sonidoActivo;
       if (this.sonidoActivo) this.reproducir("ficha");
     },
-    alternarIdioma(): void {
-      this.idioma = this.idioma === "es" ? "en" : "es";
-    },
     ciclarApariencia(): void {
       this.apariencia = this.apariencia === "" ? "dark" : this.apariencia === "dark" ? "light" : "";
     },
@@ -679,9 +668,6 @@ export default defineComponent({
       if (typeof document === "undefined") return;
       if (this.apariencia === "") delete document.documentElement.dataset.theme;
       else document.documentElement.dataset.theme = this.apariencia;
-    },
-    aplicarIdioma(): void {
-      if (typeof document !== "undefined") document.documentElement.lang = this.idioma;
     },
     reproducir(evento: EventoSonido): void {
       this.reproductor?.reproducir(evento);
@@ -740,7 +726,6 @@ export default defineComponent({
       guardarPreferencias(this.almacen, {
         apariencia: this.apariencia,
         sonido: this.sonidoActivo,
-        idioma: this.idioma,
         nivel: this.nivel,
         modo: this.modo,
         comienza: this.comienza,
@@ -765,7 +750,6 @@ export default defineComponent({
           comienza: this.comienza,
           ayudas: this.ayudasActivas,
         },
-        idioma: this.idioma,
         guardadaEn: new Date().toISOString(),
         transcurridoMs:
           partida.estado === "jugando" ? Math.max(0, Date.now() - this.inicioMs) : this.duracionFinalMs,
@@ -778,7 +762,6 @@ export default defineComponent({
       if (preferencias.ok) {
         this.apariencia = preferencias.valor.apariencia;
         this.sonidoActivo = preferencias.valor.sonido;
-        this.idioma = preferencias.valor.idioma;
         this.nivel = preferencias.valor.nivel;
         this.modo = preferencias.valor.modo;
         this.comienza = preferencias.valor.comienza;
@@ -813,17 +796,13 @@ export default defineComponent({
         <img class="marca-sky" src="/art/sky-original.webp" alt="" aria-hidden="true">
         <span class="marca-cartela">
           <img
-            class="marca-crest"
-            src="/art/crest-original.svg"
-            alt=""
-            aria-hidden="true"
-            width="560"
-            height="132"
+            class="marca-imagen"
+            src="/art/cartela.webp"
+            :alt="texto('marca.alt')"
+            width="1774"
+            height="887"
+            fetchpriority="high"
           >
-          <span class="marca-texto">
-            <span class="marca-nombre">{{ texto("marca.nombre") }}</span>
-            <span class="marca-lema">{{ texto("marca.lema") }}</span>
-          </span>
         </span>
       </button>
 
@@ -860,14 +839,6 @@ export default defineComponent({
             @click="ciclarApariencia"
           >
             <Icono :nombre="aparienciaEfectiva === 'dark' ? 'oscuro' : 'claro'" />
-          </button>
-          <button
-            class="boton-idioma"
-            type="button"
-            :aria-label="texto('nav.idioma')"
-            @click="alternarIdioma"
-          >
-            {{ idioma === "es" ? "EN" : "ES" }}
           </button>
         </div>
       </div>
@@ -918,7 +889,6 @@ export default defineComponent({
                 :ultima="null"
                 deshabilitado
                 :animar="false"
-                :idioma="idioma"
               />
             </div>
           </div>
@@ -1047,18 +1017,6 @@ export default defineComponent({
                   </button>
                 </div>
               </fieldset>
-
-              <fieldset class="grupo panel pergamino">
-                <legend>{{ texto("config.idioma") }}</legend>
-                <div class="segmentado">
-                  <button type="button" :aria-pressed="idioma === 'es'" @click="idioma = 'es'">
-                    Español
-                  </button>
-                  <button type="button" :aria-pressed="idioma === 'en'" @click="idioma = 'en'">
-                    English
-                  </button>
-                </div>
-              </fieldset>
             </div>
 
             <div class="grupo ajustes panel pergamino">
@@ -1102,7 +1060,6 @@ export default defineComponent({
                 :ultima="null"
                 deshabilitado
                 :animar="false"
-                :idioma="idioma"
               />
             </div>
             <p class="resumen">{{ resumenConfiguracion }}</p>
@@ -1177,7 +1134,6 @@ export default defineComponent({
                   :ultima="ultimoMovimiento"
                   :deshabilitado="!puedeJugar"
                   :animar="animando"
-                  :idioma="idioma"
                   @jugar="jugarColumna"
                 />
               </div>
@@ -1344,7 +1300,11 @@ export default defineComponent({
             </div>
             <div class="kpi">
               <dt>{{ texto("progreso.porcentaje") }}</dt>
-              <dd>{{ estadisticas.porcentajeVictorias ?? "—" }}</dd>
+              <dd>
+                {{
+                  estadisticas.porcentajeVictorias === null ? "—" : `${estadisticas.porcentajeVictorias} %`
+                }}
+              </dd>
             </div>
             <div class="kpi">
               <dt>{{ texto("progreso.mejorRacha") }}</dt>
@@ -1408,7 +1368,6 @@ export default defineComponent({
                   :desbloqueado="logro.desbloqueado"
                   :forma="logro.forma"
                   :progreso-texto="logro.progresoTexto"
-                  :idioma="idioma"
                 />
               </div>
             </article>
@@ -1438,6 +1397,9 @@ export default defineComponent({
       </section>
     </main>
 
+    <div class="separador-pie" aria-hidden="true">
+      <img src="/art/separador.svg" alt="">
+    </div>
     <footer class="pie">
       <span class="pie-marca">{{ texto("marca.nombre") }} <em>{{ texto("marca.sufijo") }}</em></span>
       <span>{{ texto("marca.lema") }}</span>
@@ -1525,7 +1487,6 @@ export default defineComponent({
   position: relative;
   display: block;
   width: 100%;
-  min-height: 92px;
   padding: 0;
   border: 0;
   overflow: hidden;
@@ -1547,60 +1508,39 @@ export default defineComponent({
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--c4-fondo) 6%, transparent),
-    transparent 45%,
-    color-mix(in srgb, var(--c4-fondo) 20%, transparent)
-  );
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--c4-fondo) 6%, transparent),
+      transparent 45%,
+      color-mix(in srgb, var(--c4-fondo) 20%, transparent)
+    ),
+    radial-gradient(
+      ellipse 54% 76% at 50% 52%,
+      color-mix(in srgb, var(--c4-fondo) 30%, transparent),
+      transparent 72%
+    );
 }
 .marca-cartela {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: min(560px, 98vw, 62vh);
-  aspect-ratio: 560 / 132;
+  width: min(520px, 92vw, 40vh);
+  aspect-ratio: 1774 / 887;
   margin: 0 auto;
-  container-type: inline-size;
 }
-.marca-crest {
-  position: absolute;
-  inset: 0;
+.marca-imagen {
   width: 100%;
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 5px 12px color-mix(in srgb, #000 35%, transparent));
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, #000 42%, transparent));
   transition: filter var(--c4-dur-micro) var(--c4-curva);
 }
-.marca-texto {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 0.15em;
-  padding-bottom: 4cqw;
-  text-align: center;
-  color: #3b2417;
-}
-.marca-nombre {
-  font-family: var(--c4-fuente-titulo);
-  font-size: 8.3cqw;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-.marca-lema {
-  font-size: max(9px, 2.5cqw);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #5a3a24;
-}
-.marca:hover .marca-crest,
-.marca:focus-visible .marca-crest {
-  filter: drop-shadow(0 6px 14px color-mix(in srgb, #000 40%, transparent)) brightness(1.04);
+.marca:hover .marca-imagen,
+.marca:focus-visible .marca-imagen {
+  filter: drop-shadow(0 8px 18px color-mix(in srgb, #000 48%, transparent)) brightness(1.04);
 }
 .marca:focus-visible {
   outline: 3px solid var(--c4-foco);
@@ -1624,9 +1564,14 @@ export default defineComponent({
   justify-content: center;
   gap: 4px;
   padding: 3px;
-  background: color-mix(in srgb, #000 22%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ui-oro) 55%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 7%, transparent), transparent 46%),
+    color-mix(in srgb, #000 26%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ui-oro) 62%, transparent);
   border-radius: var(--c4-radio-m);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 35%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
 }
 .nav-boton {
   display: inline-flex;
@@ -1643,6 +1588,7 @@ export default defineComponent({
   font-size: 17px;
   font-weight: 600;
   cursor: pointer;
+  text-shadow: 0 1px 0 color-mix(in srgb, #000 35%, transparent);
   transition:
     color var(--c4-dur-micro) var(--c4-curva),
     background var(--c4-dur-micro) var(--c4-curva),
@@ -1659,13 +1605,15 @@ export default defineComponent({
 }
 .nav-boton.activa {
   color: var(--c4-acento-tinta);
-  background: linear-gradient(
-    180deg,
-    var(--c4-acento),
-    color-mix(in srgb, var(--c4-acento) 72%, var(--c4-acento-3))
-  );
+  background:
+    radial-gradient(110% 80% at 50% 0%, color-mix(in srgb, #fff 26%, transparent), transparent 58%),
+    linear-gradient(180deg, var(--c4-acento), color-mix(in srgb, var(--c4-acento) 72%, var(--c4-acento-3)));
   border-color: var(--ui-oro);
-  box-shadow: 0 3px 10px color-mix(in srgb, #000 30%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent),
+    inset 0 -8px 12px color-mix(in srgb, #000 18%, transparent),
+    0 3px 10px color-mix(in srgb, #000 30%, transparent);
+  text-shadow: 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
 }
 
 .acciones-cabecera {
@@ -1698,34 +1646,21 @@ export default defineComponent({
   width: 19px;
   height: 19px;
 }
-.aplicacion .boton-idioma {
-  height: 40px;
-  padding: 0 11px;
-  background: var(--c4-superficie);
-  border: 1px solid var(--ui-borde-oro);
-  border-radius: var(--c4-radio-m);
-  color: var(--c4-texto-suave);
-  font-family: var(--c4-fuente-mono);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    color var(--c4-dur-micro) var(--c4-curva),
-    border-color var(--c4-dur-micro) var(--c4-curva);
-}
-.aplicacion .boton-idioma:hover {
-  color: var(--c4-acento);
-  border-color: var(--c4-acento);
-}
-.acciones-cabecera .boton-icono,
-.acciones-cabecera .boton-idioma {
-  background: color-mix(in srgb, #fff 8%, transparent);
+.acciones-cabecera .boton-icono {
+  background:
+    radial-gradient(circle at 35% 24%, color-mix(in srgb, #fff 18%, transparent), transparent 62%),
+    color-mix(in srgb, #fff 8%, transparent);
   border-color: color-mix(in srgb, var(--ui-oro) 65%, transparent);
   color: var(--ui-crema);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, #000 22%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    0 2px 4px color-mix(in srgb, #000 25%, transparent);
 }
-.acciones-cabecera .boton-icono:hover,
-.acciones-cabecera .boton-idioma:hover {
-  background: color-mix(in srgb, var(--c4-acento) 26%, transparent);
+.acciones-cabecera .boton-icono:hover {
+  background:
+    radial-gradient(circle at 35% 24%, color-mix(in srgb, #fff 22%, transparent), transparent 62%),
+    color-mix(in srgb, var(--c4-acento) 26%, transparent);
   border-color: var(--ui-oro);
   color: #fff7df;
 }
@@ -1758,10 +1693,10 @@ export default defineComponent({
 .etiqueta {
   margin: 0 0 8px;
   color: var(--c4-acento);
-  font-family: var(--c4-fuente);
-  font-size: 11.5px;
+  font-family: var(--c4-fuente-titulo);
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 
@@ -1812,30 +1747,31 @@ export default defineComponent({
 .aplicacion .pergamino {
   border: 3px double var(--ui-borde-oro);
   box-shadow:
-    inset 0 0 24px #a5642040,
-    inset 0 0 0 4px var(--c4-superficie),
-    inset 0 0 0 5px color-mix(in srgb, var(--ui-oro) 45%, transparent),
+    inset 0 0 1px color-mix(in srgb, #fff 55%, transparent),
+    inset 0 0 34px color-mix(in srgb, #8a5321 30%, transparent),
+    inset 0 0 0 5px var(--c4-superficie),
+    inset 0 0 0 6px color-mix(in srgb, var(--ui-oro) 38%, transparent),
     var(--c4-sombra-suave);
 }
 .aplicacion .pergamino::before,
 .aplicacion .pergamino::after {
   content: "";
   position: absolute;
-  top: 6px;
-  width: 18px;
-  height: 18px;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 20C3 10 8 4 20 3M5 15C3 12 4 8 8 6M8 11C9 7 12 6 15 7M12 8C14 4 18 4 20 3M5 16C8 18 12 16 13 13' fill='none' stroke='%23b88d4c' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='4' cy='19' r='1.5' fill='%23b88d4c'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+  width: 30px;
+  height: 30px;
+  background: url("/art/esquina.svg") center / contain no-repeat;
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.9;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, #000 28%, transparent));
 }
 .aplicacion .pergamino::before {
-  left: 7px;
+  top: 5px;
+  left: 5px;
 }
 .aplicacion .pergamino::after {
-  right: 7px;
-  transform: scaleX(-1);
+  right: 5px;
+  bottom: 5px;
+  transform: rotate(180deg);
 }
 
 .aplicacion .boton {
@@ -1871,25 +1807,34 @@ export default defineComponent({
 }
 .aplicacion .boton.primario {
   color: #fff8df;
-  background: linear-gradient(180deg, #397b71 0%, #205b55 12%, #123e3c 56%, #102e2e 100%);
-  border: 2px solid #bd985a;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #5aa5964d, transparent 56%),
+    linear-gradient(180deg, #3d857a 0%, #235f59 16%, #123e3c 58%, #0d2b2a 100%);
+  border: 2px solid #c9a45f;
   box-shadow:
-    inset 0 1px 0 #c6e2bf80,
-    inset 0 0 0 2px #dfc18138,
-    0 3px 0 #5f3d20,
-    0 6px 12px #100a0870;
-  text-shadow: 0 1px 2px #071b1a;
+    inset 0 1px 0 #d9f0cd66,
+    inset 0 0 0 2px #e6c98733,
+    inset 0 -10px 16px #041d1c66,
+    0 3px 0 #543619,
+    0 7px 14px #0d080670;
+  text-shadow:
+    0 1px 0 #0008,
+    0 -1px 0 #ffffff26;
 }
 .aplicacion .boton.primario:hover:not(:disabled) {
   filter: brightness(1.16);
 }
 .aplicacion .boton.secundario {
-  background: linear-gradient(180deg, var(--c4-superficie), var(--c4-superficie-2));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 10%, transparent), transparent 40%),
+    linear-gradient(180deg, var(--c4-superficie), var(--c4-superficie-2));
   border: 2px solid var(--ui-borde-oro);
   box-shadow:
     inset 0 0 0 2px color-mix(in srgb, var(--ui-oro) 22%, transparent),
+    inset 0 -6px 10px color-mix(in srgb, #000 12%, transparent),
     0 3px 5px #1c100e45;
   color: var(--c4-texto);
+  text-shadow: 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
 }
 .aplicacion .boton.secundario:hover:not(:disabled) {
   border-color: var(--c4-acento);
@@ -1991,8 +1936,8 @@ export default defineComponent({
   text-align: center;
 }
 .hero-jugador .retrato {
-  width: clamp(64px, 7vw, 88px);
-  height: clamp(64px, 7vw, 88px);
+  width: clamp(72px, 8vw, 104px);
+  height: clamp(72px, 8vw, 104px);
   object-fit: cover;
   object-position: center 22%;
   border-radius: 50%;
@@ -2041,10 +1986,10 @@ export default defineComponent({
 .aplicacion .titulo-seccion {
   margin: 0 0 12px;
   color: var(--c4-texto-suave);
-  font-family: var(--c4-fuente-mono);
-  font-size: 12px;
+  font-family: var(--c4-fuente-titulo);
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 .inicio .titulo-seccion {
@@ -2191,7 +2136,9 @@ export default defineComponent({
 .vista-cabecera {
   max-width: 760px;
   margin: 0 auto 22px;
+  padding-bottom: 34px;
   text-align: center;
+  background: url("/art/separador.svg") center bottom / min(340px, 76%) auto no-repeat;
 }
 .vista-descripcion {
   max-width: 62ch;
@@ -2445,8 +2392,8 @@ export default defineComponent({
   margin: 0;
 }
 .previa-retrato {
-  width: min(180px, 100%);
-  height: 180px;
+  width: min(200px, 100%);
+  height: 200px;
   object-fit: cover;
   object-position: center 18%;
   border: 3px double var(--ui-oro);
@@ -2505,14 +2452,19 @@ export default defineComponent({
   margin-left: auto;
 }
 .chip {
-  padding: 4px 10px;
-  background: color-mix(in srgb, var(--c4-superficie-2) 75%, transparent);
+  padding: 4px 11px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 9%, transparent), transparent 55%),
+    color-mix(in srgb, var(--c4-superficie-2) 80%, transparent);
   border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-s);
   color: var(--c4-texto-suave);
   font-family: var(--c4-fuente-mono);
   font-size: 11.5px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ui-oro) 18%, transparent),
+    0 1px 2px color-mix(in srgb, #000 18%, transparent);
 }
 .chip.nivel-chip {
   color: var(--c4-acento);
@@ -2569,8 +2521,8 @@ export default defineComponent({
 }
 .retrato {
   display: block;
-  width: clamp(84px, 9vw, 124px);
-  height: clamp(84px, 9vw, 124px);
+  width: clamp(96px, 10vw, 136px);
+  height: clamp(96px, 10vw, 136px);
   object-fit: cover;
   object-position: center 20%;
   border: 2px solid var(--c4-superficie);
@@ -2886,14 +2838,19 @@ export default defineComponent({
 }
 .kpi {
   padding: 14px 16px;
-  background: linear-gradient(
-    170deg,
-    var(--c4-superficie),
-    color-mix(in srgb, var(--c4-superficie-2) 65%, var(--c4-superficie))
-  );
+  background:
+    radial-gradient(ellipse at top left, color-mix(in srgb, var(--ui-oro) 10%, transparent), transparent 60%),
+    linear-gradient(
+      170deg,
+      var(--c4-superficie),
+      color-mix(in srgb, var(--c4-superficie-2) 65%, var(--c4-superficie))
+    );
   border: 2px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
-  box-shadow: var(--c4-sombra-suave);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--ui-oro) 14%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
+    var(--c4-sombra-suave);
 }
 .kpi dt {
   color: var(--c4-texto-suave);
@@ -2904,6 +2861,7 @@ export default defineComponent({
 }
 .kpi dd {
   margin: 6px 0 0;
+  font-family: var(--c4-fuente-titulo);
   font-size: 32px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -3022,6 +2980,17 @@ export default defineComponent({
   font-variant-numeric: tabular-nums;
 }
 
+.separador-pie {
+  display: grid;
+  place-items: center;
+  padding: 16px 0 2px;
+}
+.separador-pie img {
+  display: block;
+  width: min(520px, 86vw);
+  height: auto;
+  opacity: 0.9;
+}
 .pie {
   display: flex;
   flex-wrap: wrap;
@@ -3115,9 +3084,6 @@ export default defineComponent({
   .progreso-rejilla .panel.logros {
     padding-inline: 8px;
     overflow-wrap: anywhere;
-  }
-  .marca {
-    min-height: 80px;
   }
   .cabecera-barra {
     display: flex;
@@ -3233,8 +3199,7 @@ export default defineComponent({
   .tarjeta.nivel,
   .tarjeta.rival-mini,
   .boton-icono,
-  .boton-idioma,
-  .marca-crest,
+  .marca-imagen,
   .continuar,
   .interruptor-pista,
   .interruptor-pista::after {

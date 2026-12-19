@@ -1,14 +1,12 @@
 /**
- * Textos de la interfaz en castellano e inglés. El castellano es la fuente de
- * verdad del conjunto de claves; el inglés debe cubrirlas todas (lo exige el
- * tipo). Interpolación simple con `{campo}`.
+ * Textos de la interfaz en castellano. Interpolación simple con `{campo}`.
  */
-import type { Idioma } from "../comun/idioma.ts";
 
-const ES = {
+const TEXTOS_ES = {
   "marca.nombre": "CONNECT IV",
   "marca.sufijo": "Gabinete de estrategia",
   "marca.lema": "El arte de la estrategia",
+  "marca.alt": "CONNECT IV — El arte de la estrategia",
 
   "nav.saltar": "Saltar al contenido",
   "nav.principal": "Navegación principal",
@@ -18,7 +16,6 @@ const ES = {
   "nav.progreso": "Progreso",
   "nav.sonido": "Sonido",
   "nav.apariencia": "Cambiar apariencia",
-  "nav.idioma": "Cambiar idioma",
 
   "inicio.capitulo": "Capítulo I · La mesa de juego",
   "inicio.etiqueta": "Estrategia · 7 × 6 · un jugador",
@@ -79,7 +76,6 @@ const ES = {
   "config.apariencia.auto": "Automática",
   "config.apariencia.claro": "Clara",
   "config.apariencia.oscuro": "Oscura",
-  "config.idioma": "Idioma",
   "config.sonido": "Sonido",
   "config.sonidoDesc": "Efectos sintetizados al jugar, sin descargas.",
   "config.empezar": "Empezar partida",
@@ -197,204 +193,9 @@ const ES = {
   "anuncio.llena": "La columna {n} está llena.",
 } as const;
 
-export type ClaveTexto = keyof typeof ES;
+export type ClaveTexto = keyof typeof TEXTOS_ES;
 
-const EN: Record<ClaveTexto, string> = {
-  "marca.nombre": "CONNECT IV",
-  "marca.sufijo": "Strategy cabinet",
-  "marca.lema": "The art of strategy",
-
-  "nav.saltar": "Skip to content",
-  "nav.principal": "Main navigation",
-  "nav.inicio": "Home",
-  "nav.jugar": "Play",
-  "nav.configuracion": "Settings",
-  "nav.progreso": "Progress",
-  "nav.sonido": "Sound",
-  "nav.apariencia": "Toggle appearance",
-  "nav.idioma": "Toggle language",
-
-  "inicio.capitulo": "Chapter I · The gaming table",
-  "inicio.etiqueta": "Strategy · 7 × 6 · single player",
-  "inicio.titulo": "Four in a row against the machine.",
-  "inicio.descripcion":
-    "Drop discs, build double threats and connect four before your rival does. Five AI levels, four modes and all your progress saved in this browser.",
-  "inicio.jugar": "Play now",
-  "inicio.configurar": "Set up a game",
-  "inicio.continuar": "Resume game",
-  "inicio.continuarDetalle": "Level {nivel} · {modo} · {turno}",
-  "inicio.modosTitulo": "Choose how to play",
-  "inicio.comoJugar": "How to play",
-  "inicio.regla1": "Pick a column: the disc falls to the lowest free slot.",
-  "inicio.regla2": "Line up four discs horizontally, vertically or diagonally.",
-  "inicio.regla3": "If the board fills with no line of four, it is a draw.",
-  "inicio.rivalesTitulo": "Five opponents",
-  "inicio.rivalesDesc": "Choose whom to face: every face hides a different machine level.",
-
-  "modo.clasica": "Classic",
-  "modo.clasica.desc": "One game against the machine with the level and aids you choose.",
-  "modo.rapida": "Quick",
-  "modo.rapida.desc": "Jump straight in: last settings, you start.",
-  "modo.mejor_de_tres": "Best of three",
-  "modo.mejor_de_tres.desc": "Up to three games: first to two wins takes the series.",
-  "modo.entrenamiento": "Training",
-  "modo.entrenamiento.desc": "Play relaxed and undo your last move with its reply.",
-
-  "nivel.principiante": "Beginner",
-  "rival.principiante": "The Apprentice",
-  "rival.facil": "The Watchmaker",
-  "rival.normal": "The Engineer",
-  "rival.dificil": "The Inventor",
-  "rival.experto": "The Automaton",
-  "nivel.principiante.desc": "Loose play and occasional deliberate mistakes: good for learning.",
-  "nivel.facil": "Easy",
-  "nivel.facil.desc": "Takes clear wins and sometimes blocks your threats.",
-  "nivel.normal": "Normal",
-  "nivel.normal.desc": "Looks a few moves ahead, favours the centre and avoids blunders.",
-  "nivel.dificil": "Hard",
-  "nivel.dificil.desc": "Calculates further ahead and punishes slips.",
-  "nivel.experto": "Expert",
-  "nivel.experto.desc": "The deepest search: consistent attack and defence.",
-
-  "config.capitulo": "Chapter II · Preparations",
-  "config.titulo": "Set up the game",
-  "config.descripcion": "Choose rival, mode and aids. Settings are remembered in this browser.",
-  "config.nivel": "Rival",
-  "config.rivalElegido": "Chosen rival",
-  "retrato.humano": "Portrait of your strategist",
-  "retrato.rival": "Portrait of {rival}",
-  "config.modo": "Mode",
-  "config.comienza": "Starts",
-  "config.comienza.humano": "You",
-  "config.comienza.maquina": "The machine",
-  "config.ayudas": "Game aids",
-  "config.ayudasDesc": "Column hint, immediate-win notice and threat warnings.",
-  "config.apariencia": "Appearance",
-  "config.apariencia.auto": "Automatic",
-  "config.apariencia.claro": "Light",
-  "config.apariencia.oscuro": "Dark",
-  "config.idioma": "Language",
-  "config.sonido": "Sound",
-  "config.sonidoDesc": "Synthesised effects while playing, nothing downloaded.",
-  "config.empezar": "Start game",
-  "config.previa": "Board preview",
-  "config.resumen": "{nivel} · {modo} · {quien} starts",
-  "config.rondaSerie": "The series is best of three games.",
-
-  "juego.duelo": "The duel",
-  "juego.desafiante": "The challenger",
-  "juego.adversario": "The opponent",
-  "juego.acciones": "Actions",
-  "juego.fichasHumano": "Red copper discs",
-  "juego.fichasMaquina": "Brass discs",
-  "juego.tuTurno": "Your turn",
-  "juego.turnoMaquina": "The machine is thinking…",
-  "juego.victoria": "You win!",
-  "juego.derrota": "The machine wins",
-  "juego.empate": "Draw",
-  "juego.tu": "You",
-  "juego.maquina": "Machine",
-  "juego.soltarEn": "Drop disc in column {n}",
-  "juego.columnaLlena": "Column {n}, full",
-  "juego.columna": "Column {n}: {fichas} discs",
-  "juego.tablero": "Connect 4 board",
-  "juego.tableroDesc": "6 rows and 7 columns. {turno}. {estado}",
-  "juego.nuevaPartida": "New game",
-  "juego.abandonar": "Back home",
-  "juego.sugerir": "Suggest column",
-  "juego.desahacer": "Undo",
-  "juego.ayudaVictoria": "You have an immediate win in column {n}.",
-  "juego.ayudaAmenaza": "The machine would win in column {n}: block it.",
-  "juego.ayudaSugerencia": "Try column {n}.",
-  "juego.ayudaSinSugerencia": "There is no clearly better column.",
-  "juego.serieRonda": "Round {n} of 3",
-  "juego.serieMarcador": "You {a} · {b} Machine",
-  "juego.serieGanada": "Series won",
-  "juego.seriePerdida": "Series lost",
-  "juego.serieEmpate": "Series drawn",
-  "juego.siguienteRonda": "Next round",
-  "juego.otraPartida": "Play again",
-  "juego.verProgreso": "See progress",
-  "juego.tiempo": "Time",
-  "juego.movimientos": "Moves",
-  "juego.ayudasUsadas": "Aids",
-  "juego.confirmarNueva": "Start a new game? The current one will be lost.",
-  "juego.confirmarSi": "Yes, start",
-  "juego.confirmarNo": "Keep playing",
-
-  "resultado.victoria.titulo": "Victory",
-  "resultado.victoria.texto": "Four in a row. The machine had no answer.",
-  "resultado.derrota.titulo": "Defeat",
-  "resultado.derrota.texto": "The machine connected four first.",
-  "resultado.empate.titulo": "Draw",
-  "resultado.empate.texto": "Full board with no line of four.",
-  "resultado.cerrar": "Close",
-
-  "progreso.capitulo": "Chapter III · Chronicles",
-  "progreso.titulo": "Your progress",
-  "progreso.descripcion": "Everything is computed from your real games saved in this browser.",
-  "progreso.partidas": "Games",
-  "progreso.victorias": "Wins",
-  "progreso.porcentaje": "% wins",
-  "progreso.mejorRacha": "Best streak",
-  "progreso.rachaActual": "Current streak",
-  "progreso.donut": "Results",
-  "progreso.derrotas": "Losses",
-  "progreso.empates": "Draws",
-  "progreso.evolucion": "Trend",
-  "progreso.evolucionDesc": "Latest games, oldest to newest.",
-  "progreso.dificultad": "By difficulty",
-  "progreso.actividad": "Activity",
-  "progreso.actividadDesc": "Games in the last 14 days.",
-  "progreso.logros": "Decorations",
-  "progreso.logrosDesc": "{n} of {total} unlocked.",
-  "progreso.historial": "Recent history",
-  "progreso.vacio": "No games recorded yet",
-  "progreso.vacioDesc": "Play your first game and your real results will show up here.",
-  "progreso.jugar": "Play the first one",
-  "progreso.duracionMedia": "Average duration",
-  "progreso.conAyudas": "With aids",
-  "progreso.desbloqueado": "Unlocked",
-  "progreso.bloqueado": "Locked",
-  "progreso.progresoLogro": "{valor} of {meta}",
-  "progreso.sinDatos": "No data yet",
-
-  "logro.primera_victoria": "First win",
-  "logro.primera_victoria.desc": "Win your first game.",
-  "logro.racha_tres": "On a roll",
-  "logro.racha_tres.desc": "Win three games in a row.",
-  "logro.victoria_facil": "Rival tamed",
-  "logro.victoria_facil.desc": "Win on Easy.",
-  "logro.victoria_dificil": "Cool head",
-  "logro.victoria_dificil.desc": "Win on Hard.",
-  "logro.victoria_experto": "Machine master",
-  "logro.victoria_experto.desc": "Win on Expert.",
-  "logro.victoria_sin_ayudas": "Fair and square",
-  "logro.victoria_sin_ayudas.desc": "Win without using aids.",
-  "logro.diez_partidas": "Veteran",
-  "logro.diez_partidas.desc": "Complete ten games.",
-  "logro.serie_ganada": "Series won",
-  "logro.serie_ganada.desc": "Win a best-of-three series.",
-
-  "general.cerrar": "Close",
-  "general.volver": "Back",
-  "general.empate": "Draw",
-  "general.noDisponible": "Not available",
-
-  "anuncio.turnoTu": "Your turn. Available columns: {columnas}.",
-  "anuncio.turnoMaquina": "The machine is thinking.",
-  "anuncio.colocada": "You dropped a disc in column {n}.",
-  "anuncio.colocadaMaquina": "The machine played column {n}.",
-  "anuncio.victoria": "You won the game.",
-  "anuncio.derrota": "The machine won the game.",
-  "anuncio.empate": "Draw: the board is full.",
-  "anuncio.llena": "Column {n} is full.",
-};
-
-export const TEXTOS: Readonly<Record<Idioma, Readonly<Record<ClaveTexto, string>>>> = {
-  es: ES,
-  en: EN,
-};
+export const TEXTOS: Readonly<Record<ClaveTexto, string>> = TEXTOS_ES;
 
 export type ValoresTexto = Readonly<Record<string, string | number>>;
 
@@ -406,7 +207,7 @@ export function interpolar(texto: string, valores?: ValoresTexto): string {
   );
 }
 
-export function t(idioma: Idioma, clave: ClaveTexto, valores?: ValoresTexto): string {
-  const texto = TEXTOS[idioma][clave];
+export function t(clave: ClaveTexto, valores?: ValoresTexto): string {
+  const texto = TEXTOS[clave];
   return valores ? interpolar(texto, valores) : texto;
 }

@@ -1,51 +1,39 @@
 /**
- * Textos de la interfaz: las dos lenguas cubren exactamente las mismas claves,
- * ninguna está vacía y la interpolación solo sustituye los campos conocidos.
+ * Textos de la interfaz: un único diccionario castellano, ninguna entrada
+ * vacía y la interpolación solo sustituye los campos conocidos.
  */
 import { describe, expect, it } from "vitest";
-import { IDIOMAS } from "../comun/idioma.ts";
 import { LOGROS } from "../progresion/logros.ts";
 import { interpolar, TEXTOS, t } from "./textos.ts";
 
-const clavesEs = Object.keys(TEXTOS.es).sort();
-const clavesEn = Object.keys(TEXTOS.en).sort();
+const claves = Object.keys(TEXTOS).sort();
 
 describe("diccionario", () => {
-  it("el castellano y el inglés tienen las mismas claves", () => {
-    expect(clavesEn).toEqual(clavesEs);
-    expect(clavesEs.length).toBeGreaterThan(100);
+  it("declara las claves del castellano sin duplicados", () => {
+    expect(claves.length).toBeGreaterThan(100);
+    expect(new Set(claves).size).toBe(claves.length);
   });
 
-  it("ningún texto está vacío en ninguna lengua", () => {
-    for (const idioma of IDIOMAS) {
-      for (const [clave, valor] of Object.entries(TEXTOS[idioma])) {
-        expect(valor.length, `${idioma}:${clave}`).toBeGreaterThan(0);
-      }
+  it("ningún texto está vacío", () => {
+    for (const [clave, valor] of Object.entries(TEXTOS)) {
+      expect(valor.length, clave).toBeGreaterThan(0);
     }
   });
 
-  it("cada logro tiene nombre y descripción en ambas lenguas", () => {
+  it("cada logro tiene nombre y descripción", () => {
+    const diccionario = TEXTOS as Record<string, string>;
     for (const { id } of LOGROS) {
-      for (const idioma of IDIOMAS) {
-        const diccionario = TEXTOS[idioma] as Record<string, string>;
-        expect(diccionario[`logro.${id}`]).toBeTruthy();
-        expect(diccionario[`logro.${id}.desc`]).toBeTruthy();
-      }
+      expect(diccionario[`logro.${id}`]).toBeTruthy();
+      expect(diccionario[`logro.${id}.desc`]).toBeTruthy();
     }
   });
 
-  it("traduce de verdad: al menos los títulos difieren", () => {
-    expect(TEXTOS.es["inicio.titulo"]).not.toBe(TEXTOS.en["inicio.titulo"]);
-    expect(TEXTOS.es["nivel.experto"]).toBe("Experto");
-    expect(TEXTOS.en["nivel.experto"]).toBe("Expert");
-  });
-
-  it("conserva la identidad CONNECT IV y las claves de escena en ambas lenguas", () => {
-    expect(TEXTOS.es["marca.nombre"]).toBe("CONNECT IV");
-    expect(TEXTOS.en["marca.nombre"]).toBe("CONNECT IV");
-    expect(TEXTOS.es["marca.lema"]).toBe("El arte de la estrategia");
-    expect(TEXTOS.en["marca.lema"]).not.toBe(TEXTOS.es["marca.lema"]);
-    const claves = [
+  it("conserva el castellano y la identidad CONNECT IV", () => {
+    expect(TEXTOS["marca.nombre"]).toBe("CONNECT IV");
+    expect(TEXTOS["marca.lema"]).toBe("El arte de la estrategia");
+    expect(TEXTOS["inicio.titulo"]).toBe("Cuatro en línea contra la máquina.");
+    expect(TEXTOS["nivel.experto"]).toBe("Experto");
+    const clavesEscena = [
       "nav.principal",
       "inicio.capitulo",
       "inicio.rivalesTitulo",
@@ -62,12 +50,10 @@ describe("diccionario", () => {
       "juego.fichasMaquina",
       "progreso.capitulo",
     ] as const;
-    for (const clave of claves) {
-      expect(TEXTOS.es[clave], `es:${clave}`).toBeTruthy();
-      expect(TEXTOS.en[clave], `en:${clave}`).toBeTruthy();
+    for (const clave of clavesEscena) {
+      expect(TEXTOS[clave], clave).toBeTruthy();
     }
-    expect(t("es", "retrato.rival", { rival: "Experto" })).toBe("Retrato de Experto");
-    expect(t("en", "retrato.rival", { rival: "Expert" })).toBe("Portrait of Expert");
+    expect(t("retrato.rival", { rival: "Experto" })).toBe("Retrato de Experto");
   });
 });
 
@@ -84,8 +70,8 @@ describe("interpolación", () => {
     expect(interpolar("Texto plano")).toBe("Texto plano");
   });
 
-  it("t devuelve la cadena de la lengua pedida", () => {
-    expect(t("es", "juego.tuTurno")).toBe("Tu turno");
-    expect(t("en", "juego.tuTurno")).toBe("Your turn");
+  it("t devuelve el texto y permite interpolar", () => {
+    expect(t("juego.tuTurno")).toBe("Tu turno");
+    expect(t("juego.columna", { n: 2, fichas: 1 })).toBe("Columna 2: 1 fichas");
   });
 });

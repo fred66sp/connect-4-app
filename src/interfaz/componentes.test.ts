@@ -157,7 +157,6 @@ describe("MedallaLogro", () => {
         desbloqueado: true,
         forma: "trofeo",
         progresoTexto: "1 de 1",
-        idioma: "es",
       },
     });
     expect(wrapper.classes()).toContain("desbloqueada");
@@ -178,7 +177,6 @@ describe("MedallaLogro", () => {
         desbloqueado: false,
         forma: "rayo",
         progresoTexto: "1 de 3",
-        idioma: "es",
       },
     });
     expect(wrapper.classes()).toContain("bloqueada");
@@ -196,7 +194,6 @@ describe("MedallaLogro", () => {
           desbloqueado: true,
           forma,
           progresoTexto: "1 de 1",
-          idioma: "es",
         },
       });
       return wrapper.get(".glifo path").attributes("d");

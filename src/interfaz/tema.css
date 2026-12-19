@@ -113,7 +113,7 @@
   :root:not([data-theme="dark"]) {
     color-scheme: light;
     --c4-fondo: #f5ead1;
-    --c4-cielo: none;
+    --c4-cielo: sepia(0.3) saturate(0.85);
     --c4-fondo-2: #e8d6b3;
     --c4-superficie: #fbf2dc;
     --c4-superficie-2: #f0dfbd;
@@ -144,7 +144,7 @@
 [data-theme="light"] {
   color-scheme: light;
   --c4-fondo: #f5ead1;
-  --c4-cielo: none;
+  --c4-cielo: sepia(0.3) saturate(0.85);
   --c4-fondo-2: #e8d6b3;
   --c4-superficie: #fbf2dc;
   --c4-superficie-2: #f0dfbd;

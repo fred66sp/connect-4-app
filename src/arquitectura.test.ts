@@ -44,7 +44,6 @@ describe("arquitectura", () => {
         expect(importada, ruta).not.toContain("interfaz");
         expect(importada, ruta).not.toContain("persistencia");
         expect(importada, ruta).not.toContain(".vue");
-        expect(importada, ruta).not.toContain("comun/idioma");
       }
       expect(fuente, ruta).not.toContain("localStorage");
       expect(fuente, ruta).not.toContain("document.");

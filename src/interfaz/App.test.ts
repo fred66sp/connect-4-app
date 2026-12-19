@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * Pruebas de integración de la App (jsdom): portada, idioma, configuración,
- * partida contra la máquina, recuperación tras recarga, progresión y diálogo
- * de resultado con datos reales.
+ * Pruebas de integración de la App (jsdom): portada, preferencias,
+ * configuración, partida contra la máquina, recuperación tras recarga,
+ * progresión y diálogo de resultado con datos reales.
  */
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -66,12 +66,9 @@ afterEach(() => {
 describe("portada", () => {
   it("muestra la marca, el título y los cuatro modos", () => {
     const app = montar();
-    expect(app.get(".marca-texto").text()).toContain("CONNECT IV");
-    expect(app.get(".marca-texto").text()).toContain("El arte de la estrategia");
+    expect(app.get(".marca-imagen").attributes("src")).toBe("/art/cartela.webp");
+    expect(app.get(".marca-imagen").attributes("alt")).toContain("CONNECT IV");
     expect(app.get(".marca-sky").attributes("src")).toBe("/art/sky-original.webp");
-    expect(app.get(".marca-crest").attributes("src")).toMatch(
-      /^(?:\/art\/crest-original\.svg|data:image\/svg\+xml)/,
-    );
     expect(app.get("#titulo-inicio").text().length).toBeGreaterThan(10);
     expect(app.findAll(".tarjeta.modo")).toHaveLength(4);
     expect(app.get(".navegacion").element).toBeTruthy();
@@ -109,15 +106,17 @@ describe("portada", () => {
     expect(region.classes()).toContain("sr-only");
   });
 
-  it("cambia de idioma y lo persiste", async () => {
+  it("no ofrece cambio de idioma y persiste el resto de preferencias", async () => {
     const app = montar();
-    const tituloEs = app.get("#titulo-inicio").text();
-    await app.get(".boton-idioma").trigger("click");
-    expect(app.get("#titulo-inicio").text()).not.toBe(tituloEs);
-    expect(app.get(".boton-idioma").text()).toBe("ES");
-    expect(app.findAll(".nav-boton")[2]?.text()).toContain("Settings");
+    expect(app.find(".boton-idioma").exists()).toBe(false);
+    expect(app.get("#titulo-inicio").text()).toBe("Cuatro en línea contra la máquina.");
+    await app.get('.acciones-cabecera .boton-icono[aria-label="Sonido"]').trigger("click");
     const guardado = window.localStorage.getItem("connect4.preferencias");
-    expect(guardado).toContain('"idioma":"en"');
+    expect(guardado).toContain('"sonido":false');
+    expect(guardado).not.toContain('"idioma"');
+    await app.get(".hero-acciones .boton.secundario").trigger("click");
+    const leyendas = app.findAll(".configuracion legend").map((leyenda) => leyenda.text());
+    expect(leyendas).not.toContain("Idioma");
   });
 });
 
@@ -292,7 +291,7 @@ describe("resultado y progresión", () => {
     const valores = app.findAll(".kpi dd").map((dd) => dd.text());
     expect(valores[0]).toBe("2");
     expect(valores[1]).toBe("1");
-    expect(valores[2]).toBe("50");
+    expect(valores[2]).toBe("50 %");
     expect(app.findAll(".historial-fila")).toHaveLength(2);
     expect(app.findAll(".medalla").length).toBeGreaterThan(5);
   });

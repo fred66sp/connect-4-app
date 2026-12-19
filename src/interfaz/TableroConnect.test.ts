@@ -26,7 +26,6 @@ function montar(props: Record<string, unknown> = {}) {
       ultima: null,
       deshabilitado: false,
       animar: false,
-      idioma: "es",
       ...props,
     },
   });
@@ -50,7 +49,6 @@ function montarFijado(props: Record<string, unknown> = {}) {
       ultima: null,
       deshabilitado: false,
       animar: false,
-      idioma: "es",
       ...props,
     },
   });
@@ -185,17 +183,18 @@ describe("TableroConnect", () => {
     expect(document.activeElement).toBe(botones[6]?.element);
   });
 
-  it("describe turno, fichas por columna y última jugada, y traduce etiquetas", () => {
+  it("describe turno, fichas por columna y última jugada", () => {
     const tablero = tableroCon([[1, 2]]);
     const wrapper = montar({
       tablero,
       turno: 1,
       ultima: { columna: 1, fila: 0, jugador: 2 },
-      idioma: "en",
     });
     const desc = wrapper.get("desc").text();
-    expect(desc).toContain("Column 2: 1 discs");
-    expect(desc).toContain("The machine played column 2.");
-    expect(wrapper.findAll("button.columna")[0]?.attributes("aria-label")).toBe("Drop disc in column 1");
+    expect(desc).toContain("Columna 2: 1 fichas");
+    expect(desc).toContain("La máquina ha jugado en la columna 2.");
+    expect(wrapper.findAll("button.columna")[0]?.attributes("aria-label")).toBe(
+      "Soltar ficha en la columna 1",
+    );
   });
 });

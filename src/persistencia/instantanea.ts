@@ -6,7 +6,6 @@
  * búsqueda nueva con identidad de partida nueva, de modo que ninguna respuesta
  * antigua pueda aplicarse. Esquema versionado por el envoltorio de `registro.ts`.
  */
-import type { Idioma } from "../comun/idioma.ts";
 import type { Comienzo, ModoJuego, Partida, Serie } from "../dominio/index.ts";
 import {
   esComienzo,
@@ -41,7 +40,6 @@ export interface Instantanea {
   readonly partida: Partida;
   readonly serie: Serie | null;
   readonly configuracion: ConfiguracionGuardada;
-  readonly idioma: Idioma;
   /** Fecha ISO del guardado; la aporta la vista. */
   readonly guardadaEn: string;
   /** Tiempo jugado acumulado de la partida, para no perderlo al recuperar. */
@@ -177,7 +175,6 @@ export function esInstantanea(valor: unknown): valor is Instantanea {
   if (!esObjeto(valor)) return false;
   if (!esPartida(valor.partida)) return false;
   if (!esObjeto(valor.configuracion) || !esConfiguracion(valor.configuracion)) return false;
-  if (valor.idioma !== "es" && valor.idioma !== "en") return false;
   if (!esFechaValida(valor.guardadaEn)) return false;
   if (!esEnteroNoNegativo(valor.transcurridoMs)) return false;
   if (valor.partida.modo === "mejor_de_tres") {

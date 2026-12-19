@@ -10,7 +10,7 @@ LEXIGRID se usó solo como referencia de lectura y no se modificó.
 El producto es una aplicación Vue 3 (Options API) + TypeScript + Vite con
 tablero SVG nativo, IA local de cinco niveles, cuatro modos, configuración,
 ayudas, progresión con estadísticas y logros, persistencia versionada, PWA
-offline, textos es/en, sonido sintético y pruebas automatizadas.
+offline, textos en castellano, sonido sintético y pruebas automatizadas.
 
 ## 2. Entregables
 
@@ -44,7 +44,7 @@ src/
   dominio/      Partida, turnos, terminal, modos, serie, deshacer, ayudas
   persistencia/ Almacén versionado, preferencias, instantánea validada
   progresion/   Historial, estadísticas derivadas, logros
-  interfaz/     App Vue, tablero SVG, gráficos, textos es/en, sonido, gestor IA
+  interfaz/     App Vue, tablero SVG, gráficos, textos en castellano, sonido, gestor IA
 ```
 
 Las capas `motor`, `ia` y `dominio` no conocen Vue, DOM, SVG, reloj ni

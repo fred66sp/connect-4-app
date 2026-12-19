@@ -4,7 +4,6 @@
  * Solo pinta lo que recibe; las reglas viven en el motor y el dominio.
  */
 import { defineComponent, type PropType } from "vue";
-import type { Idioma } from "../comun/idioma.ts";
 import type { Movimiento } from "../dominio/index.ts";
 import { COLUMNAS, celdaEn, FILAS, type Jugador, type Posicion, type Tablero } from "../motor/index.ts";
 import { t } from "./textos.ts";
@@ -18,6 +17,7 @@ const RADIO_HUECO = 38;
 const RADIO_FICHA = 34;
 const POSTES = [9, 691] as const;
 const ANILLOS_POSTE = [94, 138, 182, 226, 270, 314, 358, 402, 446, 490, 534, 578] as const;
+const REMATES = [110, 206, 494, 590] as const;
 const ESQUINAS = [
   "translate(16, 66)",
   "translate(684, 66) scale(-1, 1)",
@@ -63,7 +63,6 @@ export default defineComponent({
     ultima: { type: Object as PropType<Movimiento | null>, default: null },
     deshabilitado: { type: Boolean, default: false },
     animar: { type: Boolean, default: false },
-    idioma: { type: String as PropType<Idioma>, required: true },
   },
   emits: {
     jugar: (columna: number) => Number.isInteger(columna) && columna >= 0 && columna < COLUMNAS,
@@ -110,6 +109,9 @@ export default defineComponent({
     anillosPoste(): readonly number[] {
       return ANILLOS_POSTE;
     },
+    remates(): readonly number[] {
+      return REMATES;
+    },
     esquinas(): readonly string[] {
       return ESQUINAS;
     },
@@ -140,21 +142,27 @@ export default defineComponent({
     idHuecoGrad(): string {
       return `hueco-grad-${this.uid}`;
     },
+    idVinetaMadera(): string {
+      return `tablero-vineta-${this.uid}`;
+    },
+    idSombraMarco(): string {
+      return `tablero-sombra-marco-${this.uid}`;
+    },
     idColumnaGrad(): string {
       return `columna-grad-${this.uid}`;
     },
     titulo(): string {
-      return t(this.idioma, "juego.tablero");
+      return t("juego.tablero");
     },
     descripcion(): string {
-      const turno = t(this.idioma, this.turno === 1 ? "juego.tu" : "juego.maquina");
+      const turno = t(this.turno === 1 ? "juego.tu" : "juego.maquina");
       const porColumna = Array.from({ length: COLUMNAS }, (_, columna) =>
-        t(this.idioma, "juego.columna", { n: columna + 1, fichas: this.fichasEnColumna(columna) }),
+        t("juego.columna", { n: columna + 1, fichas: this.fichasEnColumna(columna) }),
       ).join("; ");
-      const partes = [t(this.idioma, "juego.tableroDesc", { turno, estado: porColumna })];
+      const partes = [t("juego.tableroDesc", { turno, estado: porColumna })];
       if (this.ultima) {
         const clave = this.ultima.jugador === 1 ? "anuncio.colocada" : "anuncio.colocadaMaquina";
-        partes.push(t(this.idioma, clave, { n: this.ultima.columna + 1 }));
+        partes.push(t(clave, { n: this.ultima.columna + 1 }));
       }
       return partes.join(" ");
     },
@@ -166,7 +174,7 @@ export default defineComponent({
           n: columna + 1,
           llena,
           bloqueado: this.deshabilitado || llena,
-          etiqueta: t(this.idioma, llena ? "juego.columnaLlena" : "juego.soltarEn", { n: columna + 1 }),
+          etiqueta: t(llena ? "juego.columnaLlena" : "juego.soltarEn", { n: columna + 1 }),
         };
       });
     },
@@ -308,6 +316,22 @@ export default defineComponent({
         <clipPath :id="idMaderaRecorte">
           <rect x="14" y="59" width="672" height="596" rx="10" />
         </clipPath>
+        <radialGradient :id="idVinetaMadera" cx="50%" cy="42%" r="72%">
+          <stop offset="0%" stop-color="#0a0502" stop-opacity="0" />
+          <stop offset="55%" stop-color="#0a0502" stop-opacity="0.05" />
+          <stop offset="100%" stop-color="#0a0502" stop-opacity="0.52" />
+        </radialGradient>
+        <filter :id="idSombraMarco" x="-6%" y="-10%" width="112%" height="122%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="desenfoque" />
+          <feOffset in="desenfoque" dx="0" dy="6" result="desplazado" />
+          <feComponentTransfer in="desplazado" result="sombra">
+            <feFuncA type="linear" slope="0.55" />
+          </feComponentTransfer>
+          <feMerge>
+            <feMergeNode in="sombra" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
         <linearGradient :id="idColumnaGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#8ff9e9" stop-opacity="0.34" />
           <stop offset="38%" stop-color="#4ee0c8" stop-opacity="0.14" />
@@ -333,7 +357,7 @@ export default defineComponent({
       </defs>
 
       <!-- Mesa de madera con marco de latón, esquinas y postes torneados -->
-      <g class="marco-madera">
+      <g class="marco-madera" :filter="`url(#${idSombraMarco})`">
         <rect
           class="marco-laton"
           x="1"
@@ -373,7 +397,27 @@ export default defineComponent({
           <path class="veta-ancha" d="M 14 206 C 160 182, 392 236, 686 202" />
           <path class="veta-ancha" d="M 14 446 C 214 472, 418 420, 686 452" />
           <rect x="14" y="59" width="672" height="190" :fill="`url(#${idBrilloMadera})`" />
+          <rect
+            class="vineta-madera"
+            x="14"
+            y="59"
+            width="672"
+            height="596"
+            :fill="`url(#${idVinetaMadera})`"
+          />
         </g>
+        <rect
+          class="madera-bisel-oscuro"
+          x="15.5"
+          y="60.5"
+          width="669"
+          height="593"
+          rx="9"
+          fill="none"
+          stroke="#1c0d04"
+          stroke-width="2"
+          opacity="0.55"
+        />
         <rect
           class="madera-filo"
           x="18"
@@ -384,58 +428,85 @@ export default defineComponent({
           fill="none"
           stroke="#e6b96b"
           stroke-width="1"
-          opacity="0.35"
+          opacity="0.38"
         />
       </g>
 
       <g v-for="x in postes" :key="`poste-${x}`" class="poste" :transform="`translate(${x}, 0)`">
-        <rect
+        <path
           class="poste-cuerpo"
-          x="-7"
-          y="70"
-          width="14"
-          height="548"
-          rx="7"
+          d="M 0 72 L 3.5 72 C 4.8 72 5 75 5 78 C 5 81 7.5 82.5 8 85 L 8 91 C 8 94 5 94.5 5 98 C 5 102 8 103 8 108 C 8 114 6.4 116 6.4 122 C 6.2 190 6.2 270 6.2 336 C 6.2 396 7.4 414 7.4 458 C 7.4 500 6.4 520 6.4 560 C 6.4 566 8 567 8 572 C 8 578 5 578 5 582 C 5 586 8 587 8 592 L 8 610 C 8 616 5 618 4 620 L 0 620 L -4 620 C -5 618 -8 616 -8 610 L -8 592 C -8 587 -5 586 -5 582 C -5 578 -8 578 -8 572 C -8 567 -6.4 566 -6.4 560 C -6.4 520 -7.4 500 -7.4 458 C -7.4 414 -6.2 396 -6.2 336 C -6.2 270 -6.2 190 -6.4 122 C -6.4 116 -8 114 -8 108 C -8 103 -5 102 -5 98 C -5 94.5 -8 94 -8 91 L -8 85 C -7.5 82.5 -5 81 -5 78 C -5 75 -4.8 72 -3.5 72 Z"
           :fill="`url(#${idLatonGrad})`"
           stroke="#3a2310"
-          stroke-width="1.5"
+          stroke-width="1.4"
         />
-        <line x1="0" y1="78" x2="0" y2="610" stroke="#fff1c2" stroke-width="1.5" opacity="0.22" />
+        <line x1="0" y1="126" x2="0" y2="556" stroke="#fff1c2" stroke-width="1.3" opacity="0.2" />
         <ellipse
           class="poste-tapa"
           cx="0"
-          cy="70"
-          rx="8.5"
-          ry="5"
+          cy="71"
+          rx="5"
+          ry="2"
           :fill="`url(#${idRemacheGrad})`"
           stroke="#3a2310"
-          stroke-width="1.2"
+          stroke-width="1"
         />
-        <ellipse
-          class="poste-tapa"
+        <circle
+          class="poste-remate"
           cx="0"
-          cy="618"
-          rx="8.5"
-          ry="5"
+          cy="63.5"
+          r="4.5"
           :fill="`url(#${idRemacheGrad})`"
           stroke="#3a2310"
-          stroke-width="1.2"
+          stroke-width="1.1"
         />
-        <circle cx="0" cy="64" r="4" :fill="`url(#${idRemacheGrad})`" stroke="#3a2310" stroke-width="1" />
-        <circle cx="0" cy="624" r="4" :fill="`url(#${idRemacheGrad})`" stroke="#3a2310" stroke-width="1" />
+        <circle cx="-1.5" cy="62" r="1.2" fill="#fff7dd" opacity="0.6" />
         <g v-for="y in anillosPoste" :key="`aro-${x}-${y}`">
           <ellipse
             class="poste-anillo"
             cx="0"
             :cy="y"
-            rx="8.5"
-            ry="3.8"
+            rx="7.4"
+            ry="3.2"
             :fill="`url(#${idLatonGrad})`"
             stroke="#4a2d12"
-            stroke-width="1"
+            stroke-width="0.9"
           />
-          <ellipse cx="-2.5" :cy="y - 1.2" rx="4" ry="1.2" fill="#fff3cc" opacity="0.35" />
+          <ellipse cx="-2.2" :cy="y - 1" rx="3.4" ry="1" fill="#fff3cc" opacity="0.38" />
         </g>
+        <ellipse
+          class="poste-tapa"
+          cx="0"
+          cy="621"
+          rx="5"
+          ry="2"
+          :fill="`url(#${idRemacheGrad})`"
+          stroke="#3a2310"
+          stroke-width="1"
+        />
+        <path
+          class="poste-hoja"
+          d="M 0 622 C 4.2 628 4.4 637 0 650 C -4.4 637 -4.2 628 0 622 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="1.1"
+        />
+        <path
+          class="poste-hoja-nervio"
+          d="M 0 626 L 0 644"
+          stroke="#3a2310"
+          stroke-width="0.8"
+          opacity="0.5"
+        />
+        <path
+          class="poste-hoja-brillo"
+          d="M -1.6 630 C -2.4 634 -2 638 -1 641"
+          fill="none"
+          stroke="#fff3cc"
+          stroke-width="0.8"
+          opacity="0.5"
+          stroke-linecap="round"
+        />
       </g>
 
       <g
@@ -443,19 +514,62 @@ export default defineComponent({
         :key="`esquina-${indice}`"
         class="esquina"
         :transform="esquina"
+        aria-hidden="true"
       >
-        <path class="esquina-roleo" d="M -12 9 C -5 16, 6 14, 11 6 C 15 -1, 10 -8, 3 -6 C -3 -4, -4 3, 1 5" />
+        <path
+          class="esquina-placa"
+          d="M -12 -9 L 16 -9 C 22 -9 24 -4 21 0 C 18 3 13 2 10 5 C 7 7 6 11 5 15 C 4 19 0 21 -5 21 C -11 21 -13 17 -13 11 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="1.2"
+        />
+        <path
+          class="esquina-grabado"
+          d="M -8 -5 L 14 -5 C 18 -5 19 -2 17 0 C 15 2 11 1 8 4 C 6 6 5 9 4 12 C 3 15 0 17 -4 17 C -8 17 -9 14 -9 10 Z"
+          fill="none"
+          stroke="#2a170a"
+          stroke-width="0.9"
+          opacity="0.45"
+        />
+        <path
+          class="esquina-roleo-sombra"
+          d="M -10 9 C -3 16 7 13 11 4 C 14 -2 10 -7 3 -6 C -3 -5 -4 2 1 3"
+        />
+        <path class="esquina-roleo" d="M -10 9 C -3 16 7 13 11 4 C 14 -2 10 -7 3 -6 C -3 -5 -4 2 1 3" />
+        <path class="esquina-roleo" d="M 10 8 C 7 11 4 10 3 7 C 2 5 3 3 5 3" />
+        <path
+          class="esquina-hoja"
+          d="M 12 -2 C 15 -1 18 1 18 4 C 15 4 13 3 11 1 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="0.8"
+        />
+        <path
+          class="esquina-hoja"
+          d="M -9 1 C -10 6 -8 11 -4 14 C -4 10 -5 5 -9 1 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="0.8"
+        />
+        <path
+          class="esquina-hoja"
+          d="M -8 -4 C -11 -8 -8 -11 -3 -11 C -4 -8 -5 -6 -8 -4 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="0.8"
+        />
         <circle
           class="esquina-rosca"
-          r="8"
+          r="6.8"
           :fill="`url(#${idRemacheGrad})`"
           stroke="#3a2310"
-          stroke-width="1.4"
+          stroke-width="1.2"
         />
-        <circle r="4.2" fill="none" stroke="#fff1c2" stroke-width="1" opacity="0.55" />
+        <circle r="3.4" fill="none" stroke="#fff1c2" stroke-width="0.9" opacity="0.55" />
+        <circle r="1.3" fill="#3a2310" opacity="0.55" />
         <circle
           cx="-12"
-          cy="-8"
+          cy="-9"
           r="1.8"
           :fill="`url(#${idRemacheGrad})`"
           stroke="#3a2310"
@@ -464,16 +578,77 @@ export default defineComponent({
         <circle cx="12" cy="9" r="1.8" :fill="`url(#${idRemacheGrad})`" stroke="#3a2310" stroke-width="0.5" />
       </g>
 
-      <g class="inlay" transform="translate(350, 640)">
+      <g
+        v-for="x in remates"
+        :key="`remate-${x}`"
+        class="remate"
+        :transform="`translate(${x}, 647)`"
+        aria-hidden="true"
+      >
+        <ellipse cx="0" cy="1.5" rx="8" ry="3.5" fill="#120905" opacity="0.5" />
+        <ellipse
+          class="remate-base"
+          rx="7"
+          ry="5.5"
+          :fill="`url(#${idRemacheGrad})`"
+          stroke="#3a2310"
+          stroke-width="0.9"
+        />
         <path
-          d="M -38 0 L -26 -4 L 26 -4 L 38 0 L 26 4 L -26 4 Z"
+          class="remate-hoja"
+          d="M 0 -5 C 2.5 -2.5 2.5 2.5 0 5 C -2.5 2.5 -2.5 -2.5 0 -5 Z"
           :fill="`url(#${idLatonGrad})`"
           stroke="#3a2310"
-          stroke-width="1"
+          stroke-width="0.7"
         />
-        <circle r="2.6" :fill="`url(#${idRemacheGrad})`" stroke="#3a2310" stroke-width="0.8" />
-        <circle cx="-22" cy="0" r="1.5" fill="#3a2310" opacity="0.6" />
-        <circle cx="22" cy="0" r="1.5" fill="#3a2310" opacity="0.6" />
+        <path
+          class="remate-hoja"
+          d="M -6 0 C -3 -2.5 3 -2.5 6 0 C 3 2.5 -3 2.5 -6 0 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="0.7"
+        />
+        <circle r="1.6" :fill="`url(#${idRemacheGrad})`" stroke="#3a2310" stroke-width="0.6" />
+      </g>
+
+      <g class="placa-inferior" transform="translate(350, 644)" aria-hidden="true">
+        <path
+          d="M -54 0 C -47 -10 -38 -10 -30 -9 L 30 -9 C 38 -10 47 -10 54 0 C 47 10 38 10 30 9 L -30 9 C -38 10 -47 10 -54 0 Z"
+          transform="translate(0, 1.5)"
+          fill="#120905"
+          opacity="0.5"
+        />
+        <path
+          class="placa-cuerpo"
+          d="M -54 0 C -47 -10 -38 -10 -30 -9 L 30 -9 C 38 -10 47 -10 54 0 C 47 10 38 10 30 9 L -30 9 C -38 10 -47 10 -54 0 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="1.2"
+        />
+        <path
+          class="placa-grabado"
+          d="M -46 0 C -40 -6.5 -34 -6.5 -28 -5.5 L 28 -5.5 C 34 -6.5 40 -6.5 46 0 C 40 6.5 34 6.5 28 5.5 L -28 5.5 C -34 6.5 -40 6.5 -46 0 Z"
+          fill="none"
+          stroke="#2a170a"
+          stroke-width="0.8"
+          opacity="0.5"
+        />
+        <text class="placa-leyenda placa-leyenda-luz" x="0" y="4.2" text-anchor="middle">CONNECT IV</text>
+        <text class="placa-leyenda" x="0" y="3.6" text-anchor="middle">CONNECT IV</text>
+        <path
+          class="placa-adorno"
+          d="M -44 0 C -40 -4 -37 -4 -34 0 C -37 4 -40 4 -44 0 Z"
+          :fill="`url(#${idRemacheGrad})`"
+          stroke="#3a2310"
+          stroke-width="0.7"
+        />
+        <path
+          class="placa-adorno"
+          d="M 44 0 C 40 -4 37 -4 34 0 C 37 4 40 4 44 0 Z"
+          :fill="`url(#${idRemacheGrad})`"
+          stroke="#3a2310"
+          stroke-width="0.7"
+        />
       </g>
 
       <g v-for="hueco in huecos" :key="`hueco-${hueco.columna}-${hueco.fila}`" class="hueco-grupo">
@@ -483,8 +658,20 @@ export default defineComponent({
           :cy="hueco.y"
           :r="radioHueco + 3.5"
           fill="none"
-          stroke="#c49a54"
-          stroke-width="2.4"
+          :stroke="`url(#${idLatonGrad})`"
+          stroke-width="3"
+        />
+        <circle
+          class="hueco-aro-brillo"
+          :cx="hueco.x"
+          :cy="hueco.y"
+          :r="radioHueco + 4.2"
+          fill="none"
+          stroke="#fff3cc"
+          stroke-width="0.9"
+          opacity="0.5"
+          stroke-dasharray="58 200"
+          :transform="`rotate(200 ${hueco.x} ${hueco.y})`"
         />
         <circle
           class="hueco-aro-sombra"
@@ -493,7 +680,7 @@ export default defineComponent({
           :r="radioHueco + 1.6"
           fill="none"
           stroke="#3a2310"
-          stroke-width="1.4"
+          stroke-width="1.5"
         />
         <circle
           class="hueco"
@@ -503,6 +690,16 @@ export default defineComponent({
           :fill="`url(#${idHuecoGrad})`"
           stroke="#2a170b"
           stroke-width="2"
+        />
+        <circle
+          class="hueco-sombra-interior"
+          :cx="hueco.x"
+          :cy="hueco.y"
+          :r="radioHueco - 1.6"
+          fill="none"
+          stroke="#02090a"
+          stroke-width="2.2"
+          opacity="0.75"
         />
         <circle
           class="hueco-brillo"
@@ -566,16 +763,34 @@ export default defineComponent({
           <circle v-if="celda.ganadora" class="halo" :r="radioHueco" fill="none" stroke-width="4" />
           <ellipse
             class="sombra-ficha"
-            cx="1.5"
-            cy="4"
-            :rx="radioFicha + 1"
+            cx="1"
+            cy="4.5"
+            :rx="radioFicha + 1.5"
             :ry="radioFicha"
             fill="#120804"
-            opacity="0.4"
+            opacity="0.45"
           />
           <circle class="cuerpo" :r="radioFicha" :fill="`url(#${idFicha(celda.jugador)})`" />
+          <path
+            class="ficha-sombra-borde"
+            d="M -26 9 A 28 28 0 0 0 18 21"
+            fill="none"
+            stroke="#1c0a04"
+            stroke-width="3"
+            opacity="0.35"
+            stroke-linecap="round"
+          />
           <circle class="aro" :r="radioFicha - 2" fill="none" stroke-width="2.5" />
-          <ellipse class="reflejo" cx="-10" cy="-16" rx="13" ry="6" fill="#ffffff" opacity="0.3" />
+          <ellipse
+            class="reflejo"
+            cx="-11"
+            cy="-17"
+            rx="12.5"
+            ry="5.5"
+            fill="#ffffff"
+            opacity="0.32"
+            :transform="'rotate(-25 -11 -17)'"
+          />
           <path
             class="reflejo-arco"
             d="M -25 -12 A 28 28 0 0 1 -6 -27"
@@ -585,6 +800,7 @@ export default defineComponent({
             stroke-linecap="round"
             opacity="0.32"
           />
+          <circle class="reflejo-punto" cx="-19" cy="-19" r="2.2" fill="#ffffff" opacity="0.5" />
           <circle v-if="celda.jugador === 1" class="marca-anillo" r="21" fill="none" stroke-width="3" />
           <path v-else class="marca-rombo" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z" />
         </g>
@@ -727,12 +943,52 @@ export default defineComponent({
 .poste-anillo {
   stroke-linejoin: round;
 }
+.vineta-madera,
+.madera-bisel-oscuro,
+.hueco-aro-brillo,
+.hueco-sombra-interior,
+.ficha-sombra-borde,
+.reflejo-punto,
+.poste-hoja-nervio,
+.poste-hoja-brillo {
+  pointer-events: none;
+}
+.poste-cuerpo,
+.poste-hoja,
+.remate-hoja,
+.esquina-hoja {
+  stroke-linejoin: round;
+}
+.esquina-placa {
+  stroke-linejoin: round;
+}
+.esquina-roleo-sombra {
+  fill: none;
+  stroke: #2a170a;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
 .esquina-roleo {
   fill: none;
-  stroke: #e9c27a;
-  stroke-width: 2;
+  stroke: #f3d180;
+  stroke-width: 1.6;
   stroke-linecap: round;
-  opacity: 0.7;
+  opacity: 0.85;
+}
+.esquina-grabado {
+  pointer-events: none;
+}
+.placa-leyenda {
+  fill: #321d0b;
+  font-family: var(--c4-fuente-titulo);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+.placa-leyenda-luz {
+  fill: #fff1c2;
+  opacity: 0.5;
 }
 .hueco {
   stroke-width: 2;

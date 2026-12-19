@@ -7,6 +7,8 @@
       "!**/dist",
       "!**/node_modules",
       "!docs/prototype-old-style",
+      "!docs/connect-iv-v3",
+      "!public/art",
       "!**/.tasks-ai",
       "!**/.agent-memory",
       "!**/.codegraph",

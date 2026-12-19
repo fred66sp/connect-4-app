@@ -57,12 +57,15 @@ export default defineComponent({
 
 <style scoped>
 .barras {
+  --lat-claro: #f9e3a2;
+  --lat-medio: #c99a4e;
+  --lat-oscuro: #6f4820;
   display: grid;
   gap: 12px;
 }
 .barra {
   display: grid;
-  grid-template-columns: minmax(72px, 1fr) minmax(0, 2fr) auto;
+  grid-template-columns: minmax(84px, 1fr) minmax(0, 2fr) auto;
   align-items: center;
   gap: 6px 12px;
 }
@@ -71,40 +74,45 @@ export default defineComponent({
   font-family: var(--c4-fuente);
   font-size: 13.5px;
   letter-spacing: 0.01em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 .barra-pista {
   position: relative;
-  height: 12px;
-  background-color: color-mix(in srgb, var(--c4-superficie-2) 72%, var(--c4-borde-fuerte));
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0,
-    transparent calc(25% - 1px),
-    color-mix(in srgb, var(--c4-borde-fuerte) 35%, transparent) calc(25% - 1px),
-    color-mix(in srgb, var(--c4-borde-fuerte) 35%, transparent) 25%
-  );
-  border: 1px solid var(--c4-borde);
+  height: 14px;
+  padding: 2px;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(25% - 1px),
+      color-mix(in srgb, var(--lat-oscuro) 46%, transparent) calc(25% - 1px),
+      color-mix(in srgb, var(--lat-oscuro) 46%, transparent) 25%
+    ),
+    linear-gradient(180deg, var(--lat-claro), var(--lat-medio) 46%, var(--lat-oscuro));
+  border: 1px solid color-mix(in srgb, var(--lat-oscuro) 82%, black);
   border-radius: var(--c4-radio-s);
-  box-shadow: inset 0 1px 2px color-mix(in srgb, black 18%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--lat-oscuro) 35%, transparent);
   overflow: hidden;
 }
 .barra-relleno {
   height: 100%;
   background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--c4-acento) 78%, var(--c4-acento-2)),
-    var(--c4-acento)
+    180deg,
+    color-mix(in srgb, var(--c4-acento) 76%, white),
+    var(--c4-acento) 52%,
+    color-mix(in srgb, var(--c4-acento) 68%, black)
   );
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 30%, transparent);
+  border-radius: 1px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent);
   transition: width var(--c4-dur-progreso) var(--c4-curva);
 }
 .barra-valor {
   color: var(--c4-texto);
-  font-family: var(--c4-fuente);
-  font-size: 13.5px;
+  font-family: var(--c4-fuente-mono);
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: lining-nums tabular-nums;
   text-align: right;
@@ -115,5 +123,10 @@ export default defineComponent({
   color: var(--c4-texto-tenue);
   font-size: 12px;
   line-height: 1.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra-relleno {
+    transition: none;
+  }
 }
 </style>

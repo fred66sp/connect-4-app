@@ -4,7 +4,10 @@ Sistema visual del producto. Los tokens viven en `src/interfaz/tema.css`; este
 documento explica el criterio, no los duplica enteros. La dirección artística de
 referencia está en `docs/prototype-old-style/concepto.webp` y el prototipo de
 `docs/prototype-old-style/` (ver su README); el prototipo es referencia de
-composición y no sustituye al producto.
+composición y no sustituye al producto. El refinamiento V3 aprobado por el PO
+(materiales de cartela, ornamentos y dirección artística) vive en
+`docs/connect-iv-v3/`, con sus referencias en `referencias/` y las fuentes de
+arte en `assets/`.
 
 ## 1. Concepto
 
@@ -22,12 +25,16 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   y postes de latón y fieltro verde petróleo; conserva los mismos materiales en
   ambos temas.
 - **Fichas**: el desafiante juega en cobre rojo y el adversario en oro.
-- **Arte local**: `public/art/` contiene las piezas de cabecera (`sky-original.webp` y
-  `crest-original.svg`), el retrato del estratega (`human-original.webp`) y los retratos de los
-  cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera (`grain.webp`) y los grabados del pie
-  (`library-illustrated.webp`, `sphere-illustrated.webp`).
-  No hay arte externo.
-- **Producto local y bilingüe**: textos en castellano e inglés y PWA offline con
+- **Arte local**: `public/art/` contiene las piezas de cabecera
+  (`sky-original.webp` y `cartela.webp`), el ornamento de esquina y el separador
+  (`esquina.svg`, `separador.svg`), el retrato del estratega
+  (`human-original.webp`) y los retratos de los cinco niveles
+  (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
+  (`grain.webp`) y los grabados del pie (`library-illustrated.webp`,
+  `sphere-illustrated.webp`). Los ficheros servidos están reencodados a doble
+  del tamaño CSS de uso; las fuentes de alta resolución viven en
+  `docs/connect-iv-v3/assets/originales/`. No hay arte externo.
+- **Producto local**: interfaz en castellano y PWA offline con
   los mismos recursos locales.
 - **Superficies con profundidad**: filo cálido, reflejo superior, sombra de
   gabinete y grano contenido.
@@ -81,7 +88,7 @@ y el atributo: ambos deben permanecer equivalentes.
 - **Cinzel variable**, local y con licencia OFL, para la marca y los encabezados:
   sus capitales de inspiración epigráfica dan carácter a las cartelas.
 - **Alegreya variable**, local y con licencia OFL, para la lectura y los controles:
-  sus minúsculas y cifras mantienen una textura editorial legible en dos idiomas.
+  sus minúsculas y cifras mantienen una textura editorial legible.
 - **Inconsolata**, local y con licencia OFL, se conserva en indicadores y cifras
   breves. Los archivos de licencia están junto a las fuentes en `public/fonts/`.
 - Las fuentes usan `font-display: swap` y tienen alternativas locales. Los subconjuntos latinos y pesos variables cubren las necesidades del producto
@@ -120,10 +127,11 @@ y el atributo: ambos deben permanecer equivalentes.
   flechas. Es la vía de ratón, tacto y teclado.
 
 ### Cabecera, arte y retratos
-- Cabecera con marca CONNECT IV, navegación principal, acciones de sonido,
-  apariencia e idioma; el arte de cabecera (`sky-original.webp`, `crest-original.svg`) y los
-  retratos (`human-original.webp`, `rival-0-original.webp` a `rival-4-original.webp`) viven en
-  `public/art/` y se precargan en la PWA.
+- Cabecera con marca CONNECT IV sobre la cartela V3 (`cartela.webp`) y el cielo
+  sepia (`sky-original.webp`), navegación principal y acciones de sonido y
+  apariencia; los retratos (`human-original.webp`, `rival-0-original.webp` a
+  `rival-4-original.webp`) y el resto del arte viven en `public/art/` y se
+  precargan en la PWA.
 - Los textos de marca y retratos están en `src/interfaz/textos.ts` (`marca.*`,
   `retrato.*`); el retrato rival se asigna por nivel con `retratoRival`.
 - La marca se compone sobre una cartela con engranajes; el icono
@@ -172,4 +180,4 @@ caída de ficha. Con `prefers-reduced-motion: reduce` todos los tokens caen a
    interior, no solo por color.
 5. Ningún recurso externo: arte local en `public/art/`, fuentes locales, SVG
    en línea y grano data-URI.
-6. La interfaz responde de 360px a escritorio sin perder el tablero.
+6. La interfaz responde de 320px a escritorio sin perder el tablero.

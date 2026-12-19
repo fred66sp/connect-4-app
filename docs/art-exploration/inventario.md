@@ -13,7 +13,7 @@ archivos del prototipo incluyen además `concepto-2.webp` (1672 × 941),
 | `crest.webp` | Cartela de marca, 560 × 132, alfa | Presenta restos rectangulares visibles alrededor de la silueta y detalle limitado a alta densidad. Sustituida por `crest-original.svg`, cartela vectorial con engranajes. |
 | `library.webp` | Libros del pie, 310 × 150, alfa | Se presenta hasta 310 CSS px; resolución insuficiente para 2×. Sustituido por una ilustración original de mayor resolución; se conserva la composición del pie. |
 | `sphere.webp` | Esfera del pie, 118 × 160, alfa | Se presenta hasta 118 CSS px; resolución insuficiente para 2×. Sustituido por una ilustración original de mayor resolución; se conserva la composición del pie. |
-| `pillar.webp` | Poste rasterizado, 65 × 490, alfa | Se estiraba a 72 × 618 CSS px. Retirado del tablero, que conserva sus postes vectoriales. El archivo permanece en el repositorio. |
+| `pillar.webp` | Poste rasterizado, 65 × 490, alfa | Se estiraba a 72 × 618 CSS px. Retirado del tablero, que conserva sus postes vectoriales. El archivo se conserva en docs/connect-iv-v3/assets/descartados/. |
 | `grain.webp` | Textura, 240 × 180 | No se usa directamente en la interfaz actual. Se mantiene sin ampliación nueva. |
 
 Los nuevos `rival-0-original.webp` a `rival-4-original.webp` son

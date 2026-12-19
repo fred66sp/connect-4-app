@@ -1,9 +1,10 @@
 # PRD — CONNECT IV — El arte de la estrategia
 
 > Documento de producto derivado del código existente. La interfaz gráfica está
-> integrada en código y su verificación visual está pendiente: este documento
-> describe lo implementado y señala de forma explícita lo que aún no existe o
-> no se ha verificado. Motor: [`motor.md`](motor.md). IA: [`ia.md`](ia.md).
+> integrada en código y revisada en Chromium (pendiente de aceptación visual del
+> PO): este documento describe lo implementado y señala de forma explícita lo
+> que aún no existe o no se ha verificado. Motor: [`motor.md`](motor.md). IA:
+> [`ia.md`](ia.md).
 
 ## 1. Metadatos
 
@@ -12,9 +13,9 @@
 | Nombre | CONNECT IV — El arte de la estrategia |
 | Descripción del paquete | Conecta 4 contra la máquina en un gabinete de estrategia, local, sin servidor y sin cuentas |
 | Versión | 0.1.0 |
-| Estado | Implementación en curso (núcleo de juego, IA, persistencia, progresión, i18n e interfaz presentes; identidad CONNECT IV y recursos PWA en código; verificación visual y en navegador pendiente) |
-| Idioma de la interfaz | Español e inglés (`es`, `en`) |
-| Fuentes | `src/motor/`, `src/ia/`, `src/dominio/`, `src/persistencia/`, `src/progresion/`, `src/interfaz/`, `src/comun/`, `package.json`, `index.html`, `vite.config.ts` |
+| Estado | Implementación en curso (núcleo de juego, IA, persistencia, progresión e interfaz presentes; identidad CONNECT IV y recursos PWA en código; verificación visual del PO pendiente) |
+| Idioma de la interfaz | Español (castellano), idioma único |
+| Fuentes | `src/motor/`, `src/ia/`, `src/dominio/`, `src/persistencia/`, `src/progresion/`, `src/interfaz/`, `package.json`, `index.html`, `vite.config.ts` |
 
 ## 2. Visión, problema y propuesta de valor
 
@@ -42,7 +43,7 @@ practicar táctica no dispone de una experiencia local, predecible y privada.
 - Identidad CONNECT IV — El arte de la estrategia, con dos temas equivalentes
   (claro pergamino y oscuro gabinete de aceite), tablero de nogal y latón,
   fichas roja y oro, arte local y sistema de diseño propio.
-- Interfaz bilingüe castellano/inglés, con textos de anuncios accesibles y
+- Interfaz en castellano, con textos de anuncios accesibles y
   recursos locales.
 
 ## 3. Alcance y no-objetivos
@@ -54,7 +55,7 @@ practicar táctica no dispone de una experiencia local, predecible y privada.
 - Dominio de partida, modos, ayudas y serie al mejor de tres (`src/dominio/`).
 - Persistencia local versionada de instantánea, preferencias, historial y
   logros (`src/persistencia/`, `src/progresion/`).
-- Textos bilingües (`src/interfaz/textos.ts`), sonido sintetizado
+- Textos en castellano (`src/interfaz/textos.ts`), sonido sintetizado
   (`src/interfaz/sonido.ts`), sistema de diseño CONNECT IV
   (`src/interfaz/tema.css`), arte local (`public/art/`), PWA
   (`public/manifest.webmanifest`, `public/sw.js`, `public/favicon.svg`) y
@@ -127,11 +128,12 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
 
 ### 7.1 Configuración y ayudas
 
-- `Preferencias` (`src/persistencia/preferencias.ts`) guarda apariencia, sonido,
-  idioma y configuración habitual de partida: nivel, modo, comienzo y ayudas
-  activas. Valores por defecto: apariencia automática (`""`), sonido activado,
-  idioma `es`, nivel `normal`, modo `clasica`, comienza `humano`, ayudas
-  activadas.
+- `Preferencias` (`src/persistencia/preferencias.ts`) guarda apariencia, sonido
+  y configuración habitual de partida: nivel, modo, comienzo y ayudas activas.
+  Valores por defecto: apariencia automática (`""`), sonido activado, nivel
+  `normal`, modo `clasica`, comienza `humano`, ayudas activadas. Registros
+  antiguos que aún guardaban idioma se cargan tolerándolo y no se vuelve a
+  escribir.
 - Ayudas de dominio (`src/dominio/partida.ts`): contador de sugerencias y de
   deshaceres; `registrarSugerencia` anota una sugerencia sin cambiar tablero ni
   turno; `sugerirColumna` propone una columna con el mismo motor de la IA de
@@ -173,8 +175,9 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
   Claves propias con prefijo `connect4.`: `instantanea`, `preferencias`,
   `historial`, `logros`.
 - `Instantanea` (`src/persistencia/instantanea.ts`) guarda partida, serie
-  (solo en mejor de tres y con el mismo nivel), configuración, idioma y fecha;
-  valida tablero, historial coherente con tablero y turno, estados terminales
+  (solo en mejor de tres y con el mismo nivel), configuración y fecha; tolera
+  el campo `idioma` de instantáneas antiguas sin volver a escribirlo; valida
+  tablero, historial coherente con tablero y turno, estados terminales
   y coherencia de la serie. `borrarInstantanea` la elimina explícitamente.
 - Privacidad: no hay código de red, cuentas, cookies ni telemetría; todos los
   datos previstos viven en el almacén local del dispositivo.
@@ -191,11 +194,12 @@ interfaz montada.
 
 ### 7.5 Idioma
 
-`src/comun/idioma.ts` define `es` y `en`. `src/interfaz/textos.ts` cubre todas
-las claves en ambos idiomas (el tipo obliga a que el inglés cubra el castellano),
-con interpolación `{campo}` mediante `t(idioma, clave, valores)` y
-`interpolar`. Incluye marca, navegación, modos, niveles, configuración, juego,
-resultados, progreso, logros y anuncios.
+La interfaz es monolingüe en castellano: `src/interfaz/textos.ts` es el único
+diccionario, con todas las claves tipadas (`ClaveTexto`) e interpolación
+`{campo}` mediante `t(clave, valores)` e `interpolar`. Incluye marca,
+navegación, modos, niveles, configuración, juego, resultados, progreso, logros
+y anuncios. No hay selector de idioma ni preferencia persistida; los registros
+antiguos que guardaban `idioma` se cargan tolerándolo.
 
 ### 7.6 Sonido
 
@@ -221,10 +225,15 @@ ofrece Web Audio, no falla. Los tonos duran como máximo 0.8 s
 - Tablero de nogal con marco y postes de latón y fieltro verde petróleo; fichas
   del jugador en cobre rojo y de la máquina en oro, distinguidas además por
   anillo interior y rombo, no solo por color.
-- Arte local en `public/art/`: piezas de cabecera (`sky.webp`, `crest.webp`),
-  retrato del estratega (`human.webp`) y retratos de los cinco niveles
-  (`rival-0.webp` a `rival-4.webp`); `retratoRival` asigna el retrato según el
-  nivel y los textos `retrato.*` y `marca.*` cubren ambos idiomas.
+- Arte local en `public/art/`: piezas de cabecera (`sky-original.webp` y
+  `cartela.webp`), ornamento de esquina y separador (`esquina.svg`,
+  `separador.svg`), retrato del estratega (`human-original.webp`) y retratos de
+  los cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), textura
+  de madera (`grain.webp`) y grabados del pie (`library-illustrated.webp`,
+  `sphere-illustrated.webp`); `retratoRival` asigna el retrato según el nivel y
+  los textos `retrato.*` y `marca.*` están en castellano. Los ficheros servidos
+  se reencodaron a doble del tamaño de uso y las fuentes de diseño viven en
+  `docs/connect-iv-v3/assets/`.
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
   producción si el navegador soporta service workers. El service worker
@@ -261,12 +270,12 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RF-17 | Permitir deshacer en entrenamiento la última jugada humana y lo posterior, devolviendo el turno a la persona. | `partida.ts`: `deshacerPermitido`, `deshacerRonda`, `reconstruir` | Implementado |
 | RF-18 | Ofrecer ayudas de dominio: sugerencia determinista, aviso de victoria y amenaza inmediatas y contabilización de ayudas. | `partida.ts`: `registrarSugerencia`, `sugerirColumna`, `victoriaInmediata`, `amenazaInmediata`, `usoAyudas` | Implementado en dominio |
 | RF-19 | Persistir registros con versión, validándolos al cargar y descartando solo el registro corrupto o incompatible. | `src/persistencia/registro.ts`: `VERSION_ESQUEMA`, `CLAVES`, `guardarRegistro`, `cargarRegistro`; `src/interfaz/almacen-local.ts`: `crearAlmacenLocal` | Implementado |
-| RF-20 | Guardar y cargar preferencias de apariencia, sonido, idioma, nivel, modo, comienzo y ayudas. | `src/persistencia/preferencias.ts`: `Preferencias`, `PREFERENCIAS_POR_DEFECTO`, `cargarPreferencias`, `guardarPreferencias` | Implementado |
+| RF-20 | Guardar y cargar preferencias de apariencia, sonido, nivel, modo, comienzo y ayudas. | `src/persistencia/preferencias.ts`: `Preferencias`, `PREFERENCIAS_POR_DEFECTO`, `cargarPreferencias`, `guardarPreferencias` | Implementado |
 | RF-21 | Guardar y recuperar la instantánea de la partida y de la serie con validación de coherencia. | `src/persistencia/instantanea.ts`: `Instantanea`, `esPartida`, `esSerie`, `esInstantanea`, `cargarInstantanea`, `guardarInstantanea`, `borrarInstantanea` | Implementado |
 | RF-22 | Derivar una entrada de historial por partida terminada y rechazar las que siguen en juego. | `src/progresion/historial.ts`: `crearRegistro`, `cargarHistorial`, `guardarHistorial`, `esHistorial` | Implementado |
 | RF-23 | Calcular estadísticas solo desde el historial real, sin inventar ceros: porcentaje, rachas, duración media, grupos por nivel y modo, actividad de 14 días y recientes. | `src/progresion/estadisticas.ts`: `calcularEstadisticas`, `porcentaje`, `rachas`, `duracionMedia`, `porNivel`, `porModo`, `actividad` | Implementado |
 | RF-24 | Evaluar ocho logros objetivos desde el historial, desbloquearlos una vez y persistirlos. | `src/progresion/logros.ts`: `LOGROS`, `cumpleLogro`, `logrosCumplidos`, `nuevosLogros`, `valorLogro`, `cargarLogros`, `guardarLogros` | Implementado |
-| RF-25 | Ofrecer todos los textos de interfaz en castellano e inglés con interpolación. | `src/comun/idioma.ts`: `IDIOMAS`, `esIdioma`; `src/interfaz/textos.ts`: `TEXTOS`, `t`, `interpolar` | Implementado |
+| RF-25 | Ofrecer todos los textos de interfaz en castellano con interpolación. | `src/interfaz/textos.ts`: `TEXTOS`, `ClaveTexto`, `t`, `interpolar` | Implementado |
 | RF-26 | Sintetizar efectos de sonido reales para jugada humana, máquina, victoria, derrota, empate y deshacer, sin ficheros ni fallo si no hay Web Audio. | `src/interfaz/sonido.ts`: `crearReproductorSonido`, `EventoSonido`, `MAXIMA_DURACION_TONO_SEGUNDOS` | Implementado |
 | RF-27 | Ofrecer tokens de tema oscuro (gabinete de aceite) y claro (pergamino) equivalentes, tipografía serif del sistema e Inconsolata local, y estilos de foco y movimiento reducido. | `src/interfaz/tema.css`; `public/fonts/inconsolata-var.woff2` y `OFL-Inconsolata.txt` | Implementado en estilos |
 | RF-28 | Mantener textos de anuncios accesibles para turno, jugadas, victoria, derrota, empate y columna llena. | `textos.ts`: claves `anuncio.*` | Implementado como textos |
@@ -288,7 +297,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RNF-7 | Evitar dependencias de ejecución innecesarias: Vue es la única dependencia de runtime. | `package.json` | Implementado |
 | RNF-8 | Cargar Inconsolata local con licencia OFL, usar pila serif del sistema sin descargas y no usar CDN. | `tema.css` (`@font-face`, `--c4-fuente`), `public/fonts/` | Implementado |
 | RNF-9 | Respetar `prefers-reduced-motion` y mostrar foco visible. | `tema.css`: `@media (prefers-reduced-motion: reduce)`, `:focus-visible` | Implementado en estilos |
-| RNF-10 | Cubrir ambos idiomas sin claves sin traducir. | `textos.ts`: tipo `ClaveTexto` y `EN: Record<ClaveTexto, string>` | Implementado |
+| RNF-10 | Cubrir el diccionario castellano sin claves duplicadas ni textos vacíos. | `textos.ts`: tipo `ClaveTexto` y `TEXTOS_ES`; `textos.test.ts` | Implementado |
 | RNF-11 | Mantener pruebas unitarias ejecutables sin navegador. | `vite.config.ts` (`environment: "node"`), `src/**/*.test.ts` | Implementado |
 | RNF-12 | Evitar fallos del sonido si el navegador no ofrece Web Audio. | `sonido.ts`: `crearContextoDelNavegador`, `crearReproductorSonido`; `sonido.test.ts` | Implementado |
 | RNF-13 | No usar LLM ni servicios externos en la IA. | `src/ia/` sin red ni dependencias | Implementado |
@@ -298,8 +307,9 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 
 1. `npx vitest run src/motor src/ia src/dominio` termina en verde con las 47
    pruebas de motor (18), IA (14) y dominio (15).
-2. `npx vitest run` termina en verde con las 79 pruebas de las 7 suites actuales
-   (motor, IA, dominio, persistencia, progresión, gestor de IA y sonido).
+2. `npx vitest run` termina en verde con las 141 pruebas de las 14 suites
+   (motor, IA, dominio, persistencia, progresión, textos, tema, PWA, SVG e
+   interfaz, gestor de IA, sonido, App y arquitectura).
 3. Los valores de los cinco perfiles en `docs/ia.md` coinciden exactamente con
    `src/ia/niveles.ts` en `profundidad`, `azar`, `omiteVictoria`,
    `omiteBloqueo`, `presupuestoMs`, `presupuestoNodos` e `iterativa`.
@@ -313,11 +323,11 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 7. Con historial vacío, `calcularEstadisticas` devuelve `porcentajeVictorias:
    null`, `duracionMedia: null`, `porNivel: []` y actividad de 14 días a cero;
    `logrosCumplidos([])` devuelve lista vacía.
-8. La cobertura de textos en `textos.ts` es completa por tipo: cualquier clave
-   nueva en castellano obliga a su equivalente en inglés.
+8. La cobertura de textos en `textos.ts` es completa por tipo: toda clave del
+   diccionario castellano está tipada y sin duplicados, y ninguna queda vacía.
 9. Los recursos PWA referenciados (`/manifest.webmanifest`, `/sw.js`,
    `/favicon.svg`) existen y el registro del service worker se completa; la
    operación offline en navegador real no está verificada.
-10. La interfaz cubre inicio, configuración, juego, resultado y progreso con
-    locales ES/EN; la verificación visual y de interacción en navegador está
-    pendiente.
+10. La interfaz cubre inicio, configuración, juego, resultado y progreso en
+    castellano, en ambos temas y a 1440, 390 y 320 px; la aceptación visual del
+    PO está pendiente.

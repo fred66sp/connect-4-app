@@ -47,8 +47,8 @@ queda pendiente de verificación.
   construye contexto de audio si está desactivado.
 
 ### Idioma
-- `lang="es"` en el documento y actualización a `en` al cambiar idioma; todos
-  los textos visibles están en ambos idiomas.
+- `lang="es"` en el documento; la interfaz se ofrece solo en castellano, sin
+  selector de idioma.
 
 ## 2. Pendiente de verificación
 

@@ -1,10 +1,8 @@
 /**
- * Preferencias persistidas: apariencia, sonido, idioma y configuración
- * habitual de partida. Módulo puro con el almacén inyectado; la vista aplica
- * los valores al abrir y guarda cada cambio.
+ * Preferencias persistidas: apariencia, sonido y configuración habitual de
+ * partida. Módulo puro con el almacén inyectado; la vista aplica los valores
+ * al abrir y guarda cada cambio.
  */
-import type { Idioma } from "../comun/idioma.ts";
-import { esIdioma } from "../comun/idioma.ts";
 import { type Comienzo, esComienzo, esModoJuego, type ModoJuego } from "../dominio/index.ts";
 import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
 import type { Almacen } from "./almacen.ts";
@@ -17,7 +15,6 @@ export type Apariencia = "light" | "dark" | "";
 export interface Preferencias {
   readonly apariencia: Apariencia;
   readonly sonido: boolean;
-  readonly idioma: Idioma;
   readonly nivel: NivelIa;
   readonly modo: ModoJuego;
   readonly comienza: Comienzo;
@@ -27,7 +24,6 @@ export interface Preferencias {
 export const PREFERENCIAS_POR_DEFECTO: Preferencias = {
   apariencia: "",
   sonido: true,
-  idioma: "es",
   nivel: "normal",
   modo: "clasica",
   comienza: "humano",
@@ -43,7 +39,6 @@ export function esPreferencias(valor: unknown): valor is Preferencias {
     esObjeto(valor) &&
     esApariencia(valor.apariencia) &&
     typeof valor.sonido === "boolean" &&
-    esIdioma(valor.idioma) &&
     esCadenaDeLista(valor.nivel, NIVELES_IA) &&
     esModoJuego(valor.modo) &&
     esComienzo(valor.comienza) &&

@@ -52,7 +52,6 @@ function instantaneaDe(partida: Partida, serie: Instantanea["serie"] = null): In
       comienza: partida.comienza,
       ayudas: true,
     },
-    idioma: "es",
     guardadaEn: FECHA,
     transcurridoMs: 0,
   };
@@ -117,18 +116,32 @@ describe("preferencias", () => {
   it("por defecto no hay registro y los valores son los declarados", () => {
     const almacen = crearAlmacenMemoria();
     expect(cargarPreferencias(almacen)).toEqual({ ok: false, motivo: "ausente" });
-    expect(PREFERENCIAS_POR_DEFECTO.idioma).toBe("es");
+    expect("idioma" in PREFERENCIAS_POR_DEFECTO).toBe(false);
     expect(PREFERENCIAS_POR_DEFECTO.ayudas).toBe(true);
   });
 
   it("hacen roundtrip y un valor inválido se descarta", () => {
     const almacen = crearAlmacenMemoria();
-    const preferencias = { ...PREFERENCIAS_POR_DEFECTO, idioma: "en" as const, nivel: "experto" as const };
+    const preferencias = { ...PREFERENCIAS_POR_DEFECTO, nivel: "experto" as const };
     guardarPreferencias(almacen, preferencias);
     expect(cargarPreferencias(almacen)).toEqual({ ok: true, valor: preferencias });
 
     almacen.poner(CLAVES.preferencias, JSON.stringify({ version: 1, datos: { sonido: "sí" } }));
     expect(cargarPreferencias(almacen).ok).toBe(false);
+  });
+
+  it("carga preferencias antiguas que todavía guardan idioma", () => {
+    const almacen = crearAlmacenMemoria();
+    almacen.poner(
+      CLAVES.preferencias,
+      JSON.stringify({
+        version: VERSION_ESQUEMA,
+        datos: { ...PREFERENCIAS_POR_DEFECTO, idioma: "en", nivel: "dificil" },
+      }),
+    );
+    const cargada = cargarPreferencias(almacen);
+    expect(cargada.ok).toBe(true);
+    if (cargada.ok) expect(cargada.valor.nivel).toBe("dificil");
   });
 });
 
@@ -194,6 +207,18 @@ describe("instantánea de partida", () => {
       partida: { ...partida, tablero: tableroFalso },
     });
     expect(cargarInstantanea(almacen).ok).toBe(false);
+  });
+
+  it("carga instantáneas antiguas que todavía guardan idioma", () => {
+    const almacen = crearAlmacenMemoria();
+    almacen.poner(
+      CLAVES.instantanea,
+      JSON.stringify({
+        version: VERSION_ESQUEMA,
+        datos: { ...instantaneaDe(partidaEnCurso()), idioma: "en" },
+      }),
+    );
+    expect(cargarInstantanea(almacen).ok).toBe(true);
   });
 
   it("se puede borrar explícitamente", () => {

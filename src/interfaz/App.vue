@@ -3048,8 +3048,8 @@ export default defineComponent({
     position: absolute;
     inset: 0;
     background:
-      url("/art/library-original.webp") left bottom / min(21vw, 310px) auto no-repeat,
-      url("/art/sphere-original.webp") right bottom / min(8vw, 118px) auto no-repeat;
+      url("/art/library-illustrated.webp") left bottom / min(21vw, 310px) auto no-repeat,
+      url("/art/sphere-illustrated.webp") right bottom / min(8vw, 118px) auto no-repeat;
     filter: drop-shadow(0 4px 6px #30160066);
   }
   .pie {

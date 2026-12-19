@@ -35,3 +35,7 @@ Las ilustraciones del pie se reemplazaron por `library-original.webp` (1774 × 8
 y `sphere-original.webp` (1174 × 1340). Generadas por separado con fondo
 transparente y convertidas a WebP con alfa; los contornos se revisaron sobre
 fondos claros y oscuros antes de integrarlas.
+
+Por indicación del PO, el pie usa ahora `library-illustrated.webp` y
+`sphere-illustrated.webp`: dibujos de tinta y acuarela generados tomando el
+concepto como referencia, en lugar de las versiones de apariencia realista.

@@ -1,0 +1,206 @@
+// @vitest-environment jsdom
+/** Pruebas de los componentes visuales de interfaz y su accesibilidad básica. */
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import Icono, { type NombreIcono } from "./Icono.vue";
+import MedallaLogro from "./MedallaLogro.vue";
+import ProgresoActividad from "./ProgresoActividad.vue";
+import ProgresoBarras from "./ProgresoBarras.vue";
+import ProgresoDonut from "./ProgresoDonut.vue";
+import ProgresoLinea from "./ProgresoLinea.vue";
+
+describe("Icono", () => {
+  const nombres: NombreIcono[] = [
+    "inicio",
+    "jugar",
+    "configuracion",
+    "progreso",
+    "claro",
+    "oscuro",
+    "sonido",
+    "silencio",
+    "deshacer",
+    "pista",
+    "cerrar",
+    "reiniciar",
+    "flecha",
+  ];
+
+  it("dibuja cada nombre como SVG decorativo de 24 con trazo uniforme", () => {
+    for (const nombre of nombres) {
+      const wrapper = mount(Icono, { props: { nombre } });
+      const svg = wrapper.get("svg");
+      expect(svg.attributes("width")).toBe("24");
+      expect(svg.attributes("height")).toBe("24");
+      expect(svg.attributes("viewBox")).toBe("0 0 24 24");
+      expect(svg.attributes("stroke")).toBe("currentColor");
+      expect(svg.attributes("stroke-width")).toBe("1.75");
+      expect(svg.attributes("aria-hidden")).toBe("true");
+      expect(svg.attributes("focusable")).toBe("false");
+      expect(svg.findAll("path, circle").length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("ProgresoDonut", () => {
+  it("pinta arcos proporcionales, total, porcentaje y cifras en el aria-label", () => {
+    const wrapper = mount(ProgresoDonut, {
+      props: { victorias: 5, derrotas: 3, empates: 2, etiqueta: "Resultados" },
+    });
+    const svg = wrapper.get("svg");
+    expect(svg.attributes("role")).toBe("img");
+    expect(wrapper.findAll(".donut-arco")).toHaveLength(3);
+    expect(wrapper.get(".donut-total").text()).toBe("10");
+    expect(wrapper.get(".donut-porcentaje").text()).toBe("50%");
+    const etiqueta = svg.attributes("aria-label") ?? "";
+    expect(etiqueta).toContain("Resultados");
+    expect(etiqueta).toContain("5");
+    expect(etiqueta).toContain("3");
+    expect(etiqueta).toContain("2");
+    expect(etiqueta).toContain("50");
+  });
+
+  it("sin partidas muestra 0 y 0 % sin arcos", () => {
+    const wrapper = mount(ProgresoDonut, {
+      props: { victorias: 0, derrotas: 0, empates: 0, etiqueta: "Resultados" },
+    });
+    expect(wrapper.findAll(".donut-arco")).toHaveLength(0);
+    expect(wrapper.get(".donut-total").text()).toBe("0");
+    expect(wrapper.get(".donut-porcentaje").text()).toBe("0%");
+    expect(wrapper.get("svg").attributes("aria-label")).toContain("0%");
+  });
+});
+
+describe("ProgresoBarras", () => {
+  it("no renderiza nada con la lista vacía", () => {
+    const wrapper = mount(ProgresoBarras, { props: { items: [] } });
+    expect(wrapper.find(".barras").exists()).toBe(false);
+  });
+
+  it("normaliza al máximo y respeta la meta cuando existe", () => {
+    const wrapper = mount(ProgresoBarras, {
+      props: {
+        items: [
+          { etiqueta: "Fácil", valor: 5 },
+          { etiqueta: "Difícil", valor: 10 },
+          { etiqueta: "Experto", valor: 2, meta: 10, detalle: "2 de 10" },
+        ],
+      },
+    });
+    const rellenos = wrapper.findAll(".barra-relleno");
+    expect(rellenos).toHaveLength(3);
+    expect(rellenos[0]?.attributes("style")).toContain("width: 50%");
+    expect(rellenos[1]?.attributes("style")).toContain("width: 100%");
+    expect(rellenos[2]?.attributes("style")).toContain("width: 20%");
+    expect(wrapper.text()).toContain("Fácil");
+    expect(wrapper.text()).toContain("2 / 10");
+    expect(wrapper.text()).toContain("2 de 10");
+  });
+});
+
+describe("ProgresoLinea", () => {
+  it("no renderiza nada sin puntos", () => {
+    const wrapper = mount(ProgresoLinea, { props: { puntos: [], etiqueta: "Evolución" } });
+    expect(wrapper.find("svg").exists()).toBe(false);
+  });
+
+  it("dibuja polilínea y área con etiqueta y número de puntos", () => {
+    const wrapper = mount(ProgresoLinea, { props: { puntos: [0, 0.5, 1], etiqueta: "Evolución" } });
+    const svg = wrapper.get("svg");
+    expect(svg.attributes("role")).toBe("img");
+    expect(svg.attributes("aria-label")).toContain("Evolución");
+    expect(svg.attributes("aria-label")).toContain("3");
+    expect(wrapper.find("polyline.trazo").exists()).toBe(true);
+    expect(wrapper.find("path.area").exists()).toBe(true);
+    expect(wrapper.find("line.eje").exists()).toBe(true);
+  });
+
+  it("soporta un único punto", () => {
+    const wrapper = mount(ProgresoLinea, { props: { puntos: [0.75], etiqueta: "Evolución" } });
+    expect(wrapper.findAll("circle.punto")).toHaveLength(1);
+    expect(wrapper.find("polyline").exists()).toBe(false);
+    expect(wrapper.get("svg").attributes("aria-label")).toContain("1 puntos");
+  });
+});
+
+describe("ProgresoActividad", () => {
+  it("pinta 14 barras con título accesible, altura mínima y opacidad creciente", () => {
+    const dias = Array.from({ length: 14 }, (_, indice) => ({
+      dia: `2026-12-${String(indice + 1).padStart(2, "0")}`,
+      partidas: indice === 13 ? 4 : indice === 0 ? 0 : indice % 3,
+    }));
+    const wrapper = mount(ProgresoActividad, { props: { dias, etiqueta: "Actividad" } });
+    const svg = wrapper.get("svg");
+    expect(svg.attributes("role")).toBe("img");
+    expect(svg.attributes("aria-label")).toBe("Actividad");
+    const barras = wrapper.findAll("rect.barra-actividad");
+    expect(barras).toHaveLength(14);
+    const primera = barras[0] as (typeof barras)[number];
+    const ultima = barras[13] as (typeof barras)[number];
+    expect(Number(primera.attributes("height"))).toBeGreaterThan(0);
+    expect(primera.get("title").text()).toContain("2026-12-01");
+    expect(primera.get("title").text()).toContain("0");
+    expect(ultima.get("title").text()).toContain("2026-12-14");
+    expect(ultima.get("title").text()).toContain("4");
+    expect(primera.attributes("aria-label")).toContain("2026-12-01");
+    expect(Number(ultima.attributes("height"))).toBeGreaterThan(Number(primera.attributes("height")));
+    expect(Number(ultima.attributes("opacity"))).toBeGreaterThan(Number(primera.attributes("opacity")));
+  });
+});
+
+describe("MedallaLogro", () => {
+  it("muestra el estado desbloqueado en texto, con hexágono degradado y sin candado", () => {
+    const wrapper = mount(MedallaLogro, {
+      props: {
+        nombre: "Primera victoria",
+        descripcion: "Gana tu primera partida.",
+        desbloqueado: true,
+        forma: "trofeo",
+        progresoTexto: "1 de 1",
+        idioma: "es",
+      },
+    });
+    expect(wrapper.classes()).toContain("desbloqueada");
+    expect(wrapper.text()).toContain("Desbloqueado");
+    expect(wrapper.text()).toContain("Primera victoria");
+    expect(wrapper.text()).toContain("Gana tu primera partida.");
+    expect(wrapper.text()).toContain("1 de 1");
+    expect(wrapper.find(".candado").exists()).toBe(false);
+    expect(wrapper.get(".hexagono").attributes("fill")).toContain("url(#");
+    expect(wrapper.find("svg").attributes("width")).toBe("96");
+  });
+
+  it("bloqueada muestra candado, contorno apagado y estado en texto", () => {
+    const wrapper = mount(MedallaLogro, {
+      props: {
+        nombre: "En racha",
+        descripcion: "Gana tres partidas seguidas.",
+        desbloqueado: false,
+        forma: "rayo",
+        progresoTexto: "1 de 3",
+        idioma: "es",
+      },
+    });
+    expect(wrapper.classes()).toContain("bloqueada");
+    expect(wrapper.text()).toContain("Bloqueado");
+    expect(wrapper.find(".candado").exists()).toBe(true);
+  });
+
+  it("cambia el glifo según la forma", () => {
+    const formas = ["estrella", "trofeo", "escudo", "rayo"] as const;
+    const d = formas.map((forma) => {
+      const wrapper = mount(MedallaLogro, {
+        props: {
+          nombre: "Logro",
+          descripcion: "Descripción",
+          desbloqueado: true,
+          forma,
+          progresoTexto: "1 de 1",
+          idioma: "es",
+        },
+      });
+      return wrapper.get(".glifo path").attributes("d");
+    });
+    expect(new Set(d).size).toBe(4);
+  });
+});

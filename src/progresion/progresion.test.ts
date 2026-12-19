@@ -1,0 +1,241 @@
+/**
+ * Pruebas de progresión: historial derivado de partidas reales, estadísticas
+ * (nunca inventadas) y logros objetivos que se desbloquean una sola vez.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  aplicarJugada,
+  crearPartida,
+  type ModoJuego,
+  type Partida,
+  type ResultadoSerie,
+} from "../dominio/index.ts";
+import type { NivelIa } from "../ia/index.ts";
+import { crearAlmacenMemoria } from "../persistencia/almacen.ts";
+import {
+  actividad,
+  calcularEstadisticas,
+  cargarHistorial,
+  cargarLogros,
+  crearRegistro,
+  cumpleLogro,
+  duracionMedia,
+  esHistorial,
+  guardarHistorial,
+  guardarLogros,
+  IDS_LOGROS,
+  logrosCumplidos,
+  nuevosLogros,
+  porcentaje,
+  porNivel,
+  type RegistroPartida,
+  rachas,
+  valorLogro,
+} from "./index.ts";
+
+const HOY = "2026-12-19";
+
+function registro(
+  parcial: Partial<RegistroPartida> & { readonly resultado: RegistroPartida["resultado"] },
+): RegistroPartida {
+  return {
+    fecha: "2026-12-19T10:00:00.000Z",
+    modo: "clasica" as ModoJuego,
+    nivel: "normal" as NivelIa,
+    duracionMs: 60_000,
+    movimientos: 12,
+    ayudas: 0,
+    serie: null as ResultadoSerie | null,
+    ...parcial,
+  };
+}
+
+function partidaGanada(): Partida {
+  let partida = crearPartida({ modo: "clasica", nivel: "normal", comienza: "humano" });
+  for (const columna of [0, 0, 1, 1, 2, 2, 3]) {
+    const siguiente = aplicarJugada(partida, columna);
+    if (!siguiente) throw new Error("fixture ilegal");
+    partida = siguiente;
+  }
+  return partida;
+}
+
+describe("historial", () => {
+  it("deriva una entrada de una partida terminada y rechaza la que sigue en juego", () => {
+    const ganada = partidaGanada();
+    const entrada = crearRegistro({
+      partida: ganada,
+      fecha: "2026-12-19T10:00:00.000Z",
+      duracionMs: 45_000.4,
+      serie: null,
+    });
+    expect(entrada).toEqual({
+      fecha: "2026-12-19T10:00:00.000Z",
+      modo: "clasica",
+      nivel: "normal",
+      resultado: "victoria",
+      duracionMs: 45_000,
+      movimientos: 7,
+      ayudas: 0,
+      serie: null,
+    });
+    const enCurso = crearPartida({ modo: "clasica", nivel: "normal", comienza: "humano" });
+    expect(crearRegistro({ partida: enCurso, fecha: HOY, duracionMs: 0, serie: null })).toBeNull();
+  });
+
+  it("hace roundtrip y descarta entradas con forma inválida", () => {
+    const almacen = crearAlmacenMemoria();
+    const historial = [registro({ resultado: "victoria" }), registro({ resultado: "empate" })];
+    guardarHistorial(almacen, historial);
+    const cargado = cargarHistorial(almacen);
+    expect(cargado).toEqual({ ok: true, valor: historial });
+    expect(esHistorial([{ resultado: "victoria" }])).toBe(false);
+    expect(esHistorial([registro({ resultado: "victoria", duracionMs: -1 })])).toBe(false);
+  });
+});
+
+describe("estadísticas", () => {
+  it("con historial vacío no inventa datos", () => {
+    const estadisticas = calcularEstadisticas([], HOY);
+    expect(estadisticas.partidas).toBe(0);
+    expect(estadisticas.victorias).toBe(0);
+    expect(estadisticas.porcentajeVictorias).toBeNull();
+    expect(estadisticas.duracionMedia).toBeNull();
+    expect(estadisticas.porNivel).toEqual([]);
+    expect(estadisticas.actividad).toHaveLength(14);
+    expect(estadisticas.actividad.every((dia) => dia.partidas === 0)).toBe(true);
+    expect(estadisticas.actividad.at(-1)?.dia).toBe(HOY);
+  });
+
+  it("cuenta resultados y calcula el porcentaje", () => {
+    const historial = [
+      registro({ resultado: "victoria" }),
+      registro({ resultado: "derrota" }),
+      registro({ resultado: "victoria" }),
+      registro({ resultado: "empate" }),
+    ];
+    const estadisticas = calcularEstadisticas(historial, HOY);
+    expect(estadisticas.partidas).toBe(4);
+    expect(estadisticas.victorias).toBe(2);
+    expect(estadisticas.derrotas).toBe(1);
+    expect(estadisticas.empates).toBe(1);
+    expect(estadisticas.porcentajeVictorias).toBe(50);
+    expect(porcentaje(1, 3)).toBe(33);
+    expect(porcentaje(0, 0)).toBeNull();
+  });
+
+  it("calcula racha actual y mejor racha", () => {
+    const secuencia = [
+      registro({ resultado: "victoria" }),
+      registro({ resultado: "victoria" }),
+      registro({ resultado: "derrota" }),
+      registro({ resultado: "victoria" }),
+      registro({ resultado: "victoria" }),
+      registro({ resultado: "victoria" }),
+    ];
+    expect(rachas(secuencia)).toEqual({ actual: 3, mejor: 3 });
+    expect(rachas([registro({ resultado: "victoria" }), registro({ resultado: "empate" })])).toEqual({
+      actual: 0,
+      mejor: 1,
+    });
+  });
+
+  it("la duración media excluye las partidas sin duración", () => {
+    const media = duracionMedia([
+      registro({ resultado: "victoria", duracionMs: 10_000 }),
+      registro({ resultado: "derrota", duracionMs: 20_000 }),
+      registro({ resultado: "empate", duracionMs: 0 }),
+    ]);
+    expect(media).toEqual({ mediaMs: 15_000, n: 2 });
+  });
+
+  it("agrupa por nivel solo los niveles con partidas", () => {
+    const grupos = porNivel([
+      registro({ resultado: "victoria", nivel: "normal" }),
+      registro({ resultado: "derrota", nivel: "normal" }),
+      registro({ resultado: "victoria", nivel: "experto" }),
+    ]);
+    expect(grupos).toHaveLength(2);
+    const normal = grupos.find((grupo) => grupo.nivel === "normal");
+    expect(normal).toEqual({
+      nivel: "normal",
+      partidas: 2,
+      victorias: 1,
+      derrotas: 1,
+      empates: 0,
+      porcentaje: 50,
+    });
+  });
+
+  it("la actividad cuenta partidas por día en la ventana", () => {
+    const dias = actividad(
+      [
+        registro({ resultado: "victoria", fecha: "2026-12-19T09:00:00.000Z" }),
+        registro({ resultado: "derrota", fecha: "2026-12-19T11:00:00.000Z" }),
+        registro({ resultado: "empate", fecha: "2026-12-17T11:00:00.000Z" }),
+        registro({ resultado: "empate", fecha: "2026-01-01T11:00:00.000Z" }),
+      ],
+      HOY,
+    );
+    expect(dias.at(-1)).toEqual({ dia: HOY, partidas: 2 });
+    expect(dias.find((dia) => dia.dia === "2026-12-17")?.partidas).toBe(1);
+    expect(dias.reduce((suma, dia) => suma + dia.partidas, 0)).toBe(3);
+  });
+
+  it("las partidas con ayudas se cuentan aparte", () => {
+    const estadisticas = calcularEstadisticas(
+      [registro({ resultado: "victoria", ayudas: 2 }), registro({ resultado: "derrota", ayudas: 0 })],
+      HOY,
+    );
+    expect(estadisticas.partidasConAyudas).toBe(1);
+  });
+});
+
+describe("logros", () => {
+  it("sin historial no hay ninguno", () => {
+    expect(logrosCumplidos([])).toEqual([]);
+    for (const logro of IDS_LOGROS) expect(valorLogro(logro, [])).toBe(0);
+  });
+
+  it("la primera victoria desbloquea su logro y el de jugar sin ayudas", () => {
+    const historial = [registro({ resultado: "victoria", ayudas: 0 })];
+    expect(cumpleLogro("primera_victoria", historial)).toBe(true);
+    expect(cumpleLogro("victoria_sin_ayudas", historial)).toBe(true);
+    expect(cumpleLogro("victoria_experto", historial)).toBe(false);
+    expect(nuevosLogros(historial, [])).toEqual(
+      expect.arrayContaining(["primera_victoria", "victoria_sin_ayudas"]),
+    );
+  });
+
+  it("un logro desbloqueado no se repite", () => {
+    const historial = [registro({ resultado: "victoria" })];
+    const desbloqueados = nuevosLogros(historial, []);
+    expect(nuevosLogros(historial, desbloqueados)).toEqual([]);
+  });
+
+  it("evalúa racha, nivel máximo, diez partidas y serie", () => {
+    const historial = [
+      registro({ resultado: "victoria", nivel: "experto" }),
+      registro({ resultado: "victoria" }),
+      registro({ resultado: "victoria", serie: "ganada" }),
+      ...Array.from({ length: 7 }, () => registro({ resultado: "derrota" })),
+    ];
+    expect(cumpleLogro("racha_tres", historial)).toBe(true);
+    expect(cumpleLogro("victoria_experto", historial)).toBe(true);
+    expect(cumpleLogro("diez_partidas", historial)).toBe(true);
+    expect(cumpleLogro("serie_ganada", historial)).toBe(true);
+    expect(valorLogro("racha_tres", historial)).toBe(3);
+    expect(valorLogro("diez_partidas", historial)).toBe(10);
+  });
+
+  it("persiste los desbloqueados y descarta listas inválidas o duplicadas", () => {
+    const almacen = crearAlmacenMemoria();
+    guardarLogros(almacen, ["primera_victoria", "racha_tres"]);
+    expect(cargarLogros(almacen)).toEqual({ ok: true, valor: ["primera_victoria", "racha_tres"] });
+    almacen.poner(
+      "connect4.logros",
+      JSON.stringify({ version: 1, datos: ["primera_victoria", "primera_victoria"] }),
+    );
+    expect(cargarLogros(almacen).ok).toBe(false);
+  });
+});

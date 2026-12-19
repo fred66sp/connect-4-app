@@ -1,0 +1,33 @@
+/** Superficie pública de progresión: historial, estadísticas y logros. */
+
+export type { DiaActividad, Estadisticas, GrupoModo, GrupoNivel, Media } from "./estadisticas.ts";
+export {
+  actividad,
+  calcularEstadisticas,
+  duracionMedia,
+  porcentaje,
+  porModo,
+  porNivel,
+  rachas,
+} from "./estadisticas.ts";
+export type { DatosRegistro, RegistroPartida, ResultadoRegistrado } from "./historial.ts";
+export {
+  cargarHistorial,
+  crearRegistro,
+  esHistorial,
+  guardarHistorial,
+  RESULTADOS,
+  RESULTADOS_SERIE,
+} from "./historial.ts";
+export type { Logro } from "./logros.ts";
+export {
+  cargarLogros,
+  cumpleLogro,
+  esLogros,
+  guardarLogros,
+  IDS_LOGROS,
+  LOGROS,
+  logrosCumplidos,
+  nuevosLogros,
+  valorLogro,
+} from "./logros.ts";

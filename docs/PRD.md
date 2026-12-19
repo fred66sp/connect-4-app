@@ -1,0 +1,299 @@
+# PRD — CONNECT 4 Studio
+
+> Documento de producto derivado del código existente. La interfaz gráfica está
+> en construcción: este documento describe lo implementado y señala de forma
+> explícita lo que aún no existe. Motor: [`motor.md`](motor.md). IA:
+> [`ia.md`](ia.md).
+
+## 1. Metadatos
+
+| Campo | Valor |
+|---|---|
+| Nombre | CONNECT 4 Studio |
+| Descripción del paquete | Conecta 4 contra la máquina, local, sin servidor y sin cuentas |
+| Versión | 0.1.0 |
+| Estado | Implementación en curso (núcleo de juego, IA, persistencia, progresión e i18n hechos; interfaz y recursos PWA pendientes) |
+| Idioma de la interfaz | Español e inglés (`es`, `en`) |
+| Fuentes | `src/motor/`, `src/ia/`, `src/dominio/`, `src/persistencia/`, `src/progresion/`, `src/interfaz/`, `src/comun/`, `package.json`, `index.html`, `vite.config.ts` |
+
+## 2. Visión, problema y propuesta de valor
+
+**Visión.** Un Connect 4 de un solo jugador contra la máquina, jugable en el
+navegador, sin registro, sin servidor y sin dependencias externas, con reglas
+claras, rival de cinco niveles y progreso guardado en el propio dispositivo.
+
+**Problema.** Las versiones web de Connect 4 suelen mezclar publicidad, cuentas,
+servidores y rivales opacos, o carecen de una IA con niveles diferenciados y de
+un registro fiable de lo jugado. El jugador que quiere una partida rápida o
+practicar táctica no dispone de una experiencia local, predecible y privada.
+
+**Propuesta de valor.**
+
+- Juego completo de Connect 4 en tablero 6 × 7 con reglas implementadas en un
+  motor puro y probado.
+- Cinco niveles de IA con comportamiento observable distinto, acotados en
+  tiempo y nodos, ejecutados en segundo plano.
+- Cuatro modos declarados (clásica, rápida, mejor de tres y entrenamiento con
+  deshacer) y serie al mejor de tres.
+- Progreso derivado exclusivamente de partidas reales: historial, estadísticas
+  y logros objetivos.
+- Privacidad por diseño: sin cuentas, sin red, sin telemetría, sin LLM; los
+  datos se guardan en un almacén local versionado con claves propias.
+- Interfaz bilingüe castellano/inglés, con textos de anuncios accesibles y
+  sistema de diseño propio con temas claro y oscuro y recursos locales.
+
+## 3. Alcance y no-objetivos
+
+### 3.1 En alcance
+
+- Motor de reglas puro de Connect 4 (`src/motor/`).
+- IA local de cinco niveles con búsqueda negamax alfa-beta acotada (`src/ia/`).
+- Dominio de partida, modos, ayudas y serie al mejor de tres (`src/dominio/`).
+- Persistencia local versionada de instantánea, preferencias, historial y
+  logros (`src/persistencia/`, `src/progresion/`).
+- Textos bilingües (`src/interfaz/textos.ts`), sonido sintetizado
+  (`src/interfaz/sonido.ts`), sistema de diseño (`src/interfaz/tema.css`) y
+  ejecución de la IA en Web Worker con gestor de respuestas obsoletas
+  (`src/interfaz/ia.worker.ts`, `src/interfaz/ia-gestor.ts`).
+- Base de aplicación Vue 3 + TypeScript + Vite + Vitest.
+
+### 3.2 No-objetivos
+
+- Juego online, multijugador remoto, salas, emparejamiento o cuentas.
+- Backend, base de datos remota o funciones de servidor.
+- IA basada en modelos de lenguaje o servicios externos; la IA es búsqueda
+  local sobre el motor.
+- Telemetría, analítica o publicidad.
+- Descarga de recursos externos en ejecución: fuentes locales, sonido sintético
+  y recursos propios.
+- Motor con reloj, aleatoriedad o dependencia de la interfaz.
+
+## 4. Reglas del juego implementadas
+
+Están implementadas en `src/motor/` y documentadas con sus invariantes en
+[`motor.md`](motor.md):
+
+- Tablero de **6 filas × 7 columnas** (42 celdas), fila 0 en la base, índice
+  `fila * 7 + columna`; celda `0` vacía, `1` humano, `2` máquina.
+- Cada jugada elige una columna; la ficha cae hasta la primera celda libre
+  desde la base (gravedad). Una columna llena o inexistente se rechaza.
+- El jugador 1 abre siempre; el turno se deriva del número de fichas (par →
+  jugador 1, impar → jugador 2).
+- Gana quien alinea **cuatro o más** fichas propias en horizontal, vertical o
+  diagonal, en cualquier sentido. La línea de cinco se devuelve completa.
+- Si el tablero se llena sin línea de cuatro, es **empate**.
+- Tras una victoria o un empate no se aceptan más jugadas.
+- El tablero es inmutable y las operaciones son puras.
+
+## 5. Modos de juego
+
+`MODOS_JUEGO` en `src/dominio/partida.ts` declara cuatro modos. El dominio
+almacena el modo en cada `Partida` y aplica las reglas específicas que existen:
+
+| Modo | Identificador | Comportamiento implementado | Límite actual |
+|---|---|---|---|
+| Clásica | `clasica` | Partida única contra la máquina con nivel, comienzo y ayudas configurados; turnos, terminal y ayudas de dominio. | El flujo de interfaz que lo presenta está pendiente. |
+| Rápida | `rapida` | Declarado en `MODOS_JUEGO`; los textos indican «se usa tu última configuración y empiezas tú». | El dominio no le añade reglas propias ni un temporizador; el atajo de configuración pertenece a la interfaz, aún no implementada. |
+| Mejor de tres | `mejor_de_tres` | Serie de hasta **3 rondas** (`RONDAS_MAXIMAS = 3`): termina al alcanzar **2 victorias** o 2 derrotas (`VICTORIAS_PARA_GANAR = 2`) o al agotar las 3 rondas; con 1 victoria, 1 derrota y 1 empate, o sin mayoría, el resultado es empate. El empate cuenta como ronda jugada y no suma victoria. | Persistencia de la serie en instantánea implementada; interfaz pendiente. |
+| Entrenamiento | `entrenamiento` | Permite deshacer la última jugada humana y todo lo posterior (incluida la respuesta de la máquina si ya llegó), reconstruye el tablero desde el historial, devuelve el turno a la persona y contabiliza el deshacer. | Interfaz pendiente. |
+
+Estado de parte: `jugando`, `victoria`, `derrota` o `empate`, siempre desde el
+punto de vista de la persona (`JUGADOR_HUMANO = 1`, `JUGADOR_MAQUINA = 2`). La
+serie se representa en `src/dominio/serie.ts` (`crearSerie`,
+`registrarResultado`, `serieTerminada`, `resultadoSerie`).
+
+## 6. Niveles de IA
+
+La IA local tiene cinco niveles con perfiles distintos en `src/ia/niveles.ts`.
+En lenguaje no técnico:
+
+| Nivel | Descripción | Profundidad | Azar | Omite victoria | Omite bloqueo | ms | Nodos | Iterativa |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| Principiante | Juega suelta y comete errores a propósito; ideal para aprender. | 1 | 0.55 | 0.5 | 0.7 | 30 | 2000 | false |
+| Fácil | Aprovecha victorias claras y a veces bloquea amenazas. | 2 | 0.25 | 0 | 0.4 | 60 | 8000 | false |
+| Normal | Piensa unas jugadas, prioriza el centro y no regala tácticas. | 4 | 0.06 | 0 | 0 | 120 | 40000 | false |
+| Difícil | Calcula más jugadas por delante y castiga descuidos. | 6 | 0 | 0 | 0 | 250 | 120000 | false |
+| Experto | La búsqueda más profunda, con profundización iterativa y presupuesto mayor. | 9 | 0 | 0 | 0 | 700 | 400000 | true |
+
+Detalle del algoritmo, garantías G1–G5 y límites en [`ia.md`](ia.md). El nivel
+Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
+
+## 7. Capacidades transversales
+
+### 7.1 Configuración y ayudas
+
+- `Preferencias` (`src/persistencia/preferencias.ts`) guarda apariencia, sonido,
+  idioma y configuración habitual de partida: nivel, modo, comienzo y ayudas
+  activas. Valores por defecto: apariencia automática (`""`), sonido activado,
+  idioma `es`, nivel `normal`, modo `clasica`, comienza `humano`, ayudas
+  activadas.
+- Ayudas de dominio (`src/dominio/partida.ts`): contador de sugerencias y de
+  deshaceres; `registrarSugerencia` anota una sugerencia sin cambiar tablero ni
+  turno; `sugerirColumna` propone una columna con el mismo motor de la IA de
+  forma determinista (`azar: () => 1`); `victoriaInmediata` y
+  `amenazaInmediata` consultan al motor; `usoAyudas` indica si se ha usado
+  alguna.
+- La interfaz de configuración y de ayudas en partida está pendiente.
+
+### 7.2 Progresión, estadísticas y logros
+
+- **Historial** (`src/progresion/historial.ts`): una entrada por partida
+  terminada con fecha ISO UTC, modo, nivel, resultado, duración, movimientos,
+  ayudas usadas (sugerencias + deshaceres) y resultado de serie si procede.
+  `crearRegistro` devuelve `null` si la partida sigue en juego.
+- **Estadísticas** (`src/progresion/estadisticas.ts`): totales de partidas,
+  victorias, derrotas y empates; porcentaje de victorias (`null` sin partidas,
+  nunca un cero engañoso); racha actual y mejor racha (una derrota o empate
+  cortan la racha); duración media sobre partidas con duración > 0, con número
+  de partidas `n`; partidas con ayudas; grupos por nivel y por modo solo con
+  combinaciones que tienen partidas; actividad de los últimos 14 días UTC y
+  últimas 8 partidas recientes.
+- **Logros** (`src/progresion/logros.ts`): ocho logros objetivos evaluados solo
+  desde el historial real, sin puntos ni experiencia:
+  `primera_victoria`, `racha_tres`, `victoria_facil`, `victoria_dificil`,
+  `victoria_experto`, `victoria_sin_ayudas`, `diez_partidas` y
+  `serie_ganada`. Cada uno se desbloquea una vez y persiste en
+  `connect4.logros`; `valorLogro` calcula el avance hacia la meta mostrada.
+
+### 7.3 Persistencia y privacidad
+
+- Puerto `Almacen` (`src/persistencia/almacen.ts`) con implementación en
+  memoria (`crearAlmacenMemoria`); el adaptador de navegador que use
+  `localStorage` aún no está escrito.
+- Registros con envoltorio versionado `{ version, datos }` y
+  `VERSION_ESQUEMA = 1` (`src/persistencia/registro.ts`). Al cargar se valida
+  versión y forma; un registro ausente, corrupto o incompatible devuelve
+  `ok: false` con un motivo y, si estaba presente, se elimina solo a sí mismo.
+  Claves propias con prefijo `connect4.`: `instantanea`, `preferencias`,
+  `historial`, `logros`.
+- `Instantanea` (`src/persistencia/instantanea.ts`) guarda partida, serie
+  (solo en mejor de tres y con el mismo nivel), configuración, idioma y fecha;
+  valida tablero, historial coherente con tablero y turno, estados terminales
+  y coherencia de la serie. `borrarInstantanea` la elimina explícitamente.
+- Privacidad: no hay código de red, cuentas, cookies ni telemetría; todos los
+  datos previstos viven en el almacén local del dispositivo.
+
+### 7.4 Accesibilidad
+
+Lo existente: textos de anuncios para lectores de pantalla (`anuncio.*` en
+`textos.ts`, con turno, columnas disponibles, jugada, victoria, derrota,
+empate y columna llena), foco visible (`:focus-visible` con contorno de 2 px y
+desplazamiento en `tema.css`), respeto de `prefers-reduced-motion` (los tokens
+de duración bajan a 0.01 ms) y contraste de los tokens de ambos temas. Los
+componentes de interfaz que consumen estos recursos están pendientes; no hay
+verificación WCAG sobre interfaz montada.
+
+### 7.5 Idioma
+
+`src/comun/idioma.ts` define `es` y `en`. `src/interfaz/textos.ts` cubre todas
+las claves en ambos idiomas (el tipo obliga a que el inglés cubra el castellano),
+con interpolación `{campo}` mediante `t(idioma, clave, valores)` y
+`interpolar`. Incluye marca, navegación, modos, niveles, configuración, juego,
+resultados, progreso, logros y anuncios.
+
+### 7.6 Sonido
+
+`src/interfaz/sonido.ts` genera efectos con Web Audio, sin ficheros ni
+licencias: `ficha`, `maquina`, `victoria`, `derrota`, `empate` y `deshacer`.
+El `AudioContext` se crea de forma perezosa en el primer tono con el sonido
+activo; desactivado no se construye ni se reproduce nada. Si el navegador no
+ofrece Web Audio, no falla. Los tonos duran como máximo 0.8 s
+(`MAXIMA_DURACION_TONO_SEGUNDOS`).
+
+### 7.7 Presentación y PWA
+
+- Sistema de diseño en `src/interfaz/tema.css`: tema oscuro por defecto, tema
+  claro equivalente por `prefers-color-scheme` o `[data-theme="light"]`,
+  tipografías locales Fira Sans e Inconsolata en `public/fonts/` con licencias
+  OFL, tokens de color, radios, sombras y movimiento, y estilo de foco.
+- PWA: `index.html` enlaza `/manifest.webmanifest` y `/favicon.svg`, y
+  `src/main.ts` registra `/sw.js` en producción si el navegador soporta service
+  workers. **Esos tres recursos no están presentes en `public/`**, por lo que
+  el modo offline no es operativo todavía; no se considera implementado.
+- La interfaz `src/interfaz/App.vue` es un esqueleto con el título; las vistas
+  de inicio, juego, configuración y progreso están pendientes.
+
+## 8. Requisitos funcionales
+
+Cada requisito deriva de código existente y cita sus módulos y símbolos reales.
+La columna «Estado» distingue lo implementado de lo pendiente.
+
+| ID | Requisito | Trazabilidad | Estado |
+|---|---|---|---|
+| RF-1 | Mantener un tablero 6 × 7 de 42 celdas con índice `fila * 7 + columna`, fila 0 en la base y valores 0/1/2. | `src/motor/tipos.ts`: `FILAS`, `COLUMNAS`, `CELDAS`, `Tablero`, `Celda`; `src/motor/tablero.ts`: `indice`, `crearTablero` | Implementado |
+| RF-2 | Aplicar gravedad al soltar una ficha y rechazar columnas llenas o inexistentes. | `tablero.ts`: `soltar`, `alturaColumna`, `columnaDisponible`, `columnasDisponibles`, `tableroLleno` | Implementado |
+| RF-3 | Mantener el tablero inmutable en todas las operaciones. | `tablero.ts`: `soltar`, `crearTablero`; `reglas.ts` (I3, I7) | Implementado |
+| RF-4 | Derivar el turno del número de fichas: par → jugador 1, impar → jugador 2. | `tablero.ts`: `fichasDe`, `fichasTotales`, `turnoDeTablero` | Implementado |
+| RF-5 | Detectar victoria por línea continua de 4 o más fichas en horizontal, vertical y diagonales, en ambos sentidos. | `reglas.ts`: `lineaGanadora` | Implementado |
+| RF-6 | Determinar estado terminal: victoria, empate con tablero lleno o en curso, sin aceptar jugadas posteriores. | `reglas.ts`: `estadoDelTablero`, `estadoTrasJugada`; `partida.ts`: `partidaTerminada`, `aplicarJugada` | Implementado |
+| RF-7 | Ofrecer consultas tácticas de victoria y amenaza inmediatas con preferencia por el centro. | `reglas.ts`: `columnaGanadora`, `columnaAmenaza`, `ORDEN_CENTRAL` | Implementado |
+| RF-8 | Declarar cinco niveles de IA con perfiles diferenciados y validar valores externos. | `src/ia/niveles.ts`: `NIVELES_IA`, `PERFILES`, `perfilDe`, `esNivelIa` | Implementado |
+| RF-9 | Garantizar que la IA devuelve siempre una columna legal y juega la victoria inmediata salvo error deliberado configurado. | `src/ia/busqueda.ts`: `buscarMovimiento` (G1, G2), `omiteVictoria`, `omiteBloqueo`, `azar` | Implementado |
+| RF-10 | Buscar con negamax y poda alfa-beta, evaluación por ventanas de cuatro y centro, y ordenación ganar/bloquear/centro. | `busqueda.ts`: `negamax`, `buscarRaiz`, `ordenarColumnas`; `evaluacion.ts`: `evaluar`, `PESO_CENTRO` | Implementado |
+| RF-11 | Acotar la búsqueda por nodos y tiempo, con cancelación cooperativa y desempate determinista. | `busqueda.ts`: `sinPresupuesto`, `SenalCancelacion`, `CHECK_RELOJ` (G3–G5) | Implementado |
+| RF-12 | Profundizar iterativamente en el nivel Experto conservando la última iteración completa. | `busqueda.ts`: `perfil.iterativa`, `buscarRaiz`; `niveles.ts`: `experto.iterativa = true` | Implementado |
+| RF-13 | Ejecutar la IA en un Web Worker y descartar respuestas obsoletas al cancelar o sustituir peticiones. | `src/interfaz/ia.worker.ts`; `src/interfaz/ia-gestor.ts`: `crearGestorIa`, `pedir`, `cancelar` | Implementado |
+| RF-14 | Modelar la partida con turnos alternos, estado desde la vista humana, bloqueo terminal y reconstrucción desde el historial. | `src/dominio/partida.ts`: `crearPartida`, `aplicarJugada`, `aplicarJugadaHumana`, `aplicarJugadaMaquina`, `deshacerRonda` | Implementado |
+| RF-15 | Declarar los modos clásica, rápida, mejor de tres y entrenamiento. | `partida.ts`: `MODOS_JUEGO`, `esModoJuego` | Implementado (reglas propias de rápida pendientes de interfaz) |
+| RF-16 | Gestionar la serie al mejor de tres: hasta 3 rondas, 2 victorias, empate si no hay dos victorias. | `src/dominio/serie.ts`: `RONDAS_MAXIMAS`, `VICTORIAS_PARA_GANAR`, `crearSerie`, `registrarResultado`, `serieTerminada`, `resultadoSerie` | Implementado |
+| RF-17 | Permitir deshacer en entrenamiento la última jugada humana y lo posterior, devolviendo el turno a la persona. | `partida.ts`: `deshacerPermitido`, `deshacerRonda`, `reconstruir` | Implementado |
+| RF-18 | Ofrecer ayudas de dominio: sugerencia determinista, aviso de victoria y amenaza inmediatas y contabilización de ayudas. | `partida.ts`: `registrarSugerencia`, `sugerirColumna`, `victoriaInmediata`, `amenazaInmediata`, `usoAyudas` | Implementado en dominio |
+| RF-19 | Persistir registros con versión, validándolos al cargar y descartando solo el registro corrupto o incompatible. | `src/persistencia/registro.ts`: `VERSION_ESQUEMA`, `CLAVES`, `guardarRegistro`, `cargarRegistro` | Implementado (adaptador de navegador pendiente) |
+| RF-20 | Guardar y cargar preferencias de apariencia, sonido, idioma, nivel, modo, comienzo y ayudas. | `src/persistencia/preferencias.ts`: `Preferencias`, `PREFERENCIAS_POR_DEFECTO`, `cargarPreferencias`, `guardarPreferencias` | Implementado |
+| RF-21 | Guardar y recuperar la instantánea de la partida y de la serie con validación de coherencia. | `src/persistencia/instantanea.ts`: `Instantanea`, `esPartida`, `esSerie`, `esInstantanea`, `cargarInstantanea`, `guardarInstantanea`, `borrarInstantanea` | Implementado |
+| RF-22 | Derivar una entrada de historial por partida terminada y rechazar las que siguen en juego. | `src/progresion/historial.ts`: `crearRegistro`, `cargarHistorial`, `guardarHistorial`, `esHistorial` | Implementado |
+| RF-23 | Calcular estadísticas solo desde el historial real, sin inventar ceros: porcentaje, rachas, duración media, grupos por nivel y modo, actividad de 14 días y recientes. | `src/progresion/estadisticas.ts`: `calcularEstadisticas`, `porcentaje`, `rachas`, `duracionMedia`, `porNivel`, `porModo`, `actividad` | Implementado |
+| RF-24 | Evaluar ocho logros objetivos desde el historial, desbloquearlos una vez y persistirlos. | `src/progresion/logros.ts`: `LOGROS`, `cumpleLogro`, `logrosCumplidos`, `nuevosLogros`, `valorLogro`, `cargarLogros`, `guardarLogros` | Implementado |
+| RF-25 | Ofrecer todos los textos de interfaz en castellano e inglés con interpolación. | `src/comun/idioma.ts`: `IDIOMAS`, `esIdioma`; `src/interfaz/textos.ts`: `TEXTOS`, `t`, `interpolar` | Implementado |
+| RF-26 | Sintetizar efectos de sonido reales para jugada humana, máquina, victoria, derrota, empate y deshacer, sin ficheros ni fallo si no hay Web Audio. | `src/interfaz/sonido.ts`: `crearReproductorSonido`, `EventoSonido`, `MAXIMA_DURACION_TONO_SEGUNDOS` | Implementado |
+| RF-27 | Ofrecer tokens de tema oscuro y claro, tipografías locales y estilos de foco y movimiento reducido. | `src/interfaz/tema.css`; `public/fonts/` con `OFL-FiraSans.txt` y `OFL-Inconsolata.txt` | Implementado |
+| RF-28 | Mantener textos de anuncios accesibles para turno, jugadas, victoria, derrota, empate y columna llena. | `textos.ts`: claves `anuncio.*` | Implementado como textos; interfaz pendiente |
+| RF-29 | Preparar el registro de service worker en producción y el enlace al manifiesto. | `src/main.ts`; `index.html` | Parcial: faltan `manifest.webmanifest`, `sw.js` y `favicon.svg` |
+| RF-30 | No realizar peticiones de red ni recoger datos personales o telemetría. | Ausencia de red en `src/`; `persistencia/registro.ts` con claves locales `connect4.*` | Implementado en el código existente |
+| RF-31 | Mantener la interfaz gráfica de inicio, juego, configuración y progreso. | `src/interfaz/App.vue` | Pendiente (esqueleto inicial) |
+
+## 9. Requisitos no funcionales
+
+| ID | Requisito | Trazabilidad | Estado |
+|---|---|---|---|
+| RNF-1 | Usar Vue 3, TypeScript, Vite y Vitest. | `package.json`, `vite.config.ts`, `tsconfig.json` | Implementado |
+| RNF-2 | Mantener motor, dominio, IA, persistencia y progresión libres de Vue y del DOM. | Imports de `src/motor/`, `src/ia/`, `src/dominio/`, `src/persistencia/`, `src/progresion/` | Implementado |
+| RNF-3 | Hacer inmutables las operaciones de tablero, partida y preferencias. | `tablero.ts` (I3), `partida.ts` (D3), `serie.ts`, `preferencias.ts` | Implementado |
+| RNF-4 | Garantizar determinismo de la IA con tablero, nivel y azar inyectado. | `busqueda.ts` (G5), `ia.test.ts` | Implementado |
+| RNF-5 | Acotar el coste de la IA por presupuesto de nodos y tiempo, con cancelación. | `busqueda.ts` (G3, G4), `niveles.ts` | Implementado |
+| RNF-6 | Preservar el resto de datos ante un registro corrupto o incompatible y no sobrescribir datos válidos con inválidos. | `registro.ts`: `cargarRegistro`; `persistencia.test.ts` | Implementado |
+| RNF-7 | Evitar dependencias de ejecución innecesarias: Vue es la única dependencia de runtime. | `package.json` | Implementado |
+| RNF-8 | Cargar fuentes locales con licencia OFL y no usar CDN. | `tema.css` (`@font-face`), `public/fonts/` | Implementado |
+| RNF-9 | Respetar `prefers-reduced-motion` y mostrar foco visible. | `tema.css`: `@media (prefers-reduced-motion: reduce)`, `:focus-visible` | Implementado en estilos |
+| RNF-10 | Cubrir ambos idiomas sin claves sin traducir. | `textos.ts`: tipo `ClaveTexto` y `EN: Record<ClaveTexto, string>` | Implementado |
+| RNF-11 | Mantener pruebas unitarias ejecutables sin navegador. | `vite.config.ts` (`environment: "node"`), `src/**/*.test.ts` | Implementado |
+| RNF-12 | Evitar fallos del sonido si el navegador no ofrece Web Audio. | `sonido.ts`: `crearContextoDelNavegador`, `crearReproductorSonido`; `sonido.test.ts` | Implementado |
+| RNF-13 | No usar LLM ni servicios externos en la IA. | `src/ia/` sin red ni dependencias | Implementado |
+| RNF-14 | Satisfacer accesibilidad WCAG 2.2 AA en la interfaz completa. | — | No verificable: interfaz pendiente |
+
+## 10. Criterios de aceptación medibles
+
+1. `npx vitest run src/motor src/ia src/dominio` termina en verde con las 47
+   pruebas de motor (18), IA (14) y dominio (15).
+2. `npx vitest run` termina en verde con las 79 pruebas de las 7 suites actuales
+   (motor, IA, dominio, persistencia, progresión, gestor de IA y sonido).
+3. Los valores de los cinco perfiles en `docs/ia.md` coinciden exactamente con
+   `src/ia/niveles.ts` en `profundidad`, `azar`, `omiteVictoria`,
+   `omiteBloqueo`, `presupuestoMs`, `presupuestoNodos` e `iterativa`.
+4. Las invariantes I1–I7 de `src/motor/tablero.ts` y `src/motor/reglas.ts`
+   aparecen recogidas y explicadas en `docs/motor.md` sin contradicción.
+5. Toda partida generada por la suite de IA en los niveles probados conserva
+   `esTableroValido` y no produce movimientos ilegales.
+6. Un registro corrupto o incompatible devuelve `{ ok: false, motivo }` y solo
+   se elimina a sí mismo; una instantánea incoherente se rechaza como
+   `corrupto`; todas las claves persistidas empiezan por `connect4.`.
+7. Con historial vacío, `calcularEstadisticas` devuelve `porcentajeVictorias:
+   null`, `duracionMedia: null`, `porNivel: []` y actividad de 14 días a cero;
+   `logrosCumplidos([])` devuelve lista vacía.
+8. La cobertura de textos en `textos.ts` es completa por tipo: cualquier clave
+   nueva en castellano obliga a su equivalente en inglés.
+9. Los recursos PWA referenciados (`/manifest.webmanifest`, `/sw.js`,
+   `/favicon.svg`) existen y el registro del service worker se completa; hoy no
+   se cumple.
+10. La interfaz cubre inicio, configuración, juego, resultado y progreso con
+    locales ES/EN; hoy no se cumple.

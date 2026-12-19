@@ -21,6 +21,10 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
     y detalles de cobre y latón.
   - **Oscuro, gabinete de aceite**: nogal profundo, marfil y luz ámbar; es la
     expresión de marca y el modo por defecto.
+  - **Materiales compartidos**: los paneles `.pergamino` usan papel crema con
+    tinta oscura en ambos temas y los paneles de jugador del duelo mantienen el
+    verde petróleo oscuro con marco dorado y texto crema; el tema cambia el
+    fondo, no esos materiales.
 - **Mesa de juego**: el tablero es un objeto físico de nogal con marco, remaches
   y postes de latón y fieltro verde petróleo; conserva los mismos materiales en
   ambos temas.
@@ -30,10 +34,12 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   (`esquina.svg`, `separador.svg`), el retrato del estratega
   (`human-original.webp`) y los retratos de los cinco niveles
   (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
-  (`grain.webp`) y los grabados del pie (`library-illustrated.webp`,
-  `sphere-illustrated.webp`). Los ficheros servidos están reencodados a doble
-  del tamaño CSS de uso; las fuentes de alta resolución viven en
-  `docs/connect-iv-v3/assets/originales/`. No hay arte externo.
+  (`grain.webp`), la banda ilustrada del pie (`footer-original.webp`) y las
+  escenas ilustradas (`parlor-original.webp`, `study-original.webp` y
+  `parlor-variant-original.webp`). Los ficheros servidos
+  están reencodados a doble del tamaño CSS de uso; las fuentes de alta
+  resolución viven en `docs/connect-iv-v3/assets/originales/`. No hay arte
+  externo.
 - **Producto local**: interfaz en castellano y PWA offline con
   los mismos recursos locales.
 - **Superficies con profundidad**: filo cálido, reflejo superior, sombra de
@@ -108,6 +114,21 @@ y el atributo: ambos deben permanecer equivalentes.
 - Fondo: luz radial cenital, trama diagonal tenue (`repeating-linear-gradient` a
   105°) y degradado de `--c4-fondo` a `--c4-fondo-2`.
 - Iluminación estática con degradados radiales de petróleo, cobre y oro.
+- Escenas: capas de fondo CSS a todo el ancho (`cover` centrado) que se
+  desplazan con el contenido y se funden por su borde inferior con una máscara
+  aplicada solo a la capa de fondo; sin blur, sin `fixed` ni marcos de página.
+  Inicio usa `parlor-original.webp` alrededor del panel `.hero` centrado; el
+  duelo usa `study-original.webp` (título y ayuda en crema con sombra oscura
+  sobre la escena); configuración y progreso usan
+  `parlor-variant-original.webp` en tema claro y `study-original.webp` en
+  oscuro.
+- Pie: `footer-original.webp` (2172 × 724, con alfa) es una banda decorativa
+  de hasta 1080 px con dos racimos de objetos a los lados; la leyenda de marca
+  y el lema se superponen centrados en el hueco transparente, con los tokens
+  del tema. El pie no tiene barra opaca ni borde superior: mantiene el
+  separador dorado encima y fondo transparente para fundirse con `.ambiente`.
+  Hasta 760 px la ilustración ocupa todo el ancho y la leyenda queda debajo,
+  centrada.
 
 ## 5. Componentes
 
@@ -132,6 +153,12 @@ y el atributo: ambos deben permanecer equivalentes.
   apariencia; los retratos (`human-original.webp`, `rival-0-original.webp` a
   `rival-4-original.webp`) y el resto del arte viven en `public/art/` y se
   precargan en la PWA.
+- Materiales: `.pergamino` es papel crema con tinta oscura en ambos temas; los
+  paneles del duelo (`.panel-jugador`) son verde petróleo con marco dorado y
+  texto crema, con cinta de turno verde y filas de datos perfiladas en dorado.
+  Los chips del duelo y el botón de cerrar son placas pergamino. Las escenas
+  ilustradas quedan detrás de esos materiales, que conservan su opacidad y
+  contraste en ambos temas.
 - Los textos de marca y retratos están en `src/interfaz/textos.ts` (`marca.*`,
   `retrato.*`); el retrato rival se asigna por nivel con `retratoRival`.
 - La marca se compone sobre una cartela con engranajes; el icono
@@ -139,10 +166,10 @@ y el atributo: ambos deben permanecer equivalentes.
   y fichas roja y oro.
 
 ### Botones y controles
-- Primario: placa de esmalte verde petróleo con texto marfil, marco de latón,
-  reflejo interior y sombra de profundidad.
-- Secundario: superficie con borde; el hover enciende el acento. Fantasma: sin
-  fondo para acciones de cierre.
+- Primario: placa redondeada de esmalte verde petróleo con texto marfil, marco
+  de latón, reflejo interior y sombra de profundidad.
+- Secundario: placa pergamino con tinta oscura y borde dorado; el hover enciende
+  el verde petróleo. Fantasma: sin fondo para acciones de cierre.
 - Tarjetas con borde y sombra suave; selección por borde de acento y
   `aria-pressed` o `:has(input:checked)`.
 - Botones de icono de 40×40 con borde; segmentados con `aria-pressed`; interruptores

@@ -47,6 +47,16 @@ opcional y de orden de especificidad CSS.
   `playwright-cli` en Chromium sobre las cuatro pantallas, ambos temas y
   1440/390/320 px (capturas locales en `.run/v3-revision/`, no versionadas);
   la aceptación visual es del PO.
+- **Última iteración visual** (fondos ilustrados de escena para inicio, duelo,
+  configuración y progreso, con máscara inferior y fondos por tema): los
+  comandos de la puerta siguen en verde, pero las capturas y la aceptación
+  quedan pendientes de validación visual del PO; no se ejecutó verificación
+  visual en navegador.
+- **Iteración visual del pie** (banda `footer-original.webp` a todo el ancho
+  con la leyenda superpuesta en el hueco central y apilada en móvil): los
+  comandos de la puerta siguen en verde, pero la revisión visual a 320, 390,
+  768 y 1440 px y la aceptación quedan pendientes de validación visual del PO;
+  no se ejecutó Playwright ni navegador.
 - **Auditoría con lector de pantalla** y medición de contraste con herramienta.
 - **Web Worker real**: la lógica pura de la IA está probada y el gestor se
   probó con una fuente falsa; el worker en sí solo se compiló (chunk propio en

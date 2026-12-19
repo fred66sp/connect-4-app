@@ -221,7 +221,9 @@ ofrece Web Audio, no falla. Los tonos duran como máximo 0.8 s
   `data-theme="dark"` fuerza el oscuro. Tipografía serif del sistema para
   interfaz y prosa, e Inconsolata variable local en `public/fonts/` con
   licencia OFL para cifras y marcadores. Tokens de color, radios, sombras,
-  grano, reflejo, movimiento y foco.
+  grano, reflejo, movimiento y foco. Los paneles en pergamino usan papel crema
+  con tinta oscura en ambos temas, y los paneles del duelo, sus chips y
+  controles usan verde petróleo y pergamino con marco dorado.
 - Tablero de nogal con marco y postes de latón y fieltro verde petróleo; fichas
   del jugador en cobre rojo y de la máquina en oro, distinguidas además por
   anillo interior y rombo, no solo por color.
@@ -229,11 +231,13 @@ ofrece Web Audio, no falla. Los tonos duran como máximo 0.8 s
   `cartela.webp`), ornamento de esquina y separador (`esquina.svg`,
   `separador.svg`), retrato del estratega (`human-original.webp`) y retratos de
   los cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), textura
-  de madera (`grain.webp`) y grabados del pie (`library-illustrated.webp`,
-  `sphere-illustrated.webp`); `retratoRival` asigna el retrato según el nivel y
-  los textos `retrato.*` y `marca.*` están en castellano. Los ficheros servidos
-  se reencodaron a doble del tamaño de uso y las fuentes de diseño viven en
-  `docs/connect-iv-v3/assets/`.
+  de madera (`grain.webp`), banda ilustrada del pie (`footer-original.webp`) y
+  las escenas ilustradas de fondo
+  (`parlor-original.webp`, `study-original.webp` y
+  `parlor-variant-original.webp`); `retratoRival` asigna el retrato según el
+  nivel y los textos `retrato.*` y `marca.*` están en castellano. Los ficheros
+  servidos se reencodaron a doble del tamaño de uso y las fuentes de diseño
+  viven en `docs/connect-iv-v3/assets/`.
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
   producción si el navegador soporta service workers. El service worker

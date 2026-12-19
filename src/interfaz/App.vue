@@ -847,49 +847,51 @@ export default defineComponent({
     <main id="contenido" class="contenido" tabindex="-1">
       <!-- Inicio -->
       <section v-if="vista === 'inicio'" class="vista inicio" aria-labelledby="titulo-inicio">
-        <div class="hero panel pergamino">
-          <div class="hero-texto">
-            <p class="etiqueta">{{ texto("inicio.capitulo") }}</p>
-            <h1 id="titulo-inicio">{{ texto("inicio.titulo") }}</h1>
-            <p class="hero-descripcion">{{ texto("inicio.descripcion") }}</p>
-            <p class="hero-dato">{{ texto("inicio.etiqueta") }}</p>
-            <div class="hero-acciones">
-              <button class="boton primario" type="button" @click="jugarRapida">
-                <Icono nombre="jugar" />
-                {{ texto("inicio.jugar") }}
-              </button>
-              <button class="boton secundario" type="button" @click="configurar">
-                <Icono nombre="configuracion" />
-                {{ texto("inicio.configurar") }}
+        <div class="escena escena-inicio">
+          <div class="hero panel pergamino">
+            <div class="hero-texto">
+              <p class="etiqueta">{{ texto("inicio.capitulo") }}</p>
+              <h1 id="titulo-inicio">{{ texto("inicio.titulo") }}</h1>
+              <p class="hero-descripcion">{{ texto("inicio.descripcion") }}</p>
+              <p class="hero-dato">{{ texto("inicio.etiqueta") }}</p>
+              <div class="hero-acciones">
+                <button class="boton primario" type="button" @click="jugarRapida">
+                  <Icono nombre="jugar" />
+                  {{ texto("inicio.jugar") }}
+                </button>
+                <button class="boton secundario" type="button" @click="configurar">
+                  <Icono nombre="configuracion" />
+                  {{ texto("inicio.configurar") }}
+                </button>
+              </div>
+              <button v-if="instantaneaPendiente" class="continuar" type="button" @click="continuarPartida">
+                <span class="continuar-titulo">{{ texto("inicio.continuar") }}</span>
+                <span class="continuar-detalle">{{ etiquetaReanudar }}</span>
+                <Icono nombre="flecha" />
               </button>
             </div>
-            <button v-if="instantaneaPendiente" class="continuar" type="button" @click="continuarPartida">
-              <span class="continuar-titulo">{{ texto("inicio.continuar") }}</span>
-              <span class="continuar-detalle">{{ etiquetaReanudar }}</span>
-              <Icono nombre="flecha" />
-            </button>
-          </div>
-          <div class="hero-escena" aria-hidden="true">
-            <div class="hero-duelo">
-              <figure class="hero-jugador">
-                <img class="retrato" src="/art/human-original.webp" alt="" width="144" height="144">
-                <figcaption>{{ texto("juego.tu") }}</figcaption>
-              </figure>
-              <span class="versus">vs</span>
-              <figure class="hero-jugador">
-                <img class="retrato" :src="retratoRival(nivel)" alt="" width="144" height="144">
-                <figcaption>{{ nombreRival(nivel) }}</figcaption>
-              </figure>
-            </div>
-            <div class="hero-tablero tablero-previa">
-              <TableroConnect
-                :tablero="tableroPrevia"
-                :turno="1"
-                :linea="null"
-                :ultima="null"
-                deshabilitado
-                :animar="false"
-              />
+            <div class="hero-escena" aria-hidden="true">
+              <div class="hero-duelo">
+                <figure class="hero-jugador">
+                  <img class="retrato" src="/art/human-original.webp" alt="" width="144" height="144">
+                  <figcaption>{{ texto("juego.tu") }}</figcaption>
+                </figure>
+                <span class="versus">vs</span>
+                <figure class="hero-jugador">
+                  <img class="retrato" :src="retratoRival(nivel)" alt="" width="144" height="144">
+                  <figcaption>{{ nombreRival(nivel) }}</figcaption>
+                </figure>
+              </div>
+              <div class="hero-tablero tablero-previa">
+                <TableroConnect
+                  :tablero="tableroPrevia"
+                  :turno="1"
+                  :linea="null"
+                  :ultima="null"
+                  deshabilitado
+                  :animar="false"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -946,7 +948,7 @@ export default defineComponent({
       <!-- Configuración -->
       <section
         v-else-if="vista === 'configuracion'"
-        class="vista configuracion"
+        class="vista configuracion escena escena-clara"
         aria-labelledby="titulo-configuracion"
       >
         <header class="vista-cabecera">
@@ -1072,7 +1074,11 @@ export default defineComponent({
       </section>
 
       <!-- Juego -->
-      <section v-else-if="vista === 'juego' && partida" class="vista juego" aria-labelledby="titulo-juego">
+      <section
+        v-else-if="vista === 'juego' && partida"
+        class="vista juego escena escena-juego"
+        aria-labelledby="titulo-juego"
+      >
         <header class="juego-cabecera" :inert="!!modal">
           <div class="juego-titulo-bloque">
             <h1 id="titulo-juego" class="juego-titulo">{{ texto("juego.duelo") }}</h1>
@@ -1271,7 +1277,11 @@ export default defineComponent({
       </section>
 
       <!-- Progreso -->
-      <section v-else-if="vista === 'progreso'" class="vista progreso" aria-labelledby="titulo-progreso">
+      <section
+        v-else-if="vista === 'progreso'"
+        class="vista progreso escena escena-clara"
+        aria-labelledby="titulo-progreso"
+      >
         <header class="vista-cabecera">
           <p class="etiqueta">{{ texto("progreso.capitulo") }}</p>
           <h1 id="titulo-progreso">{{ texto("progreso.titulo") }}</h1>
@@ -1401,8 +1411,19 @@ export default defineComponent({
       <img src="/art/separador.svg" alt="">
     </div>
     <footer class="pie">
-      <span class="pie-marca">{{ texto("marca.nombre") }} <em>{{ texto("marca.sufijo") }}</em></span>
-      <span>{{ texto("marca.lema") }}</span>
+      <img
+        class="pie-arte"
+        src="/art/footer-original.webp"
+        alt=""
+        width="2172"
+        height="724"
+        aria-hidden="true"
+        draggable="false"
+      >
+      <div class="pie-leyenda">
+        <span class="pie-marca">{{ texto("marca.nombre") }} <em>{{ texto("marca.sufijo") }}</em></span>
+        <span>{{ texto("marca.lema") }}</span>
+      </div>
     </footer>
 
     <p class="sr-only" aria-live="polite" aria-atomic="true">{{ anuncio }}</p>
@@ -1478,6 +1499,8 @@ export default defineComponent({
 
 /* --- Cabecera panorámica y navegación petróleo/oro --- */
 .cabecera {
+  --ui-oro: #d9b46a;
+  --ui-borde-oro: #b88d4c;
   position: relative;
   z-index: 20;
   border-bottom: 3px double var(--ui-oro);
@@ -1553,7 +1576,7 @@ export default defineComponent({
   align-items: center;
   gap: 12px;
   padding: 3px clamp(12px, 3vw, 28px);
-  background: linear-gradient(100deg, var(--ui-petroleo-2), var(--ui-petroleo), var(--ui-petroleo-2));
+  background: linear-gradient(100deg, #0b2322, #153e3b, #0b2322);
   border-top: 2px solid var(--ui-oro);
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
 }
@@ -1604,16 +1627,16 @@ export default defineComponent({
   border-color: color-mix(in srgb, var(--ui-oro) 55%, transparent);
 }
 .nav-boton.activa {
-  color: var(--c4-acento-tinta);
+  color: #fff8e6;
   background:
-    radial-gradient(110% 80% at 50% 0%, color-mix(in srgb, #fff 26%, transparent), transparent 58%),
-    linear-gradient(180deg, var(--c4-acento), color-mix(in srgb, var(--c4-acento) 72%, var(--c4-acento-3)));
-  border-color: var(--ui-oro);
+    radial-gradient(110% 80% at 50% 0%, rgba(255, 255, 255, 0.22), transparent 58%),
+    linear-gradient(180deg, #35766c 0%, #235f59 42%, #133f3c 100%);
+  border-color: #d9b46a;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent),
-    inset 0 -8px 12px color-mix(in srgb, #000 18%, transparent),
-    0 3px 10px color-mix(in srgb, #000 30%, transparent);
-  text-shadow: 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -8px 12px rgba(0, 0, 0, 0.22),
+    0 3px 10px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
 }
 
 .acciones-cabecera {
@@ -1668,12 +1691,62 @@ export default defineComponent({
 /* --- Contenido y paneles --- */
 .contenido {
   flex: 1;
-  width: min(1240px, 100%);
+  width: 100%;
   margin-inline: auto;
-  padding: 20px clamp(14px, 3vw, 30px) 36px;
+  padding: 0;
 }
 .contenido:has(.juego) {
-  padding-block: 6px 18px;
+  padding-block: 0;
+}
+
+/* Escenas ilustradas a todo el ancho, sin blur ni fondos fijos. */
+.escena {
+  position: relative;
+  isolation: isolate;
+  padding-inline: max(clamp(14px, 3vw, 30px), calc((100% - 1180px) / 2));
+}
+.escena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+}
+.escena-inicio {
+  margin-bottom: 26px;
+  padding-block: clamp(18px, 3vw, 40px) clamp(40px, 5vw, 64px);
+}
+.escena-inicio::before {
+  background-image: url("/art/parlor-original.webp");
+}
+.escena-juego {
+  padding-block: clamp(10px, 1.6vw, 18px) clamp(34px, 4.5vw, 56px);
+}
+.escena-juego::before {
+  background-image: url("/art/study-original.webp");
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+}
+.escena-clara {
+  padding-block: 20px 36px;
+}
+.escena-clara::before {
+  inset: 0 0 auto 0;
+  height: 100%;
+  max-height: 100svh;
+  background-image: var(--c4-escena-clara);
+}
+.inicio-seccion,
+.inicio-inferior {
+  padding-inline: max(clamp(14px, 3vw, 30px), calc((100% - 1180px) / 2));
+}
+.vista.inicio {
+  padding-bottom: 36px;
 }
 .vista:not(.juego),
 .arena {
@@ -1745,32 +1818,59 @@ export default defineComponent({
     inset 0 0 0 1px color-mix(in srgb, #fff 6%, transparent);
 }
 .aplicacion .pergamino {
-  border: 3px double var(--ui-borde-oro);
+  --c4-texto: #3f2a1c;
+  --c4-texto-suave: #5f4835;
+  --c4-texto-tenue: #6b533b;
+  --c4-superficie: #fbf2dc;
+  --c4-superficie-2: #f0dfbd;
+  --c4-superficie-3: #e3cda4;
+  --c4-borde: #8f7046;
+  --c4-borde-fuerte: #5e4326;
+  --c4-acento: #1e5b54;
+  --c4-acento-tinta: #fff8e6;
+  --c4-acento-2: #9b4235;
+  --c4-acento-3: #8a5a00;
+  --c4-foco: #1e5b54;
+  --c4-victoria: #8a5a00;
+  --c4-peligro: #9e2f2f;
+  --c4-sombra: 0 1px 0 rgba(255, 248, 230, 0.7), 0 22px 50px -30px rgba(75, 48, 33, 0.48);
+  --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
+  --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);
+  --ui-oro: #b8862f;
+  --ui-borde-oro: #b08a4a;
+  color: var(--c4-texto);
+  background:
+    var(--c4-grano), radial-gradient(ellipse at 16% 0%, rgba(255, 250, 236, 0.9), transparent 56%),
+    radial-gradient(ellipse at 100% 100%, rgba(161, 112, 54, 0.2), transparent 62%),
+    linear-gradient(170deg, #fbf2dc 0%, #f3e3c2 56%, #ead7b0 100%);
+  background-blend-mode: soft-light, normal, normal, normal;
+  border: 3px double #b08a4a;
+  border-radius: var(--c4-radio-l);
   box-shadow:
-    inset 0 0 1px color-mix(in srgb, #fff 55%, transparent),
-    inset 0 0 34px color-mix(in srgb, #8a5321 30%, transparent),
-    inset 0 0 0 5px var(--c4-superficie),
-    inset 0 0 0 6px color-mix(in srgb, var(--ui-oro) 38%, transparent),
-    var(--c4-sombra-suave);
+    inset 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 42px rgba(138, 83, 33, 0.24),
+    inset 0 0 0 5px #fbf2dc,
+    inset 0 0 0 6px rgba(176, 138, 74, 0.55),
+    0 22px 50px -30px rgba(40, 24, 12, 0.6);
 }
 .aplicacion .pergamino::before,
 .aplicacion .pergamino::after {
   content: "";
   position: absolute;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   background: url("/art/esquina.svg") center / contain no-repeat;
   pointer-events: none;
-  opacity: 0.9;
-  filter: drop-shadow(0 1px 1px color-mix(in srgb, #000 28%, transparent));
+  opacity: 0.95;
+  filter: drop-shadow(0 1px 1px rgba(58, 34, 18, 0.45));
 }
 .aplicacion .pergamino::before {
-  top: 5px;
-  left: 5px;
+  top: 4px;
+  left: 4px;
 }
 .aplicacion .pergamino::after {
-  right: 5px;
-  bottom: 5px;
+  right: 4px;
+  bottom: 4px;
   transform: rotate(180deg);
 }
 
@@ -1806,6 +1906,7 @@ export default defineComponent({
   cursor: not-allowed;
 }
 .aplicacion .boton.primario {
+  border-radius: 10px;
   color: #fff8df;
   background:
     radial-gradient(120% 90% at 50% 0%, #5aa5964d, transparent 56%),
@@ -1825,20 +1926,21 @@ export default defineComponent({
   filter: brightness(1.16);
 }
 .aplicacion .boton.secundario {
+  border-radius: 10px;
+  color: #3f2a1c;
   background:
-    linear-gradient(180deg, color-mix(in srgb, #fff 10%, transparent), transparent 40%),
-    linear-gradient(180deg, var(--c4-superficie), var(--c4-superficie-2));
-  border: 2px solid var(--ui-borde-oro);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.85), transparent 62%),
+    linear-gradient(180deg, #fbf2dc 0%, #f0dfbd 58%, #e4d0a8 100%);
+  border: 2px solid #b08a4a;
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--ui-oro) 22%, transparent),
-    inset 0 -6px 10px color-mix(in srgb, #000 12%, transparent),
-    0 3px 5px #1c100e45;
-  color: var(--c4-texto);
-  text-shadow: 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
+    inset 0 0 0 2px rgba(176, 138, 74, 0.18),
+    inset 0 -6px 10px rgba(120, 82, 40, 0.14),
+    0 3px 5px rgba(28, 16, 8, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.65);
 }
 .aplicacion .boton.secundario:hover:not(:disabled) {
-  border-color: var(--c4-acento);
-  color: var(--c4-acento);
+  border-color: #1e5b54;
+  color: #1e5b54;
 }
 .aplicacion .boton.fantasma {
   background: transparent;
@@ -1856,6 +1958,9 @@ export default defineComponent({
 .aplicacion .hero.panel {
   padding: clamp(20px, 4vw, 40px);
   margin-bottom: 28px;
+}
+.escena-inicio .hero.panel {
+  margin-bottom: 0;
 }
 .hero {
   display: grid;
@@ -1991,6 +2096,7 @@ export default defineComponent({
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--c4-fondo) 85%, transparent);
 }
 .inicio .titulo-seccion {
   display: flex;
@@ -2139,6 +2245,11 @@ export default defineComponent({
   padding-bottom: 34px;
   text-align: center;
   background: url("/art/separador.svg") center bottom / min(340px, 76%) auto no-repeat;
+}
+.vista-cabecera h1 {
+  text-shadow:
+    0 1px 16px color-mix(in srgb, var(--c4-fondo) 90%, transparent),
+    0 0 2px color-mix(in srgb, var(--c4-fondo) 70%, transparent);
 }
 .vista-descripcion {
   max-width: 62ch;
@@ -2303,11 +2414,11 @@ export default defineComponent({
   cursor: pointer;
 }
 .segmentado button[aria-pressed="true"] {
-  background: linear-gradient(180deg, #397b71, #154540);
-  color: #fff8df;
+  background: linear-gradient(180deg, #35766c 0%, #235f59 45%, #154541 100%);
+  color: #fff8e6;
   box-shadow:
-    inset 0 0 0 1px #d6b778,
-    0 2px 3px #1c100e80;
+    inset 0 0 0 1px #d9b46a,
+    0 2px 3px rgba(28, 16, 8, 0.5);
 }
 .ajustes {
   gap: 12px;
@@ -2326,15 +2437,15 @@ export default defineComponent({
 .interruptor-pista {
   position: relative;
   flex: none;
-  width: 38px;
-  height: 22px;
-  margin-top: 2px;
-  background: var(--c4-superficie-2);
-  border: 1px solid var(--c4-borde);
-  border-radius: 4px;
+  width: 44px;
+  height: 24px;
+  margin-top: 1px;
+  background: linear-gradient(180deg, #cdb58a, #a98d60);
+  border: 1px solid #8f7046;
+  border-radius: 999px;
   box-shadow:
-    inset 0 2px 4px #0006,
-    0 1px 0 #f5d89466;
+    inset 0 2px 4px rgba(47, 28, 12, 0.45),
+    0 1px 0 rgba(255, 248, 224, 0.5);
   transition:
     background var(--c4-dur-micro) var(--c4-curva),
     border-color var(--c4-dur-micro) var(--c4-curva);
@@ -2344,22 +2455,25 @@ export default defineComponent({
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #fff1bd, #bc8e4a 55%, #714b24);
-  box-shadow: 0 1px 3px #0009;
+  background: linear-gradient(135deg, #fff3c4, #d6aa59 55%, #8a5a24);
+  box-shadow: 0 1px 3px rgba(30, 16, 8, 0.55);
   transition:
     transform var(--c4-dur-micro) var(--c4-curva),
     background var(--c4-dur-micro) var(--c4-curva);
 }
 .interruptor input:checked + .interruptor-pista {
-  background: color-mix(in srgb, var(--c4-acento) 30%, transparent);
-  border-color: var(--c4-acento);
+  background: linear-gradient(180deg, #35766c, #1e5b54 55%, #143f3b);
+  border-color: #b08a4a;
+  box-shadow:
+    inset 0 2px 4px rgba(4, 24, 22, 0.55),
+    inset 0 0 0 1px rgba(217, 180, 106, 0.35);
 }
 .interruptor input:checked + .interruptor-pista::after {
-  transform: translateX(16px);
-  background: linear-gradient(135deg, #fff1bd, #d6aa59 55%, #805121);
+  transform: translateX(20px);
+  background: linear-gradient(135deg, #fff6d6, #e6c070 55%, #9a6528);
 }
 .interruptor input:focus-visible + .interruptor-pista {
   outline: 2px solid var(--c4-foco);
@@ -2428,8 +2542,7 @@ export default defineComponent({
 
 /* --- Juego --- */
 .juego {
-  max-width: 1240px;
-  margin-inline: auto;
+  width: 100%;
 }
 .juego-cabecera {
   display: flex;
@@ -2443,7 +2556,12 @@ export default defineComponent({
   display: grid;
 }
 .aplicacion .juego-titulo {
+  color: #f9edce;
   font-size: clamp(20px, 2.4vw, 28px);
+  letter-spacing: 0.06em;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.85),
+    0 0 14px rgba(0, 0, 0, 0.65);
 }
 .juego-datos {
   display: flex;
@@ -2451,27 +2569,44 @@ export default defineComponent({
   gap: 6px;
   margin-left: auto;
 }
-.chip {
-  padding: 4px 11px;
+.aplicacion .juego .chip {
+  padding: 4px 12px;
   background:
-    linear-gradient(180deg, color-mix(in srgb, #fff 9%, transparent), transparent 55%),
-    color-mix(in srgb, var(--c4-superficie-2) 80%, transparent);
-  border: 1px solid var(--ui-borde-oro);
-  border-radius: var(--c4-radio-s);
-  color: var(--c4-texto-suave);
-  font-family: var(--c4-fuente-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 62%),
+    linear-gradient(180deg, #fbf2dc, #ead9b6);
+  border: 1px solid #b08a4a;
+  border-radius: 2px;
+  color: #3f2a1c;
+  font-family: var(--c4-fuente);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.6);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--ui-oro) 18%, transparent),
-    0 1px 2px color-mix(in srgb, #000 18%, transparent);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 2px 4px rgba(0, 0, 0, 0.35);
 }
-.chip.nivel-chip {
-  color: var(--c4-acento);
-  border-color: color-mix(in srgb, var(--c4-acento) 50%, var(--c4-borde));
+.aplicacion .juego .chip.nivel-chip {
+  color: #1e5b54;
+  border-color: #b08a4a;
 }
-.chip.serie {
-  color: var(--c4-acento-3);
+.aplicacion .juego .chip.serie {
+  color: #5e4326;
+}
+.aplicacion .juego-cabecera > .boton-icono {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 62%),
+    linear-gradient(180deg, #fbf2dc, #ead9b6);
+  border: 1px solid #b08a4a;
+  color: #3f2a1c;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.aplicacion .juego-cabecera > .boton-icono:hover {
+  background: linear-gradient(180deg, #fff8e8, #f0dfbd);
+  border-color: #1e5b54;
+  color: #1e5b54;
 }
 
 .arena {
@@ -2495,22 +2630,57 @@ export default defineComponent({
 .panel-jugador.rival {
   grid-area: rival;
 }
+.aplicacion .pergamino.panel-jugador {
+  --c4-texto: #f9edce;
+  --c4-texto-suave: #e4d2a9;
+  --c4-texto-tenue: #cbb78e;
+  --c4-superficie: #143b3a;
+  --c4-superficie-2: #0d2b2c;
+  --c4-superficie-3: #1f4b49;
+  --c4-borde: #b88d4c;
+  --c4-borde-fuerte: #d9b46a;
+  --c4-acento: #e2bd72;
+  --c4-acento-tinta: #0e2b2a;
+  --c4-acento-2: #d98a6f;
+  --c4-acento-3: #d9b46a;
+  --c4-foco: #fff0c4;
+  --c4-peligro: #ffb4a3;
+  --c4-victoria: #f4cf85;
+  --ui-oro: #d9b46a;
+  --ui-borde-oro: #b88d4c;
+  color: var(--c4-texto);
+  background:
+    var(--c4-grano), radial-gradient(ellipse at 50% 0%, rgba(126, 186, 172, 0.2), transparent 58%),
+    linear-gradient(166deg, #1e504d 0%, #133a39 46%, #0b2728 100%);
+  background-blend-mode: soft-light, normal, normal;
+  border: 3px double #c9a25c;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 233, 180, 0.18),
+    inset 0 0 28px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 5px #123635,
+    inset 0 0 0 6px rgba(201, 162, 92, 0.5),
+    0 20px 46px -26px rgba(0, 0, 0, 0.75);
+}
 .mesa-juego {
   grid-area: tablero;
   display: grid;
   gap: 10px;
   min-width: 0;
 }
-.panel-jugador.activo {
-  border-color: var(--c4-acento);
+.aplicacion .pergamino.panel-jugador.activo {
+  border-color: #e6c987;
   box-shadow:
-    0 0 0 1px var(--c4-acento),
-    var(--c4-sombra-suave);
+    0 0 0 1px rgba(230, 201, 135, 0.65),
+    0 0 26px -6px rgba(143, 212, 200, 0.35),
+    0 20px 46px -26px rgba(0, 0, 0, 0.75);
 }
 .panel-jugador .etiqueta {
   margin: 0;
-  font-size: 14px;
-  font-family: var(--c4-fuente);
+  color: #f2ddb0;
+  font-size: 12.5px;
+  font-family: var(--c4-fuente-titulo);
+  letter-spacing: 0.16em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
 }
 .retrato-marco {
   position: relative;
@@ -2593,13 +2763,15 @@ export default defineComponent({
   margin: 0;
   min-height: 1.5em;
   width: 100%;
-  padding: 4px 14px;
-  color: var(--c4-acento-tinta);
-  background: var(--c4-acento);
+  padding: 5px 16px;
+  color: #fff4d6;
+  background: linear-gradient(180deg, #2f6d62 0%, #1b4d47 48%, #0f3331 100%);
+  border-block: 1px solid rgba(226, 189, 114, 0.55);
   clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
   font-size: 18px;
   font-weight: 700;
   text-align: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
 }
 .estado.pensando::after {
   content: "…";
@@ -2628,8 +2800,8 @@ export default defineComponent({
   justify-content: space-between;
   gap: 8px;
   padding: 5px 8px;
-  background: color-mix(in srgb, var(--c4-superficie-2) 55%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ui-oro) 30%, var(--c4-borde));
+  background: rgba(8, 28, 29, 0.42);
+  border: 1px solid rgba(201, 162, 92, 0.42);
   border-radius: var(--c4-radio-s);
 }
 .jugador-datos dt {
@@ -2640,6 +2812,7 @@ export default defineComponent({
 }
 .jugador-datos dd {
   margin: 0;
+  color: #f9edce;
   font-family: var(--c4-fuente-mono);
   font-size: 15px;
   font-weight: 700;
@@ -2669,10 +2842,13 @@ export default defineComponent({
 }
 .mensaje-ayuda {
   margin: 0;
-  color: var(--c4-acento);
+  color: #f9edce;
   font-size: 14px;
   font-weight: 700;
   text-align: center;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.85),
+    0 0 12px rgba(0, 0, 0, 0.75);
 }
 .aplicacion .acciones-titulo {
   margin: 4px 0 0;
@@ -2688,12 +2864,14 @@ export default defineComponent({
   justify-content: flex-start;
   width: 100%;
   min-height: 44px;
-  color: var(--ui-crema);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-petroleo) 92%, #fff), var(--ui-petroleo-2));
-  border-color: var(--c4-acento-3);
+  border-radius: 8px;
+  color: #f9edce;
+  background: linear-gradient(180deg, #255b54 0%, #163f3c 48%, #0c2a29 100%);
+  border: 1px solid #c9a25c;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent),
-    0 3px 8px color-mix(in srgb, #000 25%, transparent);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(201, 162, 92, 0.22),
+    0 3px 8px rgba(0, 0, 0, 0.3);
 }
 .aplicacion .juego-acciones .boton:hover:not(:disabled) {
   filter: brightness(1.12);
@@ -2992,15 +3170,35 @@ export default defineComponent({
   opacity: 0.9;
 }
 .pie {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 18px clamp(14px, 3vw, 30px) 24px;
-  border-top: 3px double var(--ui-oro);
-  background: color-mix(in srgb, var(--c4-fondo-2) 80%, transparent);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 0 0 clamp(12px, 2vw, 22px);
+  background: transparent;
   color: var(--c4-texto-tenue);
   font-size: 12px;
+}
+.pie-arte,
+.pie-leyenda {
+  grid-area: 1 / 1;
+}
+.pie-arte {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.pie-leyenda {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: min(44%, 740px);
+  padding-inline: 4px;
+  text-align: center;
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--c4-fondo) 75%, transparent);
 }
 .pie-marca {
   color: var(--c4-texto-suave);
@@ -3010,22 +3208,6 @@ export default defineComponent({
 .pie-marca em {
   font-style: normal;
   font-weight: 500;
-}
-@media (min-width: 1100px) {
-  .ambiente::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      url("/art/library-illustrated.webp") left bottom / min(21vw, 310px) auto no-repeat,
-      url("/art/sphere-illustrated.webp") right bottom / min(8vw, 118px) auto no-repeat;
-    filter: drop-shadow(0 4px 6px #30160066);
-  }
-  .pie {
-    justify-content: center;
-    background: transparent;
-    margin-inline: 22%;
-  }
 }
 
 .sr-only {
@@ -3133,6 +3315,20 @@ export default defineComponent({
   }
   .historial-fecha {
     margin-left: 0;
+  }
+  .pie {
+    grid-template-rows: auto auto;
+    gap: 12px;
+    padding-bottom: 18px;
+  }
+  .pie-arte,
+  .pie-leyenda {
+    grid-area: auto;
+  }
+  .pie-leyenda {
+    width: 100%;
+    padding-inline: clamp(14px, 4vw, 24px);
+    text-shadow: none;
   }
 }
 @media (max-width: 560px) {

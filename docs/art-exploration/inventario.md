@@ -36,6 +36,21 @@ y `sphere-original.webp` (1174 × 1340). Generadas por separado con fondo
 transparente y convertidas a WebP con alfa; los contornos se revisaron sobre
 fondos claros y oscuros antes de integrarlas.
 
-Por indicación del PO, el pie usa ahora `library-illustrated.webp` y
-`sphere-illustrated.webp`: dibujos de tinta y acuarela generados tomando el
-concepto como referencia, en lugar de las versiones de apariencia realista.
+Por indicación del PO se usaron un tiempo `library-illustrated.webp` y
+`sphere-illustrated.webp` (dibujos de tinta y acuarela tomados del concepto);
+después el PO pidió recuperar las ilustraciones originales del pie
+(`library-original.webp` y `sphere-original.webp`). En la iteración actual el
+pie se sustituye por una única ilustración ancha, `footer-original.webp`
+(2172 × 724, con alfa; fuente
+`docs/connect-iv-v3/assets/originales/footer-original.png`), con dos racimos
+de objetos a los lados y un hueco central amplio para la leyenda. Las
+ilustraciones `library-original.webp` y `sphere-original.webp` salen del pie y
+de `public/art/`; sus fuentes se conservan en `docs/connect-iv-v3/assets/`.
+
+Los tres fondos de escena son ilustraciones independientes de 1672 × 941
+aportadas por el PO y optimizadas en `public/art/`: `parlor-original.webp`
+(salón victoriano cálido), `study-original.webp` (estudio oscuro al anochecer)
+y `parlor-variant-original.webp` (variante clara del salón). Sus fuentes en
+PNG viven en `docs/connect-iv-v3/assets/originales/parlor-original.png`,
+`docs/connect-iv-v3/assets/originales/study-original.png` y
+`docs/connect-iv-v3/assets/originales/parlor-variant-original.png`.

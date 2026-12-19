@@ -24,6 +24,10 @@ describe("Icono", () => {
     "cerrar",
     "reiniciar",
     "flecha",
+    "clasica",
+    "rapida",
+    "mejor_de_tres",
+    "entrenamiento",
   ];
 
   it("dibuja cada nombre como SVG decorativo de 24 con trazo uniforme", () => {
@@ -155,7 +159,7 @@ describe("MedallaLogro", () => {
         nombre: "Primera victoria",
         descripcion: "Gana tu primera partida.",
         desbloqueado: true,
-        forma: "trofeo",
+        forma: "estrella",
         progresoTexto: "1 de 1",
       },
     });
@@ -184,8 +188,17 @@ describe("MedallaLogro", () => {
     expect(wrapper.find(".candado").exists()).toBe(true);
   });
 
-  it("cambia el glifo según la forma", () => {
-    const formas = ["estrella", "trofeo", "escudo", "rayo"] as const;
+  it("cambia el glifo y la identidad visual según la forma", () => {
+    const formas = [
+      "estrella",
+      "engranajes",
+      "torre",
+      "cristal",
+      "copa",
+      "rayo",
+      "corona",
+      "tres_estrellas",
+    ] as const;
     const d = formas.map((forma) => {
       const wrapper = mount(MedallaLogro, {
         props: {
@@ -196,8 +209,9 @@ describe("MedallaLogro", () => {
           progresoTexto: "1 de 1",
         },
       });
+      expect(wrapper.classes()).toContain(`forma-${forma}`);
       return wrapper.get(".glifo path").attributes("d");
     });
-    expect(new Set(d).size).toBe(4);
+    expect(new Set(d).size).toBe(formas.length);
   });
 });

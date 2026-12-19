@@ -72,9 +72,9 @@ export default defineComponent({
 .barra-etiqueta {
   color: var(--c4-texto-suave);
   font-family: var(--c4-fuente);
-  font-size: 13.5px;
+  font-size: 14.5px;
   letter-spacing: 0.01em;
-  line-height: 1.3;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 .barra-pista {
@@ -112,7 +112,7 @@ export default defineComponent({
 .barra-valor {
   color: var(--c4-texto);
   font-family: var(--c4-fuente-mono);
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   font-variant-numeric: lining-nums tabular-nums;
   text-align: right;
@@ -121,8 +121,8 @@ export default defineComponent({
 .barra-detalle {
   grid-column: 2 / -1;
   color: var(--c4-texto-tenue);
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: 13.5px;
+  line-height: 1.4;
 }
 @media (prefers-reduced-motion: reduce) {
   .barra-relleno {

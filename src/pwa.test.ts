@@ -90,6 +90,7 @@ describe("service worker", () => {
     }
     expect(serviceWorker).toContain('"/art/cartela.webp"');
     expect(serviceWorker).toContain('"/art/esquina.svg"');
+    expect(serviceWorker).toContain('"/art/filigrana.svg"');
     expect(serviceWorker).toContain('"/art/separador.svg"');
     for (let nivel = 0; nivel < 5; nivel++) {
       const ruta = `/art/rival-${nivel}-original.webp`;

@@ -30,8 +30,8 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   ambos temas.
 - **Fichas**: el desafiante juega en cobre rojo y el adversario en oro.
 - **Arte local**: `public/art/` contiene las piezas de cabecera
-  (`sky-original.webp` y `cartela.webp`), el ornamento de esquina y el separador
-  (`esquina.svg`, `separador.svg`), el retrato del estratega
+  (`sky-original.webp` y `cartela.webp`), los ornamentos vectoriales
+  (`esquina.svg`, `filigrana.svg` y `separador.svg`), el retrato del estratega
   (`human-original.webp`) y los retratos de los cinco niveles
   (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
   (`grain.webp`), la banda ilustrada del pie (`footer-original.webp`) y las
@@ -43,11 +43,17 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
 - **Producto local**: interfaz en castellano y PWA offline con
   los mismos recursos locales.
 - **Superficies con profundidad**: filo cálido, reflejo superior, sombra de
-  gabinete y grano contenido.
+  gabinete y grano contenido. Los paneles principales (portada, previa de
+  configuración, diálogos y condecoraciones) llevan filigrana central y esquinas
+  de latón de 30 px; los secundarios (grupos de configuración, tarjetas y
+  gráficos) conservan un filete fino con esquinas de 24 px. La separación es de
+  jerarquía, no de cantidad de decoración.
 - **Luz contenida**: el acento aparece en bordes, etiquetas, cifras y estados,
   nunca como bloques saturados.
-- **Movimiento al servicio del juego**: caída de ficha, resaltado de victoria y
-  transición de vista; nada decorativo compite con el tablero.
+- **Movimiento al servicio del juego**: caída de ficha, resaltado de victoria,
+  transición de vista y microinteracciones de placas y controles (elevación de
+  1 px, brillo de esmalte y desplazamiento del interruptor); nada decorativo
+  compite con el tablero y todo queda anulado con `prefers-reduced-motion`.
 
 ## 2. Color
 
@@ -89,12 +95,20 @@ El tema oscuro es el valor por defecto. El claro se activa por
 claro y oscuro. El bloque claro está duplicado a propósito entre la media query
 y el atributo: ambos deben permanecer equivalentes.
 
+Las barras de desplazamiento siguen el mismo gabinete: pista de superficie del
+tema con grabado tenue, pulgar de latón con brillo y estado activo en esmalte
+verde petróleo; los diálogos y paneles comparten el tratamiento. En navegadores
+sin `::-webkit-scrollbar` se usa `scrollbar-width: thin` y `scrollbar-color` con
+los mismos tokens.
+
 ## 3. Tipografía
 
 - **Cinzel variable**, local y con licencia OFL, para la marca y los encabezados:
   sus capitales de inspiración epigráfica dan carácter a las cartelas.
 - **Alegreya variable**, local y con licencia OFL, para la lectura y los controles:
-  sus minúsculas y cifras mantienen una textura editorial legible.
+  sus minúsculas y cifras mantienen una textura editorial legible. El cuerpo
+  base es 16 px con interlineado 1,55; los textos secundarios se mantienen en
+  13–15 px con interlineado 1,4–1,55 para fichas, estadísticas y controles.
 - **Inconsolata**, local y con licencia OFL, se conserva en indicadores y cifras
   breves. Los archivos de licencia están junto a las fuentes en `public/fonts/`.
 - Las fuentes usan `font-display: swap` y tienen alternativas locales. Los subconjuntos latinos y pesos variables cubren las necesidades del producto
@@ -123,22 +137,32 @@ y el atributo: ambos deben permanecer equivalentes.
   `parlor-variant-original.webp` en tema claro y `study-original.webp` en
   oscuro.
 - Pie: `footer-original.webp` (2172 × 724, con alfa) es una banda decorativa
-  de hasta 1080 px con dos racimos de objetos a los lados; la leyenda de marca
-  y el lema se superponen centrados en el hueco transparente, con los tokens
-  del tema. El pie no tiene barra opaca ni borde superior: mantiene el
-  separador dorado encima y fondo transparente para fundirse con `.ambiente`.
-  Hasta 760 px la ilustración ocupa todo el ancho y la leyenda queda debajo,
-  centrada.
+  de hasta 1000 px con dos racimos de objetos a los lados; la leyenda se
+  superpone centrada en el hueco transparente. La jerarquía es: ornamento
+  horizontal de `filigrana.svg`, nombre **CONNECT IV** en Cinzel (19–25 px),
+  sufijo «Gabinete de estrategia» en Alegreya versalita y lema en cursiva con
+  el oro del tema. El pie no tiene barra opaca ni borde superior: el separador
+  dorado queda integrado encima con margen negativo contenido y fondo
+  transparente para fundirse con `.ambiente` en ambos temas. Hasta 760 px la
+  ilustración ocupa todo el ancho y la leyenda queda debajo, centrada y sin
+  solapamientos.
 
 ## 5. Componentes
 
 ### Tablero SVG (`TableroConnect.vue`)
 - `viewBox 0 0 700 660`: franja superior para la ficha fantasma y mesa de 7 × 6
-  con celda 96 y margen 14.
-- Mesa de nogal con veta, marco de latón con bisel, postes torneados con
-  anillos, esquinas decoradas, remaches y placa de latón; huecos con aro de
-  latón, gradiente radial y brillo; fichas con volumen, aro, reflejo elíptico y
-  marca interior propia (anillo en la humana, rombo en la máquina).
+  con celda 96 y margen 14. La geometría lógica de huecos, fichas y zonas
+  interactivas no cambia.
+- Mesa de nogal con veta por capas, marco de latón con bisel y doble filete,
+  postes laterales torneados con fuste, anillos, capiteles, basas y remate
+  superior de llama y orbe; esquinas de latón, remaches y base de madera
+  tallada con filigranas metálicas y medallón central de engranaje.
+- Huecos con aro de latón, gradiente radial oscuro, sombra cenital y brillo
+  inferior para dar profundidad de cavidad; fichas con volumen, aro, reflejo
+  elíptico y marca interior propia (anillo en la humana, rombo en la máquina).
+- Los siete controles de columna son placas de latón envejecido con remache
+  inferior que enlaza con la columna; al pasar el ratón o enfocar cambian a
+  esmalte verde petróleo.
 - Columna activa resaltada al pasar el ratón o enfocar; ficha fantasma
   translúcida antes de soltar.
 - Línea ganadora: halo y aro destacados sobre las fichas ganadoras.
@@ -166,19 +190,52 @@ y el atributo: ambos deben permanecer equivalentes.
   y fichas roja y oro.
 
 ### Botones y controles
-- Primario: placa redondeada de esmalte verde petróleo con texto marfil, marco
-  de latón, reflejo interior y sombra de profundidad.
-- Secundario: placa pergamino con tinta oscura y borde dorado; el hover enciende
-  el verde petróleo. Fantasma: sin fondo para acciones de cierre.
-- Tarjetas con borde y sombra suave; selección por borde de acento y
-  `aria-pressed` o `:has(input:checked)`.
-- Botones de icono de 40×40 con borde; segmentados con `aria-pressed`; interruptores
-  nativos estilizados.
+- Materiales compartidos en `tema.css`: `--c4-esmalte-*` (verde petróleo),
+  `--c4-burdeos-*` (acción destructiva), `--c4-laton-*` (marcos y remaches) y
+  `--c4-pergamino-*` (placas secundarias).
+- Primario: placa de esmalte verde petróleo con texto marfil, marco de latón
+  fino, reflejo interior y sombra de profundidad; hover con brillo y elevación
+  de 1 px, active hundido.
+- Secundario: placa de pergamino envejecido con tinta oscura y borde de latón
+  gastado; el hover enciende el verde petróleo. Fantasma: sin fondo para
+  acciones de cierre.
+- Destructivo: placa de esmalte burdeos con marco de latón; se usa en salir del
+  duelo y en confirmar una partida nueva.
+- Navegación superior: placas grabadas sobre barra verde petróleo; la vista
+  activa es una placa de esmalte con marco de latón.
+- Selectores y pestañas: placas grabadas pequeñas (`segmentado`, modos y
+  niveles); la selección se marca con esmalte, borde y `aria-pressed` o
+  `:has(input:checked)`, no solo con color.
+- Interruptores: mecanismo físico con pista metálica estriada, marco de latón
+  y émbolo desplazable; checked pasa a esmalte verde con marco dorado.
+- Botones de icono de 42×42 con marco metálico; hover, active, focus visible y
+  disabled diferenciados. El foco usa `--c4-foco` con 2–3 px de contorno.
 
-### Gráficos
+### Iconografía
+- `Icono.vue` dibuja siluetas grabadas de 24 px con huecos y trazo de color
+  heredado, no iconos lineales genéricos: casa victoriana, triángulo biselado,
+  engranaje, corona de laurel con estrella, sol radiante, luna con estrellas,
+  campana con ondas o tachada, pluma, flecha de retorno, arco de reinicio,
+  aspa con extremos ensanchados y flecha con plumas.
+- Los cuatro modos de la portada tienen emblema propio: templo clásico,
+  reloj de bolsillo, tres estrellas y diana con flecha. Cada emblema se monta
+  sobre una placa circular de esmalte verde petróleo con marco de latón,
+  coherente con los botones y el tablero.
+
+### Gráficos y condecoraciones
 - Donut de resultados, línea de evolución, barras por dificultad y actividad de
   14 días, en SVG y CSS a partir de datos reales; sin librerías.
-- Medallas con glifo por logro y estado apagado cuando están bloqueadas.
+- Ocho medallas victorianas con identidad propia en `MedallaLogro.vue`:
+  Primera victoria (estrella), En racha (engranajes entrelazados), Rival domado
+  (torre de ajedrez), Cabeza fría (cristal de hielo), Maestro de la máquina
+  (copa ornamental), A pulso (relámpago), Veterano (corona y laureles) y Serie
+  ganada (tres estrellas). Cada forma tiene cinta, campo de esmalte y glifo
+  propios.
+- Las medallas bloqueadas se muestran en metal apagado, cinta discontinua,
+  candado superpuesto y fondo rayado; las desbloqueadas lucen esmalte, brillo y
+  sello de verificación. El estado siempre se acompaña de texto.
+- La integración de raster definitivo, si el PO lo aporta, se especifica en
+  `docs/connect-iv-v3/README.md` y solo sustituye el SVG decorativo.
 
 ## 6. Movimiento
 

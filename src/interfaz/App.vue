@@ -55,7 +55,7 @@ import {
   valorLogro,
 } from "../progresion/index.ts";
 import { crearAlmacenLocal } from "./almacen-local.ts";
-import Icono from "./Icono.vue";
+import Icono, { type NombreIcono } from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
 import MedallaLogro, { type FormaMedalla } from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
@@ -75,13 +75,13 @@ export const DURACION_CAIDA_MS = 340;
 
 const FORMAS_LOGRO: Readonly<Record<Logro, FormaMedalla>> = {
   primera_victoria: "estrella",
-  racha_tres: "rayo",
-  victoria_facil: "escudo",
-  victoria_dificil: "escudo",
-  victoria_experto: "trofeo",
-  victoria_sin_ayudas: "estrella",
-  diez_partidas: "trofeo",
-  serie_ganada: "rayo",
+  racha_tres: "engranajes",
+  victoria_facil: "torre",
+  victoria_dificil: "cristal",
+  victoria_experto: "copa",
+  victoria_sin_ayudas: "rayo",
+  diez_partidas: "corona",
+  serie_ganada: "tres_estrellas",
 };
 
 function esperar(ms: number): Promise<void> {
@@ -174,12 +174,27 @@ export default defineComponent({
     nivelesDisponibles(): NivelIa[] {
       return [...NIVELES_IA];
     },
-    modosDisponibles(): { id: ModoJuego; nombre: ClaveTexto; descripcion: ClaveTexto }[] {
+    modosDisponibles(): {
+      id: ModoJuego;
+      nombre: ClaveTexto;
+      descripcion: ClaveTexto;
+      icono: NombreIcono;
+    }[] {
       return [
-        { id: "clasica", nombre: "modo.clasica", descripcion: "modo.clasica.desc" },
-        { id: "rapida", nombre: "modo.rapida", descripcion: "modo.rapida.desc" },
-        { id: "mejor_de_tres", nombre: "modo.mejor_de_tres", descripcion: "modo.mejor_de_tres.desc" },
-        { id: "entrenamiento", nombre: "modo.entrenamiento", descripcion: "modo.entrenamiento.desc" },
+        { id: "clasica", nombre: "modo.clasica", descripcion: "modo.clasica.desc", icono: "clasica" },
+        { id: "rapida", nombre: "modo.rapida", descripcion: "modo.rapida.desc", icono: "rapida" },
+        {
+          id: "mejor_de_tres",
+          nombre: "modo.mejor_de_tres",
+          descripcion: "modo.mejor_de_tres.desc",
+          icono: "mejor_de_tres",
+        },
+        {
+          id: "entrenamiento",
+          nombre: "modo.entrenamiento",
+          descripcion: "modo.entrenamiento.desc",
+          icono: "entrenamiento",
+        },
       ];
     },
     aparienciaEfectiva(): "light" | "dark" {
@@ -907,7 +922,9 @@ export default defineComponent({
               @click="elegirModo(modo.id)"
             >
               <span class="modo-cabecera">
-                <Icono :nombre="modo.id === 'rapida' ? 'jugar' : 'progreso'" />
+                <span class="modo-emblema" aria-hidden="true">
+                  <Icono :nombre="modo.icono" />
+                </span>
                 <span class="modo-nombre">{{ texto(modo.nombre) }}</span>
               </span>
               <span class="modo-descripcion">{{ texto(modo.descripcion) }}</span>
@@ -1088,7 +1105,12 @@ export default defineComponent({
             <span class="chip nivel-chip">{{ nombreNivel(partida.nivel) }}</span>
             <span v-if="serie" class="chip serie">{{ textoSerie }}</span>
           </div>
-          <button class="boton-icono" type="button" :aria-label="texto('juego.abandonar')" @click="abandonar">
+          <button
+            class="boton-icono destructivo"
+            type="button"
+            :aria-label="texto('juego.abandonar')"
+            @click="abandonar"
+          >
             <Icono nombre="cerrar" />
           </button>
         </header>
@@ -1265,7 +1287,7 @@ export default defineComponent({
             <p class="dialogo-marca">{{ texto("marca.nombre") }} <span>· {{ texto("marca.lema") }}</span></p>
             <h2 id="titulo-confirmacion">{{ texto("juego.confirmarNueva") }}</h2>
             <div class="dialogo-acciones">
-              <button class="boton primario" type="button" @click="confirmarNueva">
+              <button class="boton destructivo" type="button" @click="confirmarNueva">
                 {{ texto("juego.confirmarSi") }}
               </button>
               <button ref="confirmacion" class="boton secundario" type="button" @click="cancelarNueva">
@@ -1421,8 +1443,9 @@ export default defineComponent({
         draggable="false"
       >
       <div class="pie-leyenda">
+        <span class="pie-ornamento" aria-hidden="true" />
         <span class="pie-marca">{{ texto("marca.nombre") }} <em>{{ texto("marca.sufijo") }}</em></span>
-        <span>{{ texto("marca.lema") }}</span>
+        <span class="pie-lema">{{ texto("marca.lema") }}</span>
       </div>
     </footer>
 
@@ -1438,6 +1461,14 @@ export default defineComponent({
   --ui-petroleo-2: color-mix(in srgb, var(--c4-acento) 18%, #0a1f21);
   --ui-crema: #f9edce;
   --ui-crema-tenue: #e6d6ae;
+  --ui-burdeos: var(--c4-burdeos-medio);
+  --ui-sombra-placa: 0 1px 0 rgba(255, 246, 218, 0.5), 0 2px 5px rgba(28, 16, 8, 0.35);
+  --ui-sombra-esmalte:
+    inset 0 1px 0 rgba(255, 248, 224, 0.38), inset 0 0 0 1px rgba(230, 201, 135, 0.26),
+    inset 0 -8px 12px rgba(4, 20, 19, 0.42), 0 2px 0 #4b3118, 0 5px 10px rgba(13, 8, 6, 0.42);
+  --ui-sombra-burdeos:
+    inset 0 1px 0 rgba(255, 226, 205, 0.3), inset 0 0 0 1px rgba(230, 201, 135, 0.24),
+    inset 0 -8px 12px rgba(28, 5, 5, 0.44), 0 2px 0 #4a2b18, 0 5px 10px rgba(13, 8, 6, 0.42);
   position: relative;
   min-height: 100vh;
   display: flex;
@@ -1503,7 +1534,8 @@ export default defineComponent({
   --ui-borde-oro: #b88d4c;
   position: relative;
   z-index: 20;
-  border-bottom: 3px double var(--ui-oro);
+  border-bottom: 1px solid var(--ui-oro);
+  box-shadow: 0 1px 0 color-mix(in srgb, #000 28%, transparent);
   background: var(--c4-fondo-2);
 }
 .marca {
@@ -1597,25 +1629,28 @@ export default defineComponent({
     inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
 }
 .nav-boton {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   min-height: 40px;
   padding: 6px clamp(12px, 2vw, 32px);
-  background: transparent;
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.08), rgba(0, 0, 0, 0.12)), transparent;
   border: 1px solid transparent;
   border-radius: var(--c4-radio-s);
   color: var(--ui-crema-tenue);
   font: inherit;
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 600;
   cursor: pointer;
-  text-shadow: 0 1px 0 color-mix(in srgb, #000 35%, transparent);
+  text-shadow: 0 1px 0 color-mix(in srgb, #000 45%, transparent);
   transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
     color var(--c4-dur-micro) var(--c4-curva),
     background var(--c4-dur-micro) var(--c4-curva),
-    border-color var(--c4-dur-micro) var(--c4-curva);
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
 }
 .nav-boton .icono {
   width: 17px;
@@ -1623,20 +1658,30 @@ export default defineComponent({
 }
 .nav-boton:hover {
   color: var(--ui-crema);
-  background: color-mix(in srgb, #fff 8%, transparent);
-  border-color: color-mix(in srgb, var(--ui-oro) 55%, transparent);
+  background: linear-gradient(180deg, rgba(255, 246, 218, 0.16), rgba(0, 0, 0, 0.08)), transparent;
+  border-color: color-mix(in srgb, var(--ui-oro) 58%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 218, 0.16);
+}
+.nav-boton:active {
+  transform: translateY(1px);
 }
 .nav-boton.activa {
   color: #fff8e6;
   background:
-    radial-gradient(110% 80% at 50% 0%, rgba(255, 255, 255, 0.22), transparent 58%),
-    linear-gradient(180deg, #35766c 0%, #235f59 42%, #133f3c 100%);
+    radial-gradient(110% 80% at 50% 0%, rgba(255, 255, 255, 0.24), transparent 58%),
+    linear-gradient(180deg, #3a8074 0%, #235f59 42%, #123d3a 100%);
   border-color: #d9b46a;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -8px 12px rgba(0, 0, 0, 0.22),
-    0 3px 10px rgba(0, 0, 0, 0.35);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 1px rgba(230, 201, 135, 0.22),
+    inset 0 -8px 12px rgba(0, 0, 0, 0.28),
+    0 2px 0 #0a2423,
+    0 4px 10px rgba(0, 0, 0, 0.38);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+.nav-boton:focus-visible {
+  outline: 2px solid #f4d58c;
+  outline-offset: 2px;
 }
 
 .acciones-cabecera {
@@ -1650,20 +1695,35 @@ export default defineComponent({
 .aplicacion .boton-icono {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  background: var(--c4-superficie);
-  border: 1px solid var(--ui-borde-oro);
+  width: 42px;
+  height: 42px;
+  background:
+    radial-gradient(circle at 35% 24%, color-mix(in srgb, #fff 16%, transparent), transparent 62%),
+    linear-gradient(180deg, #f8e4b2 0%, #d6b06b 52%, #a77b3c 100%);
+  border: 1px solid color-mix(in srgb, var(--ui-borde-oro) 70%, #4a2d12);
   border-radius: var(--c4-radio-m);
-  color: var(--c4-texto-suave);
+  color: #2f1d0d;
   cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 235, 0.58),
+    inset 0 0 0 2px rgba(176, 138, 74, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 2px 4px rgba(20, 10, 4, 0.35);
   transition:
-    color var(--c4-dur-micro) var(--c4-curva),
-    border-color var(--c4-dur-micro) var(--c4-curva);
+    transform var(--c4-dur-micro) var(--c4-curva),
+    filter var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
 }
 .aplicacion .boton-icono:hover {
-  color: var(--c4-acento);
-  border-color: var(--c4-acento);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 235, 0.62),
+    inset 0 0 0 2px rgba(30, 91, 84, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 3px 7px rgba(20, 10, 4, 0.42);
+}
+.aplicacion .boton-icono:active {
+  transform: translateY(1px);
 }
 .aplicacion .boton-icono .icono {
   width: 19px;
@@ -1672,18 +1732,19 @@ export default defineComponent({
 .acciones-cabecera .boton-icono {
   background:
     radial-gradient(circle at 35% 24%, color-mix(in srgb, #fff 18%, transparent), transparent 62%),
-    color-mix(in srgb, #fff 8%, transparent);
-  border-color: color-mix(in srgb, var(--ui-oro) 65%, transparent);
+    linear-gradient(180deg, #2f6a61 0%, #1b4a46 52%, #0c2b2a 100%);
+  border-color: color-mix(in srgb, var(--ui-oro) 75%, #4a2d12);
   color: var(--ui-crema);
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, #000 22%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
-    0 2px 4px color-mix(in srgb, #000 25%, transparent);
+    inset 0 0 0 1px #173f3c,
+    inset 0 0 0 2px rgba(217, 180, 106, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 4px color-mix(in srgb, #000 30%, transparent);
 }
 .acciones-cabecera .boton-icono:hover {
   background:
     radial-gradient(circle at 35% 24%, color-mix(in srgb, #fff 22%, transparent), transparent 62%),
-    color-mix(in srgb, var(--c4-acento) 26%, transparent);
+    linear-gradient(180deg, #3b8176 0%, #235f59 52%, #103735 100%);
   border-color: var(--ui-oro);
   color: #fff7df;
 }
@@ -1764,12 +1825,13 @@ export default defineComponent({
 }
 
 .etiqueta {
-  margin: 0 0 8px;
+  margin: 0 0 9px;
   color: var(--c4-acento);
   font-family: var(--c4-fuente-titulo);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
   text-transform: uppercase;
 }
 
@@ -1781,23 +1843,23 @@ export default defineComponent({
   line-height: 1.2;
 }
 .aplicacion h1 {
-  font-size: clamp(30px, 4.2vw, 48px);
+  font-size: clamp(32px, 4.2vw, 50px);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
 .aplicacion h2 {
-  font-size: clamp(20px, 2.4vw, 26px);
+  font-size: clamp(21px, 2.4vw, 28px);
   font-weight: 700;
 }
 .aplicacion h3 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
 }
 
 .aplicacion .panel {
   position: relative;
   min-width: 0;
-  padding: clamp(16px, 2vw, 24px);
+  padding: clamp(18px, 2vw, 26px);
   background:
     var(--c4-grano),
     radial-gradient(
@@ -1844,34 +1906,81 @@ export default defineComponent({
     radial-gradient(ellipse at 100% 100%, rgba(161, 112, 54, 0.2), transparent 62%),
     linear-gradient(170deg, #fbf2dc 0%, #f3e3c2 56%, #ead7b0 100%);
   background-blend-mode: soft-light, normal, normal, normal;
-  border: 3px double #b08a4a;
+  border: 1px solid #b08a4a;
   border-radius: var(--c4-radio-l);
   box-shadow:
-    inset 0 0 1px rgba(255, 255, 255, 0.55),
-    inset 0 0 42px rgba(138, 83, 33, 0.24),
-    inset 0 0 0 5px #fbf2dc,
-    inset 0 0 0 6px rgba(176, 138, 74, 0.55),
-    0 22px 50px -30px rgba(40, 24, 12, 0.6);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 3px #fbf2dc,
+    inset 0 0 0 4px rgba(176, 138, 74, 0.36),
+    inset 0 0 34px rgba(138, 83, 33, 0.18),
+    0 16px 38px -30px rgba(40, 24, 12, 0.55);
 }
 .aplicacion .pergamino::before,
 .aplicacion .pergamino::after {
   content: "";
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 24px;
+  height: 24px;
   background: url("/art/esquina.svg") center / contain no-repeat;
   pointer-events: none;
-  opacity: 0.95;
-  filter: drop-shadow(0 1px 1px rgba(58, 34, 18, 0.45));
+  opacity: 0.68;
+  filter: drop-shadow(0 1px 1px rgba(58, 34, 18, 0.32));
 }
 .aplicacion .pergamino::before {
-  top: 4px;
-  left: 4px;
+  top: 5px;
+  left: 5px;
 }
 .aplicacion .pergamino::after {
-  right: 4px;
-  bottom: 4px;
+  right: 5px;
+  bottom: 5px;
   transform: rotate(180deg);
+}
+.aplicacion .pergamino > * {
+  position: relative;
+  z-index: 1;
+}
+/* Paneles principales: filete doble fino, esquinas mayores y filigrana central. */
+.aplicacion .hero.panel,
+.aplicacion .pergamino.config-previa,
+.aplicacion .pergamino.dialogo,
+.aplicacion .pergamino.logros {
+  background:
+    url("/art/filigrana.svg") top 9px center / min(180px, 42%) auto no-repeat,
+    url("/art/filigrana.svg") bottom 7px center / min(180px, 42%) auto no-repeat,
+    var(--c4-grano),
+    radial-gradient(ellipse at 16% 0%, rgba(255, 250, 236, 0.92), transparent 56%),
+    radial-gradient(ellipse at 100% 100%, rgba(161, 112, 54, 0.22), transparent 62%),
+    linear-gradient(170deg, #fbf2dc 0%, #f3e3c2 56%, #ead7b0 100%);
+  background-blend-mode: normal, normal, soft-light, normal, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.58),
+    inset 0 0 0 4px #fbf2dc,
+    inset 0 0 0 5px rgba(176, 138, 74, 0.42),
+    inset 0 0 36px rgba(138, 83, 33, 0.2),
+    0 20px 46px -32px rgba(40, 24, 12, 0.6);
+}
+.aplicacion .hero.panel::before,
+.aplicacion .hero.panel::after,
+.aplicacion .pergamino.config-previa::before,
+.aplicacion .pergamino.config-previa::after,
+.aplicacion .pergamino.dialogo::before,
+.aplicacion .pergamino.dialogo::after,
+.aplicacion .pergamino.logros::before,
+.aplicacion .pergamino.logros::after {
+  width: 30px;
+  height: 30px;
+  opacity: 0.78;
+}
+.aplicacion .pergamino.config-previa,
+.aplicacion .pergamino.dialogo,
+.aplicacion .pergamino.logros {
+  padding: clamp(22px, 2.3vw, 28px);
+}
+.aplicacion .pergamino.panel-jugador::before,
+.aplicacion .pergamino.panel-jugador::after {
+  width: 22px;
+  height: 22px;
+  opacity: 0.8;
 }
 
 .aplicacion .boton {
@@ -1879,68 +1988,139 @@ export default defineComponent({
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 10px 18px;
+  min-height: 44px;
+  padding: 10px 19px;
   border: 1px solid transparent;
   border-radius: var(--c4-radio-m);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
+  letter-spacing: 0.01em;
   cursor: pointer;
   transition:
     transform var(--c4-dur-micro) var(--c4-curva),
     background var(--c4-dur-micro) var(--c4-curva),
     border-color var(--c4-dur-micro) var(--c4-curva),
     color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva),
     filter var(--c4-dur-micro) var(--c4-curva);
 }
 .aplicacion .boton .icono {
   width: 18px;
   height: 18px;
 }
+.aplicacion .boton.primario .icono,
+.aplicacion .boton.destructivo .icono {
+  color: var(--c4-laton-claro);
+}
+.aplicacion .boton.secundario .icono {
+  color: #1e5b54;
+}
 .aplicacion .boton:active:not(:disabled) {
   transform: translateY(1px);
 }
+.aplicacion .boton:focus-visible {
+  outline: 2px solid var(--c4-foco);
+  outline-offset: 3px;
+}
 .aplicacion .boton:disabled {
-  opacity: 0.45;
+  opacity: 0.46;
   cursor: not-allowed;
+  filter: saturate(0.55);
+  box-shadow: 0 1px 2px rgba(28, 16, 8, 0.25);
 }
 .aplicacion .boton.primario {
-  border-radius: 10px;
+  border-radius: 9px;
   color: #fff8df;
   background:
-    radial-gradient(120% 90% at 50% 0%, #5aa5964d, transparent 56%),
-    linear-gradient(180deg, #3d857a 0%, #235f59 16%, #123e3c 58%, #0d2b2a 100%);
-  border: 2px solid #c9a45f;
-  box-shadow:
-    inset 0 1px 0 #d9f0cd66,
-    inset 0 0 0 2px #e6c98733,
-    inset 0 -10px 16px #041d1c66,
-    0 3px 0 #543619,
-    0 7px 14px #0d080670;
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.24), transparent 56%),
+    linear-gradient(
+      180deg,
+      var(--c4-esmalte-claro) 0%,
+      var(--c4-esmalte-medio) 24%,
+      #123e3c 62%,
+      var(--c4-esmalte-oscuro) 100%
+    );
+  border: 1px solid var(--c4-laton-medio);
+  box-shadow: var(--ui-sombra-esmalte);
   text-shadow:
-    0 1px 0 #0008,
-    0 -1px 0 #ffffff26;
+    0 1px 1px rgba(0, 0, 0, 0.55),
+    0 -1px 0 rgba(255, 255, 255, 0.18);
 }
 .aplicacion .boton.primario:hover:not(:disabled) {
-  filter: brightness(1.16);
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  border-color: var(--c4-laton-claro);
+}
+.aplicacion .boton.primario:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(4, 20, 19, 0.55),
+    inset 0 0 0 2px rgba(230, 201, 135, 0.18),
+    0 0 0 1px #4a2d12,
+    0 1px 0 #4b3118;
 }
 .aplicacion .boton.secundario {
-  border-radius: 10px;
+  border-radius: 9px;
   color: #3f2a1c;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.85), transparent 62%),
-    linear-gradient(180deg, #fbf2dc 0%, #f0dfbd 58%, #e4d0a8 100%);
-  border: 2px solid #b08a4a;
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 62%),
+    linear-gradient(
+      180deg,
+      var(--c4-pergamino-claro) 0%,
+      var(--c4-pergamino-medio) 58%,
+      var(--c4-pergamino-oscuro) 100%
+    );
+  border: 1px solid #a98245;
   box-shadow:
-    inset 0 0 0 2px rgba(176, 138, 74, 0.18),
+    inset 0 0 0 1px rgba(176, 138, 74, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
     inset 0 -6px 10px rgba(120, 82, 40, 0.14),
-    0 3px 5px rgba(28, 16, 8, 0.35);
+    0 3px 5px rgba(28, 16, 8, 0.28);
   text-shadow: 0 1px 0 rgba(255, 250, 235, 0.65);
 }
 .aplicacion .boton.secundario:hover:not(:disabled) {
   border-color: #1e5b54;
   color: #1e5b54;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 250, 0.95), transparent 62%),
+    linear-gradient(180deg, #fffaf0 0%, #f2e5c8 58%, #e2cfa6 100%);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 0 0 1px rgba(30, 91, 84, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 4px 8px rgba(28, 16, 8, 0.3);
+}
+.aplicacion .boton.destructivo {
+  border-radius: 9px;
+  color: #fff3dd;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 232, 214, 0.22), transparent 56%),
+    linear-gradient(
+      180deg,
+      var(--c4-burdeos-claro) 0%,
+      var(--c4-burdeos-medio) 26%,
+      #5c1f1e 62%,
+      var(--c4-burdeos-oscuro) 100%
+    );
+  border: 1px solid var(--c4-laton-medio);
+  box-shadow: var(--ui-sombra-burdeos);
+  text-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.55),
+    0 -1px 0 rgba(255, 255, 255, 0.16);
+}
+.aplicacion .boton.destructivo:hover:not(:disabled) {
+  filter: brightness(1.13);
+  transform: translateY(-1px);
+  border-color: var(--c4-laton-claro);
+}
+.aplicacion .boton.destructivo:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px rgba(28, 5, 5, 0.55),
+    inset 0 0 0 2px rgba(230, 201, 135, 0.16),
+    0 0 0 1px #3f2010,
+    0 1px 0 #4a2b18;
 }
 .aplicacion .boton.fantasma {
   background: transparent;
@@ -1949,6 +2129,8 @@ export default defineComponent({
 }
 .aplicacion .boton.fantasma:hover:not(:disabled) {
   color: var(--c4-texto);
+  background: color-mix(in srgb, var(--c4-texto) 7%, transparent);
+  transform: translateY(-1px);
 }
 .aplicacion .boton.ancho {
   width: 100%;
@@ -1956,7 +2138,7 @@ export default defineComponent({
 
 /* --- Inicio --- */
 .aplicacion .hero.panel {
-  padding: clamp(20px, 4vw, 40px);
+  padding: clamp(26px, 4vw, 44px);
   margin-bottom: 28px;
 }
 .escena-inicio .hero.panel {
@@ -1974,16 +2156,17 @@ export default defineComponent({
 }
 .hero-descripcion {
   max-width: 48ch;
-  margin: 14px 0 8px;
+  margin: 15px 0 9px;
   color: var(--c4-texto-suave);
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 1.58;
 }
 .hero-dato {
-  margin: 0 0 20px;
+  margin: 0 0 22px;
   color: var(--c4-texto-tenue);
   font-family: var(--c4-fuente-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  letter-spacing: 0.05em;
 }
 .hero-acciones {
   display: flex;
@@ -1995,9 +2178,9 @@ export default defineComponent({
   align-items: center;
   gap: 10px;
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   margin-top: 16px;
-  padding: 10px 14px;
+  padding: 11px 15px;
   background: color-mix(in srgb, var(--c4-acento) 8%, var(--c4-superficie));
   border: 1px solid color-mix(in srgb, var(--c4-acento) 42%, var(--c4-borde));
   border-radius: var(--c4-radio-m);
@@ -2005,10 +2188,15 @@ export default defineComponent({
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--c4-dur-micro) var(--c4-curva);
+  transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
 }
 .continuar:hover {
   border-color: var(--c4-acento);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -8px rgba(40, 24, 12, 0.5);
 }
 .continuar-titulo {
   font-weight: 700;
@@ -2016,7 +2204,7 @@ export default defineComponent({
 .continuar-detalle {
   margin-left: auto;
   color: var(--c4-texto-suave);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .continuar .icono {
   width: 17px;
@@ -2046,20 +2234,22 @@ export default defineComponent({
   object-fit: cover;
   object-position: center 22%;
   border-radius: 50%;
-  border: 3px double var(--ui-oro);
+  border: 2px solid var(--ui-borde-oro);
   background: var(--c4-superficie-2);
-  box-shadow: var(--c4-sombra-suave);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--c4-superficie) 75%, transparent),
+    var(--c4-sombra-suave);
 }
 .hero-jugador figcaption {
-  margin-top: 4px;
+  margin-top: 5px;
   color: var(--c4-texto-suave);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
 }
 .versus {
   color: var(--c4-acento-3);
   font-family: var(--c4-fuente-mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2068,15 +2258,17 @@ export default defineComponent({
   width: 100%;
   max-width: 420px;
   padding: 12px;
-  border: 3px double var(--ui-oro);
+  border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--c4-acento-3) 18%, var(--c4-superficie-2)),
+    color-mix(in srgb, var(--c4-acento-3) 14%, var(--c4-superficie-2)),
     var(--c4-superficie) 55%,
-    color-mix(in srgb, var(--c4-acento-3) 12%, var(--c4-superficie-2))
+    color-mix(in srgb, var(--c4-acento-3) 10%, var(--c4-superficie-2))
   );
-  box-shadow: var(--c4-sombra-suave);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 240, 0.45),
+    var(--c4-sombra-suave);
 }
 .tablero-previa :deep(.columnas) {
   display: none;
@@ -2089,12 +2281,12 @@ export default defineComponent({
   margin-bottom: 26px;
 }
 .aplicacion .titulo-seccion {
-  margin: 0 0 12px;
+  margin: 0 0 13px;
   color: var(--c4-texto-suave);
   font-family: var(--c4-fuente-titulo);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   text-shadow: 0 1px 10px color-mix(in srgb, var(--c4-fondo) 85%, transparent);
 }
@@ -2132,9 +2324,9 @@ export default defineComponent({
 }
 .tarjeta.modo {
   display: grid;
-  gap: 8px;
-  padding: 16px;
-  border-width: 2px;
+  gap: 9px;
+  padding: 17px 18px;
+  border-width: 1px;
   color: var(--c4-texto);
   font: inherit;
   text-align: left;
@@ -2153,21 +2345,41 @@ export default defineComponent({
 .modo-cabecera {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
 }
-.modo-cabecera .icono {
-  width: 19px;
-  height: 19px;
-  color: var(--c4-acento);
+.modo-emblema {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #f4d58c;
+  background: radial-gradient(circle at 34% 26%, #3f8378 0%, #1c504b 52%, #0a2829 100%);
+  border: 1px solid #c9a45f;
+  box-shadow:
+    inset 0 0 0 2px rgba(18, 44, 43, 0.85),
+    inset 0 0 0 3px rgba(217, 180, 106, 0.3),
+    0 1px 2px rgba(20, 10, 4, 0.35);
+}
+.modo-emblema .icono {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.4));
+  transition: transform var(--c4-dur-micro) var(--c4-curva);
+}
+.tarjeta.modo:hover .modo-emblema .icono,
+.tarjeta.modo:focus-visible .modo-emblema .icono {
+  transform: scale(1.07);
 }
 .modo-nombre {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
 }
 .modo-descripcion {
   color: var(--c4-texto-suave);
-  font-size: 13.5px;
-  line-height: 1.45;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 
 .inicio-inferior {
@@ -2190,13 +2402,16 @@ export default defineComponent({
   margin: 0;
   padding-left: 22px;
   display: grid;
-  gap: 8px;
+  gap: 9px;
   color: var(--c4-texto-suave);
+  font-size: 15.5px;
+  line-height: 1.55;
 }
 .inicio-rivales-desc {
-  margin: -4px 0 12px;
+  margin: -4px 0 13px;
   color: var(--c4-texto-suave);
-  font-size: 13px;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 .rejilla-rivales {
   display: grid;
@@ -2207,16 +2422,17 @@ export default defineComponent({
   display: grid;
   justify-items: center;
   grid-template-rows: auto 1fr auto;
-  gap: 6px;
-  padding: 10px 8px;
+  gap: 7px;
+  padding: 11px 8px;
   color: var(--c4-texto);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   text-align: center;
   cursor: pointer;
   transition:
     transform var(--c4-dur-micro) var(--c4-curva),
-    border-color var(--c4-dur-micro) var(--c4-curva);
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
 }
 .tarjeta.rival-mini img {
   width: 100%;
@@ -2224,13 +2440,18 @@ export default defineComponent({
   height: 92px;
   object-fit: cover;
   object-position: center 20%;
-  border: 2px solid var(--ui-borde-oro);
+  border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
   background: var(--c4-superficie-2);
+  transition: filter var(--c4-dur-micro) var(--c4-curva);
 }
 .tarjeta.rival-mini span {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
+}
+.tarjeta.rival-mini:hover img,
+.tarjeta.rival-mini:focus-visible img {
+  filter: brightness(1.06) saturate(1.06);
 }
 .tarjeta.rival-mini:hover,
 .tarjeta.rival-mini:focus-visible {
@@ -2253,8 +2474,10 @@ export default defineComponent({
 }
 .vista-descripcion {
   max-width: 62ch;
-  margin: 8px auto 0;
+  margin: 9px auto 0;
   color: var(--c4-texto-suave);
+  font-size: 16.5px;
+  line-height: 1.55;
 }
 .config-rejilla {
   display: grid;
@@ -2276,17 +2499,25 @@ export default defineComponent({
   min-width: 0;
 }
 .grupo.panel {
-  padding: 16px 18px;
+  padding: 20px 20px 18px;
 }
 .grupo legend {
-  margin-left: 6px;
-  padding: 0 8px;
-  color: var(--c4-acento);
-  background: color-mix(in srgb, var(--c4-superficie) 92%, transparent);
-  font-family: var(--c4-fuente-mono);
-  font-size: 11.5px;
+  margin-left: 10px;
+  padding: 3px 12px;
+  color: #3f2a1c;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent 55%),
+    linear-gradient(180deg, #f8e8c4 0%, #e8d3a7 100%);
+  border: 1px solid #b08a4a;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 240, 0.6),
+    0 1px 2px rgba(58, 34, 18, 0.3);
+  font-family: var(--c4-fuente-titulo);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
+  line-height: 1.3;
   text-transform: uppercase;
 }
 .niveles {
@@ -2320,15 +2551,20 @@ export default defineComponent({
   opacity: 0;
   pointer-events: none;
 }
+.tarjeta.nivel:hover {
+  border-color: color-mix(in srgb, var(--c4-acento) 65%, var(--ui-borde-oro));
+  transform: translateY(-1px);
+}
 .tarjeta.nivel:has(input:checked) {
   border-color: var(--c4-acento);
   background: linear-gradient(
     170deg,
-    color-mix(in srgb, var(--c4-acento) 10%, var(--c4-superficie)),
+    color-mix(in srgb, var(--c4-acento) 12%, var(--c4-superficie)),
     var(--c4-superficie)
   );
   box-shadow:
     inset 0 0 0 1px var(--c4-acento),
+    inset 0 0 18px color-mix(in srgb, var(--c4-acento) 10%, transparent),
     var(--c4-sombra-suave);
 }
 .tarjeta.nivel:has(input:focus-visible),
@@ -2344,7 +2580,7 @@ export default defineComponent({
   text-align: center;
 }
 .nivel-nombre {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 .nivel-puntos {
@@ -2362,28 +2598,44 @@ export default defineComponent({
 }
 .nivel-descripcion {
   color: var(--c4-texto-suave);
-  font-size: 12px;
-  line-height: 1.38;
+  font-size: 13.2px;
+  line-height: 1.45;
 }
 .nota {
   margin: 2px 0 0;
   color: var(--c4-texto-suave);
-  font-size: 12.5px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .modos-config {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 9px;
 }
 .tarjeta.modo-config {
-  padding: 9px 14px;
-  font-size: 13.5px;
+  padding: 10px 15px;
+  font-size: 14.5px;
   cursor: pointer;
+  transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva),
+    color var(--c4-dur-micro) var(--c4-curva);
+}
+.tarjeta.modo-config:hover {
+  border-color: color-mix(in srgb, var(--c4-acento) 65%, var(--ui-borde-oro));
+  transform: translateY(-1px);
 }
 .tarjeta.modo-config:has(input:checked) {
   border-color: var(--c4-acento);
-  color: var(--c4-acento);
-  box-shadow: inset 0 0 0 1px var(--c4-acento);
+  color: #fff8e6;
+  background:
+    radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.2), transparent 58%),
+    linear-gradient(180deg, #3a8074 0%, #235f59 48%, #123d3a 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(230, 201, 135, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 4px rgba(28, 16, 8, 0.35);
 }
 .config-ajustes {
   display: grid;
@@ -2393,32 +2645,61 @@ export default defineComponent({
 .segmentado {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 4px;
   width: fit-content;
   max-width: 100%;
-  padding: 3px;
-  background: color-mix(in srgb, var(--c4-superficie-2) 65%, transparent);
-  border: 1px solid var(--ui-borde-oro);
-  border-radius: var(--c4-radio-m);
+  padding: 4px;
+  background:
+    linear-gradient(180deg, rgba(120, 82, 40, 0.14), rgba(255, 248, 224, 0.22)),
+    color-mix(in srgb, var(--c4-superficie-2) 68%, transparent);
+  border: 1px solid #a98245;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 3px rgba(58, 34, 18, 0.3),
+    0 1px 0 rgba(255, 248, 224, 0.45);
 }
 .segmentado button {
   min-height: 44px;
-  padding: 7px 12px;
-  background: none;
-  border: 0;
-  border-radius: var(--c4-radio-s);
+  padding: 8px 14px;
+  background: linear-gradient(180deg, rgba(255, 250, 235, 0.6), rgba(180, 145, 86, 0.12));
+  border: 1px solid rgba(143, 112, 70, 0.45);
+  border-radius: 4px;
   color: var(--c4-texto-suave);
   font: inherit;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
+    background var(--c4-dur-micro) var(--c4-curva),
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
+}
+.segmentado button:hover {
+  color: var(--c4-texto);
+  border-color: #7a5a33;
+  background: linear-gradient(180deg, rgba(255, 250, 235, 0.85), rgba(190, 155, 95, 0.18));
+}
+.segmentado button:active {
+  transform: translateY(1px);
 }
 .segmentado button[aria-pressed="true"] {
-  background: linear-gradient(180deg, #35766c 0%, #235f59 45%, #154541 100%);
   color: #fff8e6;
+  background:
+    radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.2), transparent 58%),
+    linear-gradient(180deg, #3a8074 0%, #235f59 46%, #123d3a 100%);
+  border-color: #c9a45f;
   box-shadow:
-    inset 0 0 0 1px #d9b46a,
-    0 2px 3px rgba(28, 16, 8, 0.5);
+    inset 0 0 0 1px rgba(230, 201, 135, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 3px rgba(28, 16, 8, 0.42);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+.segmentado button:focus-visible {
+  outline: 2px solid var(--c4-foco);
+  outline-offset: 2px;
 }
 .ajustes {
   gap: 12px;
@@ -2426,7 +2707,7 @@ export default defineComponent({
 .interruptor {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 11px;
   cursor: pointer;
 }
 .interruptor input {
@@ -2437,43 +2718,68 @@ export default defineComponent({
 .interruptor-pista {
   position: relative;
   flex: none;
-  width: 44px;
-  height: 24px;
+  width: 52px;
+  height: 28px;
   margin-top: 1px;
-  background: linear-gradient(180deg, #cdb58a, #a98d60);
-  border: 1px solid #8f7046;
-  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 235, 0.5), transparent 48%),
+    linear-gradient(180deg, #cdb58a, #a98d60);
+  border: 1px solid #8a6a3e;
+  border-radius: 6px;
   box-shadow:
-    inset 0 2px 4px rgba(47, 28, 12, 0.45),
-    0 1px 0 rgba(255, 248, 224, 0.5);
+    inset 0 2px 5px rgba(47, 28, 12, 0.48),
+    0 1px 0 rgba(255, 248, 224, 0.55);
   transition:
     background var(--c4-dur-micro) var(--c4-curva),
-    border-color var(--c4-dur-micro) var(--c4-curva);
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
+}
+.interruptor-pista::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 2px;
+  border: 1px solid rgba(74, 45, 18, 0.32);
+  background: repeating-linear-gradient(90deg, transparent 0 5px, rgba(74, 45, 18, 0.22) 5px 6px);
+  pointer-events: none;
 }
 .interruptor-pista::after {
   content: "";
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #fff3c4, #d6aa59 55%, #8a5a24);
-  box-shadow: 0 1px 3px rgba(30, 16, 8, 0.55);
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.7), transparent 48%),
+    linear-gradient(135deg, #fff3c4, #d6aa59 55%, #8a5a24);
+  border: 1px solid #6f4316;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 2px 3px rgba(30, 16, 8, 0.55);
   transition:
     transform var(--c4-dur-micro) var(--c4-curva),
     background var(--c4-dur-micro) var(--c4-curva);
 }
+.interruptor:hover .interruptor-pista {
+  border-color: #6d4a24;
+}
 .interruptor input:checked + .interruptor-pista {
-  background: linear-gradient(180deg, #35766c, #1e5b54 55%, #143f3b);
-  border-color: #b08a4a;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 48%),
+    linear-gradient(180deg, #3a8175, #1e5b54 55%, #123b38);
+  border-color: #c9a45f;
   box-shadow:
-    inset 0 2px 4px rgba(4, 24, 22, 0.55),
-    inset 0 0 0 1px rgba(217, 180, 106, 0.35);
+    inset 0 2px 5px rgba(4, 24, 22, 0.58),
+    inset 0 0 0 1px rgba(217, 180, 106, 0.35),
+    0 1px 0 rgba(255, 248, 224, 0.4);
 }
 .interruptor input:checked + .interruptor-pista::after {
-  transform: translateX(20px);
-  background: linear-gradient(135deg, #fff6d6, #e6c070 55%, #9a6528);
+  transform: translateX(22px);
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.75), transparent 48%),
+    linear-gradient(135deg, #fff6d6, #e6c070 55%, #9a6528);
 }
 .interruptor input:focus-visible + .interruptor-pista {
   outline: 2px solid var(--c4-foco);
@@ -2481,13 +2787,16 @@ export default defineComponent({
 }
 .interruptor-texto {
   display: grid;
-  gap: 2px;
-  font-size: 14px;
+  gap: 3px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 .interruptor-texto small {
   color: var(--c4-texto-suave);
-  font-size: 12.5px;
-  line-height: 1.4;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.45;
 }
 
 .config-previa {
@@ -2510,9 +2819,10 @@ export default defineComponent({
   height: 200px;
   object-fit: cover;
   object-position: center 18%;
-  border: 3px double var(--ui-oro);
+  border: 2px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
   background: var(--c4-superficie-2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c4-superficie) 72%, transparent);
 }
 .aplicacion .previa-rival-nombre {
   font-size: 22px;
@@ -2520,23 +2830,26 @@ export default defineComponent({
 .previa-rival-desc {
   margin: 0;
   color: var(--c4-texto-suave);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 .config-previa .tablero-previa {
   width: 100%;
   max-width: 360px;
   margin-inline: auto;
-  padding: 8px;
-  border: 2px solid var(--ui-borde-oro);
+  padding: 9px;
+  border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
-  background: color-mix(in srgb, var(--c4-superficie-2) 60%, transparent);
+  background:
+    linear-gradient(180deg, rgba(255, 250, 235, 0.5), transparent 55%),
+    color-mix(in srgb, var(--c4-superficie-2) 64%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 252, 240, 0.5);
 }
 .resumen {
   margin: 0;
   color: var(--c4-texto-suave);
   font-family: var(--c4-fuente-mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   text-align: center;
 }
 
@@ -2570,20 +2883,26 @@ export default defineComponent({
   margin-left: auto;
 }
 .aplicacion .juego .chip {
-  padding: 4px 12px;
+  padding: 5px 13px;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 62%),
-    linear-gradient(180deg, #fbf2dc, #ead9b6);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.92), transparent 62%),
+    linear-gradient(
+      180deg,
+      var(--c4-pergamino-claro),
+      var(--c4-pergamino-medio) 62%,
+      var(--c4-pergamino-oscuro)
+    );
   border: 1px solid #b08a4a;
-  border-radius: 2px;
+  border-radius: 3px;
   color: #3f2a1c;
   font-family: var(--c4-fuente);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.6);
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.65);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 3px rgba(120, 82, 40, 0.14),
     0 2px 4px rgba(0, 0, 0, 0.35);
 }
 .aplicacion .juego .chip.nivel-chip {
@@ -2595,18 +2914,50 @@ export default defineComponent({
 }
 .aplicacion .juego-cabecera > .boton-icono {
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 62%),
-    linear-gradient(180deg, #fbf2dc, #ead9b6);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.92), transparent 62%),
+    linear-gradient(
+      180deg,
+      var(--c4-pergamino-claro),
+      var(--c4-pergamino-medio) 62%,
+      var(--c4-pergamino-oscuro)
+    );
   border: 1px solid #b08a4a;
   color: #3f2a1c;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
     0 2px 4px rgba(0, 0, 0, 0.35);
 }
 .aplicacion .juego-cabecera > .boton-icono:hover {
-  background: linear-gradient(180deg, #fff8e8, #f0dfbd);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 250, 0.95), transparent 62%),
+    linear-gradient(180deg, #fff8e8, #f0dfbd);
   border-color: #1e5b54;
   color: #1e5b54;
+}
+.aplicacion .juego-cabecera > .boton-icono.destructivo {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 232, 214, 0.22), transparent 56%),
+    linear-gradient(
+      180deg,
+      var(--c4-burdeos-claro) 0%,
+      var(--c4-burdeos-medio) 28%,
+      #5c1f1e 64%,
+      var(--c4-burdeos-oscuro) 100%
+    );
+  border: 1px solid var(--c4-laton-medio);
+  color: #fff3dd;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 205, 0.3),
+    inset 0 0 0 1px rgba(230, 201, 135, 0.22),
+    0 2px 5px rgba(0, 0, 0, 0.4);
+}
+.aplicacion .juego-cabecera > .boton-icono.destructivo:hover {
+  filter: brightness(1.13);
+  border-color: var(--c4-laton-claro);
+  color: #fff8e6;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 232, 214, 0.3), transparent 56%),
+    linear-gradient(180deg, #b35749 0%, #8a352f 28%, #682321 64%, #4e1918 100%);
 }
 
 .arena {
@@ -2620,8 +2971,8 @@ export default defineComponent({
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 16px 14px;
+  gap: 9px;
+  padding: 20px 14px;
   text-align: center;
 }
 .panel-jugador.humano {
@@ -2653,12 +3004,12 @@ export default defineComponent({
     var(--c4-grano), radial-gradient(ellipse at 50% 0%, rgba(126, 186, 172, 0.2), transparent 58%),
     linear-gradient(166deg, #1e504d 0%, #133a39 46%, #0b2728 100%);
   background-blend-mode: soft-light, normal, normal;
-  border: 3px double #c9a25c;
+  border: 1px solid rgba(201, 162, 92, 0.8);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 233, 180, 0.18),
-    inset 0 0 28px rgba(0, 0, 0, 0.42),
-    inset 0 0 0 5px #123635,
-    inset 0 0 0 6px rgba(201, 162, 92, 0.5),
+    inset 0 0 0 1px rgba(255, 233, 180, 0.22),
+    inset 0 0 22px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 4px #123635,
+    inset 0 0 0 5px rgba(201, 162, 92, 0.42),
     0 20px 46px -26px rgba(0, 0, 0, 0.75);
 }
 .mesa-juego {
@@ -2677,7 +3028,7 @@ export default defineComponent({
 .panel-jugador .etiqueta {
   margin: 0;
   color: #f2ddb0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-family: var(--c4-fuente-titulo);
   letter-spacing: 0.16em;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
@@ -2701,13 +3052,13 @@ export default defineComponent({
 }
 .aplicacion .jugador-nombre {
   margin: 2px 0 0;
-  font-size: 20px;
+  font-size: 22px;
 }
 .jugador-descripcion {
   margin: 0;
   color: var(--c4-texto-suave);
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 .jugador-fichas {
   display: inline-flex;
@@ -2715,7 +3066,7 @@ export default defineComponent({
   gap: 7px;
   margin: 0;
   color: var(--c4-texto-suave);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .ficha-muestra {
   position: relative;
@@ -2763,12 +3114,14 @@ export default defineComponent({
   margin: 0;
   min-height: 1.5em;
   width: 100%;
-  padding: 5px 16px;
+  padding: 6px 16px;
   color: #fff4d6;
-  background: linear-gradient(180deg, #2f6d62 0%, #1b4d47 48%, #0f3331 100%);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%),
+    linear-gradient(180deg, #2f6d62 0%, #1b4d47 48%, #0f3331 100%);
   border-block: 1px solid rgba(226, 189, 114, 0.55);
   clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
   text-align: center;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
@@ -2806,15 +3159,15 @@ export default defineComponent({
 }
 .jugador-datos dt {
   color: var(--c4-texto-suave);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .jugador-datos dd {
   margin: 0;
   color: #f9edce;
   font-family: var(--c4-fuente-mono);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -2833,17 +3186,18 @@ export default defineComponent({
 }
 .aviso {
   margin: 0;
-  padding: 8px 12px;
+  padding: 9px 13px;
   background: color-mix(in srgb, var(--c4-acento-3) 12%, var(--c4-superficie));
   border: 1px solid color-mix(in srgb, var(--c4-acento-3) 45%, var(--c4-borde));
   border-radius: var(--c4-radio-m);
   color: var(--c4-texto);
-  font-size: 13.5px;
+  font-size: 14.5px;
+  line-height: 1.45;
 }
 .mensaje-ayuda {
   margin: 0;
   color: #f9edce;
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 700;
   text-align: center;
   text-shadow:
@@ -2852,11 +3206,11 @@ export default defineComponent({
 }
 .aplicacion .acciones-titulo {
   margin: 4px 0 0;
-  font-size: 16px;
+  font-size: 17px;
 }
 .aplicacion .juego-acciones {
   display: grid;
-  gap: 8px;
+  gap: 9px;
   width: 100%;
   margin-top: 4px;
 }
@@ -2864,19 +3218,42 @@ export default defineComponent({
   justify-content: flex-start;
   width: 100%;
   min-height: 44px;
-  border-radius: 8px;
-  color: #f9edce;
-  background: linear-gradient(180deg, #255b54 0%, #163f3c 48%, #0c2a29 100%);
-  border: 1px solid #c9a25c;
+  padding: 9px 13px;
+  border-radius: 6px;
+  color: #3f2a1c;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 62%),
+    linear-gradient(
+      180deg,
+      var(--c4-pergamino-claro) 0%,
+      var(--c4-pergamino-medio) 58%,
+      var(--c4-pergamino-oscuro) 100%
+    );
+  border: 1px solid #b08a4a;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 0 0 1px rgba(201, 162, 92, 0.22),
-    0 3px 8px rgba(0, 0, 0, 0.3);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 -5px 8px rgba(120, 82, 40, 0.16),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.65);
+}
+.aplicacion .juego-acciones .boton .icono {
+  color: #1e5b54;
 }
 .aplicacion .juego-acciones .boton:hover:not(:disabled) {
-  filter: brightness(1.12);
-  border-color: var(--c4-acento-3);
-  color: #fff7df;
+  border-color: var(--c4-laton-claro);
+  color: #1e5b54;
+  transform: translateY(-1px);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 250, 0.95), transparent 62%),
+    linear-gradient(180deg, #fffaf0 0%, #f2e5c8 58%, #e2cfa6 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(30, 91, 84, 0.14),
+    0 3px 7px rgba(0, 0, 0, 0.38);
+}
+.aplicacion .juego-acciones .boton:disabled {
+  opacity: 0.5;
+  filter: grayscale(0.25);
+  box-shadow: none;
 }
 
 /* --- Velo y diálogos --- */
@@ -2901,8 +3278,8 @@ export default defineComponent({
   }
 }
 .aplicacion .dialogo {
-  width: min(480px, 100%);
-  padding: 24px;
+  width: min(500px, 100%);
+  padding: 28px;
   text-align: center;
   animation: dialogo-entrar var(--c4-dur-panel) var(--c4-curva) both;
 }
@@ -2924,9 +3301,9 @@ export default defineComponent({
   margin: 0 0 10px;
   color: var(--c4-acento);
   font-family: var(--c4-fuente);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 .dialogo-marca span {
@@ -2945,38 +3322,44 @@ export default defineComponent({
   color: var(--c4-acento-3);
 }
 .resultado-texto {
-  margin: 8px 0 16px;
+  margin: 9px 0 17px;
   color: var(--c4-texto-suave);
+  font-size: 16px;
+  line-height: 1.55;
 }
 .resultado-datos {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 0 0 16px;
+  margin: 0 0 17px;
 }
 .resultado-datos > div {
   flex: 1 1 100px;
-  padding: 10px;
-  background: color-mix(in srgb, var(--c4-superficie-2) 60%, transparent);
+  padding: 11px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 240, 0.55), transparent 58%),
+    color-mix(in srgb, var(--c4-superficie-2) 64%, transparent);
   border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
   text-align: center;
 }
 .resultado-datos dt {
   color: var(--c4-texto-tenue);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .resultado-datos dd {
   margin: 4px 0 0;
   font-family: var(--c4-fuente-mono);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
 }
 .resultado-serie {
   margin: 0 0 14px;
   color: var(--c4-acento-3);
+  font-size: 16px;
   font-weight: 700;
 }
 .dialogo-acciones {
@@ -3015,32 +3398,32 @@ export default defineComponent({
   margin: 0 0 18px;
 }
 .kpi {
-  padding: 14px 16px;
+  padding: 15px 17px;
   background:
-    radial-gradient(ellipse at top left, color-mix(in srgb, var(--ui-oro) 10%, transparent), transparent 60%),
+    radial-gradient(ellipse at top left, color-mix(in srgb, var(--ui-oro) 12%, transparent), transparent 60%),
     linear-gradient(
       170deg,
       var(--c4-superficie),
       color-mix(in srgb, var(--c4-superficie-2) 65%, var(--c4-superficie))
     );
-  border: 2px solid var(--ui-borde-oro);
+  border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--ui-oro) 14%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--ui-oro) 14%, transparent),
     inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
     var(--c4-sombra-suave);
 }
 .kpi dt {
   color: var(--c4-texto-suave);
   font-family: var(--c4-fuente-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 .kpi dd {
   margin: 6px 0 0;
   font-family: var(--c4-fuente-titulo);
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -3064,9 +3447,10 @@ export default defineComponent({
   grid-column: span 12;
 }
 .panel-descripcion {
-  margin: -4px 0 10px;
+  margin: -4px 0 11px;
   color: var(--c4-texto-suave);
-  font-size: 13px;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 .leyenda {
   display: flex;
@@ -3077,7 +3461,7 @@ export default defineComponent({
   padding: 0;
   list-style: none;
   color: var(--c4-texto-suave);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .leyenda li {
   display: inline-flex;
@@ -3114,19 +3498,19 @@ export default defineComponent({
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 4px;
+  padding: 8px 4px;
   border-bottom: 1px solid color-mix(in srgb, var(--c4-borde) 55%, transparent);
-  font-size: 13px;
+  font-size: 14px;
 }
 .historial-fila:last-child {
   border-bottom: 0;
 }
 .resultado-chip {
-  min-width: 74px;
-  padding: 2px 8px;
+  min-width: 80px;
+  padding: 3px 9px;
   border: 1px solid var(--c4-borde);
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   text-align: center;
 }
@@ -3159,26 +3543,32 @@ export default defineComponent({
 }
 
 .separador-pie {
+  position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
-  padding: 16px 0 2px;
+  padding: 10px 0 0;
+  margin-bottom: -8px;
 }
 .separador-pie img {
   display: block;
-  width: min(520px, 86vw);
+  width: min(460px, 78vw);
   height: auto;
-  opacity: 0.9;
+  opacity: 0.88;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--c4-fondo) 45%, transparent));
 }
 .pie {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1000px;
   margin-inline: auto;
-  padding: 0 0 clamp(12px, 2vw, 22px);
+  padding: 0 0 clamp(6px, 1.2vw, 14px);
   background: transparent;
-  color: var(--c4-texto-tenue);
-  font-size: 12px;
+  color: var(--c4-texto-suave);
+  font-size: 13.5px;
+  line-height: 1.35;
 }
 .pie-arte,
 .pie-leyenda {
@@ -3194,20 +3584,48 @@ export default defineComponent({
 .pie-leyenda {
   display: grid;
   justify-items: center;
-  gap: 4px;
-  width: min(44%, 740px);
-  padding-inline: 4px;
+  gap: 3px;
+  width: min(38%, 350px);
+  padding-inline: 2px;
   text-align: center;
-  text-shadow: 0 1px 10px color-mix(in srgb, var(--c4-fondo) 75%, transparent);
+  text-shadow:
+    0 1px 2px color-mix(in srgb, var(--c4-fondo) 70%, transparent),
+    0 0 14px color-mix(in srgb, var(--c4-fondo) 62%, transparent);
+}
+.pie-ornamento {
+  display: block;
+  width: min(190px, 76%);
+  height: 16px;
+  margin-bottom: 1px;
+  background: url("/art/filigrana.svg") center / contain no-repeat;
+  opacity: 0.82;
 }
 .pie-marca {
-  color: var(--c4-texto-suave);
+  display: grid;
+  gap: 1px;
+  color: var(--c4-texto);
+  font-family: var(--c4-fuente-titulo);
+  font-size: clamp(19px, 2.1vw, 25px);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.11em;
+  line-height: 1.15;
 }
 .pie-marca em {
+  display: block;
+  margin-top: 2px;
+  color: var(--c4-texto-suave);
+  font-family: var(--c4-fuente);
+  font-size: clamp(11.5px, 1.05vw, 13px);
   font-style: normal;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.pie-lema {
+  color: var(--c4-acento-3);
+  font-size: clamp(13px, 1.15vw, 15px);
+  font-style: italic;
+  letter-spacing: 0.03em;
 }
 
 .sr-only {
@@ -3316,10 +3734,14 @@ export default defineComponent({
   .historial-fecha {
     margin-left: 0;
   }
+  .separador-pie {
+    margin-bottom: 0;
+    padding-top: 8px;
+  }
   .pie {
     grid-template-rows: auto auto;
-    gap: 12px;
-    padding-bottom: 18px;
+    gap: 8px;
+    padding-bottom: 14px;
   }
   .pie-arte,
   .pie-leyenda {
@@ -3329,6 +3751,12 @@ export default defineComponent({
     width: 100%;
     padding-inline: clamp(14px, 4vw, 24px);
     text-shadow: none;
+  }
+  .pie-marca {
+    font-size: 21px;
+  }
+  .pie-ornamento {
+    width: min(170px, 58%);
   }
 }
 @media (max-width: 560px) {
@@ -3393,7 +3821,11 @@ export default defineComponent({
   .aplicacion .boton,
   .tarjeta.modo,
   .tarjeta.nivel,
+  .tarjeta.modo-config,
   .tarjeta.rival-mini,
+  .tarjeta.rival-mini img,
+  .modo-emblema .icono,
+  .segmentado button,
   .boton-icono,
   .marca-imagen,
   .continuar,
@@ -3401,10 +3833,20 @@ export default defineComponent({
   .interruptor-pista::after {
     transition: none;
   }
-  .tarjeta.modo:hover,
-  .tarjeta.rival-mini:hover {
+  .tarjeta.modo:hover .modo-emblema .icono,
+  .tarjeta.modo:focus-visible .modo-emblema .icono {
     transform: none;
   }
+  .nav-boton:hover,
+  .nav-boton:active,
+  .tarjeta.modo:hover,
+  .tarjeta.nivel:hover,
+  .tarjeta.modo-config:hover,
+  .tarjeta.rival-mini:hover,
+  .segmentado button:active,
+  .boton-icono:active,
+  .continuar:hover,
+  .aplicacion .boton:hover:not(:disabled),
   .aplicacion .boton:active:not(:disabled) {
     transform: none;
   }

@@ -142,6 +142,12 @@ export default defineComponent({
     idHuecoGrad(): string {
       return `hueco-grad-${this.uid}`;
     },
+    idHuecoSombra(): string {
+      return `hueco-sombra-${this.uid}`;
+    },
+    idMedallon(): string {
+      return `medallon-campo-${this.uid}`;
+    },
     idVinetaMadera(): string {
       return `tablero-vineta-${this.uid}`;
     },
@@ -337,10 +343,21 @@ export default defineComponent({
           <stop offset="38%" stop-color="#4ee0c8" stop-opacity="0.14" />
           <stop offset="100%" stop-color="#4ee0c8" stop-opacity="0.05" />
         </linearGradient>
-        <radialGradient :id="idHuecoGrad" cx="42%" cy="36%" r="72%">
-          <stop offset="0%" class="parada-hueco-claro" />
+        <radialGradient :id="idHuecoGrad" cx="38%" cy="32%" r="78%">
+          <stop offset="0%" class="parada-hueco-borde" />
           <stop offset="46%" class="parada-hueco" />
-          <stop offset="100%" class="parada-hueco-borde" />
+          <stop offset="84%" class="parada-hueco-claro" />
+          <stop offset="100%" class="parada-hueco" />
+        </radialGradient>
+        <radialGradient :id="idHuecoSombra" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#010607" stop-opacity="0.82" />
+          <stop offset="62%" stop-color="#010607" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#010607" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient :id="idMedallon" cx="38%" cy="32%" r="72%">
+          <stop offset="0%" stop-color="#255754" />
+          <stop offset="55%" stop-color="#123a3a" />
+          <stop offset="100%" stop-color="#071d1e" />
         </radialGradient>
         <radialGradient :id="idFicha(1)" cx="34%" cy="26%" r="78%">
           <stop offset="0%" class="parada-humana-clara" />
@@ -360,26 +377,37 @@ export default defineComponent({
       <g class="marco-madera" :filter="`url(#${idSombraMarco})`">
         <rect
           class="marco-laton"
-          x="1"
-          y="56"
-          width="698"
-          height="602"
-          rx="16"
+          x="0.5"
+          y="53.5"
+          width="699"
+          height="605"
+          rx="17"
           :fill="`url(#${idLatonGrad})`"
-          stroke="#3a2310"
-          stroke-width="2.5"
+          stroke="#2f1b0c"
+          stroke-width="2.6"
         />
         <rect
           class="marco-bisel"
-          x="5"
-          y="60"
-          width="690"
-          height="594"
-          rx="13"
+          x="4.5"
+          y="57.5"
+          width="691"
+          height="597"
+          rx="14"
           fill="none"
           stroke="#fff1c2"
-          stroke-width="1.5"
-          opacity="0.5"
+          stroke-width="1.6"
+          opacity="0.55"
+        />
+        <rect
+          x="8.5"
+          y="61.5"
+          width="683"
+          height="589"
+          rx="11"
+          fill="none"
+          stroke="#4b2c12"
+          stroke-width="1.8"
+          opacity="0.75"
         />
         <rect
           class="madera-base"
@@ -390,13 +418,17 @@ export default defineComponent({
           rx="10"
           :fill="`url(#${idMaderaGrad})`"
           stroke="#2a170a"
-          stroke-width="2.5"
+          stroke-width="2.6"
         />
         <g :clip-path="`url(#${idMaderaRecorte})`">
           <rect class="veta" x="14" y="59" width="672" height="596" :fill="`url(#${idVeta})`" />
           <path class="veta-ancha" d="M 14 206 C 160 182, 392 236, 686 202" />
           <path class="veta-ancha" d="M 14 446 C 214 472, 418 420, 686 452" />
+          <path class="veta-ancha veta-ancha-fina" d="M 14 318 C 204 290, 420 342, 686 306" />
+          <path class="veta-ancha veta-ancha-fina" d="M 14 558 C 188 578, 430 544, 686 566" />
           <rect x="14" y="59" width="672" height="190" :fill="`url(#${idBrilloMadera})`" />
+          <rect class="madera-sombra-lateral" x="14" y="59" width="28" height="596" />
+          <rect class="madera-sombra-lateral" x="658" y="59" width="28" height="596" />
           <rect
             class="vineta-madera"
             x="14"
@@ -415,92 +447,228 @@ export default defineComponent({
           rx="9"
           fill="none"
           stroke="#1c0d04"
-          stroke-width="2"
-          opacity="0.55"
+          stroke-width="2.2"
+          opacity="0.6"
         />
         <rect
           class="madera-filo"
-          x="18"
-          y="63"
-          width="664"
-          height="588"
-          rx="7"
+          x="20"
+          y="65"
+          width="660"
+          height="584"
+          rx="6"
           fill="none"
           stroke="#e6b96b"
           stroke-width="1"
-          opacity="0.38"
+          opacity="0.34"
         />
+        <rect
+          class="madera-filo-interior"
+          x="24"
+          y="69"
+          width="652"
+          height="576"
+          rx="4"
+          fill="none"
+          stroke="#2a170a"
+          stroke-width="1"
+          opacity="0.35"
+        />
+        <g class="marco-remaches" aria-hidden="true">
+          <circle
+            v-for="y in [74, 342, 636]"
+            :key="`remache-i-${y}`"
+            cx="8.2"
+            :cy="y"
+            r="2.1"
+            :fill="`url(#${idRemacheGrad})`"
+            stroke="#3a2310"
+            stroke-width="0.6"
+          />
+          <circle
+            v-for="y in [74, 342, 636]"
+            :key="`remache-d-${y}`"
+            cx="691.8"
+            :cy="y"
+            r="2.1"
+            :fill="`url(#${idRemacheGrad})`"
+            stroke="#3a2310"
+            stroke-width="0.6"
+          />
+          <circle
+            v-for="x in [178, 350, 522]"
+            :key="`remache-s-${x}`"
+            :cx="x"
+            cy="638.2"
+            r="2"
+            :fill="`url(#${idRemacheGrad})`"
+            stroke="#3a2310"
+            stroke-width="0.6"
+          />
+        </g>
       </g>
 
-      <g v-for="x in postes" :key="`poste-${x}`" class="poste" :transform="`translate(${x}, 0)`">
+      <g
+        v-for="x in postes"
+        :key="`poste-${x}`"
+        class="poste"
+        :transform="`translate(${x}, 0)`"
+        aria-hidden="true"
+      >
+        <!-- Remate superior: llama y orbe torneados -->
         <path
-          class="poste-cuerpo"
-          d="M 0 72 L 3.5 72 C 4.8 72 5 75 5 78 C 5 81 7.5 82.5 8 85 L 8 91 C 8 94 5 94.5 5 98 C 5 102 8 103 8 108 C 8 114 6.4 116 6.4 122 C 6.2 190 6.2 270 6.2 336 C 6.2 396 7.4 414 7.4 458 C 7.4 500 6.4 520 6.4 560 C 6.4 566 8 567 8 572 C 8 578 5 578 5 582 C 5 586 8 587 8 592 L 8 610 C 8 616 5 618 4 620 L 0 620 L -4 620 C -5 618 -8 616 -8 610 L -8 592 C -8 587 -5 586 -5 582 C -5 578 -8 578 -8 572 C -8 567 -6.4 566 -6.4 560 C -6.4 520 -7.4 500 -7.4 458 C -7.4 414 -6.2 396 -6.2 336 C -6.2 270 -6.2 190 -6.4 122 C -6.4 116 -8 114 -8 108 C -8 103 -5 102 -5 98 C -5 94.5 -8 94 -8 91 L -8 85 C -7.5 82.5 -5 81 -5 78 C -5 75 -4.8 72 -3.5 72 Z"
+          class="poste-llama"
+          d="M 0 5 C 4.8 12 5.6 20 0 29 C -5.6 20 -4.8 12 0 5 Z"
           :fill="`url(#${idLatonGrad})`"
           stroke="#3a2310"
-          stroke-width="1.4"
+          stroke-width="1"
         />
-        <line x1="0" y1="126" x2="0" y2="556" stroke="#fff1c2" stroke-width="1.3" opacity="0.2" />
+        <path
+          class="poste-llama-brillo"
+          d="M -1.4 12 C -2.6 16 -2.2 21 -0.8 24"
+          fill="none"
+          stroke="#fff5d4"
+          stroke-width="0.9"
+          opacity="0.62"
+          stroke-linecap="round"
+        />
         <ellipse
-          class="poste-tapa"
           cx="0"
-          cy="71"
-          rx="5"
-          ry="2"
+          cy="26.5"
+          rx="4.4"
+          ry="1.6"
           :fill="`url(#${idRemacheGrad})`"
           stroke="#3a2310"
-          stroke-width="1"
+          stroke-width="0.7"
         />
         <circle
           class="poste-remate"
           cx="0"
-          cy="63.5"
-          r="4.5"
+          cy="35.5"
+          r="7"
           :fill="`url(#${idRemacheGrad})`"
           stroke="#3a2310"
           stroke-width="1.1"
         />
-        <circle cx="-1.5" cy="62" r="1.2" fill="#fff7dd" opacity="0.6" />
+        <circle cx="-2.2" cy="33.4" r="1.8" fill="#fff7dd" opacity="0.68" />
+        <ellipse
+          class="poste-collarin"
+          cx="0"
+          cy="44.5"
+          rx="8.2"
+          ry="2.8"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="0.9"
+        />
+        <path
+          class="poste-capital"
+          d="M -3.6 46 L 3.6 46 C 4 50.5 7.2 53.5 8.4 57.5 L 8.4 64 C 8.4 68 5.2 69.5 4.8 73 L 4.8 76 L -4.8 76 L -4.8 73 C -5.2 69.5 -8.4 68 -8.4 64 L -8.4 57.5 C -7.2 53.5 -4 50.5 -3.6 46 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="1.2"
+        />
+        <path
+          d="M -5.6 58 C -5.4 62 -5.6 65 -4 68"
+          fill="none"
+          stroke="#fff5d4"
+          stroke-width="1"
+          opacity="0.45"
+          stroke-linecap="round"
+        />
+        <ellipse
+          class="poste-tapa"
+          cx="0"
+          cy="75"
+          rx="5.4"
+          ry="1.8"
+          :fill="`url(#${idRemacheGrad})`"
+          stroke="#3a2310"
+          stroke-width="0.8"
+        />
+        <!-- Fuste torneado con entasis y anillos -->
+        <path
+          class="poste-cuerpo"
+          d="M -3.4 76 C -3.8 112 -4.6 154 -4.6 204 L -4.6 552 C -4.6 576 -3.7 592 -3.2 606 L 3.2 606 C 3.7 592 4.6 576 4.6 552 L 4.6 204 C 4.6 154 3.8 112 3.4 76 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="1.3"
+        />
+        <line x1="-2.1" y1="84" x2="-2.1" y2="596" stroke="#fff1c2" stroke-width="1.1" opacity="0.28" />
+        <line x1="2.4" y1="84" x2="2.4" y2="596" stroke="#3a2310" stroke-width="1" opacity="0.35" />
         <g v-for="y in anillosPoste" :key="`aro-${x}-${y}`">
           <ellipse
             class="poste-anillo"
             cx="0"
+            :cy="y + 2.3"
+            rx="5.6"
+            ry="1.5"
+            fill="#2e1908"
+            opacity="0.38"
+          />
+          <ellipse
+            class="poste-anillo"
+            cx="0"
             :cy="y"
-            rx="7.4"
+            rx="7.7"
             ry="3.2"
             :fill="`url(#${idLatonGrad})`"
             stroke="#4a2d12"
             stroke-width="0.9"
           />
-          <ellipse cx="-2.2" :cy="y - 1" rx="3.4" ry="1" fill="#fff3cc" opacity="0.38" />
+          <ellipse cx="-2.2" :cy="y - 1" rx="3.4" ry="1" fill="#fff3cc" opacity="0.42" />
+          <path
+            :d="`M -6.4 ${y + 2.1} Q 0 ${y + 4.4} 6.4 ${y + 2.1}`"
+            fill="none"
+            stroke="#4a2d12"
+            stroke-width="0.7"
+            opacity="0.55"
+          />
         </g>
+        <!-- Basa torneada -->
+        <path
+          class="poste-pie"
+          d="M -4 604 L 4 604 C 4.4 609.5 7.4 612.5 8.6 617.5 L 8.6 627 C 8.6 632 5 634 4.4 637 L -4.4 637 C -5 634 -8.6 632 -8.6 627 L -8.6 617.5 C -7.4 612.5 -4.4 609.5 -4 604 Z"
+          :fill="`url(#${idLatonGrad})`"
+          stroke="#3a2310"
+          stroke-width="1.2"
+        />
+        <path
+          d="M -5.8 614 C -5.8 620 -5.4 625 -4 629"
+          fill="none"
+          stroke="#fff5d4"
+          stroke-width="1"
+          opacity="0.4"
+          stroke-linecap="round"
+        />
         <ellipse
           class="poste-tapa"
           cx="0"
-          cy="621"
-          rx="5"
-          ry="2"
-          :fill="`url(#${idRemacheGrad})`"
+          cy="637"
+          rx="8.6"
+          ry="2.8"
+          :fill="`url(#${idLatonGrad})`"
           stroke="#3a2310"
           stroke-width="1"
         />
+        <ellipse cx="0" cy="646" rx="10.6" ry="4.2" fill="#120905" opacity="0.5" />
         <path
           class="poste-hoja"
-          d="M 0 622 C 4.2 628 4.4 637 0 650 C -4.4 637 -4.2 628 0 622 Z"
+          d="M 0 637 C 4.2 641 4.6 647 0 655 C -4.6 647 -4.2 641 0 637 Z"
           :fill="`url(#${idLatonGrad})`"
           stroke="#3a2310"
           stroke-width="1.1"
         />
         <path
           class="poste-hoja-nervio"
-          d="M 0 626 L 0 644"
+          d="M 0 641 L 0 652"
           stroke="#3a2310"
           stroke-width="0.8"
           opacity="0.5"
         />
         <path
           class="poste-hoja-brillo"
-          d="M -1.6 630 C -2.4 634 -2 638 -1 641"
+          d="M -1.6 643 C -2.4 646 -2.2 649 -1.2 651"
           fill="none"
           stroke="#fff3cc"
           stroke-width="0.8"
@@ -578,76 +746,135 @@ export default defineComponent({
         <circle cx="12" cy="9" r="1.8" :fill="`url(#${idRemacheGrad})`" stroke="#3a2310" stroke-width="0.5" />
       </g>
 
-      <g
-        v-for="x in remates"
-        :key="`remate-${x}`"
-        class="remate"
-        :transform="`translate(${x}, 647)`"
-        aria-hidden="true"
-      >
-        <ellipse cx="0" cy="1.5" rx="8" ry="3.5" fill="#120905" opacity="0.5" />
-        <ellipse
-          class="remate-base"
-          rx="7"
-          ry="5.5"
-          :fill="`url(#${idRemacheGrad})`"
-          stroke="#3a2310"
-          stroke-width="0.9"
+      <!-- Base de madera tallada con filigranas de latón y medallón con engranaje -->
+      <g class="base-tallada" aria-hidden="true">
+        <path
+          class="base-sombra"
+          d="M 48 636 L 652 636 C 660 636 662 642 656 647 L 644 654 C 637 659 626 661 614 661 L 86 661 C 74 661 63 659 56 654 L 44 647 C 38 642 40 636 48 636 Z"
+          fill="#0d0603"
+          opacity="0.55"
         />
         <path
-          class="remate-hoja"
-          d="M 0 -5 C 2.5 -2.5 2.5 2.5 0 5 C -2.5 2.5 -2.5 -2.5 0 -5 Z"
-          :fill="`url(#${idLatonGrad})`"
-          stroke="#3a2310"
-          stroke-width="0.7"
+          class="base-cuerpo"
+          d="M 48 633 L 652 633 C 660 633 662 639 656 644 L 644 651 C 637 656 626 658 614 658 L 86 658 C 74 658 63 656 56 651 L 44 644 C 38 639 40 633 48 633 Z"
+          :fill="`url(#${idMaderaGrad})`"
+          stroke="#2a170a"
+          stroke-width="1.6"
         />
         <path
-          class="remate-hoja"
-          d="M -6 0 C -3 -2.5 3 -2.5 6 0 C 3 2.5 -3 2.5 -6 0 Z"
-          :fill="`url(#${idLatonGrad})`"
-          stroke="#3a2310"
-          stroke-width="0.7"
-        />
-        <circle r="1.6" :fill="`url(#${idRemacheGrad})`" stroke="#3a2310" stroke-width="0.6" />
-      </g>
-
-      <g class="placa-inferior" transform="translate(350, 644)" aria-hidden="true">
-        <path
-          d="M -54 0 C -47 -10 -38 -10 -30 -9 L 30 -9 C 38 -10 47 -10 54 0 C 47 10 38 10 30 9 L -30 9 C -38 10 -47 10 -54 0 Z"
-          transform="translate(0, 1.5)"
-          fill="#120905"
+          class="base-filo"
+          d="M 54 636 L 646 636 C 651 636 652 639 648 642 L 638 647 C 632 651 622 653 612 653 L 88 653 C 78 653 68 651 62 647 L 52 642 C 48 639 49 636 54 636 Z"
+          fill="none"
+          stroke="#e6b96b"
+          stroke-width="1"
           opacity="0.5"
         />
         <path
-          class="placa-cuerpo"
-          d="M -54 0 C -47 -10 -38 -10 -30 -9 L 30 -9 C 38 -10 47 -10 54 0 C 47 10 38 10 30 9 L -30 9 C -38 10 -47 10 -54 0 Z"
-          :fill="`url(#${idLatonGrad})`"
-          stroke="#3a2310"
-          stroke-width="1.2"
-        />
-        <path
-          class="placa-grabado"
-          d="M -46 0 C -40 -6.5 -34 -6.5 -28 -5.5 L 28 -5.5 C 34 -6.5 40 -6.5 46 0 C 40 6.5 34 6.5 28 5.5 L -28 5.5 C -34 6.5 -40 6.5 -46 0 Z"
+          class="base-talla"
+          d="M 68 642 C 108 648 140 640 180 646 M 520 646 C 560 640 592 648 632 642"
           fill="none"
           stroke="#2a170a"
-          stroke-width="0.8"
-          opacity="0.5"
+          stroke-width="1.1"
+          opacity="0.55"
         />
-        <text class="placa-leyenda placa-leyenda-luz" x="0" y="4.2" text-anchor="middle">CONNECT IV</text>
-        <text class="placa-leyenda" x="0" y="3.6" text-anchor="middle">CONNECT IV</text>
-        <path
-          class="placa-adorno"
-          d="M -44 0 C -40 -4 -37 -4 -34 0 C -37 4 -40 4 -44 0 Z"
+        <g class="base-filigrana base-filigrana-izq">
+          <path d="M 86 644 C 102 634 124 636 138 643 C 152 650 168 650 182 642 C 196 634 214 635 228 643" />
+          <path d="M 172 644 C 184 637 198 638 206 644 C 212 649 220 650 228 646" />
+          <path d="M 122 646 C 136 639 148 639 158 646 C 164 650 172 651 180 647" />
+          <path
+            class="base-filigrana-roleo"
+            d="M 198 643 C 202 636 212 634 217 640 C 220 645 214 649 210 645"
+          />
+          <path
+            class="base-filigrana-roleo"
+            d="M 140 643 C 144 637 153 636 157 641 C 159 645 154 648 150 645"
+          />
+          <path
+            class="base-filigrana-hoja"
+            d="M 226 643 C 240 635 256 634 270 639 C 258 644 242 646 226 643 Z"
+          />
+          <path
+            class="base-filigrana-hoja"
+            d="M 102 642 C 114 635 128 634 140 637 C 128 642 116 645 102 642 Z"
+          />
+          <circle cx="288" cy="641" r="2.3" />
+          <path
+            class="base-filigrana-hoja"
+            d="M 270 640 C 280 634 290 634 298 639 C 290 643 280 644 270 640 Z"
+          />
+        </g>
+        <g class="base-filigrana base-filigrana-der" transform="translate(700, 0) scale(-1, 1)">
+          <path d="M 86 644 C 102 634 124 636 138 643 C 152 650 168 650 182 642 C 196 634 214 635 228 643" />
+          <path d="M 172 644 C 184 637 198 638 206 644 C 212 649 220 650 228 646" />
+          <path d="M 122 646 C 136 639 148 639 158 646 C 164 650 172 651 180 647" />
+          <path
+            class="base-filigrana-roleo"
+            d="M 198 643 C 202 636 212 634 217 640 C 220 645 214 649 210 645"
+          />
+          <path
+            class="base-filigrana-roleo"
+            d="M 140 643 C 144 637 153 636 157 641 C 159 645 154 648 150 645"
+          />
+          <path
+            class="base-filigrana-hoja"
+            d="M 226 643 C 240 635 256 634 270 639 C 258 644 242 646 226 643 Z"
+          />
+          <path
+            class="base-filigrana-hoja"
+            d="M 102 642 C 114 635 128 634 140 637 C 128 642 116 645 102 642 Z"
+          />
+          <circle cx="288" cy="641" r="2.3" />
+          <path
+            class="base-filigrana-hoja"
+            d="M 270 640 C 280 634 290 634 298 639 C 290 643 280 644 270 640 Z"
+          />
+        </g>
+        <g class="medallon-base" transform="translate(350, 645)">
+          <circle r="16" :fill="`url(#${idLatonGrad})`" stroke="#3a2310" stroke-width="1.4" />
+          <circle r="13.2" fill="none" stroke="#fff1c2" stroke-width="0.8" opacity="0.5" />
+          <circle r="11.4" :fill="`url(#${idMedallon})`" stroke="#3a2310" stroke-width="1" />
+          <g class="medallon-dientes">
+            <rect
+              v-for="diente in 12"
+              :key="`diente-${diente}`"
+              x="-1.7"
+              y="-14.8"
+              width="3.4"
+              height="4.2"
+              rx="1"
+              :fill="`url(#${idLatonGrad})`"
+              stroke="#3a2310"
+              stroke-width="0.5"
+              :transform="`rotate(${(diente - 1) * 30})`"
+            />
+          </g>
+          <circle class="medallon-engranaje" r="8.4" fill="none" stroke="#f3d180" stroke-width="1.5" />
+          <circle class="medallon-engranaje" r="4.4" fill="none" stroke="#f3d180" stroke-width="1.2" />
+          <circle r="1.7" fill="#f3d180" stroke="#3a2310" stroke-width="0.5" />
+          <path
+            d="M -12.6 -4.8 A 13.4 13.4 0 0 1 -5.2 -12.4"
+            fill="none"
+            stroke="#fff6d8"
+            stroke-width="1"
+            stroke-linecap="round"
+            opacity="0.65"
+          />
+        </g>
+        <circle
+          cx="76"
+          cy="643"
+          r="2.1"
           :fill="`url(#${idRemacheGrad})`"
           stroke="#3a2310"
-          stroke-width="0.7"
+          stroke-width="0.6"
         />
-        <path
-          class="placa-adorno"
-          d="M 44 0 C 40 -4 37 -4 34 0 C 37 4 40 4 44 0 Z"
+        <circle
+          cx="624"
+          cy="643"
+          r="2.1"
           :fill="`url(#${idRemacheGrad})`"
           stroke="#3a2310"
-          stroke-width="0.7"
+          stroke-width="0.6"
         />
       </g>
 
@@ -692,6 +919,13 @@ export default defineComponent({
           stroke-width="2"
         />
         <circle
+          class="hueco-sombra-cenital"
+          :cx="hueco.x"
+          :cy="hueco.y"
+          :r="radioHueco - 2"
+          :fill="`url(#${idHuecoSombra})`"
+        />
+        <circle
           class="hueco-sombra-interior"
           :cx="hueco.x"
           :cy="hueco.y"
@@ -707,11 +941,23 @@ export default defineComponent({
           :cy="hueco.y"
           r="33"
           fill="none"
-          stroke="#4f7b77"
-          stroke-width="1.4"
-          opacity="0.4"
+          stroke="#6da7a0"
+          stroke-width="1.5"
+          opacity="0.42"
           stroke-dasharray="62 146"
           :transform="`rotate(205 ${hueco.x} ${hueco.y})`"
+        />
+        <circle
+          class="hueco-brillo-inferior"
+          :cx="hueco.x"
+          :cy="hueco.y"
+          r="34.6"
+          fill="none"
+          stroke="#e8c47d"
+          stroke-width="0.8"
+          opacity="0.34"
+          stroke-dasharray="46 172"
+          :transform="`rotate(24 ${hueco.x} ${hueco.y})`"
         />
       </g>
 
@@ -839,9 +1085,9 @@ export default defineComponent({
   --mesa-laton-claro: #f9e3a2;
   --mesa-laton-medio: #c99a4e;
   --mesa-laton-oscuro: #6f4820;
-  --mesa-hueco-claro: #21484a;
-  --mesa-hueco: #0c2426;
-  --mesa-hueco-borde: #030c0e;
+  --mesa-hueco-claro: #2b5d5a;
+  --mesa-hueco: #0b2527;
+  --mesa-hueco-borde: #020a0c;
   --mesa-roja-clara: #ffd9c2;
   --mesa-roja-media: #c8483a;
   --mesa-roja-oscura: #862821;
@@ -939,28 +1185,80 @@ export default defineComponent({
   opacity: 0.12;
   stroke-linecap: round;
 }
+.veta-ancha-fina {
+  stroke-width: 4;
+  opacity: 0.09;
+}
+.madera-sombra-lateral {
+  fill: #120802;
+  opacity: 0.22;
+}
 .poste-tapa,
-.poste-anillo {
+.poste-anillo,
+.poste-collarin {
   stroke-linejoin: round;
 }
 .vineta-madera,
 .madera-bisel-oscuro,
 .hueco-aro-brillo,
+.hueco-sombra-cenital,
 .hueco-sombra-interior,
+.hueco-brillo-inferior,
 .ficha-sombra-borde,
 .reflejo-punto,
 .poste-hoja-nervio,
-.poste-hoja-brillo {
+.poste-hoja-brillo,
+.poste-llama-brillo,
+.base-filigrana,
+.medallon-base {
   pointer-events: none;
 }
 .poste-cuerpo,
 .poste-hoja,
-.remate-hoja,
+.poste-capital,
+.poste-pie,
 .esquina-hoja {
   stroke-linejoin: round;
 }
 .esquina-placa {
   stroke-linejoin: round;
+}
+.marco-remaches {
+  pointer-events: none;
+}
+.base-tallada {
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.base-cuerpo {
+  stroke-linejoin: round;
+}
+.base-filigrana {
+  fill: none;
+  stroke: #e6bd6f;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 0 rgba(30, 16, 6, 0.75));
+}
+.base-filigrana path {
+  fill: none;
+}
+.base-filigrana .base-filigrana-roleo {
+  stroke-width: 1;
+  opacity: 0.85;
+}
+.base-filigrana .base-filigrana-hoja {
+  fill: #e4bd70;
+  stroke: #3a2310;
+  stroke-width: 0.6;
+}
+.base-filigrana circle {
+  fill: #e4bd70;
+  stroke: #3a2310;
+  stroke-width: 0.5;
+}
+.medallon-engranaje {
+  pointer-events: none;
 }
 .esquina-roleo-sombra {
   fill: none;
@@ -1076,10 +1374,13 @@ export default defineComponent({
   .columna {
     transition: none;
   }
+  .columna:is(:hover, :focus-visible):not(:disabled) {
+    transform: none;
+  }
 }
 .columnas {
   order: -1;
-  margin-bottom: -5%;
+  margin-bottom: -4.5%;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -1090,54 +1391,89 @@ export default defineComponent({
   position: relative;
   min-height: 40px;
   padding: 4px;
-  background: linear-gradient(180deg, #72461e, #2d1608 55%, #54300c);
-  border: 3px double #f6c66b;
-  border-radius: 12px 4px;
-  color: #ffe497;
-  font-family: var(--c4-fuente);
+  background:
+    radial-gradient(120% 85% at 50% 0%, rgba(255, 243, 204, 0.28), transparent 56%),
+    linear-gradient(180deg, #9a6a2f 0%, #6f451d 36%, #43250f 70%, #2a1508 100%);
+  border: 1px solid #d9ad5f;
+  border-radius: 9px 9px 5px 5px;
+  color: #ffe9ac;
+  font-family: var(--c4-fuente-titulo);
   font-size: 20px;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  text-shadow: 0 1px 1px #170801;
+  text-shadow:
+    0 1px 1px #1b0c02,
+    0 -1px 0 rgba(255, 230, 160, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(255, 247, 214, 0.8),
-    inset 0 -2px 3px rgba(60, 30, 8, 0.45),
-    0 2px 3px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 247, 214, 0.85),
+    inset 0 -2px 4px rgba(35, 16, 5, 0.58),
+    inset 0 0 0 1px rgba(58, 35, 16, 0.45),
+    0 3px 5px rgba(0, 0, 0, 0.48);
   transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
     filter var(--c4-dur-micro) var(--c4-curva),
+    background var(--c4-dur-micro) var(--c4-curva),
     border-color var(--c4-dur-micro) var(--c4-curva),
+    color var(--c4-dur-micro) var(--c4-curva),
     box-shadow var(--c4-dur-micro) var(--c4-curva);
 }
 .columna::before {
   content: "";
   position: absolute;
   inset: 3px;
-  border: 1px solid rgba(74, 44, 16, 0.45);
+  border: 1px solid rgba(74, 44, 16, 0.5);
   border-radius: 2px;
   pointer-events: none;
 }
+.columna::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%) rotate(45deg);
+  background: linear-gradient(135deg, #f6d88c, #9a6428 62%, #5e3a16);
+  border: 1px solid #3a2310;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.columna:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(20, 8, 2, 0.6),
+    inset 0 1px 0 rgba(255, 247, 214, 0.4),
+    0 1px 2px rgba(0, 0, 0, 0.45);
+}
 .columna:disabled {
-  opacity: 0.45;
+  opacity: 0.48;
   cursor: not-allowed;
-  filter: grayscale(0.25);
+  filter: grayscale(0.35) saturate(0.65);
 }
 .columna.llena {
   text-decoration: line-through;
 }
 .columna:focus-visible {
   outline: 3px solid var(--c4-foco);
-  outline-offset: 2px;
+  outline-offset: 3px;
   box-shadow:
     0 0 0 2px #fff5d8,
-    inset 0 1px 0 rgba(255, 247, 214, 0.8),
-    inset 0 -2px 3px rgba(60, 30, 8, 0.45);
+    inset 0 1px 0 rgba(255, 247, 214, 0.85),
+    inset 0 -2px 4px rgba(35, 16, 5, 0.58);
 }
 .columna:is(:hover, :focus-visible):not(:disabled) {
-  background: linear-gradient(#226760, #073d42);
-  color: white;
-  border-color: #83f8eb;
-  box-shadow: 0 3px 8px #00706599;
+  background:
+    radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.28), transparent 58%),
+    linear-gradient(180deg, #3a8175 0%, #235f59 46%, #0f3837 100%);
+  color: #fff7df;
+  border-color: #f0c775;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 4px rgba(4, 22, 21, 0.55),
+    0 4px 9px rgba(0, 0, 0, 0.45);
 }
 @media (max-width: 480px) {
   .columnas {

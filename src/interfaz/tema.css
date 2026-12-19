@@ -83,6 +83,20 @@
   --c4-ficha-maquina-media: #e1b54f;
   --c4-ficha-maquina-oscura: #95601f;
 
+  /* Materiales compartidos de los controles victorianos: esmalte, burdeos y latón. */
+  --c4-esmalte-claro: #3d857a;
+  --c4-esmalte-medio: #235f59;
+  --c4-esmalte-oscuro: #0d2b2a;
+  --c4-burdeos-claro: #a34c40;
+  --c4-burdeos-medio: #7a2c2a;
+  --c4-burdeos-oscuro: #451515;
+  --c4-laton-claro: #f6d995;
+  --c4-laton-medio: #c9a45f;
+  --c4-laton-oscuro: #7a5426;
+  --c4-pergamino-claro: #fbf2dc;
+  --c4-pergamino-medio: #ecdcb8;
+  --c4-pergamino-oscuro: #d7bf92;
+
   /* --- Valores oscuros (gabinete de aceite) --- */
   --c4-fondo: #17110d;
   --c4-cielo: sepia(0.32) saturate(1.08) brightness(0.86) contrast(1.08);
@@ -201,14 +215,65 @@ body {
   background-attachment: fixed;
   color: var(--c4-texto);
   font-family: var(--c4-fuente);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
   background: color-mix(in srgb, var(--c4-acento) 30%, transparent);
+}
+
+/* Barras de desplazamiento del gabinete: pista metálica y pulgar de latón. */
+*::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+*::-webkit-scrollbar-track {
+  background-color: var(--c4-superficie-2);
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 5px,
+      color-mix(in srgb, var(--c4-borde) 20%, transparent) 5px 6px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--c4-fondo-2) 45%, var(--c4-superficie-2)),
+      var(--c4-superficie-2)
+    );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c4-borde) 55%, transparent);
+}
+*::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  background-color: var(--c4-laton-medio);
+  background-image:
+    linear-gradient(90deg, rgba(255, 250, 235, 0.32), transparent 44%, rgba(54, 31, 11, 0.18)),
+    linear-gradient(180deg, var(--c4-laton-claro), var(--c4-laton-medio) 46%, var(--c4-laton-oscuro));
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.45);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-image:
+    linear-gradient(90deg, rgba(255, 250, 235, 0.42), transparent 44%, rgba(54, 31, 11, 0.14)),
+    linear-gradient(180deg, #fae9bd, #d8b36d 46%, #986d35);
+}
+*::-webkit-scrollbar-thumb:active {
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.24), transparent 44%, rgba(4, 20, 19, 0.24)),
+    linear-gradient(180deg, var(--c4-esmalte-claro), var(--c4-esmalte-medio) 52%, var(--c4-esmalte-oscuro));
+}
+*::-webkit-scrollbar-corner {
+  background: var(--c4-superficie-2);
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--c4-laton-medio) var(--c4-superficie-2);
+  }
 }
 
 :focus-visible {

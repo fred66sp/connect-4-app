@@ -11,15 +11,16 @@ Ejecutados desde la raíz del proyecto:
 |---|---|
 | `npm test` (`vitest run`) | 14 ficheros, **141 pruebas en verde** |
 | `npm run typecheck` (`vue-tsc --noEmit`) | sin errores |
-| `npm run lint` (`biome check .`) | **0 errores**, 12 avisos de estilo |
+| `npm run lint` (`biome check .`) | **0 errores**, 18 avisos de estilo |
 | `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; `dist/` con índice, CSS, JS y el chunk del worker |
 | `npm run preview` | no ejecutado en esta ronda (lo usa el PO para revisar) |
 
 Artefactos del build: `dist/index.html`, `dist/assets/index-*.js`,
 `dist/assets/index-*.css`, `dist/assets/ia.worker-*.js`, `dist/sw.js`,
-`dist/manifest.webmanifest`, `dist/favicon.svg` y `dist/fonts/`.
+`dist/manifest.webmanifest`, `dist/favicon.svg`, `dist/fonts/` y
+`dist/art/` (incluye `filigrana.svg`, `esquina.svg` y `separador.svg`).
 
-Los 12 avisos de Biome son de estilo, no de corrección: sugerencias de cadena
+Los 18 avisos de Biome son de estilo, no de corrección: sugerencias de cadena
 opcional y de orden de especificidad CSS.
 
 ## 2. Cobertura por área
@@ -40,29 +41,50 @@ opcional y de orden de especificidad CSS.
 | App | `src/interfaz/App.test.ts` | 14 | Portada, sin cambio de idioma y preferencias persistidas, configuración y arranque, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos |
 | Arquitectura | `src/arquitectura.test.ts` | 3 | Motor/IA/dominio no importan Vue, interfaz, persistencia ni tocan `localStorage`; solo el adaptador lo hace |
 
-## 3. Lo que no se ha verificado
+## 3. Navegador real: refinamiento artístico V3
 
-- **Interacción en navegador real** (ratón, teclado, emulación táctil, PWA
-  instalada, service worker y offline): pendiente. Ronda visual hecha con
-  `playwright-cli` en Chromium sobre las cuatro pantallas, ambos temas y
-  1440/390/320 px (capturas locales en `.run/v3-revision/`, no versionadas);
-  la aceptación visual es del PO.
-- **Última iteración visual** (fondos ilustrados de escena para inicio, duelo,
-  configuración y progreso, con máscara inferior y fondos por tema): los
-  comandos de la puerta siguen en verde, pero las capturas y la aceptación
-  quedan pendientes de validación visual del PO; no se ejecutó verificación
-  visual en navegador.
-- **Iteración visual del pie** (banda `footer-original.webp` a todo el ancho
-  con la leyenda superpuesta en el hueco central y apilada en móvil): los
-  comandos de la puerta siguen en verde, pero la revisión visual a 320, 390,
-  768 y 1440 px y la aceptación quedan pendientes de validación visual del PO;
-  no se ejecutó Playwright ni navegador.
+Ronda hecha con `playwright-cli` 0.1.22 en Chromium headless sobre
+`http://localhost:5174`, sesión `c4-final`, perfil en memoria y datos de
+demostración en `localStorage`. Capturas finales no versionadas en
+`.run/v3-final/`:
+
+- `final-{dark,light}-1440-{inicio,configuracion,juego,progreso}.png`
+- `final-{dark,light}-390-{inicio,configuracion,juego,progreso}.png`
+
+Comprobaciones observadas:
+- Las cuatro pantallas se renderizan en ambos temas y en 1440, 390 y 320 px
+  sin desbordamiento horizontal (`scrollWidth === innerWidth` a 320 px).
+- Partida real: soltar ficha en columna 4 y 3 produce jugada humana y respuesta
+  de la máquina (2 y 4 fichas, turno devuelto a la persona).
+- Diálogo de confirmación: `Sí, empezar` usa la variante destructiva burdeos,
+  el foco inicial queda en `Seguir jugando`, `inert` bloquea el fondo y Escape
+  cierra el diálogo.
+- `prefers-reduced-motion: reduce`: `transition-duration` calculado `0s`,
+  animación de vista `none` y token `--c4-dur-micro: 0.01ms`.
+- Medallas: comprobadas las ocho formas, el estado bloqueado con candado y
+  metal apagado y el desbloqueado con esmalte y sello.
+- Iconografía: las 17 variantes de `Icono.vue` (incluidos los cuatro emblemas
+  de modo) se renderizan en ambos temas; la prueba de componentes exige SVG de
+  24 px con trazo heredado y contenido dibujado en todas ellas.
+- Barras de desplazamiento: estilos computados propios en ambos temas (pista de
+  superficie, pulgar de latón de 12 px y estado activo en esmalte); el respaldo
+  estándar para Firefox se declara con `scrollbar-width` y `scrollbar-color`.
+- La aceptación artística final corresponde al PO.
+
+## 4. Lo que no se ha verificado
+
+- **Emulación táctil, PWA instalada, service worker y offline** en navegador
+  real: pendientes; el manifiesto, el service worker y los recursos precacheados
+  están cubiertos por pruebas unitarias, incluida la nueva filigrana.
 - **Auditoría con lector de pantalla** y medición de contraste con herramienta.
 - **Web Worker real**: la lógica pura de la IA está probada y el gestor se
   probó con una fuente falsa; el worker en sí solo se compiló (chunk propio en
   `dist/assets/ia.worker-*.js`).
 - **Rendimiento del nivel Experto** en hardware modesto: el presupuesto es de
   700 ms y 400 000 nodos, pero no se midió en dispositivo lento.
+- **Recursos rasterizados definitivos** de las medallas: no se necesitan para
+  esta iteración; su contrato opcional está en
+  `docs/connect-iv-v3/README.md`.
 
 Una dependencia no demostrada es no verificada: no se declara en verde lo que
 falta de la tabla anterior.

@@ -202,7 +202,7 @@ export default defineComponent({
 .donut-total {
   fill: var(--c4-texto);
   font-family: var(--c4-fuente-titulo);
-  font-size: 23px;
+  font-size: 25px;
   font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
   text-anchor: middle;
@@ -215,7 +215,7 @@ export default defineComponent({
 .donut-porcentaje {
   fill: var(--c4-texto-suave);
   font-family: var(--c4-fuente-mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
   font-variant-numeric: lining-nums tabular-nums;

@@ -224,11 +224,15 @@ ofrece Web Audio, no falla. Los tonos duran como máximo 0.8 s
   grano, reflejo, movimiento y foco. Los paneles en pergamino usan papel crema
   con tinta oscura en ambos temas, y los paneles del duelo, sus chips y
   controles usan verde petróleo y pergamino con marco dorado.
-- Tablero de nogal con marco y postes de latón y fieltro verde petróleo; fichas
-  del jugador en cobre rojo y de la máquina en oro, distinguidas además por
-  anillo interior y rombo, no solo por color.
+- Tablero de nogal con marco y postes de latón torneados, remates, base tallada
+  con medallón de engranaje y fieltro verde petróleo; fichas del jugador en
+  cobre rojo y de la máquina en oro, distinguidas además por anillo interior y
+  rombo, no solo por color. Los controles comparten el lenguaje victoriano de
+  esmalte verde petróleo, pergamino envejecido, placa grabada y esmalte burdeos
+  para acciones destructivas; las ocho condecoraciones tienen identidad propia
+  y estado bloqueado diferenciado (ver `docs/DESIGN.md`).
 - Arte local en `public/art/`: piezas de cabecera (`sky-original.webp` y
-  `cartela.webp`), ornamento de esquina y separador (`esquina.svg`,
+  `cartela.webp`), ornamentos vectoriales (`esquina.svg`, `filigrana.svg` y
   `separador.svg`), retrato del estratega (`human-original.webp`) y retratos de
   los cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), textura
   de madera (`grain.webp`), banda ilustrada del pie (`footer-original.webp`) y

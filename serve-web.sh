@@ -38,7 +38,7 @@ listening() {
 ours() {
 	local pid="${1:-}"
 	[[ -n "$pid" ]] || return 1
-	ps -p "$pid" -o args= 2>/dev/null | grep -q 'vite'
+	ps -p "$pid" -o args= 2>/dev/null | grep -Fq -- "$root/node_modules"
 }
 
 # server devuelve el pid del servidor en marcha, lo arrancará quien lo arrancara.
@@ -49,7 +49,11 @@ server() {
 		printf '%s' "$pid"
 		return 0
 	fi
-	listening
+	pid="$(listening)"
+	if ours "$pid"; then
+		printf '%s' "$pid"
+	fi
+	return 0
 }
 
 # failed cuenta por qué no arrancó y retira el pid que ya no vale.

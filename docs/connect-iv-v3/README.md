@@ -14,7 +14,7 @@ Las ocho condecoraciones ya usan ilustraciones originales en lugar del SVG anter
 - Producción: `public/art/medalla-*.webp` contiene las ocho versiones optimizadas a WebP con alfa, 400 × 480 px y calidad 0.84; se muestran a 96 px CSS de ancho conservando la proporción 5:6.
 - Componente: `MedallaLogro.vue` exporta `IMAGEN_MEDALLA` y sustituye el SVG por `<img class="medalla-imagen" alt="" aria-hidden="true">` decorativo. El nombre, la descripción, el estado y el progreso siguen en texto HTML y las condiciones de desbloqueo no cambian.
 - Estados: las desbloqueadas muestran la ilustración a color completo; las bloqueadas aplican un filtro CSS desaturado y envejecido y un candado pequeño superpuesto en la esquina superior izquierda, sin tapar el emblema.
-- PWA: `public/sw.js` precarga las ocho rutas en `FIJOS` y usa la caché `connect-iv-v13`.
+- PWA: `public/sw.js` precarga las ocho rutas en `FIJOS` y usa la caché `connect-iv-v14`.
 
 ## Acabado final
 La celebración de victoria, la presentación de desbloqueo y las microinteracciones (destello de latón, brillo de caída, pulsación de botones y luz de controles activos) se resuelven con CSS, SVG en línea y Vue; no añaden recursos rasterizados nuevos ni modifican los PNG de `medallas/`.

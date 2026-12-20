@@ -7,7 +7,7 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aplicarJugada, crearPartida, type Partida } from "../dominio/index.ts";
-import App, { DURACION_CELEBRACION_MS } from "./App.vue";
+import App, { CIELOS_CABECERA, DURACION_CELEBRACION_MS } from "./App.vue";
 
 interface AppExpuesta {
   partida: Partida | null;
@@ -68,7 +68,7 @@ describe("portada", () => {
     const app = montar();
     expect(app.get(".marca-imagen").attributes("src")).toBe("/art/cartela.webp");
     expect(app.get(".marca-imagen").attributes("alt")).toContain("CONNECT IV");
-    expect(app.get(".marca-sky").attributes("src")).toBe("/art/sky-original.webp");
+    expect(CIELOS_CABECERA).toContain(app.get(".marca-sky").attributes("src"));
     expect(app.get("#titulo-inicio").text().length).toBeGreaterThan(10);
     expect(app.findAll(".tarjeta.modo")).toHaveLength(4);
     expect(app.get(".navegacion").element).toBeTruthy();

@@ -95,7 +95,7 @@ Comprobaciones observadas:
 
 - **Emulación táctil real** en dispositivo o emulador táctil.
 - **PWA instalada, service worker y offline** en navegador real: pendientes; el
-  manifiesto, el service worker, la caché `connect-iv-v13` y las ocho medallas
+  manifiesto, el service worker, la caché `connect-iv-v14` y las ocho medallas
   precacheadas están cubiertos por pruebas unitarias.
 - **Auditoría con lector de pantalla** y medición de contraste con herramienta.
 - **Web Worker real**: la lógica pura de la IA está probada y el gestor se

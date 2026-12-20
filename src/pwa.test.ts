@@ -76,6 +76,9 @@ describe("service worker", () => {
     expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
     const arte = [
       "sky-original",
+      "sky-coast",
+      "sky-valley",
+      "sky-alpine",
       "human-original",
       "grain",
       "footer-original",
@@ -100,7 +103,7 @@ describe("service worker", () => {
   });
 
   it("precarga las ocho condecoraciones WebP y usa la versión de caché actual", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v13"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v14"');
     const medallas = [
       "primera-victoria",
       "en-racha",

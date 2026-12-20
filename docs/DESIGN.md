@@ -30,7 +30,8 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   ambos temas.
 - **Fichas**: el desafiante juega en cobre rojo y el adversario en oro.
 - **Arte local**: `public/art/` contiene las piezas de cabecera
-  (`sky-original.webp` y `cartela.webp`), los ornamentos vectoriales
+  (`sky-original.webp`, `sky-coast.webp`, `sky-valley.webp`, `sky-alpine.webp` y
+  `cartela.webp`), los ornamentos vectoriales
   (`esquina.svg`, `filigrana.svg` y `separador.svg`), el retrato del estratega
   (`human-original.webp`) y los retratos de los cinco niveles
   (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
@@ -189,7 +190,9 @@ los mismos tokens.
 
 ### Cabecera, arte y retratos
 - Cabecera con marca CONNECT IV sobre la cartela V3 (`cartela.webp`) y el cielo
-  sepia (`sky-original.webp`), navegación principal y acciones de sonido y
+  sepia, que alterna al azar en cada carga entre `sky-original.webp`,
+  `sky-coast.webp`, `sky-valley.webp` y `sky-alpine.webp`, navegación principal y
+  acciones de sonido y
   apariencia; los retratos (`human-original.webp`, `rival-0-original.webp` a
   `rival-4-original.webp`) y el resto del arte viven en `public/art/` y se
   precargan en la PWA.

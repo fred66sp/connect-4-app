@@ -171,7 +171,7 @@ function reconstruir(partida: Partida, movimientos: readonly Movimiento[]): Part
     ...partida,
     tablero,
     movimientos,
-    turno: turnoDeTablero(tablero),
+    turno: turnoDeTablero(tablero, partida.comienza === "humano" ? JUGADOR_HUMANO : JUGADOR_MAQUINA),
     estado: "jugando",
     ganador: null,
     linea: null,

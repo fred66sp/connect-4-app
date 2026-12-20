@@ -22,7 +22,6 @@ import {
   fichasTotales,
   type Tablero,
   tipoCeldaValida,
-  turnoDeTablero,
 } from "../motor/index.ts";
 import type { Almacen } from "./almacen.ts";
 import type { ResultadoRegistro } from "./registro.ts";
@@ -73,15 +72,16 @@ function esMovimientoCrudo(valor: unknown): valor is MovimientoCrudo {
   );
 }
 
-/** El historial debe reproducir el tablero y alternar jugadores. */
+/** El historial debe reproducir el tablero, alternar jugadores desde quien abre y dejar el turno correcto. */
 function historialCoherente(
   movimientos: readonly MovimientoCrudo[],
   tablero: Tablero,
   turno: 1 | 2,
+  comienza: Comienzo,
 ): boolean {
   const celdas = new Array<number>(CELDAS).fill(0);
   const alturas = new Array<number>(7).fill(0);
-  let esperado: 1 | 2 = movimientos[0]?.jugador ?? JUGADOR_HUMANO;
+  let esperado: 1 | 2 = comienza === "humano" ? JUGADOR_HUMANO : JUGADOR_MAQUINA;
   for (const movimiento of movimientos) {
     if (movimiento.jugador !== esperado) return false;
     if (alturas[movimiento.columna] !== movimiento.fila) return false;
@@ -89,9 +89,7 @@ function historialCoherente(
     alturas[movimiento.columna] = (alturas[movimiento.columna] ?? 0) + 1;
     esperado = esperado === JUGADOR_HUMANO ? JUGADOR_MAQUINA : JUGADOR_HUMANO;
   }
-  return (
-    celdas.every((celda, indice) => celda === tablero.celdas[indice]) && turno === turnoDeTablero(tablero)
-  );
+  return celdas.every((celda, indice) => celda === tablero.celdas[indice]) && turno === esperado;
 }
 
 function esLinea(valor: unknown): boolean {
@@ -133,7 +131,7 @@ export function esPartida(valor: unknown): valor is Partida {
   const tablero = valor.tablero;
   const movimientos = valor.movimientos;
   if (movimientos.length !== fichasTotales(tablero)) return false;
-  if (!historialCoherente(movimientos, tablero, valor.turno)) return false;
+  if (!historialCoherente(movimientos, tablero, valor.turno, valor.comienza)) return false;
   switch (valor.estado) {
     case "jugando":
       return valor.ganador === null && valor.linea === null;

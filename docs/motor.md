@@ -33,7 +33,7 @@ explican a continuación.
 | I1 | exactamente `FILAS * COLUMNAS` celdas, cada una 0, 1 o 2. | Toda posición tiene 42 celdas y ningún valor fuera de `0`, `1` o `2`. `esTableroValido` lo comprueba con `tipoCeldaValida`. |
 | I2 | gravedad: no hay ficha sobre un hueco en su misma columna. | Leída desde la base, cada columna es una tira contigua de fichas seguida de huecos; ninguna ficha flota. `esTableroValido` recorre cada columna de abajo arriba y rechaza cualquier ficha tras un hueco. |
 | I3 | el tablero es inmutable: toda operación devuelve uno nuevo. | `soltar` copia `celdas` y devuelve un `Tablero` nuevo; `crearTablero` construye otro. Ninguna función modifica la entrada. |
-| I4 | el turno se deriva del número de fichas: par → jugador 1, impar → jugador 2. | `turnoDeTablero` cuenta las fichas totales: con un número par abre o vuelve a jugar el jugador 1 y con impar el jugador 2. No se guarda un turno independiente. |
+| I4 | el turno se deriva del número de fichas alternando desde quien abre: con la persona empieza ella y con la máquina, la máquina. | `turnoDeTablero(tablero, empieza)` cuenta las fichas totales y alterna desde `empieza`. No se guarda un turno independiente. |
 | I5 | una victoria es una línea continua de 4 o más fichas del mismo jugador. | `lineaGanadora` busca en horizontal, vertical y las dos diagonales, en ambos sentidos, y devuelve todas las posiciones contiguas de la línea cuando hay al menos cuatro. Una línea de cinco se devuelve completa. |
 | I6 | tras una victoria o un empate no hay jugadas legales que cambien el estado. | `estadoTrasJugada` y `estadoDelTablero` devuelven `victoria` o `empate`; el dominio (`partidaTerminada`, `aplicarJugada`) rechaza cualquier jugada posterior. El tablero lleno también deja de ofrecer columnas. |
 | I7 | las consultas no mutan el tablero. | `celdaEn`, `alturaColumna`, `columnaDisponible`, `columnasDisponibles`, `tableroLleno`, `fichasDe`, `turnoDeTablero`, `esTableroValido`, `lineaGanadora`, `estadoDelTablero`, `estadoTrasJugada`, `columnaGanadora` y `columnaAmenaza` son de solo lectura; las que simulan una jugada usan el tablero nuevo que devuelve `soltar`. |
@@ -52,7 +52,7 @@ explican a continuación.
 | `columnasDisponibles(tablero)` | Columnas jugables en orden natural `0..6`. |
 | `tableroLleno(tablero)` | `true` si no queda ninguna columna disponible. |
 | `fichasDe(tablero, jugador)` | Número de fichas del jugador en el tablero. |
-| `turnoDeTablero(tablero)` | Jugador al que le toca según I4; el jugador 1 abre siempre. |
+| `turnoDeTablero(tablero, empieza)` | Jugador al que le toca según I4, alternando desde quien abre (`empieza`). |
 | `soltar(tablero, columna, jugador)` | Aplica gravedad: coloca la ficha en la primera celda libre desde la base y devuelve `MovimientoAplicado` con el tablero nuevo, la fila y la columna. Devuelve `null` si la columna no existe o está llena. No muta la entrada. |
 | `esTableroValido(tablero)` | Comprueba I1, I2 y que la diferencia de fichas entre jugadores sea como máximo 1 (coherencia de turnos). |
 

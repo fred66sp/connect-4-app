@@ -118,6 +118,15 @@ describe("deshacer de entrenamiento", () => {
     const siguiente = deshecha ? aplicarJugada(deshecha, 5) : null;
     expect(siguiente?.movimientos).toHaveLength(3);
   });
+
+  it("con la máquina al inicio, deshacer devuelve el turno a la persona", () => {
+    let partida = partidaNueva("maquina");
+    partida = aplicarJugada(partida, 3) ?? partida;
+    partida = aplicarJugada(partida, 3) ?? partida;
+    const deshecha = deshacerRonda(partida);
+    expect(deshecha?.turno).toBe(1);
+    expect(deshecha?.movimientos).toHaveLength(1);
+  });
 });
 
 describe("ayudas", () => {

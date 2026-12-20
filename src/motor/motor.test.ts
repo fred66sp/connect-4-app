@@ -94,11 +94,11 @@ describe("tablero", () => {
 
   it("el turno se deriva del número de fichas", () => {
     let tablero = crearTablero();
-    expect(turnoDeTablero(tablero)).toBe(1);
+    expect(turnoDeTablero(tablero, 1)).toBe(1);
     tablero = soltarVarias(tablero, [[0, 1]]);
-    expect(turnoDeTablero(tablero)).toBe(2);
+    expect(turnoDeTablero(tablero, 1)).toBe(2);
     tablero = soltarVarias(tablero, [[0, 2]]);
-    expect(turnoDeTablero(tablero)).toBe(1);
+    expect(turnoDeTablero(tablero, 1)).toBe(1);
     expect(fichasTotales(tablero)).toBe(2);
   });
 

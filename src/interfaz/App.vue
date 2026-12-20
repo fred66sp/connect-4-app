@@ -14,6 +14,7 @@ import {
   crearSerie,
   deshacerPermitido,
   deshacerRonda,
+  JUGADOR_HUMANO,
   type ModoJuego,
   type Partida,
   partidaTerminada,
@@ -24,10 +25,9 @@ import {
   resultadoSerie,
   type Serie,
   serieTerminada,
-  sugerirColumna,
   victoriaInmediata,
 } from "../dominio/index.ts";
-import { buscarMovimiento, NIVELES_IA, type NivelIa } from "../ia/index.ts";
+import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
 import { columnasDisponibles, crearTablero, type Jugador, soltar, type Tablero } from "../motor/index.ts";
 import {
   type Almacen,
@@ -52,6 +52,7 @@ import {
   type Logro,
   nuevosLogros,
   type RegistroPartida,
+  unirHistorial,
   valorLogro,
 } from "../progresion/index.ts";
 import { crearAlmacenLocal } from "./almacen-local.ts";
@@ -108,7 +109,9 @@ function crearFuenteNavegador(): FuenteIa {
   const fuente: FuenteIa = {
     onmessage: null,
     postMessage: (peticion) => {
-      queueMicrotask(() => {
+      queueMicrotask(async () => {
+        // Import diferido: la IA no viaja en el bundle inicial si hay Worker.
+        const { buscarMovimiento } = await import("../ia/index.ts");
         const { columna } = buscarMovimiento(peticion.tablero, peticion.jugador, peticion.nivel);
         fuente.onmessage?.({ data: { id: peticion.id, columna } });
       });
@@ -143,6 +146,7 @@ export default defineComponent({
       historial: [] as readonly RegistroPartida[],
       logros: [] as readonly Logro[],
       instantaneaPendiente: null as Instantanea | null,
+      almacenLleno: false,
       anuncio: "",
       mensajeAyuda: "",
       animando: false,
@@ -154,6 +158,7 @@ export default defineComponent({
       resultadoAbierto: false,
       confirmacion: false,
       columnaSugerida: null as number | null,
+      hoy: "",
       ahoraMs: 0,
       inicioMs: 0,
       duracionFinalMs: 0,
@@ -316,9 +321,6 @@ export default defineComponent({
       }
       return tablero;
     },
-    hoy(): string {
-      return new Date().toISOString().slice(0, 10);
-    },
     estadisticas() {
       return calcularEstadisticas(this.historial, this.hoy);
     },
@@ -422,6 +424,7 @@ export default defineComponent({
     this.reproductor = markRaw(crearReproductorSonido({ activo: () => this.sonidoActivo }));
     this.ahoraMs = Date.now();
     this.inicioMs = this.ahoraMs;
+    this.hoy = new Date().toISOString().slice(0, 10);
     this.cargarEstado();
   },
   mounted() {
@@ -463,11 +466,15 @@ export default defineComponent({
         this.abrirJuego();
         return;
       }
+      // El día se recalcula al entrar en progreso: un computed se quedaría congelado.
+      if (vista === "progreso") this.hoy = new Date().toISOString().slice(0, 10);
       this.vista = vista;
     },
     abrirJuego(): void {
       if (this.partida && !partidaTerminada(this.partida)) {
         this.vista = "juego";
+        // Si se salió mientras pensaba la máquina, su movimiento se descartó: se relanza.
+        if (this.partida.turno === 2 && !this.pensando) void this.jugarMaquina();
         return;
       }
       if (this.instantaneaPendiente) {
@@ -496,6 +503,7 @@ export default defineComponent({
     empezarPartida(): void {
       this.cancelarIa();
       this.limpiarCelebracion();
+      this.instantaneaPendiente = null;
       this.idPartida += 1;
       this.serie = this.modo === "mejor_de_tres" ? crearSerie(this.nivel) : null;
       this.partida = crearPartida({
@@ -511,6 +519,7 @@ export default defineComponent({
       this.pensando = false;
       this.resultadoAbierto = false;
       this.confirmacion = false;
+      this.almacenLleno = false;
       this.mensajeAyuda = "";
       this.columnaSugerida = null;
       this.vista = "juego";
@@ -596,13 +605,24 @@ export default defineComponent({
         serie: serieFinal,
       });
       if (registro) {
-        this.historial = [...this.historial, registro];
-        if (this.almacen) guardarHistorial(this.almacen, this.historial);
+        // Otra pestaña puede haber guardado partidas mientras esta jugaba: se fusiona antes de escribir.
+        let base = this.historial;
+        if (this.almacen) {
+          const guardado = cargarHistorial(this.almacen);
+          if (guardado.ok) base = guardado.valor;
+        }
+        this.historial = unirHistorial(base, [...this.historial, registro]);
+        if (this.almacen && !guardarHistorial(this.almacen, this.historial)) this.almacenLleno = true;
       }
-      const desbloqueados = nuevosLogros(this.historial, this.logros);
-      if (desbloqueados.length > 0) {
-        this.logros = [...this.logros, ...desbloqueados];
-        if (this.almacen) guardarLogros(this.almacen, this.logros);
+      let logrosBase = this.logros;
+      if (this.almacen) {
+        const guardados = cargarLogros(this.almacen);
+        if (guardados.ok) logrosBase = guardados.valor;
+      }
+      const desbloqueados = nuevosLogros(this.historial, logrosBase);
+      this.logros = [...logrosBase, ...desbloqueados];
+      if (desbloqueados.length > 0 && this.almacen && !guardarLogros(this.almacen, this.logros)) {
+        this.almacenLleno = true;
       }
       this.anuncio = this.texto(
         partida.estado === "victoria"
@@ -716,16 +736,24 @@ export default defineComponent({
       this.anunciarTurno();
       this.persistirPartida();
     },
-    pedirSugerencia(): void {
-      if (!this.partida || !this.puedeJugar) return;
-      this.partida = registrarSugerencia(this.partida);
-      const columna = sugerirColumna(this.partida);
+    async pedirSugerencia(): Promise<void> {
+      const partida = this.partida;
+      const gestor = this.gestor;
+      if (!partida || !this.puedeJugar || !gestor) return;
+      this.partida = registrarSugerencia(partida);
+      this.persistirPartida();
+      const identidad = partida.id;
+      const movimientos = partida.movimientos.length;
+      // La pista usa el mismo worker que la máquina: no bloquea la interfaz.
+      const columna = await gestor.pedir(partida.tablero, JUGADOR_HUMANO, partida.nivel);
+      const actual = this.partida;
+      if (!actual || actual.id !== identidad || actual.movimientos.length !== movimientos) return;
+      if (actual.turno !== JUGADOR_HUMANO) return;
       this.columnaSugerida = columna;
       this.mensajeAyuda =
         columna === null
           ? this.texto("juego.ayudaSinSugerencia")
           : this.texto("juego.ayudaSugerencia", { n: columna + 1 });
-      this.persistirPartida();
     },
     abandonar(): void {
       this.cancelarIa();
@@ -1396,6 +1424,7 @@ export default defineComponent({
               </div>
             </dl>
             <p v-if="serie" class="resultado-serie">{{ textoSerie }}</p>
+            <p v-if="almacenLleno" class="resultado-texto">{{ texto("general.noGuardado") }}</p>
             <div class="dialogo-acciones">
               <button v-if="serieAbierta" class="boton primario" type="button" @click="siguienteRonda">
                 {{ texto("juego.siguienteRonda") }}

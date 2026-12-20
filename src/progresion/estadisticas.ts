@@ -124,6 +124,7 @@ export function actividad(
   hoy: string,
   dias = 14,
 ): readonly DiaActividad[] {
+  // shortcut: días agrupados en UTC, cuando importe la franja del jugador pasar a día local.
   const cuenta = new Map<string, number>();
   for (const registro of registros) {
     const dia = registro.fecha.slice(0, 10);

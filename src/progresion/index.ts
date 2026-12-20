@@ -18,6 +18,7 @@ export {
   guardarHistorial,
   RESULTADOS,
   RESULTADOS_SERIE,
+  unirHistorial,
 } from "./historial.ts";
 export type { Logro } from "./logros.ts";
 export {

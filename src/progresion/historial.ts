@@ -83,6 +83,18 @@ export function cargarHistorial(almacen: Almacen): ResultadoRegistro<readonly Re
   return cargarRegistro(almacen, CLAVES.historial, esHistorial);
 }
 
-export function guardarHistorial(almacen: Almacen, historial: readonly RegistroPartida[]): void {
-  guardarRegistro(almacen, CLAVES.historial, historial);
+/**
+ * Une dos historiales conservando el orden y sin duplicar entradas idénticas.
+ * Sirve para no perder lo que otra pestaña guardó mientras esta jugaba.
+ */
+export function unirHistorial(
+  guardado: readonly RegistroPartida[],
+  actual: readonly RegistroPartida[],
+): readonly RegistroPartida[] {
+  const vistos = new Set(guardado.map((registro) => JSON.stringify(registro)));
+  return [...guardado, ...actual.filter((registro) => !vistos.has(JSON.stringify(registro)))];
+}
+
+export function guardarHistorial(almacen: Almacen, historial: readonly RegistroPartida[]): boolean {
+  return guardarRegistro(almacen, CLAVES.historial, historial);
 }

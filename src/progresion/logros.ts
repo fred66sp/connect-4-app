@@ -37,10 +37,13 @@ function victorias(historial: readonly RegistroPartida[]): readonly RegistroPart
 export function valorLogro(logro: Logro, historial: readonly RegistroPartida[]): number {
   switch (logro) {
     case "primera_victoria":
-    case "victoria_facil":
-    case "victoria_dificil":
-    case "victoria_experto":
       return Math.min(1, victorias(historial).length);
+    case "victoria_facil":
+      return Math.min(1, victorias(historial).filter((registro) => registro.nivel === "facil").length);
+    case "victoria_dificil":
+      return Math.min(1, victorias(historial).filter((registro) => registro.nivel === "dificil").length);
+    case "victoria_experto":
+      return Math.min(1, victorias(historial).filter((registro) => registro.nivel === "experto").length);
     case "racha_tres":
       return Math.min(3, rachasDe(historial).mejor);
     case "victoria_sin_ayudas":
@@ -107,6 +110,6 @@ export function cargarLogros(almacen: Almacen): ResultadoRegistro<readonly Logro
   return cargarRegistro(almacen, CLAVES.logros, esLogros);
 }
 
-export function guardarLogros(almacen: Almacen, logros: readonly Logro[]): void {
-  guardarRegistro(almacen, CLAVES.logros, logros);
+export function guardarLogros(almacen: Almacen, logros: readonly Logro[]): boolean {
+  return guardarRegistro(almacen, CLAVES.logros, logros);
 }

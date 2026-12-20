@@ -17,8 +17,10 @@ export function crearAlmacenLocal(): Almacen | null {
       poner: (clave, valor) => {
         try {
           fisico.setItem(clave, valor);
+          return true;
         } catch {
-          // Almacenamiento lleno: no se pierde la partida en memoria.
+          // Almacenamiento lleno: se informa al llamante y la partida sigue en memoria.
+          return false;
         }
       },
       quitar: (clave) => {

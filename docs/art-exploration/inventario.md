@@ -54,3 +54,12 @@ y `parlor-variant-original.webp` (variante clara del salón). Sus fuentes en
 PNG viven en `docs/connect-iv-v3/assets/originales/parlor-original.png`,
 `docs/connect-iv-v3/assets/originales/study-original.png` y
 `docs/connect-iv-v3/assets/originales/parlor-variant-original.png`.
+
+La cabecera cuenta ahora con cuatro cielos intercambiables al azar:
+`sky-original.webp` y las variantes `sky-coast.webp` (costa steampunk al
+atardecer), `sky-valley.webp` (valle brumoso con mansión gótica) y
+`sky-alpine.webp` (valle alpino con tren y lago), todas de 2172 × 724 y en el
+mismo estilo de grabado victoriano coloreado. Las tres nuevas las generó el PO
+con ChatGPT a partir de un prompt del agente y sus PNG originales se conservan
+en `docs/connect-iv-v3/assets/originales/sky-coast.png`, `sky-valley.png` y
+`sky-alpine.png`; los WebP servidos se reencodaron a calidad 0,88 con Chromium.

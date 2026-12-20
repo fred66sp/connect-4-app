@@ -247,7 +247,8 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   destello) con sonido `recompensa`; después se abre el diálogo de resultado.
   Las microinteracciones de latón, caída, pulsación y luz de controles activos
   usan `--c4-dur-laton` y `--c4-luz-activa` y se anulan con movimiento reducido.
-- Arte local en `public/art/`: piezas de cabecera (`sky-original.webp` y
+- Arte local en `public/art/`: piezas de cabecera (`sky-original.webp`,
+  `sky-coast.webp`, `sky-valley.webp`, `sky-alpine.webp` y
   `cartela.webp`), ornamentos vectoriales (`esquina.svg`, `filigrana.svg` y
   `separador.svg`), retrato del estratega (`human-original.webp`) y retratos de
   los cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), textura
@@ -266,7 +267,7 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
   producción si el navegador soporta service workers. El service worker
-  (`public/sw.js`, caché `connect-iv-v13`) precarga el shell, las fuentes, el
+  (`public/sw.js`, caché `connect-iv-v14`) precarga el shell, las fuentes, el
   arte local —incluidas las ocho medallas WebP— y los assets del build, sirve
   navegación con red primero y respaldo cacheado, y assets con caché primero
   ignorando `Vary`. La operación offline en navegador real no está verificada.
@@ -357,7 +358,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
    diccionario castellano está tipada y sin duplicados, y ninguna queda vacía.
 9. Los recursos PWA referenciados (`/manifest.webmanifest`, `/sw.js`,
    `/favicon.svg`) existen, el service worker precarga las ocho medallas WebP
-   con la caché `connect-iv-v13` y el registro se completa; la operación
+   con la caché `connect-iv-v14` y el registro se completa; la operación
    offline en navegador real no está verificada.
 10. La interfaz cubre inicio, configuración, juego, resultado y progreso en
     castellano, en ambos temas y a 1440, 390 y 320 px, incluidas la

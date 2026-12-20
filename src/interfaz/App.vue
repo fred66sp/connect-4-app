@@ -76,6 +76,14 @@ export const DURACION_CAIDA_MS = 340;
 /** Duración de la celebración de victoria antes de abrir el cierre de partida. */
 export const DURACION_CELEBRACION_MS = 2400;
 
+/** Cielos de cabecera: uno al azar por carga, todos del mismo estilo grabado. */
+export const CIELOS_CABECERA = [
+  "/art/sky-original.webp",
+  "/art/sky-coast.webp",
+  "/art/sky-valley.webp",
+  "/art/sky-alpine.webp",
+] as const;
+
 const FORMAS_LOGRO: Readonly<Record<Logro, FormaMedalla>> = {
   primera_victoria: "estrella",
   racha_tres: "engranajes",
@@ -135,6 +143,7 @@ export default defineComponent({
   data() {
     return {
       vista: "inicio" as Vista,
+      cielo: CIELOS_CABECERA[Math.floor(Math.random() * CIELOS_CABECERA.length)] as string,
       apariencia: "" as Apariencia,
       sonidoActivo: true,
       nivel: "normal" as NivelIa,
@@ -931,7 +940,7 @@ export default defineComponent({
 
     <header class="cabecera" :inert="!!modal">
       <button class="marca" type="button" @click="cambiarVista('inicio')">
-        <img class="marca-sky" src="/art/sky-original.webp" alt="" aria-hidden="true">
+        <img class="marca-sky" :src="cielo" alt="" aria-hidden="true">
         <span class="marca-cartela">
           <img
             class="marca-imagen"

@@ -73,9 +73,13 @@ export function fichasTotales(tablero: Tablero): number {
   return fichasDe(tablero, 1) + fichasDe(tablero, 2);
 }
 
-/** Turno derivado del número de fichas: el jugador 1 abre siempre. */
-export function turnoDeTablero(tablero: Tablero): Jugador {
-  return fichasTotales(tablero) % 2 === 0 ? 1 : 2;
+/**
+ * Turno derivado del número de fichas: alterna desde `empieza`, que es quien
+ * abre la partida (la persona o la máquina). Un tablero vacío devuelve `empieza`.
+ */
+export function turnoDeTablero(tablero: Tablero, empieza: Jugador): Jugador {
+  const par = fichasTotales(tablero) % 2 === 0;
+  return par ? empieza : empieza === 1 ? 2 : 1;
 }
 
 /**

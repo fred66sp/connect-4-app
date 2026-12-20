@@ -84,7 +84,7 @@ describe("almacén y registro versionado", () => {
     expect(resultado).toEqual({ ok: true, valor: { valor: 4 } });
   });
 
-  it("descarta y elimina un registro corrupto, incompatible o con forma inválida", () => {
+  it("descarta un registro corrupto o con forma inválida y conserva el incompatible", () => {
     const almacen = crearAlmacenMemoria();
     almacen.poner("connect4.malo", "{sin json");
     expect(cargarRegistro(almacen, "connect4.malo", esInstantanea)).toEqual({
@@ -98,6 +98,7 @@ describe("almacén y registro versionado", () => {
       ok: false,
       motivo: "incompatible",
     });
+    expect(almacen.obtener("connect4.viejo")).not.toBeNull();
 
     almacen.poner("connect4.forma", JSON.stringify({ version: VERSION_ESQUEMA, datos: { hola: 1 } }));
     expect(cargarRegistro(almacen, "connect4.forma", esInstantanea)).toEqual({
@@ -156,6 +157,20 @@ describe("instantánea de partida", () => {
     expect(cargada.valor.partida.turno).toBe(2);
     expect(cargada.valor.partida.movimientos).toHaveLength(1);
     expect(cargada.valor.partida.tablero).toEqual(instantanea.partida.tablero);
+  });
+
+  it("recupera una partida en la que abre la máquina", () => {
+    const almacen = crearAlmacenMemoria();
+    let partida = crearPartida({ modo: "clasica", nivel: "normal", comienza: "maquina", id: 12 });
+    guardarInstantanea(almacen, instantaneaDe(partida));
+    expect(cargarInstantanea(almacen).ok).toBe(true);
+    const jugada = aplicarJugada(partida, 3);
+    if (!jugada) throw new Error("fixture ilegal");
+    partida = jugada;
+    guardarInstantanea(almacen, instantaneaDe(partida));
+    const cargada = cargarInstantanea(almacen);
+    expect(cargada.ok).toBe(true);
+    if (cargada.ok) expect(cargada.valor.partida.turno).toBe(1);
   });
 
   it("guarda y recupera una serie al mejor de tres", () => {

@@ -30,6 +30,7 @@ import {
   porNivel,
   type RegistroPartida,
   rachas,
+  unirHistorial,
   valorLogro,
 } from "./index.ts";
 
@@ -237,5 +238,14 @@ describe("logros", () => {
       JSON.stringify({ version: 1, datos: ["primera_victoria", "primera_victoria"] }),
     );
     expect(cargarLogros(almacen).ok).toBe(false);
+  });
+});
+
+describe("fusión de historiales entre pestañas", () => {
+  it("une sin duplicar y conserva el orden guardado", () => {
+    const a = registro({ resultado: "victoria", fecha: "2026-12-19T10:00:00.000Z" });
+    const b = registro({ resultado: "derrota", fecha: "2026-12-19T11:00:00.000Z" });
+    const c = registro({ resultado: "empate", fecha: "2026-12-19T12:00:00.000Z" });
+    expect(unirHistorial([a, b], [b, c])).toEqual([a, b, c]);
   });
 });

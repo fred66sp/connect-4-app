@@ -9,7 +9,7 @@ Ejecutados desde la raíz del proyecto por el orquestador:
 
 | Comando | Resultado observado |
 |---|---|
-| `npm test` (`vitest run`) | 14 ficheros, **147 pruebas en verde** |
+| `npm test` (`vitest run`) | 14 ficheros, **152 pruebas en verde** |
 | `npm run typecheck` (`vue-tsc --noEmit`) | sin errores |
 | `npm run lint` (`biome check .`) | **0 errores**, 17 avisos y 1 información preexistentes |
 | `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; **65 módulos**; `dist/` con índice, CSS, JS y el chunk del worker |

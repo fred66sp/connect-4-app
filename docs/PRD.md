@@ -337,7 +337,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 
 1. `npx vitest run src/motor src/ia src/dominio` termina en verde con las 47
    pruebas de motor (18), IA (14) y dominio (15).
-2. `npx vitest run` termina en verde con las 147 pruebas de las 14 suites
+2. `npx vitest run` termina en verde con las 152 pruebas de las 14 suites
    (motor, IA, dominio, persistencia, progresión, textos, tema, PWA —8—, SVG e
    interfaz, gestor de IA, sonido, App y arquitectura).
 3. Los valores de los cinco perfiles en `docs/ia.md` coinciden exactamente con

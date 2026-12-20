@@ -186,6 +186,7 @@ const TEXTOS_ES = {
   "general.volver": "Volver",
   "general.empate": "Empate",
   "general.noDisponible": "No disponible",
+  "general.noGuardado": "No se pudo guardar el progreso: el almacenamiento del navegador está lleno.",
 
   "anuncio.turnoTu": "Tu turno. Columnas disponibles: {columnas}.",
   "anuncio.turnoMaquina": "La máquina está pensando.",

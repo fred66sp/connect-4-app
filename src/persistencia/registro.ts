@@ -1,9 +1,10 @@
 /**
  * Registro versionado del almacén. Cada clave guarda un envoltorio
  * `{version, datos}`; al cargar se valida la versión y la forma del dato. Un
- * registro corrupto o incompatible se descarta solo a sí mismo y se informa
- * con un motivo: nunca se sobrescribe un dato válido con uno inválido, y jamás
- * se comparten claves con otro producto.
+ * registro corrupto se descarta solo a sí mismo y se informa con un motivo; uno
+ * incompatible se informa pero se conserva para poder migrarlo. Nunca se
+ * sobrescribe un dato válido con uno inválido, y jamás se comparten claves con
+ * otro producto.
  */
 import type { Almacen } from "./almacen.ts";
 
@@ -38,9 +39,9 @@ function esEnvoltorio(valor: unknown): valor is Envoltorio {
   );
 }
 
-/** Guarda un dato bajo el envoltorio versionado actual. */
-export function guardarRegistro(almacen: Almacen, clave: string, datos: unknown): void {
-  almacen.poner(clave, JSON.stringify({ version: VERSION_ESQUEMA, datos }));
+/** Guarda un dato bajo el envoltorio versionado actual; `false` si no se pudo escribir. */
+export function guardarRegistro(almacen: Almacen, clave: string, datos: unknown): boolean {
+  return almacen.poner(clave, JSON.stringify({ version: VERSION_ESQUEMA, datos }));
 }
 
 /**
@@ -68,7 +69,7 @@ export function cargarRegistro<T>(
     return { ok: false, motivo: "corrupto" };
   }
   if (parseado.version !== VERSION_ESQUEMA) {
-    almacen.quitar(clave);
+    // Incompatible no es corrupto: se conserva para poder migrarlo a la versión nueva.
     return { ok: false, motivo: "incompatible" };
   }
   if (!validar(parseado.datos)) {

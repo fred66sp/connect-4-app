@@ -188,6 +188,30 @@ describe("partida contra la máquina", () => {
     expect(otra.findAll(".ficha")).toHaveLength(1);
   });
 
+  it("al volver a la partida, la máquina retoma su turno", async () => {
+    vi.useFakeTimers();
+    const app = montar();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    await app.findAll(".columna")[3]?.trigger("click");
+    await vi.advanceTimersByTimeAsync(400);
+    const inicio = app.findAll(".nav-boton").find((boton) => boton.text().includes("Inicio"));
+    await inicio?.trigger("click");
+    await vi.advanceTimersByTimeAsync(1200);
+    const jugar = app.findAll(".nav-boton").find((boton) => boton.text().includes("Jugar"));
+    await jugar?.trigger("click");
+    await vi.advanceTimersByTimeAsync(1200);
+    expect(app.findAll(".ficha")).toHaveLength(2);
+  });
+
+  it("la sugerencia se calcula en el gestor y muestra la columna", async () => {
+    const app = montar();
+    await app.get(".hero-acciones .boton.primario").trigger("click");
+    const boton = app.findAll(".juego-acciones .boton").find((b) => b.text().includes("Sugerir"));
+    await boton?.trigger("click");
+    await new Promise((resolver) => setTimeout(resolver, 10));
+    expect(app.get(".mensaje-ayuda").text()).toContain("Prueba la columna");
+  });
+
   it("deshabilita las columnas mientras la máquina piensa", async () => {
     vi.useFakeTimers();
     const app = montar();

@@ -6,7 +6,8 @@
 
 export interface Almacen {
   obtener(clave: string): string | null;
-  poner(clave: string, valor: string): void;
+  /** Guarda el valor; devuelve `false` si el almacenamiento no pudo (por ejemplo, lleno). */
+  poner(clave: string, valor: string): boolean;
   quitar(clave: string): void;
   claves(): readonly string[];
 }
@@ -18,6 +19,7 @@ export function crearAlmacenMemoria(): Almacen {
     obtener: (clave) => datos.get(clave) ?? null,
     poner: (clave, valor) => {
       datos.set(clave, valor);
+      return true;
     },
     quitar: (clave) => {
       datos.delete(clave);

@@ -80,13 +80,25 @@ describe("service worker", () => {
       expect(serviceWorker).toContain(`"${ruta}"`);
       expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
     }
-    for (const escena of ["parlor-original", "study-original", "parlor-variant-original"]) {
+    for (const escena of [
+      "parlor-original",
+      "study-original",
+      "study-sunset-original",
+      "study-dark-original",
+      "parlor-variant-original",
+    ]) {
       const avif = `/art/${escena}.avif`;
       expect(serviceWorker).toContain(`"${avif}"`);
       expect(serviceWorker).not.toContain(`"/art/${escena}.webp"`);
       expect(readFileSync(`public${avif}`, "utf8").slice(4, 12)).toBe("ftypavif");
     }
-    for (const escena of ["parlor-original", "study-original", "parlor-variant-original"]) {
+    for (const escena of [
+      "parlor-original",
+      "study-original",
+      "study-sunset-original",
+      "study-dark-original",
+      "parlor-variant-original",
+    ]) {
       expect(readFileSync(`public/art/${escena}.webp`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
     }
     for (const cielo of ["sky-coast", "sky-valley", "sky-alpine"]) {
@@ -104,7 +116,7 @@ describe("service worker", () => {
   });
 
   it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v16"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v18"');
     const medallas = [
       "primera-victoria",
       "en-racha",

@@ -69,6 +69,21 @@ describe("tema", () => {
     }
   });
 
+  it("configuración y progreso usan study-sunset en oscuro y parlor-variant en claro", () => {
+    const oscuro = declaraciones(bloque(":root {"));
+    const claro = declaraciones(bloque('[data-theme="light"]'));
+    expect(oscuro.get("--c4-escena-clara")).toBe('url("/art/study-sunset-original.webp")');
+    expect(claro.get("--c4-escena-clara")).toBe('url("/art/parlor-variant-original.webp")');
+    expect(css).not.toMatch(/--c4-escena-clara:[^;]*study-original/);
+  });
+
+  it("la pantalla de inicio usa study-dark en oscuro y parlor-original en claro", () => {
+    const oscuro = declaraciones(bloque(":root {"));
+    const claro = declaraciones(bloque('[data-theme="light"]'));
+    expect(oscuro.get("--c4-escena-inicio")).toBe('url("/art/study-dark-original.webp")');
+    expect(claro.get("--c4-escena-inicio")).toBe('url("/art/parlor-original.webp")');
+  });
+
   it("usa tipografía serif local y conserva el marcador mono con intercambio", () => {
     expect(css).toMatch(/--c4-fuente:\s*"Alegreya"[^;]*serif;/);
     expect(css).toContain('url("/fonts/cinzel-latin.woff2")');

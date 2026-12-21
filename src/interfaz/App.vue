@@ -2075,7 +2075,7 @@ export default defineComponent({
   padding-block: clamp(18px, 3vw, 40px) clamp(40px, 5vw, 64px);
 }
 .escena-inicio::before {
-  background-image: url("/art/parlor-original.webp");
+  background-image: var(--c4-escena-inicio);
 }
 .escena-juego {
   padding-block: clamp(10px, 1.6vw, 18px) clamp(34px, 4.5vw, 56px);

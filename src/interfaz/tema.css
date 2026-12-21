@@ -101,7 +101,8 @@
   /* --- Valores oscuros (gabinete de aceite) --- */
   --c4-fondo: #17110d;
   --c4-cielo: sepia(0.32) saturate(1.08) brightness(0.86) contrast(1.08);
-  --c4-escena-clara: url("/art/study-original.webp");
+  --c4-escena-clara: url("/art/study-sunset-original.webp");
+  --c4-escena-inicio: url("/art/study-dark-original.webp");
   --c4-fondo-2: #221811;
   --c4-superficie: #241a13;
   --c4-superficie-2: #2f2118;
@@ -132,6 +133,7 @@
     --c4-fondo: #f5ead1;
     --c4-cielo: sepia(0.3) saturate(0.85);
     --c4-escena-clara: url("/art/parlor-variant-original.webp");
+    --c4-escena-inicio: url("/art/parlor-original.webp");
     --c4-fondo-2: #e8d6b3;
     --c4-superficie: #fbf2dc;
     --c4-superficie-2: #f0dfbd;
@@ -165,6 +167,7 @@
   --c4-fondo: #f5ead1;
   --c4-cielo: sepia(0.3) saturate(0.85);
   --c4-escena-clara: url("/art/parlor-variant-original.webp");
+  --c4-escena-inicio: url("/art/parlor-original.webp");
   --c4-fondo-2: #e8d6b3;
   --c4-superficie: #fbf2dc;
   --c4-superficie-2: #f0dfbd;
@@ -197,11 +200,15 @@
  * una propiedad personalizada acepta cualquier token y, sin soporte real, el
  * background-image que la consume quedaría inválido en vez de caer al WebP.
  */
-@supports (background-image: -webkit-image-set(url("/art/study-original.webp") type("image/webp"))) {
+@supports (background-image: -webkit-image-set(url("/art/study-sunset-original.webp") type("image/webp"))) {
   :root {
     --c4-escena-clara: -webkit-image-set(
-      url("/art/study-original.avif") type("image/avif"),
-      url("/art/study-original.webp") type("image/webp")
+      url("/art/study-sunset-original.avif") type("image/avif"),
+      url("/art/study-sunset-original.webp") type("image/webp")
+    );
+    --c4-escena-inicio: -webkit-image-set(
+      url("/art/study-dark-original.avif") type("image/avif"),
+      url("/art/study-dark-original.webp") type("image/webp")
     );
   }
   @media (prefers-color-scheme: light) {
@@ -210,6 +217,10 @@
         url("/art/parlor-variant-original.avif") type("image/avif"),
         url("/art/parlor-variant-original.webp") type("image/webp")
       );
+      --c4-escena-inicio: -webkit-image-set(
+        url("/art/parlor-original.avif") type("image/avif"),
+        url("/art/parlor-original.webp") type("image/webp")
+      );
     }
   }
   [data-theme="light"] {
@@ -217,14 +228,22 @@
       url("/art/parlor-variant-original.avif") type("image/avif"),
       url("/art/parlor-variant-original.webp") type("image/webp")
     );
+    --c4-escena-inicio: -webkit-image-set(
+      url("/art/parlor-original.avif") type("image/avif"),
+      url("/art/parlor-original.webp") type("image/webp")
+    );
   }
 }
 
-@supports (background-image: image-set(url("/art/study-original.webp") type("image/webp"))) {
+@supports (background-image: image-set(url("/art/study-sunset-original.webp") type("image/webp"))) {
   :root {
     --c4-escena-clara: image-set(
-      url("/art/study-original.avif") type("image/avif"),
-      url("/art/study-original.webp") type("image/webp")
+      url("/art/study-sunset-original.avif") type("image/avif"),
+      url("/art/study-sunset-original.webp") type("image/webp")
+    );
+    --c4-escena-inicio: image-set(
+      url("/art/study-dark-original.avif") type("image/avif"),
+      url("/art/study-dark-original.webp") type("image/webp")
     );
   }
   @media (prefers-color-scheme: light) {
@@ -233,12 +252,20 @@
         url("/art/parlor-variant-original.avif") type("image/avif"),
         url("/art/parlor-variant-original.webp") type("image/webp")
       );
+      --c4-escena-inicio: image-set(
+        url("/art/parlor-original.avif") type("image/avif"),
+        url("/art/parlor-original.webp") type("image/webp")
+      );
     }
   }
   [data-theme="light"] {
     --c4-escena-clara: image-set(
       url("/art/parlor-variant-original.avif") type("image/avif"),
       url("/art/parlor-variant-original.webp") type("image/webp")
+    );
+    --c4-escena-inicio: image-set(
+      url("/art/parlor-original.avif") type("image/avif"),
+      url("/art/parlor-original.webp") type("image/webp")
     );
   }
 }

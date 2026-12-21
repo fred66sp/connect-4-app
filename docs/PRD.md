@@ -264,9 +264,11 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   los cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), textura
   de madera (`grain.webp`), banda ilustrada del pie (`footer-original.webp`) y
   las escenas ilustradas de fondo en AVIF con respaldo WebP
-  (`parlor-original.avif`, `study-original.avif` y
+  (`parlor-original.avif`, `study-original.avif`,
+  `study-sunset-original.avif`, `study-dark-original.avif` y
   `parlor-variant-original.avif`, junto a `parlor-original.webp`,
-  `study-original.webp` y `parlor-variant-original.webp`), y las ocho medallas
+  `study-original.webp`, `study-sunset-original.webp`,
+  `study-dark-original.webp` y `parlor-variant-original.webp`), y las ocho medallas
   WebP con transparencia: variantes `medalla-<nombre>-lista.webp` de 192 × 230 px
   para la lista de progreso (`medalla-primera-victoria-lista.webp`,
   `medalla-en-racha-lista.webp`, `medalla-rival-domado-lista.webp`,
@@ -286,8 +288,8 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
   producción si el navegador soporta service workers. El service worker
-  (`public/sw.js`, caché `connect-iv-v16`) precarga el shell, las fuentes, el
-  arte mínimo —un cielo por defecto, las ocho miniaturas de medalla y los tres
+  (`public/sw.js`, caché `connect-iv-v18`) precarga el shell, las fuentes, el
+  arte mínimo —un cielo por defecto, las ocho miniaturas de medalla y los cinco
   AVIF de escena— y los assets del build; el resto del arte (cielos alternativos
   y medallas grandes) se cachea bajo demanda. Sirve navegación con red primero y
   respaldo cacheado, y assets con caché primero ignorando `Vary`. La operación
@@ -379,7 +381,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
    diccionario castellano está tipada y sin duplicados, y ninguna queda vacía.
 9. Los recursos PWA referenciados (`/manifest.webmanifest`, `/sw.js`,
    `/favicon.svg`) existen, el service worker precarga el arte mínimo (un cielo,
-   las miniaturas de medalla y los AVIF de escena) con la caché `connect-iv-v16`
+   las miniaturas de medalla y los AVIF de escena) con la caché `connect-iv-v18`
    y el registro se completa; la operación offline en navegador real no está
    verificada.
 10. La interfaz cubre inicio, configuración, juego, resultado y progreso en

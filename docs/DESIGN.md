@@ -275,6 +275,14 @@ los mismos tokens.
   opacidad 0.78 y un candado pequeño sobre una placa discreta en la esquina
   superior izquierda, que no tapa el emblema; el fondo de la tarjeta pasa a
   discontinuo y el estado se refleja siempre en texto.
+- Panel «Historial reciente» (`App.vue`): filas en retícula de seis columnas
+  (chip de resultado, nivel, modo, fecha, duración y movimientos) con cabecera
+  en versalitas Cinzel; filtro con `segmentado` (Todas, Victorias y Derrotas) y
+  paginación con botones `secundario` de 44 px e indicador «Página X de Y» en
+  Inconsolata; los cambios de página y filtro se anuncian en la región viva
+  global y el filtro sin coincidencias muestra «No hay partidas con este
+  resultado.». Hasta 760 px las filas pasan a flujo con etiquetas visibles de
+  duración y movimientos; conserva pergamino, latón y esmalte.
 - Los detalles de integración y la conservación de las fuentes PNG están en
   `docs/connect-iv-v3/README.md`.
 

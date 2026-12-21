@@ -29,7 +29,8 @@ queda pendiente de verificación.
 - El SVG del tablero es `role="img"` con `<title>` y `<desc>`: turno, fichas por
   columna y última jugada.
 - Región `aria-live="polite"` que anuncia turno, columnas disponibles, jugada de
-  cada bando y resultado.
+  cada bando, resultado y, en Progreso, el cambio de página o filtro del
+  historial («Página X de Y»).
 - El estado visible («Tu turno», «La máquina piensa…», victoria/derrota/empate)
   se muestra como texto.
 
@@ -44,8 +45,9 @@ queda pendiente de verificación.
 ### Contraste y legibilidad
 - Paleta orientada a AA en ambos temas; el tablero mantiene
   fichas claras sobre mesa oscura.
-- Tamaño de tacto: botones de 34–40px de alto mínimo y columnas de 40px; en
-  pantallas estrechas se conserva.
+- Tamaño de tacto: botones de 34–44px de alto mínimo (44 px en `.boton` y en la
+  paginación del historial) y columnas de 40px; en pantallas estrechas se
+  conserva.
 
 ### Movimiento y sonido
 - `prefers-reduced-motion`: duraciones mínimas (incluido `--c4-dur-laton`) y

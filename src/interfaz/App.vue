@@ -46,11 +46,13 @@ import {
   cargarHistorial,
   cargarLogros,
   crearRegistro,
+  type FiltroHistorial,
   guardarHistorial,
   guardarLogros,
   LOGROS,
   type Logro,
   nuevosLogros,
+  paginarHistorial,
   type RegistroPartida,
   unirHistorial,
   valorLogro,
@@ -153,6 +155,8 @@ export default defineComponent({
       partida: null as Partida | null,
       serie: null as Serie | null,
       historial: [] as readonly RegistroPartida[],
+      filtroHistorial: "todas" as FiltroHistorial,
+      paginaHistorialActual: 1,
       logros: [] as readonly Logro[],
       instantaneaPendiente: null as Instantanea | null,
       almacenLleno: false,
@@ -333,6 +337,16 @@ export default defineComponent({
     estadisticas() {
       return calcularEstadisticas(this.historial, this.hoy);
     },
+    paginaHistorial() {
+      return paginarHistorial(this.historial, this.filtroHistorial, this.paginaHistorialActual);
+    },
+    filtrosHistorial(): { id: FiltroHistorial; clave: ClaveTexto }[] {
+      return [
+        { id: "todas", clave: "progreso.filtro.todas" },
+        { id: "victorias", clave: "progreso.filtro.victorias" },
+        { id: "derrotas", clave: "progreso.filtro.derrotas" },
+      ];
+    },
     evolucion(): number[] {
       return this.historial
         .slice(-12)
@@ -478,6 +492,21 @@ export default defineComponent({
       // El día se recalcula al entrar en progreso: un computed se quedaría congelado.
       if (vista === "progreso") this.hoy = new Date().toISOString().slice(0, 10);
       this.vista = vista;
+    },
+    cambiarFiltroHistorial(filtro: FiltroHistorial): void {
+      this.filtroHistorial = filtro;
+      this.paginaHistorialActual = 1;
+      this.anuncio = this.texto("progreso.pagina", {
+        actual: this.paginaHistorial.pagina,
+        total: this.paginaHistorial.totalPaginas,
+      });
+    },
+    irAPaginaHistorial(pagina: number): void {
+      this.paginaHistorialActual = Math.min(Math.max(1, pagina), this.paginaHistorial.totalPaginas);
+      this.anuncio = this.texto("progreso.pagina", {
+        actual: this.paginaHistorial.pagina,
+        total: this.paginaHistorial.totalPaginas,
+      });
     },
     abrirJuego(): void {
       if (this.partida && !partidaTerminada(this.partida)) {
@@ -1590,8 +1619,63 @@ export default defineComponent({
 
             <article class="panel pergamino historial">
               <h2>{{ texto("progreso.historial") }}</h2>
-              <ul class="historial-lista">
-                <li v-for="(registro, indice) in estadisticas.recientes" :key="indice" class="historial-fila">
+              <div class="historial-controles">
+                <fieldset class="segmentado historial-filtro" :aria-label="texto('progreso.filtro')">
+                  <button
+                    v-for="opcion in filtrosHistorial"
+                    :key="opcion.id"
+                    type="button"
+                    :aria-pressed="filtroHistorial === opcion.id"
+                    @click="cambiarFiltroHistorial(opcion.id)"
+                  >
+                    {{ texto(opcion.clave) }}
+                  </button>
+                </fieldset>
+                <nav
+                  v-if="paginaHistorial.totalPaginas > 1"
+                  class="historial-paginacion"
+                  :aria-label="texto('progreso.paginacion')"
+                >
+                  <button
+                    class="boton secundario"
+                    type="button"
+                    :disabled="paginaHistorial.pagina <= 1"
+                    @click="irAPaginaHistorial(paginaHistorial.pagina - 1)"
+                  >
+                    {{ texto("progreso.anterior") }}
+                  </button>
+                  <p class="historial-pagina">
+                    {{
+                      texto("progreso.pagina", {
+                        actual: paginaHistorial.pagina,
+                        total: paginaHistorial.totalPaginas,
+                      })
+                    }}
+                  </p>
+                  <button
+                    class="boton secundario"
+                    type="button"
+                    :disabled="paginaHistorial.pagina >= paginaHistorial.totalPaginas"
+                    @click="irAPaginaHistorial(paginaHistorial.pagina + 1)"
+                  >
+                    {{ texto("progreso.siguiente") }}
+                  </button>
+                </nav>
+              </div>
+              <div v-if="paginaHistorial.registros.length > 0" class="historial-cabecera">
+                <span>{{ texto("progreso.columna.resultado") }}</span>
+                <span>{{ texto("progreso.columna.nivel") }}</span>
+                <span>{{ texto("progreso.columna.modo") }}</span>
+                <span>{{ texto("progreso.columna.fecha") }}</span>
+                <span>{{ texto("progreso.columna.duracion") }}</span>
+                <span>{{ texto("progreso.columna.movimientos") }}</span>
+              </div>
+              <ul v-if="paginaHistorial.registros.length > 0" class="historial-lista">
+                <li
+                  v-for="(registro, indice) in paginaHistorial.registros"
+                  :key="indice"
+                  class="historial-fila"
+                >
                   <span class="resultado-chip" :class="`chip-${registro.resultado}`">
                     {{
                       registro.resultado === "victoria"
@@ -1604,9 +1688,15 @@ export default defineComponent({
                   <span class="historial-nivel">{{ nombreNivel(registro.nivel) }}</span>
                   <span class="historial-modo">{{ nombreModo(registro.modo) }}</span>
                   <span class="historial-fecha">{{ formatearFecha(registro.fecha) }}</span>
-                  <span class="historial-duracion">{{ formatearDuracion(registro.duracionMs) }}</span>
+                  <span class="historial-duracion" :data-etiqueta="texto('progreso.columna.duracion')">
+                    {{ formatearDuracion(registro.duracionMs) }}
+                  </span>
+                  <span class="historial-movimientos" :data-etiqueta="texto('progreso.columna.movimientos')">
+                    {{ registro.movimientos }}
+                  </span>
                 </li>
               </ul>
+              <p v-else class="historial-vacio">{{ texto("progreso.filtroVacio") }}</p>
             </article>
           </div>
         </template>
@@ -4062,6 +4152,60 @@ export default defineComponent({
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
+.historial-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+.historial-filtro {
+  margin: 0;
+  min-inline-size: 0;
+}
+.historial-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.historial-pagina {
+  margin: 0;
+  min-width: 8em;
+  text-align: center;
+  color: var(--c4-texto-suave);
+  font-family: var(--c4-fuente-mono);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.aplicacion .historial-paginacion .boton {
+  padding: 7px 14px;
+  font-size: 14px;
+}
+.historial-cabecera,
+.historial-fila {
+  display: grid;
+  grid-template-columns: 110px minmax(84px, 0.8fr) minmax(104px, 1fr) minmax(96px, auto) 72px 96px;
+  align-items: center;
+  gap: 10px;
+}
+.historial-cabecera {
+  padding: 0 4px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c4-borde) 70%, transparent);
+  color: var(--c4-texto-tenue);
+  font-family: var(--c4-fuente-titulo);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.historial-cabecera span:nth-child(5),
+.historial-cabecera span:nth-child(6),
+.historial-duracion,
+.historial-movimientos {
+  text-align: right;
+}
 .historial-lista {
   margin: 0;
   padding: 0;
@@ -4070,9 +4214,6 @@ export default defineComponent({
   gap: 2px;
 }
 .historial-fila {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   padding: 8px 4px;
   border-bottom: 1px solid color-mix(in srgb, var(--c4-borde) 55%, transparent);
   font-size: 14px;
@@ -4085,9 +4226,11 @@ export default defineComponent({
   padding: 3px 9px;
   border: 1px solid var(--c4-borde);
   border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 250, 235, 0.5), rgba(180, 145, 86, 0.1));
   font-size: 12.5px;
   font-weight: 700;
   text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .chip-victoria {
   color: var(--c4-acento);
@@ -4106,15 +4249,19 @@ export default defineComponent({
 }
 .historial-modo,
 .historial-fecha,
-.historial-duracion {
+.historial-duracion,
+.historial-movimientos {
   color: var(--c4-texto-suave);
 }
-.historial-fecha {
-  margin-left: auto;
-}
-.historial-duracion {
+.historial-duracion,
+.historial-movimientos {
   font-family: var(--c4-fuente-mono);
   font-variant-numeric: tabular-nums;
+}
+.historial-vacio {
+  margin: 4px 0 0;
+  color: var(--c4-texto-suave);
+  font-size: 14.5px;
 }
 
 .separador-pie {
@@ -4303,11 +4450,28 @@ export default defineComponent({
     width: 78px;
     height: 78px;
   }
-  .historial-fila {
-    flex-wrap: wrap;
+  .historial-cabecera {
+    display: none;
   }
-  .historial-fecha {
-    margin-left: 0;
+  .historial-fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .historial-paginacion {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .historial-duracion,
+  .historial-movimientos {
+    text-align: left;
+  }
+  .historial-duracion::before,
+  .historial-movimientos::before {
+    content: attr(data-etiqueta) ": ";
+    color: var(--c4-texto-tenue);
+    font-family: var(--c4-fuente);
+    font-size: 12.5px;
   }
   .separador-pie {
     margin-bottom: 0;

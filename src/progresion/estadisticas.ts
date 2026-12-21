@@ -51,7 +51,42 @@ export interface Estadisticas {
   readonly porNivel: readonly GrupoNivel[];
   readonly porModo: readonly GrupoModo[];
   readonly actividad: readonly DiaActividad[];
-  readonly recientes: readonly RegistroPartida[];
+}
+
+export type FiltroHistorial = "todas" | "victorias" | "derrotas";
+
+export interface PaginaHistorial {
+  readonly registros: readonly RegistroPartida[];
+  readonly pagina: number;
+  readonly totalPaginas: number;
+}
+
+/** Filtra y pagina el historial (guardado del más antiguo al más reciente), empezando por el más reciente. */
+export function paginarHistorial(
+  registros: readonly RegistroPartida[],
+  filtro: FiltroHistorial,
+  pagina: number,
+  tamano = 8,
+): PaginaHistorial {
+  const filtrados = [...registros]
+    .reverse()
+    .filter((registro) =>
+      filtro === "victorias"
+        ? registro.resultado === "victoria"
+        : filtro === "derrotas"
+          ? registro.resultado === "derrota"
+          : true,
+    );
+  const porPagina = Number.isNaN(tamano) ? 8 : Math.max(1, Math.floor(tamano));
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
+  const solicitada = Number.isFinite(pagina) ? Math.floor(pagina) : 1;
+  const actual = Math.min(Math.max(1, solicitada), totalPaginas);
+  const inicio = Number.isFinite(porPagina) ? (actual - 1) * porPagina : 0;
+  return {
+    registros: filtrados.slice(inicio, inicio + porPagina),
+    pagina: actual,
+    totalPaginas,
+  };
 }
 
 export function porcentaje(victorias: number, partidas: number): number | null {
@@ -155,6 +190,5 @@ export function calcularEstadisticas(registros: readonly RegistroPartida[], hoy:
     porNivel: porNivel(registros),
     porModo: porModo(registros),
     actividad: actividad(registros, hoy),
-    recientes: [...registros].reverse().slice(0, 8),
   };
 }

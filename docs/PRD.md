@@ -154,8 +154,18 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
   nunca un cero engañoso); racha actual y mejor racha (una derrota o empate
   cortan la racha); duración media sobre partidas con duración > 0, con número
   de partidas `n`; partidas con ayudas; grupos por nivel y por modo solo con
-  combinaciones que tienen partidas; actividad de los últimos 14 días UTC y
-  últimas 8 partidas recientes.
+  combinaciones que tienen partidas; actividad de los últimos 14 días UTC.
+  `paginarHistorial` filtra y pagina el historial completo del más reciente al
+  más antiguo (8 registros por página, filtros `todas`, `victorias` y
+  `derrotas`) sin alterar el resto de estadísticas.
+- **Panel de historial** (`src/interfaz/App.vue`): «Historial reciente»
+  muestra 8 partidas por página, con la primera página como la más reciente;
+  los controles «Anterior» y «Siguiente» solo aparecen con más de una página,
+  el filtro por resultado reinicia a la página 1 y cada fila muestra chip de
+  resultado, nivel, modo, fecha, duración y movimientos; los cambios de página
+  o filtro se anuncian en la región viva existente («Página X de Y») y un
+  filtro sin coincidencias muestra «No hay partidas con este resultado.».
+  Textos en `progreso.*`.
 - **Logros** (`src/progresion/logros.ts`): ocho logros objetivos evaluados solo
   desde el historial real, sin puntos ni experiencia:
   `primera_victoria`, `racha_tres`, `victoria_facil`, `victoria_dificil`,
@@ -315,7 +325,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RF-20 | Guardar y cargar preferencias de apariencia, sonido, nivel, modo, comienzo y ayudas. | `src/persistencia/preferencias.ts`: `Preferencias`, `PREFERENCIAS_POR_DEFECTO`, `cargarPreferencias`, `guardarPreferencias` | Implementado |
 | RF-21 | Guardar y recuperar la instantánea de la partida y de la serie con validación de coherencia. | `src/persistencia/instantanea.ts`: `Instantanea`, `esPartida`, `esSerie`, `esInstantanea`, `cargarInstantanea`, `guardarInstantanea`, `borrarInstantanea` | Implementado |
 | RF-22 | Derivar una entrada de historial por partida terminada y rechazar las que siguen en juego. | `src/progresion/historial.ts`: `crearRegistro`, `cargarHistorial`, `guardarHistorial`, `esHistorial` | Implementado |
-| RF-23 | Calcular estadísticas solo desde el historial real, sin inventar ceros: porcentaje, rachas, duración media, grupos por nivel y modo, actividad de 14 días y recientes. | `src/progresion/estadisticas.ts`: `calcularEstadisticas`, `porcentaje`, `rachas`, `duracionMedia`, `porNivel`, `porModo`, `actividad` | Implementado |
+| RF-23 | Calcular estadísticas solo desde el historial real, sin inventar ceros: porcentaje, rachas, duración media, grupos por nivel y modo, actividad de 14 días, y paginar y filtrar el historial completo del más reciente al más antiguo. | `src/progresion/estadisticas.ts`: `calcularEstadisticas`, `porcentaje`, `rachas`, `duracionMedia`, `porNivel`, `porModo`, `actividad`, `paginarHistorial`, `FiltroHistorial`, `PaginaHistorial` | Implementado |
 | RF-24 | Evaluar ocho logros objetivos desde el historial, desbloquearlos una vez, persistirlos y presentarlos al desbloqueo con su medalla. | `src/progresion/logros.ts`: `LOGROS`, `cumpleLogro`, `logrosCumplidos`, `nuevosLogros`, `valorLogro`, `cargarLogros`, `guardarLogros`; `src/interfaz/MedallaLogro.vue` (`IMAGEN_MEDALLA`); `src/interfaz/App.vue` (presentación de desbloqueo) | Implementado |
 | RF-25 | Ofrecer todos los textos de interfaz en castellano con interpolación. | `src/interfaz/textos.ts`: `TEXTOS`, `ClaveTexto`, `t`, `interpolar` | Implementado |
 | RF-26 | Sintetizar efectos de sonido reales para jugada humana, máquina, victoria (con nota grave añadida), derrota, empate, deshacer y recompensa, sin ficheros ni fallo si no hay Web Audio. | `src/interfaz/sonido.ts`: `crearReproductorSonido`, `EventoSonido`, `MAXIMA_DURACION_TONO_SEGUNDOS` | Implementado |

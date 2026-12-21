@@ -1,10 +1,19 @@
 /** Superficie pública de progresión: historial, estadísticas y logros. */
 
-export type { DiaActividad, Estadisticas, GrupoModo, GrupoNivel, Media } from "./estadisticas.ts";
+export type {
+  DiaActividad,
+  Estadisticas,
+  FiltroHistorial,
+  GrupoModo,
+  GrupoNivel,
+  Media,
+  PaginaHistorial,
+} from "./estadisticas.ts";
 export {
   actividad,
   calcularEstadisticas,
   duracionMedia,
+  paginarHistorial,
   porcentaje,
   porModo,
   porNivel,

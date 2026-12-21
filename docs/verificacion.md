@@ -1,6 +1,6 @@
 # Verificación
 
-Evidencia de lo comprobado en este proyecto. Fecha de la ronda: 2026-12-19.
+Evidencia de lo comprobado en este proyecto. Fecha de la ronda: 2026-12-21.
 Entorno: Linux, Node v26.13.1, npm 11.20.0.
 
 ## 1. Comandos de la puerta
@@ -9,9 +9,9 @@ Ejecutados desde la raíz del proyecto por el orquestador:
 
 | Comando | Resultado observado |
 |---|---|
-| `npm test` (`vitest run`) | 14 ficheros, **152 pruebas en verde** |
+| `npm run test` (`vitest run`) | 14 ficheros, **159 pruebas en verde** |
 | `npm run typecheck` (`vue-tsc --noEmit`) | sin errores |
-| `npm run lint` (`biome check .`) | **0 errores**, 17 avisos y 1 información preexistentes |
+| `npm run lint` (`biome check .`) | **0 errores**, 18 avisos y 1 información preexistentes |
 | `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; **65 módulos**; `dist/` con índice, CSS, JS y el chunk del worker |
 | `npm run preview` | no ejecutado en esta ronda (lo usa el PO para revisar) |
 
@@ -28,9 +28,9 @@ Los avisos de Biome son de estilo, no de corrección.
 |---|---|---:|---|
 | Motor | `src/motor/motor.test.ts` | 18 | Gravedad, inmutabilidad, columnas llenas e ilegales, turnos, victoria horizontal/vertical/diagonal ascendente y descendente en ambos sentidos, línea de cinco, empate, estado terminal, consultas tácticas |
 | IA | `src/ia/ia.test.ts` | 14 | Legalidad en partidas completas, no mutación, victoria inmediata, bloqueo, errores deliberados, presupuesto de nodos, cancelación, determinismo, diferencias reales entre niveles, posición compleja |
-| Dominio | `src/dominio/dominio.test.ts` | 15 | Turnos, rechazo fuera de turno y tras el final, victoria/derrota, deshacer de entrenamiento y coherencia del historial, ayudas, serie al mejor de tres |
-| Persistencia | `src/persistencia/persistencia.test.ts` | 13 | Envoltorio versionado, descarte de corrupto/incompatible/forma inválida, preferencias, tolerancia de registros antiguos con idioma, instantánea con turno de máquina, serie, instantáneas incoherentes, claves propias |
-| Progresión | `src/progresion/progresion.test.ts` | 14 | Entrada derivada de partida real, roundtrip, estadísticas sin inventar con historial vacío, porcentajes, rachas, media, por nivel, actividad, logros únicos y persistidos |
+| Dominio | `src/dominio/dominio.test.ts` | 16 | Turnos, rechazo fuera de turno y tras el final, victoria/derrota, deshacer de entrenamiento y coherencia del historial, ayudas, serie al mejor de tres |
+| Persistencia | `src/persistencia/persistencia.test.ts` | 14 | Envoltorio versionado, descarte de corrupto/incompatible/forma inválida, preferencias, tolerancia de registros antiguos con idioma, instantánea con turno de máquina, serie, instantáneas incoherentes, claves propias |
+| Progresión | `src/progresion/progresion.test.ts` | 18 | Entrada derivada de partida real, roundtrip, estadísticas sin inventar con historial vacío, porcentajes, rachas, media, por nivel, actividad, paginación y filtrado con tamaño no finito, logros únicos y persistidos |
 | Textos | `src/interfaz/textos.test.ts` | 8 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, interpolación |
 | Tema | `src/interfaz/tema.test.ts` | 6 | Bloques claro equivalentes, paleta, movimiento reducido (incluidos `--c4-dur-laton` y `--c4-luz-activa`), tipografías locales, sin recursos externos |
 | PWA | `src/pwa.test.ts` | 8 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas WebP precargadas y versión de caché actual |
@@ -38,7 +38,7 @@ Los avisos de Biome son de estilo, no de corrección.
 | Tablero SVG | `src/interfaz/TableroConnect.test.ts` | 10 | Emisión de jugadas, columnas llenas y deshabilitadas, nombres accesibles, fichas ganadoras humana y máquina, marcas de jugador más allá del color |
 | IA en segundo plano | `src/interfaz/ia-gestor.test.ts` | 5 | Respuestas emparejadas por identidad, descarte de respuestas viejas, cancelación y terminación, copia plana, ausencia de fuente |
 | Sonido | `src/interfaz/sonido.test.ts` | 3 | Contexto perezoso, apagado no construye, tonos breves (incluido `recompensa`) |
-| App | `src/interfaz/App.test.ts` | 18 | Portada, sin cambio de idioma y preferencias persistidas, configuración y arranque, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido |
+| App | `src/interfaz/App.test.ts` | 24 | Portada, sin cambio de idioma y preferencias persistidas, configuración y arranque, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido |
 | Arquitectura | `src/arquitectura.test.ts` | 3 | Motor/IA/dominio no importan Vue, interfaz, persistencia ni tocan `localStorage`; solo el adaptador lo hace |
 
 ## 3. Navegador real: iteración final de acabado artístico

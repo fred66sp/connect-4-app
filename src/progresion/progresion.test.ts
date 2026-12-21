@@ -26,6 +26,7 @@ import {
   IDS_LOGROS,
   logrosCumplidos,
   nuevosLogros,
+  paginarHistorial,
   porcentaje,
   porNivel,
   type RegistroPartida,
@@ -189,6 +190,55 @@ describe("estadísticas", () => {
       HOY,
     );
     expect(estadisticas.partidasConAyudas).toBe(1);
+  });
+
+  it("pagina el historial del más reciente al más antiguo sin perder ni duplicar", () => {
+    const historial = Array.from({ length: 10 }, (_, indice) =>
+      registro({ resultado: "victoria", movimientos: indice + 1 }),
+    );
+    const primera = paginarHistorial(historial, "todas", 1);
+    expect(primera.totalPaginas).toBe(2);
+    expect(primera.pagina).toBe(1);
+    expect(primera.registros.map((r) => r.movimientos)).toEqual([10, 9, 8, 7, 6, 5, 4, 3]);
+    const segunda = paginarHistorial(historial, "todas", 2);
+    expect(segunda.registros.map((r) => r.movimientos)).toEqual([2, 1]);
+    expect([...primera.registros, ...segunda.registros].map((r) => r.movimientos)).toEqual([
+      10, 9, 8, 7, 6, 5, 4, 3, 2, 1,
+    ]);
+    expect(paginarHistorial(historial, "todas", 9).pagina).toBe(2);
+  });
+
+  it("filtra por resultado y acota la página a las disponibles", () => {
+    const historial = [
+      registro({ resultado: "derrota", movimientos: 1 }),
+      registro({ resultado: "victoria", movimientos: 2 }),
+      registro({ resultado: "empate", movimientos: 3 }),
+      registro({ resultado: "victoria", movimientos: 4 }),
+    ];
+    const victorias = paginarHistorial(historial, "victorias", 1);
+    expect(victorias.registros.map((r) => r.movimientos)).toEqual([4, 2]);
+    expect(victorias.totalPaginas).toBe(1);
+    const derrotas = paginarHistorial(historial, "derrotas", 1);
+    expect(derrotas.registros.map((r) => r.movimientos)).toEqual([1]);
+    expect(paginarHistorial([], "todas", 1)).toEqual({
+      registros: [],
+      pagina: 1,
+      totalPaginas: 1,
+    });
+  });
+
+  it("acota un tamaño de página no finito", () => {
+    const historial = Array.from({ length: 10 }, (_, indice) =>
+      registro({ resultado: "victoria", movimientos: indice + 1 }),
+    );
+    const infinita = paginarHistorial(historial, "todas", 1, Infinity);
+    expect(infinita.pagina).toBe(1);
+    expect(infinita.totalPaginas).toBe(1);
+    expect(infinita.registros).toHaveLength(10);
+    const noNumero = paginarHistorial(historial, "todas", 1, NaN);
+    expect(noNumero.pagina).toBe(1);
+    expect(noNumero.totalPaginas).toBe(2);
+    expect(noNumero.registros.map((r) => r.movimientos)).toEqual([10, 9, 8, 7, 6, 5, 4, 3]);
   });
 });
 

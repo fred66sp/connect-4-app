@@ -455,19 +455,12 @@ describe("resultado y progresión", () => {
   });
 
   it("con historial guardado, progreso deriva KPIs y medallas reales", async () => {
-    const registro = (resultado: "victoria" | "derrota", nivel: string) => ({
-      fecha: "2026-12-18T10:00:00.000Z",
-      modo: "clasica",
-      nivel,
-      resultado,
-      duracionMs: 60_000,
-      movimientos: 14,
-      ayudas: 0,
-      serie: null,
-    });
     window.localStorage.setItem(
       "connect4.historial",
-      JSON.stringify({ version: 1, datos: [registro("victoria", "normal"), registro("derrota", "experto")] }),
+      JSON.stringify({
+        version: 1,
+        datos: [registroHistorial("victoria", 14, "normal"), registroHistorial("derrota", 14, "experto")],
+      }),
     );
     const app = montar();
     const botonProgreso = app.findAll(".nav-boton").find((boton) => boton.text().includes("Progreso"));
@@ -478,5 +471,125 @@ describe("resultado y progresión", () => {
     expect(valores[2]).toBe("50 %");
     expect(app.findAll(".historial-fila")).toHaveLength(2);
     expect(app.findAll(".medalla").length).toBeGreaterThan(5);
+  });
+
+  function registroHistorial(
+    resultado: "victoria" | "derrota" | "empate",
+    movimientos: number,
+    nivel = "normal",
+    indice = 0,
+  ) {
+    return {
+      fecha: `2026-12-${String((indice % 28) + 1).padStart(2, "0")}T10:00:00.000Z`,
+      modo: "clasica",
+      nivel,
+      resultado,
+      duracionMs: 60_000 + indice * 1000,
+      movimientos,
+      ayudas: 0,
+      serie: null,
+    };
+  }
+
+  async function abrirProgresoCon(datos: unknown[]): Promise<VueWrapper> {
+    window.localStorage.setItem("connect4.historial", JSON.stringify({ version: 1, datos }));
+    const app = montar();
+    const botonProgreso = app.findAll(".nav-boton").find((boton) => boton.text().includes("Progreso"));
+    await botonProgreso?.trigger("click");
+    return app;
+  }
+
+  it("el historial muestra columnas y movimientos y no pagina con ocho partidas o menos", async () => {
+    const datos = Array.from({ length: 8 }, (_, indice) =>
+      registroHistorial("victoria", indice + 1, "normal", indice),
+    );
+    const app = await abrirProgresoCon(datos);
+    expect(app.findAll(".historial-fila")).toHaveLength(8);
+    expect(app.find(".historial-paginacion").exists()).toBe(false);
+    expect(app.get(".historial-cabecera").text()).toContain("Duración");
+    expect(app.get(".historial-cabecera").text()).toContain("Movimientos");
+    const filas = app.findAll(".historial-fila");
+    expect(filas[0]?.get(".historial-duracion").text()).toBe("1:07");
+    expect(filas[0]?.get(".historial-movimientos").text()).toBe("8");
+    expect(filas[0]?.find(".resultado-chip").exists()).toBe(true);
+    expect(filas[0]?.find(".historial-nivel").exists()).toBe(true);
+    expect(filas[0]?.find(".historial-modo").exists()).toBe(true);
+    expect(filas[0]?.find(".historial-fecha").exists()).toBe(true);
+  });
+
+  it("el historial pagina todo el recorrido con extremos deshabilitados e indicador accesible", async () => {
+    const datos = Array.from({ length: 10 }, (_, indice) =>
+      registroHistorial("victoria", indice + 1, "normal", indice),
+    );
+    const app = await abrirProgresoCon(datos);
+    const movimientos = () =>
+      app.findAll(".historial-fila").map((fila) => Number(fila.get(".historial-movimientos").text()));
+    const boton = (nombre: string) =>
+      app.findAll(".historial-paginacion button").find((b) => b.text() === nombre);
+
+    expect(movimientos()).toEqual([10, 9, 8, 7, 6, 5, 4, 3]);
+    expect(app.get(".historial-pagina").text()).toBe("Página 1 de 2");
+    expect(boton("Anterior")?.attributes("disabled")).toBeDefined();
+    expect(boton("Siguiente")?.attributes("disabled")).toBeUndefined();
+
+    await boton("Siguiente")?.trigger("click");
+    expect(movimientos()).toEqual([2, 1]);
+    expect(app.get(".historial-pagina").text()).toBe("Página 2 de 2");
+    expect(app.get(".sr-only").text()).toBe("Página 2 de 2");
+    expect(boton("Anterior")?.attributes("disabled")).toBeUndefined();
+    expect(boton("Siguiente")?.attributes("disabled")).toBeDefined();
+
+    await boton("Anterior")?.trigger("click");
+    expect(movimientos()).toEqual([10, 9, 8, 7, 6, 5, 4, 3]);
+    expect(app.get(".historial-pagina").text()).toBe("Página 1 de 2");
+    expect(app.get(".sr-only").text()).toBe("Página 1 de 2");
+  });
+
+  it("el filtro por resultado reduce el historial, reinicia la página y Todas lo recupera", async () => {
+    const datos = [
+      ...Array.from({ length: 9 }, (_, indice) =>
+        registroHistorial("victoria", indice + 1, "normal", indice),
+      ),
+      ...Array.from({ length: 3 }, (_, indice) =>
+        registroHistorial("derrota", 20 + indice, "normal", indice + 9),
+      ),
+    ];
+    const app = await abrirProgresoCon(datos);
+    const filtro = (nombre: string) =>
+      app.findAll(".historial-filtro button").find((b) => b.text() === nombre);
+    const siguiente = () => app.findAll(".historial-paginacion button").find((b) => b.text() === "Siguiente");
+    const movimientos = () =>
+      app.findAll(".historial-fila").map((fila) => Number(fila.get(".historial-movimientos").text()));
+
+    expect(app.get(".historial-pagina").text()).toBe("Página 1 de 2");
+    await siguiente()?.trigger("click");
+    expect(app.get(".historial-pagina").text()).toBe("Página 2 de 2");
+
+    await filtro("Victorias")?.trigger("click");
+    expect(filtro("Victorias")?.attributes("aria-pressed")).toBe("true");
+    expect(app.get(".historial-pagina").text()).toBe("Página 1 de 2");
+    expect(app.findAll(".historial-fila")).toHaveLength(8);
+    expect(app.findAll(".resultado-chip").every((chip) => chip.text() === "Victorias")).toBe(true);
+
+    await filtro("Derrotas")?.trigger("click");
+    expect(app.find(".historial-paginacion").exists()).toBe(false);
+    expect(movimientos()).toEqual([22, 21, 20]);
+
+    await filtro("Todas")?.trigger("click");
+    expect(app.get(".historial-pagina").text()).toBe("Página 1 de 2");
+    expect(app.findAll(".historial-fila")).toHaveLength(8);
+    expect(movimientos()).toEqual([22, 21, 20, 9, 8, 7, 6, 5]);
+  });
+
+  it("el filtro sin coincidencias muestra el estado vacío del historial", async () => {
+    const datos = [
+      registroHistorial("victoria", 1, "normal", 0),
+      registroHistorial("victoria", 2, "normal", 1),
+    ];
+    const app = await abrirProgresoCon(datos);
+    const derrotas = app.findAll(".historial-filtro button").find((b) => b.text() === "Derrotas");
+    await derrotas?.trigger("click");
+    expect(app.get(".historial-vacio").text()).toBe("No hay partidas con este resultado.");
+    expect(app.findAll(".historial-fila")).toHaveLength(0);
   });
 });

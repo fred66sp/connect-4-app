@@ -949,6 +949,7 @@ export default defineComponent({
             width="1774"
             height="887"
             fetchpriority="high"
+            decoding="async"
           >
         </span>
       </button>
@@ -1620,8 +1621,10 @@ export default defineComponent({
         class="pie-arte"
         src="/art/footer-original.webp"
         alt=""
-        width="2172"
-        height="724"
+        width="1600"
+        height="533"
+        loading="lazy"
+        decoding="async"
         aria-hidden="true"
         draggable="false"
       >

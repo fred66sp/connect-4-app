@@ -74,22 +74,23 @@ describe("service worker", () => {
 
   it("precarga el marcador y las ilustraciones locales del gabinete", () => {
     expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
-    const arte = [
-      "sky-original",
-      "sky-coast",
-      "sky-valley",
-      "sky-alpine",
-      "human-original",
-      "grain",
-      "footer-original",
-      "parlor-original",
-      "study-original",
-      "parlor-variant-original",
-    ];
+    const arte = ["sky-original", "human-original", "grain", "footer-original"];
     for (const nombre of arte) {
       const ruta = `/art/${nombre}.webp`;
       expect(serviceWorker).toContain(`"${ruta}"`);
       expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+    for (const escena of ["parlor-original", "study-original", "parlor-variant-original"]) {
+      const avif = `/art/${escena}.avif`;
+      expect(serviceWorker).toContain(`"${avif}"`);
+      expect(serviceWorker).not.toContain(`"/art/${escena}.webp"`);
+      expect(readFileSync(`public${avif}`, "utf8").slice(4, 12)).toBe("ftypavif");
+    }
+    for (const escena of ["parlor-original", "study-original", "parlor-variant-original"]) {
+      expect(readFileSync(`public/art/${escena}.webp`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+    for (const cielo of ["sky-coast", "sky-valley", "sky-alpine"]) {
+      expect(serviceWorker).not.toContain(`"/art/${cielo}.webp"`);
     }
     expect(serviceWorker).toContain('"/art/cartela.webp"');
     expect(serviceWorker).toContain('"/art/esquina.svg"');
@@ -102,8 +103,8 @@ describe("service worker", () => {
     }
   });
 
-  it("precarga las ocho condecoraciones WebP y usa la versión de caché actual", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v14"');
+  it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v16"');
     const medallas = [
       "primera-victoria",
       "en-racha",
@@ -115,9 +116,11 @@ describe("service worker", () => {
       "serie-ganada",
     ];
     for (const nombre of medallas) {
-      const ruta = `/art/medalla-${nombre}.webp`;
-      expect(serviceWorker).toContain(`"${ruta}"`);
-      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+      const grande = `/art/medalla-${nombre}.webp`;
+      const lista = `/art/medalla-${nombre}-lista.webp`;
+      expect(serviceWorker).not.toContain(`"${grande}"`);
+      expect(serviceWorker).toContain(`"${lista}"`);
+      expect(readFileSync(`public${lista}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
     }
   });
 });

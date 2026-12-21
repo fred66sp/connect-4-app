@@ -58,8 +58,113 @@ PNG viven en `docs/connect-iv-v3/assets/originales/parlor-original.png`,
 La cabecera cuenta ahora con cuatro cielos intercambiables al azar:
 `sky-original.webp` y las variantes `sky-coast.webp` (costa steampunk al
 atardecer), `sky-valley.webp` (valle brumoso con mansión gótica) y
-`sky-alpine.webp` (valle alpino con tren y lago), todas de 2172 × 724 y en el
-mismo estilo de grabado victoriano coloreado. Las tres nuevas las generó el PO
-con ChatGPT a partir de un prompt del agente y sus PNG originales se conservan
-en `docs/connect-iv-v3/assets/originales/sky-coast.png`, `sky-valley.png` y
-`sky-alpine.png`; los WebP servidos se reencodaron a calidad 0,88 con Chromium.
+`sky-alpine.webp` (valle alpino con tren y lago), en el mismo estilo de grabado
+victoriano coloreado. Las tres nuevas las generó el PO con ChatGPT a partir de
+un prompt del agente y sus PNG originales se conservan en
+`docs/connect-iv-v3/assets/originales/sky-coast.png`, `sky-valley.png` y
+`sky-alpine.png`. Los tamaños servidos son 1920 × 640 para `sky-original.webp`
+y 2172 × 724 para las tres variantes; la optimización aplicada está en la
+sección siguiente.
+
+## Optimización de los recursos servidos
+
+Los originales de alta resolución viven en `docs/connect-iv-v3/assets/originales/`
+y las PNG de las medallas en `docs/connect-iv-v3/medallas/`. Los ficheros de
+`public/art/` son las versiones optimizadas que sirve la aplicación, medidas con
+`stat -c%s` y `vipsheader` (vips 8.18.0). La calidad visual de todas ellas la
+aprobó el PO; los tamaños servidos no siguen una regla uniforme de 2× respecto
+al tamaño CSS de uso.
+
+### Oleada 1 · WebP reencodados con vips
+
+Tamaños en bytes. Variación respecto al fichero anterior.
+
+| Recurso | Antes | Después | Variación | Dimensiones | Formato y calidad |
+|---|---:|---:|---:|---|---|
+| `footer-original.webp` | 407.420 | 206.494 | −49,3 % | 1600 × 533 | WebP, Q=80, effort 6, preset photo |
+| `sky-original.webp` | 386.430 | 366.646 | −5,1 % | 1920 × 640 | WebP, Q=80, effort 6 |
+| `sky-coast.webp` | 615.824 | 463.770 | −24,7 % | 2172 × 724 | WebP, Q=82, effort 6 |
+| `sky-valley.webp` | 573.420 | 432.584 | −24,6 % | 2172 × 724 | WebP, Q=82, effort 6 |
+| `sky-alpine.webp` | 659.060 | 512.884 | −22,2 % | 2172 × 724 | WebP, Q=82, effort 6 |
+| `cartela.webp` | 208.366 | 172.744 | −17,1 % | 1120 × 560 | WebP, Q=82, effort 6 |
+| `rival-0-original.webp` | 61.088 | 49.240 | −19,4 % | 360 × 360 | WebP, Q=82, effort 6 |
+| `rival-1-original.webp` | 66.104 | 55.442 | −16,1 % | 360 × 360 | WebP, Q=82, effort 6 |
+| `rival-2-original.webp` | 66.938 | 56.756 | −15,2 % | 360 × 360 | WebP, Q=82, effort 6 |
+| `rival-3-original.webp` | 61.810 | 51.600 | −16,5 % | 360 × 360 | WebP, Q=82, effort 6 |
+| `rival-4-original.webp` | 65.344 | 55.054 | −15,7 % | 360 × 360 | WebP, Q=82, effort 6 |
+| `human-original.webp` | 68.142 | 56.678 | −16,8 % | 432 × 288 | WebP, Q=82, effort 6 |
+| `grain.webp` | 33.012 | 33.012 | 0 % | 240 × 180 | WebP sin cambios |
+| `medalla-<nombre>-lista.webp` | 642.344 | 116.634 | −81,8 % | 192 × 230 | WebP con alfa, Q=60, alpha-q 80, effort 6, smart subsample |
+
+El pie y las tres variantes de cielo parten de PNG originales; `sky-original`
+parte de `docs/connect-iv-v3/assets/originales/sky-original.webp` (2172 × 724).
+El pie se
+redimensiona a 1600 px de ancho; `sky-original` se redimensiona a 1920 px; las
+tres variantes de cielo salen directamente de su PNG a 2172 × 724. Cartela,
+rivales y retrato humano se reducen con `vips thumbnail` a 1120, 360 y 432 px de
+ancho respectivamente. Los ocho valores de `-lista` sustituyen en la lista de
+progreso a los WebP de 400 × 480 que ya existían; estos últimos se conservan
+para el modal de desbloqueo.
+
+Comandos de referencia (desde la raíz del repositorio; sustituir `/tmp` por un
+directorio temporal):
+
+```sh
+O=docs/connect-iv-v3/assets/originales
+vips thumbnail "$O/footer-original.png" /tmp/footer.png 1600
+vips webpsave /tmp/footer.png /tmp/footer-original.webp --Q=80 --effort=6 --preset=photo
+for n in coast valley alpine; do
+  vips webpsave "$O/sky-$n.png" "/tmp/sky-$n.webp" --Q=82 --effort=6
+done
+vips thumbnail "$O/sky-original.webp" /tmp/sky-original.png 1920
+vips webpsave /tmp/sky-original.png /tmp/sky-original.webp --Q=80 --effort=6
+vips thumbnail "$O/cartela.webp" /tmp/cartela.png 1120
+vips webpsave /tmp/cartela.png /tmp/cartela.webp --Q=82 --effort=6
+for i in 0 1 2 3 4; do
+  vips thumbnail "$O/rival-$i-original.webp" "/tmp/rival-$i.png" 360
+  vips webpsave "/tmp/rival-$i.png" "/tmp/rival-$i-original.webp" --Q=82 --effort=6
+done
+vips thumbnail "$O/human-original.webp" /tmp/human.png 432
+vips webpsave /tmp/human.png /tmp/human-original.webp --Q=82 --effort=6
+vips thumbnail docs/connect-iv-v3/medallas/<nombre>.png /tmp/medalla.png 192 --height 230
+vips webpsave /tmp/medalla.png "/tmp/medalla-<nombre>-lista.webp" --Q=60 --alpha-q=80 --effort=6 --smart-subsample
+```
+
+Estos comandos reproducen exactamente los tamaños servidos de cielos, pie,
+cartela, rivales y retrato humano. Para las medallas `-lista`, la reproducción
+con vips 8.18.0 difiere entre 1,5 y 1,9 % por fichero (118.448 B en total frente
+a 116.634 B servidos), dentro de la tolerancia de ±2 %; la diferencia procede
+del redimensionado previo al guardado.
+
+### Oleada 2 · Escenas AVIF con respaldo WebP
+
+Las escenas de fondo se sirven en AVIF con el WebP anterior como respaldo
+(`src/interfaz/tema.css` los declara en `image-set` dentro de `@supports`). El
+AVIF se genera desde el PNG original a 1672 × 941 con `vips heifsave` a Q=45 y
+effort 4; al ejecutar ese comando en `/tmp` sobre cada PNG se obtiene exactamente
+el tamaño servido.
+
+| Recurso | WebP de respaldo | AVIF servido | Variación frente al WebP | Dimensiones | Formato y calidad |
+|---|---:|---:|---:|---|---|
+| `parlor-original.avif` | 383.530 | 134.942 | −64,8 % | 1672 × 941 | AVIF (AV1), Q=45, effort 4 |
+| `study-original.avif` | 191.364 | 68.140 | −64,4 % | 1672 × 941 | AVIF (AV1), Q=45, effort 4 |
+| `parlor-variant-original.avif` | 398.344 | 136.090 | −65,8 % | 1672 × 941 | AVIF (AV1), Q=45, effort 4 |
+
+```sh
+O=docs/connect-iv-v3/assets/originales
+for n in parlor-original study-original parlor-variant-original; do
+  vips heifsave "$O/$n.png" "/tmp/$n.avif" --Q=45 --effort=4
+done
+```
+
+### Precarga selectiva del service worker
+
+`public/sw.js` precarga en `install` la caché `connect-iv-v16` con el shell y el
+arte mínimo para la primera pantalla: un único cielo (`sky-original.webp`), las
+ocho miniaturas `medalla-<nombre>-lista.webp` y los tres AVIF de escena, además
+de cartela, ornamentos, retrato humano, retrato rival, textura, pie y fuentes.
+El resto del arte —los otros tres cielos y las medallas grandes de 400 × 480—
+queda fuera de la precarga y se cachea bajo demanda en el primer uso. Respecto
+a la caché anterior `connect-iv-v14`, el arte precargado baja de 4.888.540 B a
+1.559.472 B (−68,1 %); esta cifra suma solo los ficheros de `public/art/`
+incluidos en `FIJOS`.

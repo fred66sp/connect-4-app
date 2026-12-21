@@ -12,6 +12,7 @@
       "!**/.tasks-ai",
       "!**/.agent-memory",
       "!**/.codegraph",
+      "!**/.netlify",
       "!**/*.md",
       "!**/.explanations",
       "!**/.playwright-cli"

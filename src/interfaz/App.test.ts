@@ -12,6 +12,8 @@ import App, { CIELOS_CABECERA, DURACION_CELEBRACION_MS } from "./App.vue";
 interface AppExpuesta {
   partida: Partida | null;
   vista: string;
+  apariencia: string;
+  aplicarApariencia(transicionar?: boolean): void;
   finalizarPartida(): void;
 }
 
@@ -82,6 +84,18 @@ describe("portada", () => {
     expect(app.findAll(".nav-boton")).toHaveLength(4);
   });
 
+  it("rota el cielo de la cabecera al pulsarla, en ciclo y sin perder el inicial", async () => {
+    const app = montar();
+    const cielos: readonly string[] = CIELOS_CABECERA;
+    const inicial = app.get(".marca-sky").attributes("src") ?? "";
+    const indice = cielos.indexOf(inicial);
+    expect(indice).toBeGreaterThanOrEqual(0);
+    await app.get(".marca").trigger("click");
+    expect(app.get(".marca-sky").attributes("src")).toBe(cielos[(indice + 1) % cielos.length]);
+    for (let paso = 0; paso < cielos.length; paso += 1) await app.get(".marca").trigger("click");
+    expect(app.get(".marca-sky").attributes("src")).toBe(cielos[(indice + 1) % cielos.length]);
+  });
+
   it("el inicio cuida la escena y presenta los cinco adversarios en orden", async () => {
     const app = montar();
     expect(app.get(".hero-duelo img").attributes("src")).toBe("/art/human-original.webp");
@@ -124,6 +138,50 @@ describe("portada", () => {
     await app.get(".hero-acciones .boton.secundario").trigger("click");
     const leyendas = app.findAll(".configuracion legend").map((leyenda) => leyenda.text());
     expect(leyendas).not.toContain("Idioma");
+  });
+});
+
+describe("apariencia", () => {
+  it("anima solo el cambio de tema, no el arranque, y lo desactiva con movimiento reducido", async () => {
+    const transiciones = vi.fn((callback: () => void) => {
+      callback();
+      return {
+        finished: Promise.resolve(),
+        ready: Promise.resolve(),
+        updateCallbackDone: Promise.resolve(),
+        skipTransition: () => undefined,
+      };
+    });
+    Object.defineProperty(document, "startViewTransition", {
+      value: transiciones,
+      configurable: true,
+    });
+    try {
+      const app = montar();
+      const instancia = expuesta(app);
+      expect(transiciones).not.toHaveBeenCalled();
+
+      document.documentElement.dataset.theme = "light";
+      instancia.apariencia = "dark";
+      await app.vm.$nextTick();
+      expect(transiciones).toHaveBeenCalledTimes(1);
+      expect(document.documentElement.dataset.theme).toBe("dark");
+
+      instancia.aplicarApariencia(true);
+      expect(transiciones).toHaveBeenCalledTimes(1);
+
+      Object.defineProperty(window, "matchMedia", {
+        value: () => ({ matches: true }),
+        configurable: true,
+      });
+      instancia.apariencia = "light";
+      await app.vm.$nextTick();
+      expect(transiciones).toHaveBeenCalledTimes(1);
+      expect(document.documentElement.dataset.theme).toBe("light");
+    } finally {
+      Reflect.deleteProperty(document, "startViewTransition");
+      Reflect.deleteProperty(window, "matchMedia");
+    }
   });
 });
 

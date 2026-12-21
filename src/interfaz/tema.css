@@ -55,12 +55,13 @@
   --c4-dur-celebracion: 1100ms;
   --c4-dur-laton: 1500ms;
   --c4-dur-ambiente: 26s;
+  --c4-dur-tema: 250ms;
   --c4-curva: cubic-bezier(0.22, 1, 0.36, 1);
   --c4-curva-caida: cubic-bezier(0.36, 0.07, 0.19, 0.97);
 
   /* Elevación en dos niveles, con filo cálido y sombra de gabinete. */
-  --c4-sombra: 0 1px 0 rgba(255, 241, 205, 0.06), 0 28px 72px -34px rgba(0, 0, 0, 0.92);
-  --c4-sombra-suave: 0 12px 34px -20px rgba(0, 0, 0, 0.8);
+  --c4-sombra: 0 1px 0 rgba(255, 226, 177, 0.05), 0 28px 72px -34px rgba(6, 3, 1, 0.94);
+  --c4-sombra-suave: 0 12px 34px -20px rgba(6, 3, 1, 0.86);
 
   /* Grano de película: SVG en data URI, sin recurso externo. */
   --c4-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -85,45 +86,83 @@
   --c4-ficha-maquina-oscura: #95601f;
 
   /* Materiales compartidos de los controles victorianos: esmalte, burdeos y latón. */
-  --c4-esmalte-claro: #3d857a;
-  --c4-esmalte-medio: #235f59;
-  --c4-esmalte-oscuro: #0d2b2a;
+  --c4-esmalte-claro: #2f6f65;
+  --c4-esmalte-medio: #1b4f49;
+  --c4-esmalte-oscuro: #0b2827;
   --c4-burdeos-claro: #a34c40;
   --c4-burdeos-medio: #7a2c2a;
   --c4-burdeos-oscuro: #451515;
-  --c4-laton-claro: #f6d995;
-  --c4-laton-medio: #c9a45f;
-  --c4-laton-oscuro: #7a5426;
-  --c4-pergamino-claro: #fbf2dc;
-  --c4-pergamino-medio: #ecdcb8;
-  --c4-pergamino-oscuro: #d7bf92;
+  --c4-laton-claro: #c2a26a;
+  --c4-laton-medio: #91703e;
+  --c4-laton-oscuro: #5e4423;
+  --c4-pergamino-claro: #d3bd97;
+  --c4-pergamino-medio: #c2a87e;
+  --c4-pergamino-oscuro: #b39a6c;
+
+  /* Papel: superficies de pergamino tostado y su tinta en el gabinete oscuro. */
+  --c4-papel-1: #cdb78f;
+  --c4-papel-2: #bda57b;
+  --c4-papel-3: #a58a60;
+  --c4-papel-grad-1: #cdb78f;
+  --c4-papel-grad-2: #c2aa80;
+  --c4-papel-grad-3: #b8a075;
+  --c4-papel-brillo: rgba(255, 226, 170, 0.34);
+  --c4-papel-brillo-alto: rgba(255, 226, 170, 0.36);
+  --c4-papel-sombra: rgba(60, 30, 8, 0.38);
+  --c4-papel-sombra-alta: rgba(60, 30, 8, 0.4);
+  --c4-papel-borde: #91703e;
+  --c4-papel-borde-control: #8a6b3f;
+  --c4-papel-borde-boton: #8f6f3f;
+  --c4-papel-borde-fuerte: #6b4d26;
+  --c4-papel-filete: rgba(145, 112, 62, 0.55);
+  --c4-papel-tinta: #38271a;
+  --c4-papel-tinta-suave: #3b2a1a;
+  --c4-papel-tinta-tenue: #44311f;
+  --c4-papel-etiqueta: color-mix(in srgb, var(--c4-papel-tinta) 90%, transparent);
+  --c4-papel-acento: #133b35;
+  --c4-papel-acento-tinta: #f2e6cc;
+  --c4-papel-acento-2: #5f1d18;
+  --c4-papel-acento-3: #4a2f04;
+  --c4-papel-foco: #133b35;
+  --c4-papel-victoria: #4a2f04;
+  --c4-papel-peligro: #5f1d18;
+  --c4-papel-oro: #91703e;
+  --c4-papel-sombra-exterior: 0 18px 42px -30px rgba(8, 4, 2, 0.82);
+  --c4-papel-sombra-interior: rgba(88, 50, 18, 0.26);
+  --c4-papel-hover-1: #cdb78f;
+  --c4-papel-hover-2: #bda57b;
+  --c4-papel-hover-3: #a58a60;
+  --c4-papel-hover-alto: #d8c39b;
+  --c4-papel-placa-1: #c9b389;
+  --c4-papel-placa-2: #b39a6c;
 
   /* --- Valores oscuros (gabinete de aceite) --- */
-  --c4-fondo: #17110d;
+  --c4-fondo: #1f1710;
   --c4-cielo: sepia(0.32) saturate(1.08) brightness(0.86) contrast(1.08);
   --c4-escena-clara: url("/art/study-sunset-original.webp");
   --c4-escena-inicio: url("/art/study-dark-original.webp");
-  --c4-fondo-2: #221811;
-  --c4-superficie: #241a13;
-  --c4-superficie-2: #2f2118;
-  --c4-superficie-3: #3c2a1e;
-  --c4-texto: #f5ead1;
-  --c4-texto-suave: #cbb694;
-  --c4-texto-tenue: #a68f70;
-  --c4-borde: #8c7259;
-  --c4-borde-fuerte: #b89a6a;
-  --c4-acento: #8fd4c8;
-  --c4-acento-tinta: #082823;
-  --c4-acento-2: #e08a6f;
-  --c4-acento-3: #f4cf85;
-  --c4-foco: #a6e3d9;
-  --c4-victoria: #f4cf85;
-  --c4-peligro: #ff9f8f;
-  --c4-logo-1: #8fd4c8;
-  --c4-logo-2: #e08a6f;
-  --c4-logo-3: #f4cf85;
-  --c4-luz: #f4cf85;
-  --c4-luz-activa: rgba(244, 207, 133, 0.2);
+  --c4-escena-juego: url("/art/study-original.webp");
+  --c4-fondo-2: #2a1f14;
+  --c4-superficie: #2b2016;
+  --c4-superficie-2: #37291b;
+  --c4-superficie-3: #46341f;
+  --c4-texto: #f0e2c6;
+  --c4-texto-suave: #c8b18a;
+  --c4-texto-tenue: #a48b68;
+  --c4-borde: #84694a;
+  --c4-borde-fuerte: #ab8c5c;
+  --c4-acento: #7fc8bb;
+  --c4-acento-tinta: #072521;
+  --c4-acento-2: #d07f63;
+  --c4-acento-3: #e3bf76;
+  --c4-foco: #9adcd0;
+  --c4-victoria: #e3bf76;
+  --c4-peligro: #f09b87;
+  --c4-logo-1: #7fc8bb;
+  --c4-logo-2: #d07f63;
+  --c4-logo-3: #e3bf76;
+  --c4-luz: #e3bf76;
+  --c4-luz-activa: rgba(227, 191, 118, 0.18);
 }
 
 /* Modo claro equivalente: pergamino, tinta y acento verde petróleo. */
@@ -134,6 +173,7 @@
     --c4-cielo: sepia(0.3) saturate(0.85);
     --c4-escena-clara: url("/art/parlor-variant-original.webp");
     --c4-escena-inicio: url("/art/parlor-original.webp");
+    --c4-escena-juego: url("/art/study-light-original.webp");
     --c4-fondo-2: #e8d6b3;
     --c4-superficie: #fbf2dc;
     --c4-superficie-2: #f0dfbd;
@@ -158,6 +198,50 @@
     --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
     --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);
     --c4-luz-activa: rgba(255, 240, 200, 0.6);
+    --c4-esmalte-claro: #3d857a;
+    --c4-esmalte-medio: #235f59;
+    --c4-esmalte-oscuro: #0d2b2a;
+    --c4-laton-claro: #f6d995;
+    --c4-laton-medio: #c9a45f;
+    --c4-laton-oscuro: #7a5426;
+    --c4-pergamino-claro: #fbf2dc;
+    --c4-pergamino-medio: #ecdcb8;
+    --c4-pergamino-oscuro: #d7bf92;
+    --c4-papel-1: #fbf2dc;
+    --c4-papel-2: #f0dfbd;
+    --c4-papel-3: #e3cda4;
+    --c4-papel-grad-1: #fbf2dc;
+    --c4-papel-grad-2: #f3e3c2;
+    --c4-papel-grad-3: #ead7b0;
+    --c4-papel-brillo: rgba(255, 250, 236, 0.9);
+    --c4-papel-brillo-alto: rgba(255, 250, 236, 0.92);
+    --c4-papel-sombra: rgba(161, 112, 54, 0.2);
+    --c4-papel-sombra-alta: rgba(161, 112, 54, 0.22);
+    --c4-papel-borde: #b08a4a;
+    --c4-papel-borde-control: #8f7046;
+    --c4-papel-borde-boton: #a98245;
+    --c4-papel-borde-fuerte: #5e4326;
+    --c4-papel-filete: rgba(176, 138, 74, 0.36);
+    --c4-papel-tinta: #3f2a1c;
+    --c4-papel-tinta-suave: #5f4835;
+    --c4-papel-tinta-tenue: #6b533b;
+    --c4-papel-etiqueta: color-mix(in srgb, var(--c4-papel-tinta) 74%, transparent);
+    --c4-papel-acento: #1e5b54;
+    --c4-papel-acento-tinta: #fff8e6;
+    --c4-papel-acento-2: #9b4235;
+    --c4-papel-acento-3: #8a5a00;
+    --c4-papel-foco: #1e5b54;
+    --c4-papel-victoria: #8a5a00;
+    --c4-papel-peligro: #9e2f2f;
+    --c4-papel-oro: #b8862f;
+    --c4-papel-sombra-exterior: 0 16px 38px -30px rgba(40, 24, 12, 0.55);
+    --c4-papel-sombra-interior: rgba(138, 83, 33, 0.18);
+    --c4-papel-hover-1: #fffaf0;
+    --c4-papel-hover-2: #f2e5c8;
+    --c4-papel-hover-3: #e2cfa6;
+    --c4-papel-hover-alto: #fff8e8;
+    --c4-papel-placa-1: #f8e8c4;
+    --c4-papel-placa-2: #e8d3a7;
   }
 }
 
@@ -168,6 +252,7 @@
   --c4-cielo: sepia(0.3) saturate(0.85);
   --c4-escena-clara: url("/art/parlor-variant-original.webp");
   --c4-escena-inicio: url("/art/parlor-original.webp");
+  --c4-escena-juego: url("/art/study-light-original.webp");
   --c4-fondo-2: #e8d6b3;
   --c4-superficie: #fbf2dc;
   --c4-superficie-2: #f0dfbd;
@@ -192,6 +277,50 @@
   --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
   --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);
   --c4-luz-activa: rgba(255, 240, 200, 0.6);
+  --c4-esmalte-claro: #3d857a;
+  --c4-esmalte-medio: #235f59;
+  --c4-esmalte-oscuro: #0d2b2a;
+  --c4-laton-claro: #f6d995;
+  --c4-laton-medio: #c9a45f;
+  --c4-laton-oscuro: #7a5426;
+  --c4-pergamino-claro: #fbf2dc;
+  --c4-pergamino-medio: #ecdcb8;
+  --c4-pergamino-oscuro: #d7bf92;
+  --c4-papel-1: #fbf2dc;
+  --c4-papel-2: #f0dfbd;
+  --c4-papel-3: #e3cda4;
+  --c4-papel-grad-1: #fbf2dc;
+  --c4-papel-grad-2: #f3e3c2;
+  --c4-papel-grad-3: #ead7b0;
+  --c4-papel-brillo: rgba(255, 250, 236, 0.9);
+  --c4-papel-brillo-alto: rgba(255, 250, 236, 0.92);
+  --c4-papel-sombra: rgba(161, 112, 54, 0.2);
+  --c4-papel-sombra-alta: rgba(161, 112, 54, 0.22);
+  --c4-papel-borde: #b08a4a;
+  --c4-papel-borde-control: #8f7046;
+  --c4-papel-borde-boton: #a98245;
+  --c4-papel-borde-fuerte: #5e4326;
+  --c4-papel-filete: rgba(176, 138, 74, 0.36);
+  --c4-papel-tinta: #3f2a1c;
+  --c4-papel-tinta-suave: #5f4835;
+  --c4-papel-tinta-tenue: #6b533b;
+  --c4-papel-etiqueta: color-mix(in srgb, var(--c4-papel-tinta) 74%, transparent);
+  --c4-papel-acento: #1e5b54;
+  --c4-papel-acento-tinta: #fff8e6;
+  --c4-papel-acento-2: #9b4235;
+  --c4-papel-acento-3: #8a5a00;
+  --c4-papel-foco: #1e5b54;
+  --c4-papel-victoria: #8a5a00;
+  --c4-papel-peligro: #9e2f2f;
+  --c4-papel-oro: #b8862f;
+  --c4-papel-sombra-exterior: 0 16px 38px -30px rgba(40, 24, 12, 0.55);
+  --c4-papel-sombra-interior: rgba(138, 83, 33, 0.18);
+  --c4-papel-hover-1: #fffaf0;
+  --c4-papel-hover-2: #f2e5c8;
+  --c4-papel-hover-3: #e2cfa6;
+  --c4-papel-hover-alto: #fff8e8;
+  --c4-papel-placa-1: #f8e8c4;
+  --c4-papel-placa-2: #e8d3a7;
 }
 
 /*
@@ -210,6 +339,10 @@
       url("/art/study-dark-original.avif") type("image/avif"),
       url("/art/study-dark-original.webp") type("image/webp")
     );
+    --c4-escena-juego: -webkit-image-set(
+      url("/art/study-original.avif") type("image/avif"),
+      url("/art/study-original.webp") type("image/webp")
+    );
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
@@ -221,6 +354,10 @@
         url("/art/parlor-original.avif") type("image/avif"),
         url("/art/parlor-original.webp") type("image/webp")
       );
+      --c4-escena-juego: -webkit-image-set(
+        url("/art/study-light-original.avif") type("image/avif"),
+        url("/art/study-light-original.webp") type("image/webp")
+      );
     }
   }
   [data-theme="light"] {
@@ -231,6 +368,10 @@
     --c4-escena-inicio: -webkit-image-set(
       url("/art/parlor-original.avif") type("image/avif"),
       url("/art/parlor-original.webp") type("image/webp")
+    );
+    --c4-escena-juego: -webkit-image-set(
+      url("/art/study-light-original.avif") type("image/avif"),
+      url("/art/study-light-original.webp") type("image/webp")
     );
   }
 }
@@ -245,6 +386,10 @@
       url("/art/study-dark-original.avif") type("image/avif"),
       url("/art/study-dark-original.webp") type("image/webp")
     );
+    --c4-escena-juego: image-set(
+      url("/art/study-original.avif") type("image/avif"),
+      url("/art/study-original.webp") type("image/webp")
+    );
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
@@ -256,6 +401,10 @@
         url("/art/parlor-original.avif") type("image/avif"),
         url("/art/parlor-original.webp") type("image/webp")
       );
+      --c4-escena-juego: image-set(
+        url("/art/study-light-original.avif") type("image/avif"),
+        url("/art/study-light-original.webp") type("image/webp")
+      );
     }
   }
   [data-theme="light"] {
@@ -266,6 +415,10 @@
     --c4-escena-inicio: image-set(
       url("/art/parlor-original.avif") type("image/avif"),
       url("/art/parlor-original.webp") type("image/webp")
+    );
+    --c4-escena-juego: image-set(
+      url("/art/study-light-original.avif") type("image/avif"),
+      url("/art/study-light-original.webp") type("image/webp")
     );
   }
 }
@@ -364,6 +517,12 @@ body {
   outline-offset: 3px;
 }
 
+/* Cambio de tema: fundido entre la captura anterior y la nueva. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--c4-dur-tema);
+}
+
 /*
  * Red de seguridad de movimiento: con reduce activo los tokens de duración
  * caen a cero y toda transición o animación que los consuma termina de
@@ -379,5 +538,10 @@ body {
     --c4-dur-celebracion: 0.01ms;
     --c4-dur-laton: 0.01ms;
     --c4-dur-ambiente: 0.01ms;
+    --c4-dur-tema: 0.01ms;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

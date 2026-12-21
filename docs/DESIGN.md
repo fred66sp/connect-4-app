@@ -21,10 +21,11 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
     y detalles de cobre y latón.
   - **Oscuro, gabinete de aceite**: nogal profundo, marfil y luz ámbar; es la
     expresión de marca y el modo por defecto.
-  - **Materiales compartidos**: los paneles `.pergamino` usan papel crema con
-    tinta oscura en ambos temas y los paneles de jugador del duelo mantienen el
-    verde petróleo oscuro con marco dorado y texto crema; el tema cambia el
-    fondo, no esos materiales.
+  - **Materiales compartidos**: los paneles `.pergamino` dependen del tema: en
+    claro conservan el papel crema con tinta oscura y en oscuro usan pergamino
+    tostado con tinta oscura; los paneles de jugador del duelo
+    (`.panel-jugador`) mantienen el verde petróleo oscuro con marco dorado y
+    texto crema en ambos temas, y la mesa del tablero no cambia.
 - **Mesa de juego**: el tablero es un objeto físico de nogal con marco, remaches
   y postes de latón y fieltro verde petróleo; conserva los mismos materiales en
   ambos temas.
@@ -37,9 +38,10 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
   (`grain.webp`), la banda ilustrada del pie (`footer-original.webp`) y las
   escenas ilustradas en AVIF con respaldo WebP (`parlor-original.avif`,
-  `study-original.avif`, `study-sunset-original.avif`,
-  `study-dark-original.avif` y `parlor-variant-original.avif`, junto a sus
-  `parlor-original.webp`, `study-original.webp`,
+  `study-original.avif`, `study-light-original.avif`,
+  `study-sunset-original.avif`, `study-dark-original.avif` y
+  `parlor-variant-original.avif`, junto a sus `parlor-original.webp`,
+  `study-original.webp`, `study-light-original.webp`,
   `study-sunset-original.webp`, `study-dark-original.webp` y
   `parlor-variant-original.webp`). Las ocho condecoraciones viven como WebP con
   transparencia: la lista de progreso usa las variantes
@@ -82,25 +84,29 @@ en `tema.css`:
 
 | Token | Oscuro | Claro | Uso |
 |---|---|---|---|
-| `--c4-fondo` | `#17110d` | `#f5ead1` | Fondo de la aplicación |
-| `--c4-fondo-2` | `#221811` | `#e8d6b3` | Fondo inferior del degradado |
-| `--c4-superficie` | `#241a13` | `#fbf2dc` | Tarjetas, paneles, controles |
-| `--c4-superficie-2` | `#2f2118` | `#f0dfbd` | Superficies secundarias |
-| `--c4-superficie-3` | `#3c2a1e` | `#e3cda4` | Tercer nivel de superficie |
-| `--c4-texto` | `#f5ead1` | `#3f2a1c` | Texto principal |
-| `--c4-texto-suave` | `#cbb694` | `#5f4835` | Texto secundario |
-| `--c4-texto-tenue` | `#a68f70` | `#6b533b` | Texto auxiliar |
-| `--c4-borde` | `#8c7259` | `#8f7046` | Bordes de control |
-| `--c4-borde-fuerte` | `#b89a6a` | `#5e4326` | Bordes destacados y marca |
-| `--c4-acento` | `#8fd4c8` | `#1e5b54` | Verde petróleo: acción y foco |
-| `--c4-acento-tinta` | `#082823` | `#fff8e6` | Tinta sobre acento |
-| `--c4-acento-2` | `#e08a6f` | `#9b4235` | Cobre: contraste y gráficos |
-| `--c4-acento-3` | `#f4cf85` | `#8a5a00` | Oro: victoria y serie |
-| `--c4-foco` | `#a6e3d9` | `#1e5b54` | Contorno de foco |
-| `--c4-victoria` | `#f4cf85` | `#8a5a00` | Estado de victoria |
-| `--c4-peligro` | `#ff9f8f` | `#9e2f2f` | Estado de derrota y error |
-| `--c4-luz` | `#f4cf85` | `#fff8e6` | Luz ambiental y reflejo |
-| `--c4-luz-activa` | `rgba(244, 207, 133, 0.2)` | `rgba(255, 240, 200, 0.6)` | Luz interior de controles activos |
+| `--c4-fondo` | `#1f1710` | `#f5ead1` | Fondo de la aplicación |
+| `--c4-fondo-2` | `#2a1f14` | `#e8d6b3` | Fondo inferior del degradado |
+| `--c4-superficie` | `#2b2016` | `#fbf2dc` | Tarjetas, paneles, controles |
+| `--c4-superficie-2` | `#37291b` | `#f0dfbd` | Superficies secundarias |
+| `--c4-superficie-3` | `#46341f` | `#e3cda4` | Tercer nivel de superficie |
+| `--c4-texto` | `#f0e2c6` | `#3f2a1c` | Texto principal |
+| `--c4-texto-suave` | `#c8b18a` | `#5f4835` | Texto secundario |
+| `--c4-texto-tenue` | `#a48b68` | `#6b533b` | Texto auxiliar |
+| `--c4-borde` | `#84694a` | `#8f7046` | Bordes de control |
+| `--c4-borde-fuerte` | `#ab8c5c` | `#5e4326` | Bordes destacados y marca |
+| `--c4-acento` | `#7fc8bb` | `#1e5b54` | Verde petróleo: acción y foco |
+| `--c4-acento-tinta` | `#072521` | `#fff8e6` | Tinta sobre acento |
+| `--c4-acento-2` | `#d07f63` | `#9b4235` | Cobre: contraste y gráficos |
+| `--c4-acento-3` | `#e3bf76` | `#8a5a00` | Oro: victoria y serie |
+| `--c4-foco` | `#9adcd0` | `#1e5b54` | Contorno de foco |
+| `--c4-victoria` | `#e3bf76` | `#8a5a00` | Estado de victoria |
+| `--c4-peligro` | `#f09b87` | `#9e2f2f` | Estado de derrota y error |
+| `--c4-luz` | `#e3bf76` | `#fff8e6` | Luz ambiental y reflejo |
+| `--c4-luz-activa` | `rgba(227, 191, 118, 0.18)` | `rgba(255, 240, 200, 0.6)` | Luz interior de controles activos |
+
+Los tokens `--c4-papel-*` centralizan las superficies de pergamino, su tinta,
+filetes y sombras; en claro reproducen los valores crema anteriores y en oscuro
+el pergamino tostado.
 
 La mesa y las fichas se definen en el ámbito del tablero
 (`src/interfaz/TableroConnect.vue`: `--mesa-madera-*`, `--mesa-laton-*`,
@@ -154,8 +160,9 @@ los mismos tokens.
   aplicada solo a la capa de fondo; sin blur, sin `fixed` ni marcos de página.
   Inicio usa `parlor-original.avif` en tema claro y `study-dark-original.avif`
   en oscuro, ambos con respaldo `.webp`, alrededor del panel
-  `.hero` centrado; el duelo usa `study-original.avif` (respaldo `.webp`;
-  título y ayuda en crema con sombra oscura sobre la escena); configuración y
+  `.hero` centrado; el duelo usa `study-original.avif` en oscuro y
+  `study-light-original.avif` en claro, ambos con respaldo `.webp` (título y
+  ayuda en crema con sombra oscura sobre la escena); configuración y
   progreso usan `parlor-variant-original.avif` en tema claro y
   `study-sunset-original.avif` en oscuro, ambos con respaldo `.webp`.
 - Pie: `footer-original.webp` (1600 × 533, con alfa; original de 2172 × 724) es
@@ -212,9 +219,9 @@ los mismos tokens.
   `rival-4-original.webp`) y el resto del arte viven en `public/art/`. La PWA
   precarga un cielo por defecto, las miniaturas de medalla y los AVIF de escena;
   los cielos alternativos y las medallas grandes se cachean bajo demanda.
-- Materiales: `.pergamino` es papel crema con tinta oscura en ambos temas; los
-  paneles del duelo (`.panel-jugador`) son verde petróleo con marco dorado y
-  texto crema, con cinta de turno verde y filas de datos perfiladas en dorado.
+- Materiales: `.pergamino` usa papel crema con tinta oscura en tema claro y
+  pergamino tostado con tinta oscura en tema oscuro; los paneles del duelo (`.panel-jugador`) son verde petróleo con marco dorado y
+  texto crema, con el turno indicado por el encabezado textual y las filas de datos y los botones de acción como placas de pergamino.
   Los chips del duelo y el botón de cerrar son placas pergamino. Las escenas
   ilustradas quedan detrás de esos materiales, que conservan su opacidad y
   contraste en ambos temas.

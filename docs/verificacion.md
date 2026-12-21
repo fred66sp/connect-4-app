@@ -9,7 +9,7 @@ Ejecutados desde la raíz del proyecto por el orquestador:
 
 | Comando | Resultado observado |
 |---|---|
-| `npm run test` (`vitest run`) | 14 ficheros, **159 pruebas en verde** |
+| `npm run test` (`vitest run`) | 14 ficheros, **167 pruebas en verde** |
 | `npm run typecheck` (`vue-tsc --noEmit`) | sin errores |
 | `npm run lint` (`biome check .`) | **0 errores**, 18 avisos y 1 información preexistentes |
 | `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; **65 módulos**; `dist/` con índice, CSS, JS y el chunk del worker |
@@ -91,11 +91,20 @@ Comprobaciones observadas:
   celebración, aunque no reabre el diálogo al volver.
 - La aceptación artística final corresponde al PO.
 
-## 4. Lo que no se ha verificado
+## 4. Ronda de refinamiento cromático del modo oscuro
+
+Capturas de navegador tomadas por el orquestador en `.run/dark-refine/` (no
+versionadas) para Inicio, Duelo, Configuración y Progreso en ambos temas a
+1440 px, y en oscuro a 390 px (Progreso también en claro), sin desbordamiento
+horizontal. La escena clara del Duelo y la igualdad de los paneles se
+comprobaron visualmente. La aceptación visual/artística final es del PO y está
+pendiente.
+
+## 5. Lo que no se ha verificado
 
 - **Emulación táctil real** en dispositivo o emulador táctil.
 - **PWA instalada, service worker y offline** en navegador real: pendientes; el
-  manifiesto, el service worker, la caché `connect-iv-v14` y las ocho medallas
+  manifiesto, el service worker, la caché `connect-iv-v19` y las ocho medallas
   precacheadas están cubiertos por pruebas unitarias.
 - **Auditoría con lector de pantalla** y medición de contraste con herramienta.
 - **Web Worker real**: la lógica pura de la IA está probada y el gestor se

@@ -37,10 +37,10 @@ describe("tema", () => {
 
   it("define pergamino con verde petróleo en claro y gabinete de aceite en oscuro", () => {
     const oscuro = bloque(":root {");
-    expect(oscuro).toContain("--c4-fondo: #17110d");
-    expect(oscuro).toContain("--c4-texto: #f5ead1");
-    expect(oscuro).toContain("--c4-acento: #8fd4c8");
-    expect(oscuro).toContain("--c4-acento-3: #f4cf85");
+    expect(oscuro).toContain("--c4-fondo: #1f1710");
+    expect(oscuro).toContain("--c4-texto: #f0e2c6");
+    expect(oscuro).toContain("--c4-acento: #7fc8bb");
+    expect(oscuro).toContain("--c4-acento-3: #e3bf76");
     expect(oscuro).toContain("--c4-tablero:");
 
     const claro = bloque('[data-theme="light"]');
@@ -69,6 +69,34 @@ describe("tema", () => {
     }
   });
 
+  it("los dos bloques claros conservan pergamino, latón y esmalte", () => {
+    const esperados: Record<string, string> = {
+      "--c4-pergamino-claro": "#fbf2dc",
+      "--c4-pergamino-medio": "#ecdcb8",
+      "--c4-pergamino-oscuro": "#d7bf92",
+      "--c4-laton-claro": "#f6d995",
+      "--c4-laton-medio": "#c9a45f",
+      "--c4-laton-oscuro": "#7a5426",
+      "--c4-esmalte-claro": "#3d857a",
+      "--c4-esmalte-medio": "#235f59",
+      "--c4-esmalte-oscuro": "#0d2b2a",
+    };
+    for (const selector of [':root:not([data-theme="dark"])', '[data-theme="light"]']) {
+      const claro = declaraciones(bloque(selector));
+      for (const [clave, valor] of Object.entries(esperados)) {
+        expect(claro.get(clave), `${selector} ${clave}`).toBe(valor);
+      }
+    }
+  });
+
+  it("la transición de tema colapsa con movimiento reducido", () => {
+    expect(declaraciones(bloque(":root {")).get("--c4-dur-tema")).toBe("250ms");
+    const reducido = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reducido).toContain("--c4-dur-tema: 0.01ms");
+    expect(css).toContain("::view-transition-old(root)");
+    expect(css).toContain("::view-transition-new(root)");
+  });
+
   it("configuración y progreso usan study-sunset en oscuro y parlor-variant en claro", () => {
     const oscuro = declaraciones(bloque(":root {"));
     const claro = declaraciones(bloque('[data-theme="light"]'));
@@ -82,6 +110,21 @@ describe("tema", () => {
     const claro = declaraciones(bloque('[data-theme="light"]'));
     expect(oscuro.get("--c4-escena-inicio")).toBe('url("/art/study-dark-original.webp")');
     expect(claro.get("--c4-escena-inicio")).toBe('url("/art/parlor-original.webp")');
+  });
+
+  it("el duelo usa study-original en oscuro y el estudio iluminado en claro", () => {
+    const oscuro = declaraciones(bloque(":root {"));
+    const claro = declaraciones(bloque('[data-theme="light"]'));
+    expect(oscuro.get("--c4-escena-juego")).toBe('url("/art/study-original.webp")');
+    expect(claro.get("--c4-escena-juego")).toBe('url("/art/study-light-original.webp")');
+  });
+
+  it("las variantes AVIF y WebP de la escena del Duelo siguen al tema", () => {
+    const soportes = css.slice(css.indexOf("@supports"));
+    expect(soportes.match(/--c4-escena-juego/g) ?? []).toHaveLength(6);
+    expect(soportes).toContain('url("/art/study-original.avif")');
+    expect(soportes).toContain('url("/art/study-light-original.avif")');
+    expect(soportes).toContain('url("/art/study-light-original.webp")');
   });
 
   it("usa tipografía serif local y conserva el marcador mono con intercambio", () => {

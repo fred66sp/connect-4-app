@@ -46,3 +46,6 @@ coverage/
 
 # --- Informes de Vitest ---------------------------------------------------------
 .vitest/
+
+# Local Netlify folder
+.netlify

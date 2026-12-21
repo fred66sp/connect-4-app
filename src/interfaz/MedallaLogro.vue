@@ -17,6 +17,17 @@ export const IMAGEN_MEDALLA: Readonly<Record<FormaMedalla, string>> = {
   tres_estrellas: "/art/medalla-serie-ganada.webp",
 };
 
+export const IMAGEN_MEDALLA_LISTA: Readonly<Record<FormaMedalla, string>> = {
+  estrella: "/art/medalla-primera-victoria-lista.webp",
+  engranajes: "/art/medalla-en-racha-lista.webp",
+  torre: "/art/medalla-rival-domado-lista.webp",
+  cristal: "/art/medalla-cabeza-fria-lista.webp",
+  copa: "/art/medalla-maestro-de-la-maquina-lista.webp",
+  rayo: "/art/medalla-a-pulso-lista.webp",
+  corona: "/art/medalla-veterano-lista.webp",
+  tres_estrellas: "/art/medalla-serie-ganada-lista.webp",
+};
+
 export default defineComponent({
   name: "MedallaLogro",
   props: {
@@ -28,7 +39,7 @@ export default defineComponent({
   },
   computed: {
     imagen(): string {
-      return IMAGEN_MEDALLA[this.forma];
+      return IMAGEN_MEDALLA_LISTA[this.forma];
     },
     estado(): string {
       return t(this.desbloqueado ? "progreso.desbloqueado" : "progreso.bloqueado");
@@ -46,8 +57,8 @@ export default defineComponent({
         alt=""
         aria-hidden="true"
         draggable="false"
-        width="400"
-        height="480"
+        width="192"
+        height="230"
       >
       <svg v-if="!desbloqueado" class="candado" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path class="candado-arco" d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />

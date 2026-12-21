@@ -191,6 +191,58 @@
   --c4-luz-activa: rgba(255, 240, 200, 0.6);
 }
 
+/*
+ * Escenas de fondo en AVIF con respaldo WebP. El value inicial sigue siendo
+ * url() WebP; las variantes image-set solo se declaran bajo @supports porque
+ * una propiedad personalizada acepta cualquier token y, sin soporte real, el
+ * background-image que la consume quedaría inválido en vez de caer al WebP.
+ */
+@supports (background-image: -webkit-image-set(url("/art/study-original.webp") type("image/webp"))) {
+  :root {
+    --c4-escena-clara: -webkit-image-set(
+      url("/art/study-original.avif") type("image/avif"),
+      url("/art/study-original.webp") type("image/webp")
+    );
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --c4-escena-clara: -webkit-image-set(
+        url("/art/parlor-variant-original.avif") type("image/avif"),
+        url("/art/parlor-variant-original.webp") type("image/webp")
+      );
+    }
+  }
+  [data-theme="light"] {
+    --c4-escena-clara: -webkit-image-set(
+      url("/art/parlor-variant-original.avif") type("image/avif"),
+      url("/art/parlor-variant-original.webp") type("image/webp")
+    );
+  }
+}
+
+@supports (background-image: image-set(url("/art/study-original.webp") type("image/webp"))) {
+  :root {
+    --c4-escena-clara: image-set(
+      url("/art/study-original.avif") type("image/avif"),
+      url("/art/study-original.webp") type("image/webp")
+    );
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --c4-escena-clara: image-set(
+        url("/art/parlor-variant-original.avif") type("image/avif"),
+        url("/art/parlor-variant-original.webp") type("image/webp")
+      );
+    }
+  }
+  [data-theme="light"] {
+    --c4-escena-clara: image-set(
+      url("/art/parlor-variant-original.avif") type("image/avif"),
+      url("/art/parlor-variant-original.webp") type("image/webp")
+    );
+  }
+}
+
 *,
 *::before,
 *::after {

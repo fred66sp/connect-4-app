@@ -68,6 +68,13 @@ describe("portada", () => {
     const app = montar();
     expect(app.get(".marca-imagen").attributes("src")).toBe("/art/cartela.webp");
     expect(app.get(".marca-imagen").attributes("alt")).toContain("CONNECT IV");
+    expect(app.get(".marca-imagen").attributes("fetchpriority")).toBe("high");
+    expect(app.get(".marca-imagen").attributes("decoding")).toBe("async");
+    const pie = app.get(".pie-arte");
+    expect(pie.attributes("width")).toBe("1600");
+    expect(pie.attributes("height")).toBe("533");
+    expect(pie.attributes("loading")).toBe("lazy");
+    expect(pie.attributes("decoding")).toBe("async");
     expect(CIELOS_CABECERA).toContain(app.get(".marca-sky").attributes("src"));
     expect(app.get("#titulo-inicio").text().length).toBeGreaterThan(10);
     expect(app.findAll(".tarjeta.modo")).toHaveLength(4);

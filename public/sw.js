@@ -1,13 +1,14 @@
 /*
  * CONNECT IV — service worker. Offline tras la primera carga: en `install` se
- * precargan las rutas fijas, el arte local y los assets construidos que
- * referencia el index.html del build. Las navegaciones van primero a la red
+ * precargan las rutas fijas, el arte predeterminado y los assets construidos que
+ * referencia el index.html del build; el resto del arte (cielos alternativos y
+ * medallas grandes) se cachea bajo demanda en el primer uso. Las navegaciones van primero a la red
  * (un build nuevo llega sin esperar al SW) y caen al índice cacheado sin red;
  * los assets con hash son inmutables y se sirven cache-first. Las búsquedas
  * ignoran `Vary` para que el offline no quede en blanco con servidores que
  * emiten `Vary: Origin`. Sin backend ni servicios externos.
  */
-const CACHE = "connect-iv-v14";
+const CACHE = "connect-iv-v16";
 const FIJOS = [
   "/",
   "/index.html",
@@ -17,9 +18,6 @@ const FIJOS = [
   "/fonts/alegreya-latin.woff2",
   "/fonts/cinzel-latin.woff2",
   "/art/sky-original.webp",
-  "/art/sky-coast.webp",
-  "/art/sky-valley.webp",
-  "/art/sky-alpine.webp",
   "/art/cartela.webp",
   "/art/esquina.svg",
   "/art/filigrana.svg",
@@ -27,22 +25,22 @@ const FIJOS = [
   "/art/human-original.webp",
   "/art/grain.webp",
   "/art/footer-original.webp",
-  "/art/parlor-original.webp",
-  "/art/study-original.webp",
-  "/art/parlor-variant-original.webp",
+  "/art/parlor-original.avif",
+  "/art/study-original.avif",
+  "/art/parlor-variant-original.avif",
   "/art/rival-0-original.webp",
   "/art/rival-1-original.webp",
   "/art/rival-2-original.webp",
   "/art/rival-3-original.webp",
   "/art/rival-4-original.webp",
-  "/art/medalla-primera-victoria.webp",
-  "/art/medalla-en-racha.webp",
-  "/art/medalla-rival-domado.webp",
-  "/art/medalla-cabeza-fria.webp",
-  "/art/medalla-maestro-de-la-maquina.webp",
-  "/art/medalla-a-pulso.webp",
-  "/art/medalla-veterano.webp",
-  "/art/medalla-serie-ganada.webp",
+  "/art/medalla-primera-victoria-lista.webp",
+  "/art/medalla-en-racha-lista.webp",
+  "/art/medalla-rival-domado-lista.webp",
+  "/art/medalla-cabeza-fria-lista.webp",
+  "/art/medalla-maestro-de-la-maquina-lista.webp",
+  "/art/medalla-a-pulso-lista.webp",
+  "/art/medalla-veterano-lista.webp",
+  "/art/medalla-serie-ganada-lista.webp",
 ];
 
 self.addEventListener("install", (evento) => {

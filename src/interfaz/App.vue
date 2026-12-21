@@ -422,7 +422,7 @@ export default defineComponent({
       },
     },
     apariencia() {
-      this.aplicarApariencia();
+      this.aplicarApariencia(true);
       this.persistirPreferencias();
     },
     sonidoActivo() {
@@ -840,10 +840,32 @@ export default defineComponent({
     ciclarApariencia(): void {
       this.apariencia = this.apariencia === "" ? "dark" : this.apariencia === "dark" ? "light" : "";
     },
-    aplicarApariencia(): void {
+    rotarCielo(): void {
+      const cielos: readonly string[] = CIELOS_CABECERA;
+      this.cielo = cielos[(cielos.indexOf(this.cielo) + 1) % cielos.length] as string;
+    },
+    irAInicio(): void {
+      this.rotarCielo();
+      this.cambiarVista("inicio");
+    },
+    aplicarApariencia(transicionar = false): void {
       if (typeof document === "undefined") return;
-      if (this.apariencia === "") delete document.documentElement.dataset.theme;
-      else document.documentElement.dataset.theme = this.apariencia;
+      const apariencia = this.apariencia;
+      const actual = document.documentElement.dataset.theme;
+      const nuevo = apariencia === "" ? undefined : apariencia;
+      if (nuevo === actual) return;
+      const aplicar = (): void => {
+        if (apariencia === "") delete document.documentElement.dataset.theme;
+        else document.documentElement.dataset.theme = apariencia;
+      };
+      const reducido =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+      if (transicionar && typeof document.startViewTransition === "function" && !reducido) {
+        document.startViewTransition(aplicar);
+      } else {
+        aplicar();
+      }
     },
     reproducir(evento: EventoSonido): void {
       this.reproductor?.reproducir(evento);
@@ -968,7 +990,7 @@ export default defineComponent({
     <a class="salto-contenido" href="#contenido" :inert="!!modal">{{ texto("nav.saltar") }}</a>
 
     <header class="cabecera" :inert="!!modal">
-      <button class="marca" type="button" @click="cambiarVista('inicio')">
+      <button class="marca" type="button" @click="irAInicio">
         <img class="marca-sky" :src="cielo" alt="" aria-hidden="true">
         <span class="marca-cartela">
           <img
@@ -1278,10 +1300,7 @@ export default defineComponent({
         </header>
 
         <div class="arena" :inert="!!modal">
-          <aside
-            class="panel pergamino panel-jugador humano"
-            :class="{ activo: partida.turno === 1 && partida.estado === 'jugando' }"
-          >
+          <aside class="panel pergamino panel-jugador humano">
             <span class="etiqueta">{{ texto("juego.desafiante") }}</span>
             <div class="retrato-marco">
               <img
@@ -1344,10 +1363,7 @@ export default defineComponent({
             <p v-if="mensajeAyuda" class="mensaje-ayuda">{{ mensajeAyuda }}</p>
           </div>
 
-          <aside
-            class="panel pergamino panel-jugador rival"
-            :class="{ activo: partida.turno === 2 && partida.estado === 'jugando' }"
-          >
+          <aside class="panel pergamino panel-jugador rival">
             <span class="etiqueta">{{ nombreRival(partida.nivel) }}</span>
             <div class="retrato-marco">
               <img
@@ -2081,7 +2097,7 @@ export default defineComponent({
   padding-block: clamp(10px, 1.6vw, 18px) clamp(34px, 4.5vw, 56px);
 }
 .escena-juego::before {
-  background-image: url("/art/study-original.webp");
+  background-image: var(--c4-escena-juego);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
 }
@@ -2237,40 +2253,42 @@ export default defineComponent({
     inset 0 0 0 1px color-mix(in srgb, #fff 6%, transparent);
 }
 .aplicacion .pergamino {
-  --c4-texto: #3f2a1c;
-  --c4-texto-suave: #5f4835;
-  --c4-texto-tenue: #6b533b;
-  --c4-superficie: #fbf2dc;
-  --c4-superficie-2: #f0dfbd;
-  --c4-superficie-3: #e3cda4;
-  --c4-borde: #8f7046;
-  --c4-borde-fuerte: #5e4326;
-  --c4-acento: #1e5b54;
-  --c4-acento-tinta: #fff8e6;
-  --c4-acento-2: #9b4235;
-  --c4-acento-3: #8a5a00;
-  --c4-foco: #1e5b54;
-  --c4-victoria: #8a5a00;
-  --c4-peligro: #9e2f2f;
-  --c4-sombra: 0 1px 0 rgba(255, 248, 230, 0.7), 0 22px 50px -30px rgba(75, 48, 33, 0.48);
-  --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
-  --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);
-  --ui-oro: #b8862f;
-  --ui-borde-oro: #b08a4a;
+  --c4-texto: var(--c4-papel-tinta);
+  --c4-texto-suave: var(--c4-papel-tinta-suave);
+  --c4-texto-tenue: var(--c4-papel-tinta-tenue);
+  --c4-superficie: var(--c4-papel-1);
+  --c4-superficie-2: var(--c4-papel-2);
+  --c4-superficie-3: var(--c4-papel-3);
+  --c4-borde: var(--c4-papel-borde-control);
+  --c4-borde-fuerte: var(--c4-papel-borde-fuerte);
+  --c4-acento: var(--c4-papel-acento);
+  --c4-acento-tinta: var(--c4-papel-acento-tinta);
+  --c4-acento-2: var(--c4-papel-acento-2);
+  --c4-acento-3: var(--c4-papel-acento-3);
+  --c4-foco: var(--c4-papel-foco);
+  --c4-victoria: var(--c4-papel-victoria);
+  --c4-peligro: var(--c4-papel-peligro);
+  --ui-oro: var(--c4-papel-oro);
+  --ui-borde-oro: var(--c4-papel-borde);
   color: var(--c4-texto);
   background:
-    var(--c4-grano), radial-gradient(ellipse at 16% 0%, rgba(255, 250, 236, 0.9), transparent 56%),
-    radial-gradient(ellipse at 100% 100%, rgba(161, 112, 54, 0.2), transparent 62%),
-    linear-gradient(170deg, #fbf2dc 0%, #f3e3c2 56%, #ead7b0 100%);
+    var(--c4-grano), radial-gradient(ellipse at 16% 0%, var(--c4-papel-brillo), transparent 56%),
+    radial-gradient(ellipse at 100% 100%, var(--c4-papel-sombra), transparent 62%),
+    linear-gradient(
+      170deg,
+      var(--c4-papel-grad-1) 0%,
+      var(--c4-papel-grad-2) 56%,
+      var(--c4-papel-grad-3) 100%
+    );
   background-blend-mode: soft-light, normal, normal, normal;
-  border: 1px solid #b08a4a;
+  border: 1px solid var(--c4-papel-borde);
   border-radius: var(--c4-radio-l);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-    inset 0 0 0 3px #fbf2dc,
-    inset 0 0 0 4px rgba(176, 138, 74, 0.36),
-    inset 0 0 34px rgba(138, 83, 33, 0.18),
-    0 16px 38px -30px rgba(40, 24, 12, 0.55);
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo) 61%, transparent),
+    inset 0 0 0 3px var(--c4-papel-1),
+    inset 0 0 0 4px var(--c4-papel-filete),
+    inset 0 0 34px var(--c4-papel-sombra-interior),
+    var(--c4-papel-sombra-exterior);
 }
 .aplicacion .pergamino::before,
 .aplicacion .pergamino::after {
@@ -2305,16 +2323,21 @@ export default defineComponent({
     url("/art/filigrana.svg") top 9px center / min(180px, 42%) auto no-repeat,
     url("/art/filigrana.svg") bottom 7px center / min(180px, 42%) auto no-repeat,
     var(--c4-grano),
-    radial-gradient(ellipse at 16% 0%, rgba(255, 250, 236, 0.92), transparent 56%),
-    radial-gradient(ellipse at 100% 100%, rgba(161, 112, 54, 0.22), transparent 62%),
-    linear-gradient(170deg, #fbf2dc 0%, #f3e3c2 56%, #ead7b0 100%);
+    radial-gradient(ellipse at 16% 0%, var(--c4-papel-brillo-alto), transparent 56%),
+    radial-gradient(ellipse at 100% 100%, var(--c4-papel-sombra-alta), transparent 62%),
+    linear-gradient(
+      170deg,
+      var(--c4-papel-grad-1) 0%,
+      var(--c4-papel-grad-2) 56%,
+      var(--c4-papel-grad-3) 100%
+    );
   background-blend-mode: normal, normal, soft-light, normal, normal, normal;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.58),
-    inset 0 0 0 4px #fbf2dc,
-    inset 0 0 0 5px rgba(176, 138, 74, 0.42),
-    inset 0 0 36px rgba(138, 83, 33, 0.2),
-    0 20px 46px -32px rgba(40, 24, 12, 0.6);
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo-alto) 63%, transparent),
+    inset 0 0 0 4px var(--c4-papel-1),
+    inset 0 0 0 5px var(--c4-papel-filete),
+    inset 0 0 36px var(--c4-papel-sombra-interior),
+    var(--c4-papel-sombra-exterior);
 }
 .aplicacion .hero.panel::before,
 .aplicacion .hero.panel::after,
@@ -2371,7 +2394,7 @@ export default defineComponent({
   color: var(--c4-laton-claro);
 }
 .aplicacion .boton.secundario .icono {
-  color: #1e5b54;
+  color: var(--c4-papel-acento);
 }
 .aplicacion .boton:active:not(:disabled) {
   transform: translateY(1px);
@@ -2422,33 +2445,38 @@ export default defineComponent({
 }
 .aplicacion .boton.secundario {
   border-radius: 9px;
-  color: #3f2a1c;
+  color: var(--c4-papel-tinta);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 62%),
+    radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo), transparent 62%),
     linear-gradient(
       180deg,
       var(--c4-pergamino-claro) 0%,
       var(--c4-pergamino-medio) 58%,
       var(--c4-pergamino-oscuro) 100%
     );
-  border: 1px solid #a98245;
+  border: 1px solid var(--c4-papel-borde-boton);
   box-shadow:
-    inset 0 0 0 1px rgba(176, 138, 74, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -6px 10px rgba(120, 82, 40, 0.14),
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-borde) 16%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--c4-papel-brillo) 67%, transparent),
+    inset 0 -6px 10px color-mix(in srgb, var(--c4-papel-sombra-interior) 78%, transparent),
     0 3px 5px rgba(28, 16, 8, 0.28);
-  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.65);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--c4-papel-brillo) 72%, transparent);
 }
 .aplicacion .boton.secundario:hover:not(:disabled) {
-  border-color: #1e5b54;
-  color: #1e5b54;
+  border-color: var(--c4-papel-acento);
+  color: var(--c4-papel-acento);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 250, 0.95), transparent 62%),
-    linear-gradient(180deg, #fffaf0 0%, #f2e5c8 58%, #e2cfa6 100%);
+    radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo-alto), transparent 62%),
+    linear-gradient(
+      180deg,
+      var(--c4-papel-hover-1) 0%,
+      var(--c4-papel-hover-2) 58%,
+      var(--c4-papel-hover-3) 100%
+    );
   transform: translateY(-1px);
   box-shadow:
-    inset 0 0 0 1px rgba(30, 91, 84, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-acento) 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--c4-papel-brillo-alto) 76%, transparent),
     0 4px 8px rgba(28, 16, 8, 0.3);
 }
 .aplicacion .boton.secundario:active:not(:disabled) {
@@ -2896,14 +2924,14 @@ export default defineComponent({
 .grupo legend {
   margin-left: 10px;
   padding: 3px 12px;
-  color: #3f2a1c;
+  color: var(--c4-papel-tinta);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent 55%),
-    linear-gradient(180deg, #f8e8c4 0%, #e8d3a7 100%);
-  border: 1px solid #b08a4a;
+    linear-gradient(180deg, color-mix(in srgb, var(--c4-papel-brillo) 67%, transparent), transparent 55%),
+    linear-gradient(180deg, var(--c4-papel-placa-1) 0%, var(--c4-papel-placa-2) 100%);
+  border: 1px solid var(--c4-papel-borde);
   border-radius: 3px;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 252, 240, 0.6),
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo-alto) 65%, transparent),
     0 1px 2px rgba(58, 34, 18, 0.3);
   font-family: var(--c4-fuente-titulo);
   font-size: 12px;
@@ -3073,15 +3101,19 @@ export default defineComponent({
 .segmentado button {
   min-height: 44px;
   padding: 8px 14px;
-  background: linear-gradient(180deg, rgba(255, 250, 235, 0.6), rgba(180, 145, 86, 0.12));
-  border: 1px solid rgba(143, 112, 70, 0.45);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c4-papel-brillo) 67%, transparent),
+    color-mix(in srgb, var(--c4-papel-borde) 12%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--c4-papel-borde-control) 45%, transparent);
   border-radius: 4px;
   color: var(--c4-texto-suave);
   font: inherit;
   font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c4-papel-brillo-alto) 43%, transparent);
   transition:
     transform var(--c4-dur-micro) var(--c4-curva),
     background var(--c4-dur-micro) var(--c4-curva),
@@ -3312,54 +3344,54 @@ export default defineComponent({
 .aplicacion .juego .chip {
   padding: 5px 13px;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.92), transparent 62%),
+    radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo-alto), transparent 62%),
     linear-gradient(
       180deg,
       var(--c4-pergamino-claro),
       var(--c4-pergamino-medio) 62%,
       var(--c4-pergamino-oscuro)
     );
-  border: 1px solid #b08a4a;
+  border: 1px solid var(--c4-papel-borde);
   border-radius: 3px;
-  color: #3f2a1c;
+  color: var(--c4-papel-tinta);
   font-family: var(--c4-fuente);
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.65);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--c4-papel-brillo) 72%, transparent);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
-    inset 0 -2px 3px rgba(120, 82, 40, 0.14),
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo) 61%, transparent),
+    inset 0 -2px 3px color-mix(in srgb, var(--c4-papel-sombra-interior) 78%, transparent),
     0 2px 4px rgba(0, 0, 0, 0.35);
 }
 .aplicacion .juego .chip.nivel-chip {
-  color: #1e5b54;
-  border-color: #b08a4a;
+  color: var(--c4-papel-acento);
+  border-color: var(--c4-papel-borde);
 }
 .aplicacion .juego .chip.serie {
-  color: #5e4326;
+  color: var(--c4-papel-tinta-suave);
 }
 .aplicacion .juego-cabecera > .boton-icono {
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.92), transparent 62%),
+    radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo-alto), transparent 62%),
     linear-gradient(
       180deg,
       var(--c4-pergamino-claro),
       var(--c4-pergamino-medio) 62%,
       var(--c4-pergamino-oscuro)
     );
-  border: 1px solid #b08a4a;
-  color: #3f2a1c;
+  border: 1px solid var(--c4-papel-borde);
+  color: var(--c4-papel-tinta);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo) 61%, transparent),
     0 2px 4px rgba(0, 0, 0, 0.35);
 }
 .aplicacion .juego-cabecera > .boton-icono:hover {
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 250, 0.95), transparent 62%),
-    linear-gradient(180deg, #fff8e8, #f0dfbd);
-  border-color: #1e5b54;
-  color: #1e5b54;
+    radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo-alto), transparent 62%),
+    linear-gradient(180deg, var(--c4-papel-hover-alto), var(--c4-papel-2));
+  border-color: var(--c4-papel-acento);
+  color: var(--c4-papel-acento);
 }
 .aplicacion .juego-cabecera > .boton-icono.destructivo {
   background:
@@ -3452,14 +3484,6 @@ export default defineComponent({
   gap: 10px;
   min-width: 0;
 }
-.aplicacion .pergamino.panel-jugador.activo {
-  border-color: #e6c987;
-  box-shadow:
-    inset 0 0 24px var(--c4-luz-activa),
-    0 0 0 1px rgba(230, 201, 135, 0.65),
-    0 0 26px -6px rgba(143, 212, 200, 0.35),
-    0 20px 46px -26px rgba(0, 0, 0, 0.75);
-}
 .panel-jugador .etiqueta {
   margin: 0;
   color: #f2ddb0;
@@ -3546,20 +3570,17 @@ export default defineComponent({
   border-top: 1px solid color-mix(in srgb, var(--ui-oro) 45%, transparent);
 }
 .estado {
-  margin: 0;
+  margin: 4px 0 0;
   min-height: 1.5em;
   width: 100%;
-  padding: 6px 16px;
-  color: #fff4d6;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 48%),
-    linear-gradient(180deg, #2f6d62 0%, #1b4d47 48%, #0f3331 100%);
-  border-block: 1px solid rgba(226, 189, 114, 0.55);
-  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
-  font-size: 19px;
+  padding: 0;
+  color: #f9edce;
+  background: none;
+  border: 0;
+  font-family: var(--c4-fuente-titulo);
+  font-size: 17px;
   font-weight: 700;
   text-align: center;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
 }
 .estado.pensando::after {
   content: "…";
@@ -3587,20 +3608,33 @@ export default defineComponent({
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 5px 8px;
-  background: rgba(8, 28, 29, 0.42);
-  border: 1px solid rgba(201, 162, 92, 0.42);
-  border-radius: var(--c4-radio-s);
+  padding: 7px 11px;
+  color: var(--c4-papel-tinta);
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo), transparent 62%),
+    linear-gradient(
+      180deg,
+      var(--c4-pergamino-claro) 0%,
+      var(--c4-pergamino-medio) 58%,
+      var(--c4-pergamino-oscuro) 100%
+    );
+  border: 1px solid var(--c4-papel-borde);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo) 56%, transparent),
+    inset 0 -5px 8px color-mix(in srgb, var(--c4-papel-sombra-interior) 89%, transparent),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--c4-papel-brillo) 72%, transparent);
 }
 .jugador-datos dt {
-  color: var(--c4-texto-suave);
+  color: var(--c4-papel-etiqueta);
   font-size: 12px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .jugador-datos dd {
   margin: 0;
-  color: #f9edce;
+  color: var(--c4-papel-tinta);
   font-family: var(--c4-fuente-mono);
   font-size: 16px;
   font-weight: 700;
@@ -3632,20 +3666,24 @@ export default defineComponent({
   gap: 10px;
   margin: 0;
   padding: 4px clamp(14px, 3vw, 22px);
-  background: linear-gradient(180deg, rgba(255, 250, 236, 0.94), rgba(235, 215, 172, 0.94));
-  border: 1px solid #b08a4a;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c4-papel-grad-1) 94%, transparent),
+    color-mix(in srgb, var(--c4-papel-grad-3) 94%, transparent)
+  );
+  border: 1px solid var(--c4-papel-borde);
   border-radius: 3px;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
-    inset 0 0 0 3px rgba(176, 138, 74, 0.26),
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo-alto) 63%, transparent),
+    inset 0 0 0 3px color-mix(in srgb, var(--c4-papel-borde) 26%, transparent),
     0 4px 12px -6px rgba(20, 10, 4, 0.65);
-  color: #4a2d12;
+  color: var(--c4-papel-tinta);
   font-family: var(--c4-fuente-titulo);
   font-size: clamp(15px, 2.4vw, 22px);
   font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.15;
-  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.7);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--c4-papel-brillo) 78%, transparent);
   transform: translateX(-50%);
   animation: cartel-victoria 520ms var(--c4-curva) both;
 }
@@ -3654,10 +3692,10 @@ export default defineComponent({
   content: "";
   width: clamp(18px, 4vw, 42px);
   height: 1px;
-  background: linear-gradient(90deg, transparent, #8a5a00);
+  background: linear-gradient(90deg, transparent, var(--c4-papel-acento-3));
 }
 .cartel-victoria::after {
-  background: linear-gradient(90deg, #8a5a00, transparent);
+  background: linear-gradient(90deg, var(--c4-papel-acento-3), transparent);
 }
 @keyframes cartel-victoria {
   from {
@@ -3738,34 +3776,39 @@ export default defineComponent({
   min-height: 44px;
   padding: 9px 13px;
   border-radius: 6px;
-  color: #3f2a1c;
+  color: var(--c4-papel-tinta);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 252, 240, 0.9), transparent 62%),
+    radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo), transparent 62%),
     linear-gradient(
       180deg,
       var(--c4-pergamino-claro) 0%,
       var(--c4-pergamino-medio) 58%,
       var(--c4-pergamino-oscuro) 100%
     );
-  border: 1px solid #b08a4a;
+  border: 1px solid var(--c4-papel-borde);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
-    inset 0 -5px 8px rgba(120, 82, 40, 0.16),
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo) 56%, transparent),
+    inset 0 -5px 8px color-mix(in srgb, var(--c4-papel-sombra-interior) 89%, transparent),
     0 2px 4px rgba(0, 0, 0, 0.35);
-  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.65);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--c4-papel-brillo) 72%, transparent);
 }
 .aplicacion .juego-acciones .boton .icono {
-  color: #1e5b54;
+  color: var(--c4-papel-acento);
 }
 .aplicacion .juego-acciones .boton:hover:not(:disabled) {
   border-color: var(--c4-laton-claro);
-  color: #1e5b54;
+  color: var(--c4-papel-acento);
   transform: translateY(-1px);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 250, 0.95), transparent 62%),
-    linear-gradient(180deg, #fffaf0 0%, #f2e5c8 58%, #e2cfa6 100%);
+    radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo-alto), transparent 62%),
+    linear-gradient(
+      180deg,
+      var(--c4-papel-hover-1) 0%,
+      var(--c4-papel-hover-2) 58%,
+      var(--c4-papel-hover-3) 100%
+    );
   box-shadow:
-    inset 0 0 0 1px rgba(30, 91, 84, 0.14),
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-acento) 14%, transparent),
     0 3px 7px rgba(0, 0, 0, 0.38);
 }
 .aplicacion .juego-acciones .boton:active:not(:disabled) {
@@ -3862,11 +3905,11 @@ export default defineComponent({
   flex: 1 1 100px;
   padding: 11px 10px;
   background:
-    linear-gradient(180deg, rgba(255, 252, 240, 0.55), transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c4-papel-brillo-alto) 60%, transparent), transparent 58%),
     color-mix(in srgb, var(--c4-superficie-2) 64%, transparent);
   border: 1px solid var(--ui-borde-oro);
   border-radius: var(--c4-radio-m);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo-alto) 43%, transparent);
   text-align: center;
 }
 .resultado-datos dt {

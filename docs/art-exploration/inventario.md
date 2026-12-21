@@ -47,16 +47,19 @@ de objetos a los lados y un hueco central amplio para la leyenda. Las
 ilustraciones `library-original.webp` y `sphere-original.webp` salen del pie y
 de `public/art/`; sus fuentes se conservan en `docs/connect-iv-v3/assets/`.
 
-Los cinco fondos de escena son ilustraciones independientes de 1672 × 941
+Los seis fondos de escena son ilustraciones independientes de 1672 × 941
 (1671 × 941 en `study-dark-original`) aportadas por el PO y optimizadas en
 `public/art/`: `parlor-original.webp` (salón victoriano cálido),
 `study-original.webp` (estudio oscuro al anochecer),
-`study-sunset-original.webp` (estudio victoriano steampunk al atardecer para
-configuración y progreso en tema oscuro), `study-dark-original.webp` (estudio
-victoriano steampunk en modo oscuro para la pantalla de inicio) y
-`parlor-variant-original.webp` (variante clara del salón). Sus fuentes en PNG
-viven en `docs/connect-iv-v3/assets/originales/parlor-original.png`,
+`study-light-original.webp` (estudio victoriano bañado por el sol, escena
+clara del Duelo), `study-sunset-original.webp` (estudio victoriano steampunk
+al atardecer para configuración y progreso en tema oscuro),
+`study-dark-original.webp` (estudio victoriano steampunk en modo oscuro para
+la pantalla de inicio) y `parlor-variant-original.webp` (variante clara del
+salón). Sus fuentes en PNG viven en
+`docs/connect-iv-v3/assets/originales/parlor-original.png`,
 `docs/connect-iv-v3/assets/originales/study-original.png`,
+`docs/connect-iv-v3/assets/originales/study-light-original.png`,
 `docs/connect-iv-v3/assets/originales/study-sunset-original.png`,
 `docs/connect-iv-v3/assets/originales/study-dark-original.png` y
 `docs/connect-iv-v3/assets/originales/parlor-variant-original.png`.
@@ -154,25 +157,27 @@ el tamaño servido.
 |---|---:|---:|---:|---|---|
 | `parlor-original.avif` | 383.530 | 134.942 | −64,8 % | 1672 × 941 | AVIF (AV1), Q=45, effort 4 |
 | `study-original.avif` | 191.364 | 68.140 | −64,4 % | 1672 × 941 | AVIF (AV1), Q=45, effort 4 |
+| `study-light-original.avif` | 287.138 | 121.899 | −57,5 % | 1672 × 941 | AVIF (AV1), Q=45, effort 4 |
 | `study-sunset-original.avif` | 243.572 | 92.740 | −61,9 % | 1672 × 941 | AVIF (AV1), Q=45, effort 4 |
 | `study-dark-original.avif` | 260.192 | 106.673 | −59,0 % | 1671 × 941 | AVIF (AV1), Q=45, effort 4 |
 | `parlor-variant-original.avif` | 398.344 | 136.090 | −65,8 % | 1672 × 941 | AVIF (AV1), Q=45, effort 4 |
 
 ```sh
 O=docs/connect-iv-v3/assets/originales
-for n in parlor-original study-original study-sunset-original study-dark-original parlor-variant-original; do
+for n in parlor-original study-original study-light-original study-sunset-original study-dark-original parlor-variant-original; do
   vips heifsave "$O/$n.png" "/tmp/$n.avif" --Q=45 --effort=4
 done
 ```
 
 ### Precarga selectiva del service worker
 
-`public/sw.js` precarga en `install` la caché `connect-iv-v18` con el shell y el
-arte mínimo para la primera pantalla: un único cielo (`sky-original.webp`), las
-ocho miniaturas `medalla-<nombre>-lista.webp` y los cinco AVIF de escena, además
+`public/sw.js` precarga en `install` la caché `connect-iv-v19` con el shell y
+el arte mínimo para la primera pantalla: un único cielo (`sky-original.webp`),
+las ocho miniaturas `medalla-<nombre>-lista.webp` y los seis AVIF de escena (la
+escena clara del Duelo, `study-light-original.avif`, añade 121.899 B), además
 de cartela, ornamentos, retrato humano, retrato rival, textura, pie y fuentes.
 El resto del arte —los otros tres cielos y las medallas grandes de 400 × 480—
 queda fuera de la precarga y se cachea bajo demanda en el primer uso. Respecto
-a la caché anterior `connect-iv-v14`, el arte precargado baja de 4.888.540 B a
-1.559.472 B (−68,1 %); esta cifra suma solo los ficheros de `public/art/`
-incluidos en `FIJOS`.
+a la caché anterior `connect-iv-v14`, la precarga base de `connect-iv-v18`
+bajó de 4.888.540 B a 1.559.472 B (−68,1 %); esta cifra suma solo los ficheros
+de `public/art/` incluidos en `FIJOS`.

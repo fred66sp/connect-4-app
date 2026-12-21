@@ -83,6 +83,7 @@ describe("service worker", () => {
     for (const escena of [
       "parlor-original",
       "study-original",
+      "study-light-original",
       "study-sunset-original",
       "study-dark-original",
       "parlor-variant-original",
@@ -95,6 +96,7 @@ describe("service worker", () => {
     for (const escena of [
       "parlor-original",
       "study-original",
+      "study-light-original",
       "study-sunset-original",
       "study-dark-original",
       "parlor-variant-original",
@@ -116,7 +118,7 @@ describe("service worker", () => {
   });
 
   it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v18"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v19"');
     const medallas = [
       "primera-victoria",
       "en-racha",

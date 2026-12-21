@@ -135,9 +135,9 @@ export default defineComponent({
 
 <style scoped>
 .donut {
-  --lat-claro: #f9e3a2;
-  --lat-medio: #c99a4e;
-  --lat-oscuro: #6f4820;
+  --lat-claro: var(--c4-laton-claro);
+  --lat-medio: var(--c4-laton-medio);
+  --lat-oscuro: var(--c4-laton-oscuro);
   display: block;
   width: 100%;
   max-width: 164px;

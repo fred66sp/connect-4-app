@@ -253,24 +253,35 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   `separador.svg`), retrato del estratega (`human-original.webp`) y retratos de
   los cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), textura
   de madera (`grain.webp`), banda ilustrada del pie (`footer-original.webp`) y
-  las escenas ilustradas de fondo
-  (`parlor-original.webp`, `study-original.webp` y
-  `parlor-variant-original.webp`), y las ocho medallas WebP con transparencia
-  de 400 × 480 px (`medalla-primera-victoria.webp`, `medalla-en-racha.webp`,
-  `medalla-rival-domado.webp`, `medalla-cabeza-fria.webp`,
-  `medalla-maestro-de-la-maquina.webp`, `medalla-a-pulso.webp`,
-  `medalla-veterano.webp` y `medalla-serie-ganada.webp`), cuyos PNG originales
-  se conservan en `docs/connect-iv-v3/medallas/`; `retratoRival` asigna el
-  retrato según el nivel y los textos `retrato.*` y `marca.*` están en
-  castellano. Los ficheros servidos se reencodaron a doble del tamaño de uso y
-  las fuentes de diseño viven en `docs/connect-iv-v3/assets/`.
+  las escenas ilustradas de fondo en AVIF con respaldo WebP
+  (`parlor-original.avif`, `study-original.avif` y
+  `parlor-variant-original.avif`, junto a `parlor-original.webp`,
+  `study-original.webp` y `parlor-variant-original.webp`), y las ocho medallas
+  WebP con transparencia: variantes `medalla-<nombre>-lista.webp` de 192 × 230 px
+  para la lista de progreso (`medalla-primera-victoria-lista.webp`,
+  `medalla-en-racha-lista.webp`, `medalla-rival-domado-lista.webp`,
+  `medalla-cabeza-fria-lista.webp`,
+  `medalla-maestro-de-la-maquina-lista.webp`, `medalla-a-pulso-lista.webp`,
+  `medalla-veterano-lista.webp` y `medalla-serie-ganada-lista.webp`) y de
+  400 × 480 px para el modal de desbloqueo (`medalla-primera-victoria.webp`,
+  `medalla-en-racha.webp`, `medalla-rival-domado.webp`,
+  `medalla-cabeza-fria.webp`, `medalla-maestro-de-la-maquina.webp`,
+  `medalla-a-pulso.webp`, `medalla-veterano.webp` y
+  `medalla-serie-ganada.webp`), cuyos PNG originales se conservan en
+  `docs/connect-iv-v3/medallas/`; `retratoRival` asigna el retrato según el
+  nivel y los textos `retrato.*` y `marca.*` están en castellano. Los ficheros
+  servidos se optimizaron con vips a los tamaños documentados en
+  `docs/art-exploration/inventario.md` y las fuentes de diseño viven en
+  `docs/connect-iv-v3/assets/`.
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
   producción si el navegador soporta service workers. El service worker
-  (`public/sw.js`, caché `connect-iv-v14`) precarga el shell, las fuentes, el
-  arte local —incluidas las ocho medallas WebP— y los assets del build, sirve
-  navegación con red primero y respaldo cacheado, y assets con caché primero
-  ignorando `Vary`. La operación offline en navegador real no está verificada.
+  (`public/sw.js`, caché `connect-iv-v16`) precarga el shell, las fuentes, el
+  arte mínimo —un cielo por defecto, las ocho miniaturas de medalla y los tres
+  AVIF de escena— y los assets del build; el resto del arte (cielos alternativos
+  y medallas grandes) se cachea bajo demanda. Sirve navegación con red primero y
+  respaldo cacheado, y assets con caché primero ignorando `Vary`. La operación
+  offline en navegador real no está verificada.
 - La interfaz `src/interfaz/App.vue` conecta las vistas de inicio,
   configuración, juego y progreso con el dominio, la IA, la persistencia y la
   progresión.
@@ -357,9 +368,10 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 8. La cobertura de textos en `textos.ts` es completa por tipo: toda clave del
    diccionario castellano está tipada y sin duplicados, y ninguna queda vacía.
 9. Los recursos PWA referenciados (`/manifest.webmanifest`, `/sw.js`,
-   `/favicon.svg`) existen, el service worker precarga las ocho medallas WebP
-   con la caché `connect-iv-v14` y el registro se completa; la operación
-   offline en navegador real no está verificada.
+   `/favicon.svg`) existen, el service worker precarga el arte mínimo (un cielo,
+   las miniaturas de medalla y los AVIF de escena) con la caché `connect-iv-v16`
+   y el registro se completa; la operación offline en navegador real no está
+   verificada.
 10. La interfaz cubre inicio, configuración, juego, resultado y progreso en
     castellano, en ambos temas y a 1440, 390 y 320 px, incluidas la
     celebración, la presentación de desbloqueo y el movimiento reducido,

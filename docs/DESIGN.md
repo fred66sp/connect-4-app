@@ -36,15 +36,27 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   (`human-original.webp`) y los retratos de los cinco niveles
   (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
   (`grain.webp`), la banda ilustrada del pie (`footer-original.webp`) y las
-  escenas ilustradas (`parlor-original.webp`, `study-original.webp` y
+  escenas ilustradas en AVIF con respaldo WebP (`parlor-original.avif`,
+  `study-original.avif` y `parlor-variant-original.avif`, junto a sus
+  `parlor-original.webp`, `study-original.webp` y
   `parlor-variant-original.webp`). Las ocho condecoraciones viven como WebP con
-  transparencia de 400 × 480 px (`medalla-primera-victoria.webp`,
-  `medalla-en-racha.webp`, `medalla-rival-domado.webp`,
-  `medalla-cabeza-fria.webp`, `medalla-maestro-de-la-maquina.webp`,
-  `medalla-a-pulso.webp`, `medalla-veterano.webp` y `medalla-serie-ganada.webp`);
-  sus PNG originales se conservan en `docs/connect-iv-v3/medallas/`. Los
-  ficheros servidos están reencodados a doble del tamaño CSS de uso; las
-  fuentes de alta resolución viven en
+  transparencia: la lista de progreso usa las variantes
+  `medalla-<nombre>-lista.webp` de 192 × 230 px (`medalla-primera-victoria-lista.webp`,
+  `medalla-en-racha-lista.webp`, `medalla-rival-domado-lista.webp`,
+  `medalla-cabeza-fria-lista.webp`, `medalla-maestro-de-la-maquina-lista.webp`,
+  `medalla-a-pulso-lista.webp`, `medalla-veterano-lista.webp` y
+  `medalla-serie-ganada-lista.webp`) y el modal de desbloqueo usa las de
+  400 × 480 px (`medalla-primera-victoria.webp`, `medalla-en-racha.webp`,
+  `medalla-rival-domado.webp`, `medalla-cabeza-fria.webp`,
+  `medalla-maestro-de-la-maquina.webp`, `medalla-a-pulso.webp`,
+  `medalla-veterano.webp` y `medalla-serie-ganada.webp`); sus PNG originales se
+  conservan en `docs/connect-iv-v3/medallas/`. Los ficheros servidos ya no se
+  reencodan todos a doble del tamaño CSS de uso: el pie mide 1600 px para
+  mostrarse hasta 1000 CSS, los cielos 2172 px (1920 × 640 `sky-original`) para
+  el ancho de ventana y las miniaturas de medalla 192 × 230 px para 96 CSS,
+  mientras que las grandes de 400 × 480 se usan en el modal hasta 196 px. Los
+  tamaños servidos, sus variaciones y los comandos de vips están en
+  `docs/art-exploration/inventario.md`; las fuentes de alta resolución viven en
   `docs/connect-iv-v3/assets/originales/`. No hay arte externo.
 - **Producto local**: interfaz en castellano y PWA offline con
   los mismos recursos locales.
@@ -138,13 +150,13 @@ los mismos tokens.
 - Escenas: capas de fondo CSS a todo el ancho (`cover` centrado) que se
   desplazan con el contenido y se funden por su borde inferior con una máscara
   aplicada solo a la capa de fondo; sin blur, sin `fixed` ni marcos de página.
-  Inicio usa `parlor-original.webp` alrededor del panel `.hero` centrado; el
-  duelo usa `study-original.webp` (título y ayuda en crema con sombra oscura
-  sobre la escena); configuración y progreso usan
-  `parlor-variant-original.webp` en tema claro y `study-original.webp` en
-  oscuro.
-- Pie: `footer-original.webp` (2172 × 724, con alfa) es una banda decorativa
-  de hasta 1000 px con dos racimos de objetos a los lados; la leyenda se
+  Inicio usa `parlor-original.avif` (respaldo `.webp`) alrededor del panel
+  `.hero` centrado; el duelo usa `study-original.avif` (respaldo `.webp`;
+  título y ayuda en crema con sombra oscura sobre la escena); configuración y
+  progreso usan `parlor-variant-original.avif` en tema claro y
+  `study-original.avif` en oscuro, ambos con respaldo `.webp`.
+- Pie: `footer-original.webp` (1600 × 533, con alfa; original de 2172 × 724) es
+  una banda decorativa de hasta 1000 px con dos racimos de objetos a los lados; la leyenda se
   superpone centrada en el hueco transparente. La jerarquía es: ornamento
   horizontal de `filigrana.svg`, nombre **CONNECT IV** en Cinzel (19–25 px),
   sufijo «Gabinete de estrategia» en Alegreya versalita y lema en cursiva con
@@ -194,8 +206,9 @@ los mismos tokens.
   `sky-coast.webp`, `sky-valley.webp` y `sky-alpine.webp`, navegación principal y
   acciones de sonido y
   apariencia; los retratos (`human-original.webp`, `rival-0-original.webp` a
-  `rival-4-original.webp`) y el resto del arte viven en `public/art/` y se
-  precargan en la PWA.
+  `rival-4-original.webp`) y el resto del arte viven en `public/art/`. La PWA
+  precarga un cielo por defecto, las miniaturas de medalla y los AVIF de escena;
+  los cielos alternativos y las medallas grandes se cachean bajo demanda.
 - Materiales: `.pergamino` es papel crema con tinta oscura en ambos temas; los
   paneles del duelo (`.panel-jugador`) son verde petróleo con marco dorado y
   texto crema, con cinta de turno verde y filas de datos perfiladas en dorado.
@@ -251,9 +264,11 @@ los mismos tokens.
   14 días, en SVG y CSS a partir de datos reales; sin librerías.
 - Ocho medallas victorianas con ilustración original propia en
   `MedallaLogro.vue`: Primera victoria, En racha, Rival domado, Cabeza fría,
-  Maestro de la máquina, A pulso, Veterano y Serie ganada. Cada forma enlaza su
-  WebP transparente de 400 × 480 px desde `IMAGEN_MEDALLA`; la imagen es
-  decorativa (`alt=""`) y se muestra a 96 px de ancho con proporción 5:6.
+  Maestro de la máquina, A pulso, Veterano y Serie ganada. La lista enlaza la
+  miniatura transparente de 192 × 230 px desde `IMAGEN_MEDALLA_LISTA` y el modal
+  de desbloqueo enlaza la de 400 × 480 px desde `IMAGEN_MEDALLA`; la imagen es
+  decorativa (`alt=""`) y en la lista se muestra a 96 px de ancho con proporción
+  5:6, mientras que en el modal ocupa hasta 196 px de ancho.
 - Las desbloqueadas lucen la ilustración a color completo (`filter: none`). Las
   bloqueadas aplican un filtro CSS desaturado y envejecido
   (`grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9)`),

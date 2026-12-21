@@ -37,8 +37,10 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
   (`grain.webp`), la banda ilustrada del pie (`footer-original.webp`) y las
   escenas ilustradas en AVIF con respaldo WebP (`parlor-original.avif`,
-  `study-original.avif` y `parlor-variant-original.avif`, junto a sus
-  `parlor-original.webp`, `study-original.webp` y
+  `study-original.avif`, `study-sunset-original.avif`,
+  `study-dark-original.avif` y `parlor-variant-original.avif`, junto a sus
+  `parlor-original.webp`, `study-original.webp`,
+  `study-sunset-original.webp`, `study-dark-original.webp` y
   `parlor-variant-original.webp`). Las ocho condecoraciones viven como WebP con
   transparencia: la lista de progreso usa las variantes
   `medalla-<nombre>-lista.webp` de 192 × 230 px (`medalla-primera-victoria-lista.webp`,
@@ -150,11 +152,12 @@ los mismos tokens.
 - Escenas: capas de fondo CSS a todo el ancho (`cover` centrado) que se
   desplazan con el contenido y se funden por su borde inferior con una máscara
   aplicada solo a la capa de fondo; sin blur, sin `fixed` ni marcos de página.
-  Inicio usa `parlor-original.avif` (respaldo `.webp`) alrededor del panel
+  Inicio usa `parlor-original.avif` en tema claro y `study-dark-original.avif`
+  en oscuro, ambos con respaldo `.webp`, alrededor del panel
   `.hero` centrado; el duelo usa `study-original.avif` (respaldo `.webp`;
   título y ayuda en crema con sombra oscura sobre la escena); configuración y
   progreso usan `parlor-variant-original.avif` en tema claro y
-  `study-original.avif` en oscuro, ambos con respaldo `.webp`.
+  `study-sunset-original.avif` en oscuro, ambos con respaldo `.webp`.
 - Pie: `footer-original.webp` (1600 × 533, con alfa; original de 2172 × 724) es
   una banda decorativa de hasta 1000 px con dos racimos de objetos a los lados; la leyenda se
   superpone centrada en el hueco transparente. La jerarquía es: ornamento

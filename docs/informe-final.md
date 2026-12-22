@@ -1,5 +1,11 @@
 # Informe final de implementación
 
+> Actualización 2026-12-22: la evidencia vigente está en `docs/verificacion.md`.
+> Este informe conserva su estructura original; las cifras de la puerta se
+> actualizan a la última ejecución (171 pruebas en 14 ficheros, 0 errores de
+> lint y build de 68 módulos) y la vista del duelo incorpora la vitrina de
+> condecoraciones.
+
 ## 1. Resumen
 
 **CONNECT 4 Studio** está construido en `/home/desarrollo/PROJECTS/connect-4-app`
@@ -26,7 +32,7 @@ offline, textos en castellano, sonido sintético y pruebas automatizadas.
 | Logros | 8 logros con ilustraciones WebP y presentación de desbloqueo, criterio objetivo y persistencia |
 | Persistencia | Versionada con claves `connect4.*`, descarte de datos corruptos y reanudación segura |
 | PWA | Manifiesto, service worker cache-first y favicon propios |
-| Pruebas | 14 ficheros, 147 pruebas en verde |
+| Pruebas | 14 ficheros, 171 pruebas en verde |
 | Tasks-AI operativo | Inicializado, épica `c4-1` con 9 subtareas, ADR-001 a ADR-005 |
 | ACM operativo | Memoria inicializada en el proyecto; sesión abierta |
 | Git inicializado | Repositorio `main` propio con historial limpio |
@@ -56,10 +62,10 @@ antigua se descarta y una petición nueva cancela la anterior.
 
 Resumen (detalle en `docs/verificacion.md`):
 
-- `npm test`: **147 pruebas en verde** en 14 ficheros.
+- `npm test`: **171 pruebas en verde** en 14 ficheros.
 - `npm run typecheck`: sin errores.
-- `npm run lint`: 0 errores, 17 avisos y 1 información de estilo preexistentes.
-- `npm run build`: correcto, 65 módulos; el worker se emite como chunk propio.
+- `npm run lint`: 0 errores, 18 avisos y 1 información de estilo preexistentes.
+- `npm run build`: correcto, 68 módulos; el worker se emite como chunk propio.
 
 Nota de la iteración final (2026-12-19): se integraron y verificaron en
 Chromium headless las medallas WebP con estados, la celebración de victoria, la
@@ -102,7 +108,7 @@ Los del encargo, con su estado:
 | 12 | Tasks-AI inicializado y usado | Épica y subtareas con criterios; ADR exportados |
 | 13 | ACM integrado | Memoria propia inicializada |
 | 14 | Git inicializado | Repositorio `main` con commits coherentes |
-| 15 | Pruebas, lint, typecheck y build en verde | Sí: 147 pruebas, 0 errores de tipos, 0 errores de lint, build correcto |
+| 15 | Pruebas, lint, typecheck y build en verde | Sí: 171 pruebas, 0 errores de tipos, 0 errores de lint, build correcto |
 | 16 | Documentación actualizada | Sí |
 | 17 | Sin defectos críticos conocidos | Ninguno conocido; límites declarados abajo |
 | 18 | Preparado para revisión y publicación | Sí, sin publicar |

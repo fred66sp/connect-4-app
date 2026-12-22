@@ -9,6 +9,7 @@ import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
 import ProgresoLinea from "./ProgresoLinea.vue";
+import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
 
 describe("Icono", () => {
   const nombres: NombreIcono[] = [
@@ -237,5 +238,93 @@ describe("MedallaLogro", () => {
     expect(new Set(srcs).size).toBe(formas.length);
     const grandes = formas.map((forma) => IMAGEN_MEDALLA[forma]);
     expect(new Set(grandes).size).toBe(formas.length);
+  });
+});
+
+describe("VitrinaLogros", () => {
+  const definiciones: readonly { id: LogroVitrina["id"]; nombre: string; forma: FormaMedalla }[] = [
+    { id: "primera_victoria", nombre: "Primera victoria", forma: "estrella" },
+    { id: "racha_tres", nombre: "En racha", forma: "engranajes" },
+    { id: "victoria_facil", nombre: "Rival domado", forma: "torre" },
+    { id: "victoria_dificil", nombre: "Cabeza fría", forma: "cristal" },
+    { id: "victoria_experto", nombre: "Maestro de la máquina", forma: "copa" },
+    { id: "victoria_sin_ayudas", nombre: "A pulso", forma: "rayo" },
+    { id: "diez_partidas", nombre: "Veterano", forma: "corona" },
+    { id: "serie_ganada", nombre: "Serie ganada", forma: "tres_estrellas" },
+  ];
+
+  function logros(desbloqueados: readonly LogroVitrina["id"][]): LogroVitrina[] {
+    return definiciones.map((definicion) => ({
+      id: definicion.id,
+      nombre: definicion.nombre,
+      descripcion: `Descripción de ${definicion.nombre}.`,
+      desbloqueado: desbloqueados.includes(definicion.id),
+      forma: definicion.forma,
+      progresoTexto: desbloqueados.includes(definicion.id) ? "1 de 1" : "0 de 1",
+    }));
+  }
+
+  it("muestra las ocho condecoraciones en orden, con estado, candado y contador real", () => {
+    const wrapper = mount(VitrinaLogros, {
+      props: { logros: logros(["primera_victoria", "racha_tres"]), desbloqueados: 2 },
+    });
+    expect(wrapper.get(".vitrina-titulo").text().toLowerCase()).toBe("condecoraciones");
+    expect(wrapper.get(".vitrina-contador").text()).toContain("2 / 8");
+    const items = wrapper.findAll(".vitrina-logro");
+    expect(items).toHaveLength(8);
+    expect(items.map((item) => item.get(".vitrina-tooltip-nombre").text())).toEqual(
+      definiciones.map((definicion) => definicion.nombre),
+    );
+    expect(items.map((item) => item.get("img.vitrina-imagen").attributes("src"))).toEqual(
+      definiciones.map((definicion) => IMAGEN_MEDALLA_LISTA[definicion.forma]),
+    );
+    expect(wrapper.findAll(".vitrina-logro.desbloqueada")).toHaveLength(2);
+    expect(wrapper.findAll(".vitrina-logro.bloqueada")).toHaveLength(6);
+    expect(wrapper.findAll(".candado")).toHaveLength(6);
+    for (const item of items) {
+      const img = item.get("img.vitrina-imagen");
+      expect(img.attributes("alt")).toBe("");
+      expect(img.attributes("aria-hidden")).toBe("true");
+      expect(img.attributes("width")).toBe("192");
+      expect(img.attributes("height")).toBe("230");
+      const ficha = item.get("button.vitrina-ficha");
+      expect(ficha.attributes("type")).toBe("button");
+      const tooltip = item.get(".vitrina-tooltip");
+      expect(tooltip.attributes("role")).toBe("tooltip");
+      expect(ficha.attributes("aria-describedby")).toBe(tooltip.attributes("id"));
+      expect(tooltip.text()).toContain(item.get(".vitrina-tooltip-nombre").text());
+      expect(tooltip.text()).toContain("Descripción de");
+      expect(tooltip.text()).toMatch(/Desbloqueado|Bloqueado/);
+      expect(tooltip.text()).toMatch(/[01] de 1/);
+    }
+    expect(items[0]?.get(".vitrina-tooltip-estado").text()).toBe("Desbloqueado");
+    expect(items[2]?.get(".vitrina-tooltip-estado").text()).toBe("Bloqueado");
+    expect(items[0]?.find(".candado").exists()).toBe(false);
+    expect(items[2]?.find(".candado").exists()).toBe(true);
+  });
+
+  it("marca solo las medallas resaltadas y mantiene el marco sin tarjetas", () => {
+    const wrapper = mount(VitrinaLogros, {
+      props: {
+        logros: logros(["primera_victoria", "victoria_sin_ayudas"]),
+        desbloqueados: 2,
+        resaltados: ["victoria_sin_ayudas"],
+      },
+    });
+    const resaltados = wrapper.findAll(".vitrina-logro.resplandor");
+    expect(resaltados).toHaveLength(1);
+    expect(resaltados[0]?.get(".vitrina-tooltip-nombre").text()).toBe("A pulso");
+    expect(wrapper.find("article").exists()).toBe(false);
+    expect(wrapper.findAll(".vitrina-medallas > li")).toHaveLength(8);
+  });
+
+  it("declara cuatro columnas (dos filas de ocho) y movimiento reducido en los estilos", () => {
+    const componente = readFileSync("src/interfaz/VitrinaLogros.vue", "utf8");
+    const app = readFileSync("src/interfaz/App.vue", "utf8");
+    expect(componente).toContain("grid-template-columns: repeat(4, minmax(0, 1fr))");
+    expect(componente).not.toContain("repeat(8, minmax(0, 1fr))");
+    const reducido = app.slice(app.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reducido).toContain(".vitrina :deep(.vitrina-halo)");
+    expect(reducido).toContain(".vitrina :deep(.vitrina-tooltip)");
   });
 });

@@ -7,7 +7,7 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aplicarJugada, crearPartida, type Partida } from "../dominio/index.ts";
-import App, { CIELOS_CABECERA, DURACION_CELEBRACION_MS } from "./App.vue";
+import App, { CIELOS_CABECERA, DURACION_CELEBRACION_MS, DURACION_RESPLANDOR_MS } from "./App.vue";
 
 interface AppExpuesta {
   partida: Partida | null;
@@ -465,6 +465,53 @@ describe("resultado y progresión", () => {
     await app.vm.$nextTick();
     expect(app.find(".dialogo.desbloqueo").exists()).toBe(false);
     expect(app.find(".dialogo.resultado").exists()).toBe(true);
+  });
+
+  it("la vitrina del duelo sigue el estado real y resplandece solo cuando queda visible", async () => {
+    vi.useFakeTimers();
+    const app = montar();
+    const partida = partidaVictoriaHumana();
+    expuesta(app).partida = partida;
+    expuesta(app).vista = "juego";
+    await app.vm.$nextTick();
+
+    const vitrina = () => app.get(".vitrina");
+    expect(app.find(".arena .vitrina").exists()).toBe(true);
+    expect(vitrina().findAll(".vitrina-logro")).toHaveLength(8);
+    expect(vitrina().findAll(".vitrina-logro.desbloqueada")).toHaveLength(0);
+    expect(vitrina().get(".vitrina-contador").text()).toContain("0 / 8");
+
+    expuesta(app).finalizarPartida();
+    await app.vm.$nextTick();
+
+    expect(vitrina().findAll(".vitrina-logro.desbloqueada")).toHaveLength(2);
+    expect(vitrina().get(".vitrina-contador").text()).toContain("2 / 8");
+    expect(app.findAll(".vitrina-logro.resplandor")).toHaveLength(0);
+
+    await vi.advanceTimersByTimeAsync(DURACION_CELEBRACION_MS);
+    await app.vm.$nextTick();
+    expect(app.find(".dialogo.desbloqueo").exists()).toBe(true);
+    expect(app.findAll(".vitrina-logro.resplandor")).toHaveLength(0);
+
+    await app.get(".dialogo.desbloqueo .boton.primario").trigger("click");
+    await app.vm.$nextTick();
+    await app.get(".dialogo.desbloqueo").trigger("keydown", { key: "Escape" });
+    await app.vm.$nextTick();
+    expect(app.find(".dialogo.resultado").exists()).toBe(true);
+    expect(app.findAll(".vitrina-logro.resplandor")).toHaveLength(0);
+
+    await app.get(".dialogo.resultado .boton.fantasma").trigger("click");
+    await app.vm.$nextTick();
+    const resaltados = app.findAll(".vitrina-logro.resplandor");
+    expect(resaltados).toHaveLength(2);
+    expect(resaltados.map((item) => item.get(".vitrina-tooltip-nombre").text())).toEqual([
+      "Primera victoria",
+      "A pulso",
+    ]);
+
+    await vi.advanceTimersByTimeAsync(DURACION_RESPLANDOR_MS);
+    await app.vm.$nextTick();
+    expect(app.findAll(".vitrina-logro.resplandor")).toHaveLength(0);
   });
 
   it("no muestra la presentación de desbloqueo al cargar logros ya persistidos", async () => {

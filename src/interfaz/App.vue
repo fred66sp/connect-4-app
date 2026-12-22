@@ -68,6 +68,7 @@ import ProgresoLinea from "./ProgresoLinea.vue";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
 import TableroConnect from "./TableroConnect.vue";
 import { type ClaveTexto, t } from "./textos.ts";
+import VitrinaLogros from "./VitrinaLogros.vue";
 
 type Vista = "inicio" | "configuracion" | "juego" | "progreso";
 
@@ -77,6 +78,8 @@ export const DURACION_MAQUINA_MINIMA_MS = 520;
 export const DURACION_CAIDA_MS = 340;
 /** Duración de la celebración de victoria antes de abrir el cierre de partida. */
 export const DURACION_CELEBRACION_MS = 2400;
+/** Duración del resplandor de una medalla recién conseguida; coincide con --c4-dur-celebracion. */
+export const DURACION_RESPLANDOR_MS = 1100;
 
 /** Cielos de cabecera: uno al azar por carga, todos del mismo estilo grabado. */
 export const CIELOS_CABECERA = [
@@ -141,6 +144,7 @@ export default defineComponent({
     ProgresoLinea,
     ProgresoActividad,
     MedallaLogro,
+    VitrinaLogros,
   },
   data() {
     return {
@@ -167,7 +171,10 @@ export default defineComponent({
       celebracionVictoria: false,
       logroActual: null as Logro | null,
       logrosPendientes: [] as Logro[],
+      resplandorPendiente: [] as Logro[],
+      logrosResaltados: [] as Logro[],
       temporizadorCelebracion: null as number | null,
+      temporizadorResplandor: null as number | null,
       resultadoAbierto: false,
       confirmacion: false,
       columnaSugerida: null as number | null,
@@ -407,11 +414,15 @@ export default defineComponent({
   watch: {
     modal: {
       flush: "post",
-      handler(tipo: string | null) {
+      handler(tipo: string | null, anterior: string | null) {
+        if (tipo === null && anterior !== null) this.dispararResplandor();
         if (tipo === "logro") return;
         const destino = this.$refs[tipo ?? "nueva"];
         if (destino instanceof HTMLElement) destino.focus();
       },
+    },
+    vista(nueva: Vista) {
+      if (nueva === "juego" && this.modal === null) this.dispararResplandor();
     },
     logroActual: {
       flush: "post",
@@ -455,6 +466,7 @@ export default defineComponent({
   },
   beforeUnmount() {
     this.limpiarCelebracion();
+    this.cancelarResplandor();
     this.detenerReloj();
     this.cancelarIa();
   },
@@ -659,6 +671,7 @@ export default defineComponent({
       }
       const desbloqueados = nuevosLogros(this.historial, logrosBase);
       this.logros = [...logrosBase, ...desbloqueados];
+      if (desbloqueados.length > 0) this.resplandorPendiente = [...desbloqueados];
       if (desbloqueados.length > 0 && this.almacen && !guardarLogros(this.almacen, this.logros)) {
         this.almacenLleno = true;
       }
@@ -693,6 +706,24 @@ export default defineComponent({
       this.celebracionVictoria = false;
       this.logroActual = null;
       this.logrosPendientes = [];
+    },
+    dispararResplandor(): void {
+      if (this.vista !== "juego" || this.resplandorPendiente.length === 0) return;
+      this.logrosResaltados = [...this.resplandorPendiente];
+      this.resplandorPendiente = [];
+      if (this.temporizadorResplandor !== null) window.clearTimeout(this.temporizadorResplandor);
+      this.temporizadorResplandor = window.setTimeout(() => {
+        this.temporizadorResplandor = null;
+        this.logrosResaltados = [];
+      }, DURACION_RESPLANDOR_MS);
+    },
+    cancelarResplandor(): void {
+      if (this.temporizadorResplandor !== null) {
+        window.clearTimeout(this.temporizadorResplandor);
+        this.temporizadorResplandor = null;
+      }
+      this.logrosResaltados = [];
+      this.resplandorPendiente = [];
     },
     terminarCelebracion(): void {
       this.celebracionVictoria = false;
@@ -796,6 +827,7 @@ export default defineComponent({
     abandonar(): void {
       this.cancelarIa();
       this.limpiarCelebracion();
+      this.cancelarResplandor();
       this.detenerReloj();
       this.pensando = false;
       this.animando = false;
@@ -1408,6 +1440,14 @@ export default defineComponent({
               </button>
             </div>
           </aside>
+
+          <VitrinaLogros
+            class="vitrina-arena"
+            :logros="logrosVista"
+            :desbloqueados="logrosDesbloqueados"
+            :resaltados="logrosResaltados"
+            :inert="!!modal"
+          />
         </div>
 
         <div v-if="logroActual" class="velo">
@@ -3429,9 +3469,15 @@ export default defineComponent({
 .arena {
   display: grid;
   grid-template-columns: 1fr minmax(410px, min(58%, 112svh - 276px)) 1fr;
-  grid-template-areas: "humano tablero rival";
-  gap: clamp(12px, 2vw, 22px);
+  grid-template-areas:
+    "humano tablero rival"
+    ". vitrina .";
+  column-gap: clamp(12px, 2vw, 22px);
+  row-gap: 0;
   align-items: center;
+}
+.vitrina-arena {
+  grid-area: vitrina;
 }
 .panel-jugador {
   display: flex;
@@ -4428,6 +4474,7 @@ export default defineComponent({
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
       "tablero tablero"
+      "vitrina vitrina"
       "humano rival";
   }
   .mesa-marco {
@@ -4553,6 +4600,7 @@ export default defineComponent({
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
       "tablero tablero"
+      "vitrina vitrina"
       "humano rival";
     gap: 10px;
   }
@@ -4603,11 +4651,14 @@ export default defineComponent({
   .particula,
   .desbloqueo-halo,
   .desbloqueo-medalla,
-  .desbloqueo-destello::before {
+  .desbloqueo-destello::before,
+  .vitrina :deep(.vitrina-halo),
+  .vitrina :deep(.vitrina-imagen) {
     animation: none;
   }
   .particula,
-  .desbloqueo-destello {
+  .desbloqueo-destello,
+  .vitrina :deep(.vitrina-halo) {
     display: none;
   }
   .nav-boton,
@@ -4623,7 +4674,8 @@ export default defineComponent({
   .marca-imagen,
   .continuar,
   .interruptor-pista,
-  .interruptor-pista::after {
+  .interruptor-pista::after,
+  .vitrina :deep(.vitrina-tooltip) {
     transition: none;
   }
   .tarjeta.modo:hover .modo-emblema .icono,

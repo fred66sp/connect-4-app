@@ -120,32 +120,29 @@ export default defineComponent({
 
 <style scoped>
 .vitrina {
-  --c4-foco: var(--c4-papel-foco);
+  container-name: vitrina;
+  container-type: inline-size;
+  --c4-foco: #fff0c4;
+  --c4-acento-3: #d9b46a;
   position: relative;
   isolation: isolate;
   width: 86%;
   max-width: 602px;
-  margin: clamp(42px, 5.5vw, 64px) auto clamp(36px, 4.5vw, 52px);
+  margin: clamp(22px, 2.6vw, 34px) auto clamp(28px, 3.8vw, 46px);
   padding: clamp(10px, 1.5vw, 14px) clamp(14px, 2.4vw, 24px) clamp(12px, 1.8vw, 16px);
-  color: var(--c4-papel-tinta);
+  color: #f9edce;
   background:
-    var(--c4-grano), radial-gradient(ellipse at 50% 0%, var(--c4-papel-brillo), transparent 60%),
-    radial-gradient(ellipse at 100% 100%, var(--c4-papel-sombra), transparent 62%),
-    linear-gradient(
-      170deg,
-      var(--c4-papel-grad-1) 0%,
-      var(--c4-papel-grad-2) 55%,
-      var(--c4-papel-grad-3) 100%
-    );
-  background-blend-mode: soft-light, normal, normal, normal;
-  border: 1px solid var(--c4-papel-borde);
+    var(--c4-grano), radial-gradient(ellipse at 50% 0%, rgba(126, 186, 172, 0.2), transparent 58%),
+    linear-gradient(166deg, #1e504d 0%, #133a39 46%, #0b2728 100%);
+  background-blend-mode: soft-light, normal, normal;
+  border: 1px solid rgba(201, 162, 92, 0.8);
   border-radius: var(--c4-radio-m);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo) 55%, transparent),
-    inset 0 0 0 3px var(--c4-papel-1),
-    inset 0 0 0 4px var(--c4-papel-filete),
-    inset 0 0 22px var(--c4-papel-sombra-interior),
-    var(--c4-papel-sombra-exterior);
+    inset 0 0 0 1px rgba(255, 233, 180, 0.22),
+    inset 0 0 22px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 4px #123635,
+    inset 0 0 0 5px rgba(201, 162, 92, 0.42),
+    0 20px 46px -26px rgba(0, 0, 0, 0.75);
 }
 .vitrina::before,
 .vitrina::after {
@@ -184,28 +181,30 @@ export default defineComponent({
 .vitrina-cabecera::before,
 .vitrina-cabecera::after {
   content: "";
-  flex: 0 1 clamp(14px, 6vw, 48px);
+  flex: 0 1 clamp(14px, 8cqi, 48px);
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--c4-papel-borde));
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 92, 0.7));
 }
 .vitrina-cabecera::after {
-  background: linear-gradient(90deg, var(--c4-papel-borde), transparent);
+  background: linear-gradient(90deg, rgba(201, 162, 92, 0.7), transparent);
 }
 .vitrina-titulo {
-  color: var(--c4-papel-tinta-suave);
+  color: #f2ddb0;
   font-family: var(--c4-fuente-titulo);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.15em;
   line-height: 1.3;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
   text-transform: uppercase;
 }
 .vitrina-contador {
-  color: var(--c4-papel-acento-3);
+  color: #e2bd72;
   font-family: var(--c4-fuente-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
   white-space: nowrap;
 }
 .vitrina-sr {
@@ -221,12 +220,15 @@ export default defineComponent({
 }
 
 .vitrina-medallas {
+  --vitrina-medalla: clamp(52px, 18cqi, 88px);
+  --vitrina-sep-x: clamp(6px, 2.4cqi, 14px);
+  --vitrina-sep-y: clamp(8px, 2cqi, 12px);
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
-  gap: 8px clamp(6px, 1.4vw, 14px);
+  gap: var(--vitrina-sep-y) var(--vitrina-sep-x);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -241,6 +243,7 @@ export default defineComponent({
   position: relative;
   display: grid;
   place-items: center;
+  width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -259,7 +262,8 @@ export default defineComponent({
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(56px, 9vw, 88px);
+  width: var(--vitrina-medalla);
+  max-width: 100%;
   aspect-ratio: 5 / 6;
 }
 .vitrina-imagen {
@@ -323,14 +327,14 @@ export default defineComponent({
   top: 0;
   left: 0;
   z-index: 2;
-  width: clamp(16px, 2.4vw, 19px);
-  height: clamp(16px, 2.4vw, 19px);
+  width: clamp(14px, 3.4cqi, 19px);
+  height: clamp(14px, 3.4cqi, 19px);
   padding: 2px;
-  border: 1px solid var(--c4-papel-borde-fuerte);
+  border: 1px solid rgba(201, 162, 92, 0.9);
   border-radius: 50%;
-  color: var(--c4-papel-tinta);
-  background: var(--c4-papel-1);
-  box-shadow: 0 1px 2px rgba(40, 24, 12, 0.35);
+  color: #2a1b10;
+  background: #e8d2a0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 .candado-arco {
   fill: none;
@@ -342,11 +346,11 @@ export default defineComponent({
   fill: currentColor;
 }
 .candado-hoja {
-  fill: var(--c4-papel-1);
+  fill: #e8d2a0;
 }
 .candado-garganta {
   fill: none;
-  stroke: var(--c4-papel-1);
+  stroke: #e8d2a0;
   stroke-linecap: round;
   stroke-width: 1.6;
 }
@@ -449,12 +453,48 @@ export default defineComponent({
   right: 32px;
 }
 
-@media (max-width: 760px) {
+/* El ancho real de la vitrina decide la rejilla: 2x4, 4x2 (base) u 8x1. */
+@container vitrina (width < 350px) {
   .vitrina-medallas {
-    gap: 12px 10px;
+    --vitrina-medalla: clamp(56px, 30cqi, 92px);
+    --vitrina-sep-x: clamp(6px, 3cqi, 16px);
+    --vitrina-sep-y: clamp(10px, 3cqi, 16px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .vitrina-medalla {
-    width: clamp(52px, 13vw, 72px);
+  .vitrina-logro:nth-child(2n + 1) .vitrina-tooltip {
+    left: 0;
+    transform: none;
+  }
+  .vitrina-logro:nth-child(2n + 1) .vitrina-tooltip::after {
+    left: 32px;
+  }
+  .vitrina-logro:nth-child(2n) .vitrina-tooltip {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  .vitrina-logro:nth-child(2n) .vitrina-tooltip::after {
+    left: auto;
+    right: 32px;
+  }
+}
+@container vitrina (width >= 500px) {
+  .vitrina-medallas {
+    --vitrina-medalla: clamp(44px, 10.4cqi, 88px);
+    --vitrina-sep-x: clamp(4px, 1.6cqi, 12px);
+    --vitrina-sep-y: clamp(8px, 1.6cqi, 12px);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .vitrina-logro:nth-child(4n + 1):not(:first-child) .vitrina-tooltip,
+  .vitrina-logro:nth-child(4n):not(:last-child) .vitrina-tooltip {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .vitrina-logro:nth-child(4n + 1):not(:first-child) .vitrina-tooltip::after,
+  .vitrina-logro:nth-child(4n):not(:last-child) .vitrina-tooltip::after {
+    left: 50%;
+    right: auto;
   }
 }
 </style>

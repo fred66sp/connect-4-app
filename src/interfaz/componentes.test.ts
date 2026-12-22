@@ -318,11 +318,25 @@ describe("VitrinaLogros", () => {
     expect(wrapper.findAll(".vitrina-medallas > li")).toHaveLength(8);
   });
 
-  it("declara cuatro columnas (dos filas de ocho) y movimiento reducido en los estilos", () => {
+  it("declara las tres rejillas por container query, clamp fluido y movimiento reducido", () => {
     const componente = readFileSync("src/interfaz/VitrinaLogros.vue", "utf8");
     const app = readFileSync("src/interfaz/App.vue", "utf8");
-    expect(componente).toContain("grid-template-columns: repeat(4, minmax(0, 1fr))");
-    expect(componente).not.toContain("repeat(8, minmax(0, 1fr))");
+    expect(componente).toContain("container-type: inline-size");
+    expect(componente).toContain("@container vitrina (width < 350px)");
+    expect(componente).toContain("@container vitrina (width >= 500px)");
+    const angosta = componente.slice(
+      componente.indexOf("@container vitrina (width < 350px)"),
+      componente.indexOf("@container vitrina (width >= 500px)"),
+    );
+    const ancha = componente.slice(componente.indexOf("@container vitrina (width >= 500px)"));
+    expect(componente).toMatch(
+      /\.vitrina-medallas \{[\s\S]*?grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/,
+    );
+    expect(angosta).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))");
+    expect(ancha).toContain("grid-template-columns: repeat(8, minmax(0, 1fr))");
+    expect(componente).toMatch(/--vitrina-medalla: clamp\(\d+px, [\d.]+cqi, \d+px\)/);
+    expect(componente).toMatch(/--vitrina-sep-x: clamp\(\d+px, [\d.]+cqi, \d+px\)/);
+    expect(componente).toMatch(/--vitrina-sep-y: clamp\(\d+px, [\d.]+cqi, \d+px\)/);
     const reducido = app.slice(app.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reducido).toContain(".vitrina :deep(.vitrina-halo)");
     expect(reducido).toContain(".vitrina :deep(.vitrina-tooltip)");

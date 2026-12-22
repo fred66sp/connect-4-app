@@ -172,6 +172,11 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
   `victoria_experto`, `victoria_sin_ayudas`, `diez_partidas` y
   `serie_ganada`. Cada uno se desbloquea una vez y persiste en
   `connect4.logros`; `valorLogro` calcula el avance hacia la meta mostrada.
+  La vista del duelo integra una vitrina de condecoraciones
+  (`src/interfaz/VitrinaLogros.vue`) bajo el tablero, con las ocho
+  condecoraciones en rejilla 4 × 2, contador real y tooltip de nombre,
+  descripción, estado y progreso; reutiliza `logrosVista`,
+  `logrosDesbloqueados` e `IMAGEN_MEDALLA_LISTA`, sin lógica de dominio nueva.
 
 ### 7.3 Persistencia y privacidad
 
@@ -255,6 +260,9 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   máquina y el empate no celebran. Los desbloqueos se presentan al terminar
   una partida real en un diálogo modal en cola (medalla, halo, aparición y
   destello) con sonido `recompensa`; después se abre el diálogo de resultado.
+  En el duelo, la vitrina de condecoraciones reutiliza el catálogo existente,
+  muestra las bloqueadas con filtro y candado y resplandece brevemente al
+  cerrar los diálogos cuando un logro nuevo queda visible.
   Las microinteracciones de latón, caída, pulsación y luz de controles activos
   usan `--c4-dur-laton` y `--c4-luz-activa` y se anulan con movimiento reducido.
 - Arte local en `public/art/`: piezas de cabecera (`sky-original.webp`,
@@ -328,7 +336,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RF-21 | Guardar y recuperar la instantánea de la partida y de la serie con validación de coherencia. | `src/persistencia/instantanea.ts`: `Instantanea`, `esPartida`, `esSerie`, `esInstantanea`, `cargarInstantanea`, `guardarInstantanea`, `borrarInstantanea` | Implementado |
 | RF-22 | Derivar una entrada de historial por partida terminada y rechazar las que siguen en juego. | `src/progresion/historial.ts`: `crearRegistro`, `cargarHistorial`, `guardarHistorial`, `esHistorial` | Implementado |
 | RF-23 | Calcular estadísticas solo desde el historial real, sin inventar ceros: porcentaje, rachas, duración media, grupos por nivel y modo, actividad de 14 días, y paginar y filtrar el historial completo del más reciente al más antiguo. | `src/progresion/estadisticas.ts`: `calcularEstadisticas`, `porcentaje`, `rachas`, `duracionMedia`, `porNivel`, `porModo`, `actividad`, `paginarHistorial`, `FiltroHistorial`, `PaginaHistorial` | Implementado |
-| RF-24 | Evaluar ocho logros objetivos desde el historial, desbloquearlos una vez, persistirlos y presentarlos al desbloqueo con su medalla. | `src/progresion/logros.ts`: `LOGROS`, `cumpleLogro`, `logrosCumplidos`, `nuevosLogros`, `valorLogro`, `cargarLogros`, `guardarLogros`; `src/interfaz/MedallaLogro.vue` (`IMAGEN_MEDALLA`); `src/interfaz/App.vue` (presentación de desbloqueo) | Implementado |
+| RF-24 | Evaluar ocho logros objetivos desde el historial, desbloquearlos una vez, persistirlos y presentarlos al desbloqueo con su medalla y en la vitrina del duelo. | `src/progresion/logros.ts`: `LOGROS`, `cumpleLogro`, `logrosCumplidos`, `nuevosLogros`, `valorLogro`, `cargarLogros`, `guardarLogros`; `src/interfaz/MedallaLogro.vue` (`IMAGEN_MEDALLA`); `src/interfaz/VitrinaLogros.vue`; `src/interfaz/App.vue` (presentación de desbloqueo y vitrina) | Implementado |
 | RF-25 | Ofrecer todos los textos de interfaz en castellano con interpolación. | `src/interfaz/textos.ts`: `TEXTOS`, `ClaveTexto`, `t`, `interpolar` | Implementado |
 | RF-26 | Sintetizar efectos de sonido reales para jugada humana, máquina, victoria (con nota grave añadida), derrota, empate, deshacer y recompensa, sin ficheros ni fallo si no hay Web Audio. | `src/interfaz/sonido.ts`: `crearReproductorSonido`, `EventoSonido`, `MAXIMA_DURACION_TONO_SEGUNDOS` | Implementado |
 | RF-27 | Ofrecer tokens de tema oscuro (gabinete de aceite) y claro (pergamino) equivalentes, tipografía serif del sistema e Inconsolata local, y estilos de foco y movimiento reducido. | `src/interfaz/tema.css`; `public/fonts/inconsolata-var.woff2` y `OFL-Inconsolata.txt` | Implementado en estilos |
@@ -359,9 +367,9 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 
 ## 10. Criterios de aceptación medibles
 
-1. `npx vitest run src/motor src/ia src/dominio` termina en verde con las 47
-   pruebas de motor (18), IA (14) y dominio (15).
-2. `npx vitest run` termina en verde con las 152 pruebas de las 14 suites
+1. `npx vitest run src/motor src/ia src/dominio` termina en verde con las 48
+   pruebas de motor (18), IA (14) y dominio (16).
+2. `npx vitest run` termina en verde con las 171 pruebas de las 14 suites
    (motor, IA, dominio, persistencia, progresión, textos, tema, PWA —8—, SVG e
    interfaz, gestor de IA, sonido, App y arquitectura).
 3. Los valores de los cinco perfiles en `docs/ia.md` coinciden exactamente con
@@ -388,4 +396,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
     castellano, en ambos temas y a 1440, 390 y 320 px, incluidas la
     celebración, la presentación de desbloqueo y el movimiento reducido,
     verificadas en Chromium el 2026-12-19 (ver `docs/verificacion.md`); la
-    aceptación visual del PO está pendiente.
+    vitrina de condecoraciones del duelo se verificó en Chromium a 1440×900 en
+    ambos temas el 2026-12-22, mientras que su comportamiento a 390 y 768 px
+    sigue pendiente de verificación visual; la aceptación visual del PO está
+    pendiente.

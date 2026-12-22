@@ -296,6 +296,45 @@ los mismos tokens.
 - Los detalles de integración y la conservación de las fuentes PNG están en
   `docs/connect-iv-v3/README.md`.
 
+### Vitrina de condecoraciones del duelo
+- Pieza `src/interfaz/VitrinaLogros.vue`, integrada en la vista del duelo de
+  `src/interfaz/App.vue`: ocupa una fila propia de la rejilla `.arena`
+  (`grid-area: vitrina`), debajo del tablero y antes del separador ornamental
+  del pie. En escritorio vive en la columna central, centrada bajo el tablero;
+  en pantallas estrechas (hasta 760 px) ocupa su propia fila entre el tablero y
+  los paneles de jugador (`"tablero tablero" / "vitrina vitrina" /
+  "humano rival"`), sin desbordamiento.
+- Mide el ancho del SVG del tablero (`86%` de la columna, máximo 602 px) con un
+  marco victoriano fino de pergamino: superficie `--c4-papel-*`, filetes
+  interiores, grano, luz superior y esquinas de latón (`/art/esquina.svg`, 17 ×
+  17 px), sin tarjetas individuales por medalla.
+- Encabezado «Condecoraciones» en Cinzel versalita de 11,5 px entre filetes y
+  contador real `desbloqueados / total` en Inconsolata. La rejilla es de 4
+  columnas × 2 filas, con medallas de `clamp(56px, 9vw, 88px)` de ancho y
+  proporción 5:6; hasta 760 px bajan a `clamp(52px, 13vw, 72px)`.
+- Ocho medallas: las desbloqueadas lucen a color completo; las bloqueadas
+  aplican el mismo filtro desaturado
+  (`grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9)`),
+  opacidad 0.78 y un candado SVG sobre placa circular de pergamino en la esquina
+  superior izquierda. El estado y el progreso (`valorLogro` frente a la meta)
+  se muestran en texto dentro del tooltip.
+- Tooltip `.vitrina-tooltip` por ficha (nombre, descripción, estado y
+  progreso), con fondo de pergamino, borde de latón y transición
+  `--c4-dur-micro`; aparece al pasar el ratón y al recibir foco (`:hover` y
+  `:focus-within`), y las fichas de los extremos alinean su tooltip al borde
+  para no desbordar.
+- Resplandor dorado breve (`.resplandor`, `resplandor-vitrina` +
+  `brillo-vitrina`, `--c4-dur-celebracion` = 1100 ms) sobre halo y medalla
+  cuando un logro nuevo queda visible: se dispara al cerrar los diálogos de la
+  partida, nunca al cargar logros persistidos ni mientras el diálogo de
+  desbloqueo está abierto, y se limpia al cambiar de vista.
+- Reutiliza `logrosVista` y `logrosDesbloqueados` de `App.vue` e
+  `IMAGEN_MEDALLA_LISTA` de `MedallaLogro.vue`; no añade lógica de dominio. En
+  ambos temas toma los tokens `--c4-papel-*` (pergamino crema con tinta oscura
+  en claro; pergamino tostado en oscuro) y respeta `prefers-reduced-motion`: se
+  anulan las animaciones del halo y la medalla y se oculta el halo, mientras el
+  contenido, las medallas y el tooltip siguen disponibles.
+
 ### Celebración y presentación de desbloqueo
 - **Victoria humana** (`App.vue`): capa `.celebracion-victoria` superpuesta al
   marco del tablero sin velo ni modal, cartel ornamental «Victoria» sobre la

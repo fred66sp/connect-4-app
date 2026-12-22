@@ -12,6 +12,14 @@ import { esCadenaDeLista, esObjeto } from "./validacion.ts";
 
 export type Apariencia = "light" | "dark" | "";
 
+export const PERSONAJES_HUMANOS = ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"] as const;
+
+export type PersonajeHumano = (typeof PERSONAJES_HUMANOS)[number];
+
+export function esPersonajeHumano(valor: unknown): valor is PersonajeHumano {
+  return esCadenaDeLista(valor, PERSONAJES_HUMANOS);
+}
+
 export interface Preferencias {
   readonly apariencia: Apariencia;
   readonly sonido: boolean;
@@ -19,6 +27,7 @@ export interface Preferencias {
   readonly modo: ModoJuego;
   readonly comienza: Comienzo;
   readonly ayudas: boolean;
+  readonly personaje: PersonajeHumano;
 }
 
 export const PREFERENCIAS_POR_DEFECTO: Preferencias = {
@@ -28,13 +37,25 @@ export const PREFERENCIAS_POR_DEFECTO: Preferencias = {
   modo: "clasica",
   comienza: "humano",
   ayudas: true,
+  personaje: "estratega",
 };
 
 function esApariencia(valor: unknown): valor is Apariencia {
   return valor === "light" || valor === "dark" || valor === "";
 }
 
-export function esPreferencias(valor: unknown): valor is Preferencias {
+interface PreferenciasCrudas {
+  readonly apariencia: Apariencia;
+  readonly sonido: boolean;
+  readonly nivel: NivelIa;
+  readonly modo: ModoJuego;
+  readonly comienza: Comienzo;
+  readonly ayudas: boolean;
+  readonly personaje?: PersonajeHumano;
+}
+
+/** Acepta registros antiguos sin `personaje`; si aparece, debe ser válido. */
+function esPreferenciasCrudas(valor: unknown): valor is PreferenciasCrudas {
   return (
     esObjeto(valor) &&
     esApariencia(valor.apariencia) &&
@@ -42,12 +63,31 @@ export function esPreferencias(valor: unknown): valor is Preferencias {
     esCadenaDeLista(valor.nivel, NIVELES_IA) &&
     esModoJuego(valor.modo) &&
     esComienzo(valor.comienza) &&
-    typeof valor.ayudas === "boolean"
+    typeof valor.ayudas === "boolean" &&
+    (valor.personaje === undefined || esPersonajeHumano(valor.personaje))
   );
 }
 
+export function esPreferencias(valor: unknown): valor is Preferencias {
+  return esPreferenciasCrudas(valor) && valor.personaje !== undefined;
+}
+
 export function cargarPreferencias(almacen: Almacen): ResultadoRegistro<Preferencias> {
-  return cargarRegistro(almacen, CLAVES.preferencias, esPreferencias);
+  const resultado = cargarRegistro(almacen, CLAVES.preferencias, esPreferenciasCrudas);
+  if (!resultado.ok) return resultado;
+  const crudas = resultado.valor;
+  return {
+    ok: true,
+    valor: {
+      apariencia: crudas.apariencia,
+      sonido: crudas.sonido,
+      nivel: crudas.nivel,
+      modo: crudas.modo,
+      comienza: crudas.comienza,
+      ayudas: crudas.ayudas,
+      personaje: crudas.personaje ?? PREFERENCIAS_POR_DEFECTO.personaje,
+    },
+  };
 }
 
 export function guardarPreferencias(almacen: Almacen, preferencias: Preferencias): void {

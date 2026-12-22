@@ -38,7 +38,7 @@ Requiere Node 22 o superior (probado con Node 26).
 | `src/persistencia/` | Almacén versionado, preferencias e instantánea de partida con reanudación segura |
 | `src/progresion/` | Historial real, estadísticas derivadas y logros objetivos |
 | `src/interfaz/` | App Vue (Options API), tablero SVG, gráficos, textos en castellano, sonido sintético y tokens visuales |
-| `public/art/` | Arte local de identidad: cabecera (`sky`, `cartela`), ornamentos, retrato del estratega y retratos de los cinco niveles |
+| `public/art/` | Arte local de identidad: cabecera (`sky`, `cartela`), ornamentos, cinco retratos de personaje y retratos de los cinco niveles |
 | `docs/` | PRD, diseño, motor, IA, accesibilidad, verificación e informe final |
 
 ## Documentación

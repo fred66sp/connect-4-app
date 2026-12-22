@@ -101,7 +101,7 @@ Tamaños en bytes. Variación respecto al fichero anterior.
 | `rival-2-original.webp` | 66.938 | 56.756 | −15,2 % | 360 × 360 | WebP, Q=82, effort 6 |
 | `rival-3-original.webp` | 61.810 | 51.600 | −16,5 % | 360 × 360 | WebP, Q=82, effort 6 |
 | `rival-4-original.webp` | 65.344 | 55.054 | −15,7 % | 360 × 360 | WebP, Q=82, effort 6 |
-| `human-original.webp` | 68.142 | 56.678 | −16,8 % | 432 × 288 | WebP, Q=82, effort 6 |
+| `human-original.webp` | 68.142 | 56.678 | −16,8 % | 432 × 288 | WebP, Q=82, effort 6 (sustituido en la oleada 3) |
 | `grain.webp` | 33.012 | 33.012 | 0 % | 240 × 180 | WebP sin cambios |
 | `medalla-<nombre>-lista.webp` | 642.344 | 116.634 | −81,8 % | 192 × 230 | WebP con alfa, Q=60, alpha-q 80, effort 6, smart subsample |
 
@@ -145,6 +145,39 @@ con vips 8.18.0 difiere entre 1,5 y 1,9 % por fichero (118.448 B en total frente
 a 116.634 B servidos), dentro de la tolerancia de ±2 %; la diferencia procede
 del redimensionado previo al guardado.
 
+### Oleada 3 · Retratos de los cinco personajes humanos
+
+La selección del personaje humano incorpora cinco retratos cuadrados de
+1254 × 1254 px aportados por el PO. Sus PNG originales viven renombrados como
+`docs/connect-iv-v3/assets/originales/personaje-0-original.png` a
+`personaje-4-original.png`, en el orden de la interfaz: El Estratega, La
+Ingeniera, El Profesor, La Aristócrata y El Capitán. La lámina de referencia
+se conserva en `docs/connect-iv-v3/referencias/personajes-galeria.png`. Se
+sustituye el antiguo `human-original.webp` (432 × 288) por la ilustración nueva
+del Estratega y los cuatro retratos restantes; el original anterior permanece
+en `docs/connect-iv-v3/assets/originales/human-original.webp`.
+
+Los cinco WebP se generan con la misma receta que los rivales —`vips
+thumbnail` a 360 px de ancho (cuadrado 360 × 360) y `vips webpsave` con
+Q=82 y effort 6—, de modo que comparten nitidez, proporción y peso con los
+adversarios.
+
+| Recurso | Tamaño servido | Dimensiones | Formato y calidad |
+|---|---:|---|---|
+| `personaje-0-original.webp` | 56.524 B | 360 × 360 | WebP, Q=82, effort 6 |
+| `personaje-1-original.webp` | 48.400 B | 360 × 360 | WebP, Q=82, effort 6 |
+| `personaje-2-original.webp` | 67.798 B | 360 × 360 | WebP, Q=82, effort 6 |
+| `personaje-3-original.webp` | 48.100 B | 360 × 360 | WebP, Q=82, effort 6 |
+| `personaje-4-original.webp` | 48.974 B | 360 × 360 | WebP, Q=82, effort 6 |
+
+```sh
+O=docs/connect-iv-v3/assets/originales
+for i in 0 1 2 3 4; do
+  vips thumbnail "$O/personaje-$i-original.png" "/tmp/personaje-$i.png" 360
+  vips webpsave "/tmp/personaje-$i.png" "public/art/personaje-$i-original.webp" --Q=82 --effort=6
+done
+```
+
 ### Oleada 2 · Escenas AVIF con respaldo WebP
 
 Las escenas de fondo se sirven en AVIF con el WebP anterior como respaldo
@@ -171,11 +204,12 @@ done
 
 ### Precarga selectiva del service worker
 
-`public/sw.js` precarga en `install` la caché `connect-iv-v19` con el shell y
+`public/sw.js` precarga en `install` la caché `connect-iv-v20` con el shell y
 el arte mínimo para la primera pantalla: un único cielo (`sky-original.webp`),
 las ocho miniaturas `medalla-<nombre>-lista.webp` y los seis AVIF de escena (la
 escena clara del Duelo, `study-light-original.avif`, añade 121.899 B), además
-de cartela, ornamentos, retrato humano, retrato rival, textura, pie y fuentes.
+de cartela, ornamentos, los cinco retratos de personaje, retrato rival,
+textura, pie y fuentes.
 El resto del arte —los otros tres cielos y las medallas grandes de 400 × 480—
 queda fuera de la precarga y se cachea bajo demanda en el primer uso. Respecto
 a la caché anterior `connect-iv-v14`, la precarga base de `connect-iv-v18`

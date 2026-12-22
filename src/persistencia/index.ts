@@ -11,11 +11,13 @@ export {
   esSerie,
   guardarInstantanea,
 } from "./instantanea.ts";
-export type { Apariencia, Preferencias } from "./preferencias.ts";
+export type { Apariencia, PersonajeHumano, Preferencias } from "./preferencias.ts";
 export {
   cargarPreferencias,
+  esPersonajeHumano,
   esPreferencias,
   guardarPreferencias,
+  PERSONAJES_HUMANOS,
   PREFERENCIAS_POR_DEFECTO,
 } from "./preferencias.ts";
 export type { MotivoDescarte, ResultadoRegistro } from "./registro.ts";

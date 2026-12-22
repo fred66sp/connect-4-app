@@ -74,9 +74,15 @@ describe("service worker", () => {
 
   it("precarga el marcador y las ilustraciones locales del gabinete", () => {
     expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
-    const arte = ["sky-original", "human-original", "grain", "footer-original"];
+    const arte = ["sky-original", "grain", "footer-original"];
     for (const nombre of arte) {
       const ruta = `/art/${nombre}.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+    expect(serviceWorker).not.toContain("/art/human-original.webp");
+    for (let indice = 0; indice < 5; indice++) {
+      const ruta = `/art/personaje-${indice}-original.webp`;
       expect(serviceWorker).toContain(`"${ruta}"`);
       expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
     }
@@ -118,7 +124,7 @@ describe("service worker", () => {
   });
 
   it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v19"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v20"');
     const medallas = [
       "primera-victoria",
       "en-racha",

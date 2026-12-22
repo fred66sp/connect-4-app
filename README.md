@@ -43,6 +43,7 @@ Requiere Node 22 o superior (probado con Node 26).
 
 ## Documentación
 
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — ramas, commits, puerta de verificación y revisión.
 - [`docs/PRD.md`](docs/PRD.md) — requisitos de producto.
 - [`docs/DESIGN.md`](docs/DESIGN.md) — identidad CONNECT IV, temas, sistema visual y criterios de interfaz.
 - [`docs/motor.md`](docs/motor.md) y [`docs/ia.md`](docs/ia.md) — motor de reglas y rival.

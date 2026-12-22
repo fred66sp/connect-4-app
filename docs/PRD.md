@@ -174,9 +174,10 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
   `connect4.logros`; `valorLogro` calcula el avance hacia la meta mostrada.
   La vista del duelo integra una vitrina de condecoraciones
   (`src/interfaz/VitrinaLogros.vue`) bajo el tablero, con las ocho
-  condecoraciones en rejilla 4 × 2, contador real y tooltip de nombre,
-  descripción, estado y progreso; reutiliza `logrosVista`,
-  `logrosDesbloqueados` e `IMAGEN_MEDALLA_LISTA`, sin lógica de dominio nueva.
+  condecoraciones en rejilla 8 × 1, 4 × 2 o 2 × 4 según su ancho disponible
+  (container queries), contador real y tooltip de nombre, descripción, estado
+  y progreso; reutiliza `logrosVista`, `logrosDesbloqueados` e
+  `IMAGEN_MEDALLA_LISTA`, sin lógica de dominio nueva.
 
 ### 7.3 Persistencia y privacidad
 
@@ -396,7 +397,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
     castellano, en ambos temas y a 1440, 390 y 320 px, incluidas la
     celebración, la presentación de desbloqueo y el movimiento reducido,
     verificadas en Chromium el 2026-12-19 (ver `docs/verificacion.md`); la
-    vitrina de condecoraciones del duelo se verificó en Chromium a 1440×900 en
-    ambos temas el 2026-12-22, mientras que su comportamiento a 390 y 768 px
-    sigue pendiente de verificación visual; la aceptación visual del PO está
-    pendiente.
+    vitrina de condecoraciones del duelo se verificó en Chromium el 2026-12-22
+    a 1440×900, 1280×800, 1024×768, 768×1024, 844×390, 390×844 y 320×568, con
+    su diseño responsive por container queries y la ronda anterior a 1440×900
+    en ambos temas; la aceptación visual del PO está pendiente.

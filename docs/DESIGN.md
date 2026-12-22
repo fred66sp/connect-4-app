@@ -304,20 +304,29 @@ los mismos tokens.
   en pantallas estrechas (hasta 760 px) ocupa su propia fila entre el tablero y
   los paneles de jugador (`"tablero tablero" / "vitrina vitrina" /
   "humano rival"`), sin desbordamiento.
-- Mide el ancho del SVG del tablero (`86%` de la columna, máximo 602 px) con un
-  marco victoriano fino de pergamino: superficie `--c4-papel-*`, filetes
-  interiores, grano, luz superior y esquinas de latón (`/art/esquina.svg`, 17 ×
-  17 px), sin tarjetas individuales por medalla.
-- Encabezado «Condecoraciones» en Cinzel versalita de 11,5 px entre filetes y
-  contador real `desbloqueados / total` en Inconsolata. La rejilla es de 4
-  columnas × 2 filas, con medallas de `clamp(56px, 9vw, 88px)` de ancho y
-  proporción 5:6; hasta 760 px bajan a `clamp(52px, 13vw, 72px)`.
+- Mide el ancho del SVG del tablero (`86%` de la columna, máximo 602 px) y se
+  centra bajo él, con margen vertical `clamp(22px, 2.6vw, 34px)` arriba y
+  `clamp(28px, 3.8vw, 46px)` abajo. El acabado es el esmalte verde petróleo
+  texturizado y el marco de latón de los paneles laterales: grano `--c4-grano`,
+  luz superior, degradado `#1e504d → #133a39 → #0b2728`, borde y filetes
+  interiores de latón `rgba(201, 162, 92, …)` y sombra de gabinete; conserva
+  las esquinas de latón (`/art/esquina.svg`, 17 × 17 px), sin tarjetas
+  individuales por medalla. Título en crema `#f2ddb0`, contador en oro
+  `#e2bd72`, foco `#fff0c4` y halo `#d9b46a`.
+- Encabezado «Condecoraciones» en Cinzel versalita de 11,5 px entre filetes de
+  latón y contador real `desbloqueados / total` en Inconsolata. La vitrina
+  declara `container-type: inline-size` y adapta la rejilla a su ancho real de
+  contenido con container queries: `8 × 1` desde 500 px, `4 × 2` entre 350 y
+  499 px y `2 × 4` por debajo de 350 px; la media query propia de 760 px se
+  retiró. El tamaño de la medalla y las separaciones son fluidos con `clamp()`
+  y unidades `cqi` de la vitrina (medalla de 44 a 88 px según configuración y
+  proporción 5:6; separación horizontal de 4 a 16 px y vertical de 8 a 16 px).
 - Ocho medallas: las desbloqueadas lucen a color completo; las bloqueadas
   aplican el mismo filtro desaturado
   (`grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9)`),
-  opacidad 0.78 y un candado SVG sobre placa circular de pergamino en la esquina
-  superior izquierda. El estado y el progreso (`valorLogro` frente a la meta)
-  se muestran en texto dentro del tooltip.
+  opacidad 0.78 y un candado SVG sobre placa circular crema con borde de latón
+  en la esquina superior izquierda. El estado y el progreso (`valorLogro`
+  frente a la meta) se muestran en texto dentro del tooltip.
 - Tooltip `.vitrina-tooltip` por ficha (nombre, descripción, estado y
   progreso), con fondo de pergamino, borde de latón y transición
   `--c4-dur-micro`; aparece al pasar el ratón y al recibir foco (`:hover` y
@@ -329,9 +338,9 @@ los mismos tokens.
   partida, nunca al cargar logros persistidos ni mientras el diálogo de
   desbloqueo está abierto, y se limpia al cambiar de vista.
 - Reutiliza `logrosVista` y `logrosDesbloqueados` de `App.vue` e
-  `IMAGEN_MEDALLA_LISTA` de `MedallaLogro.vue`; no añade lógica de dominio. En
-  ambos temas toma los tokens `--c4-papel-*` (pergamino crema con tinta oscura
-  en claro; pergamino tostado en oscuro) y respeta `prefers-reduced-motion`: se
+  `IMAGEN_MEDALLA_LISTA` de `MedallaLogro.vue`; no añade lógica de dominio. El
+  tooltip conserva el pergamino de los tokens `--c4-papel-*` (crema con tinta
+  oscura en claro y tostado en oscuro) y respeta `prefers-reduced-motion`: se
   anulan las animaciones del halo y la medalla y se oculta el halo, mientras el
   contenido, las medallas y el tooltip siguen disponibles.
 

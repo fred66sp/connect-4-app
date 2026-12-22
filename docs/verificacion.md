@@ -121,14 +121,49 @@ Ejecutado:
 
 Pendiente en esta ronda:
 
-- Vitrina a 390 y 768 px, recorrido real de foco y tooltips con lector de
-  pantalla, y comprobación con emulación táctil.
+- Recorrido real de foco y tooltips con lector de pantalla, y comprobación con
+  emulación táctil.
+
+## 5 bis. Ronda responsive de la vitrina de condecoraciones (2026-12-22)
+
+Ejecutado:
+
+- Puerta: `npm run test` = 14 ficheros y 171 pruebas en verde;
+  `npm run typecheck` sin errores; `npm run lint` con 0 errores, 18 avisos y 1
+  información preexistentes; `npm run build` correcto.
+- Prueba de componentes actualizada (`src/interfaz/componentes.test.ts`):
+  declara las rejillas 8 × 1, 4 × 2 y 2 × 4 por container query y las
+  separaciones y medallas fluidas con `clamp()` y unidades `cqi`.
+- Medido en Chromium real con `playwright-cli` sobre la vista del duelo:
+  container queries por ancho de contenido de la vitrina, medallas sin
+  deformación (proporción 5:6 constante), vitrina centrada respecto al tablero
+  (desviación 0), sin desbordamiento horizontal y tooltips de la primera y
+  última ficha dentro del viewport y de la vitrina.
+
+| Viewport | Rejilla | Medalla | Separación vertical tablero–vitrina |
+|---|---|---|---|
+| 1440 × 900 (escritorio) | 8 × 1 | 56 px | 34 px |
+| 1280 × 800 (portátil) | 4 × 2 | 87 px | 33,3 px |
+| 1024 × 768 (portátil/tableta horizontal) | 4 × 2 | 77,5 px | 47,7 px |
+| 768 × 1024 (tableta vertical) | 8 × 1 | 58,6 px | 22 px |
+| 844 × 390 (móvil horizontal) | 8 × 1 | 58,2 px | 22 px |
+| 390 × 844 (móvil vertical) | 2 × 4 | 84,4 px | 32 px |
+| 320 × 568 (móvil pequeño) | 2 × 4 | 66,3 px | 32 px |
+
+- Capturas revisadas: escritorio (vitrina y arena), tableta (vitrina), móvil
+  vertical (vitrina) y móvil horizontal (arena); acabado verde petróleo con
+  grano, marco de latón, candados, contador y tooltips visibles sin recortes.
+
+Pendiente en esta ronda:
+
+- Aceptación visual final del PO; comprobación con lector de pantalla real y
+  emulación táctil.
 
 ## 6. Lo que no se ha verificado
 
-- **Vitrina de condecoraciones a 390 y 768 px**, y su verificación con lector
-  de pantalla real o emulación táctil: la ronda visual del 2026-12-22 se hizo
-  solo a 1440 × 900 en ambos temas.
+- **Vitrina de condecoraciones con lector de pantalla real o emulación táctil**:
+  sus anchos y rejillas se midieron en Chromium real el 2026-12-22 (ver §5 bis),
+  pero la interacción accesible con lector y táctil sigue pendiente.
 - **Emulación táctil real** en dispositivo o emulador táctil.
 - **PWA instalada, service worker y offline** en navegador real: pendientes; el
   manifiesto, el service worker, la caché `connect-iv-v19` y las ocho medallas

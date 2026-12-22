@@ -39,8 +39,10 @@ describe("diccionario", () => {
       "inicio.rivalesTitulo",
       "inicio.rivalesDesc",
       "config.capitulo",
+      "config.personaje",
+      "config.personajeElegido",
       "config.rivalElegido",
-      "retrato.humano",
+      "retrato.personaje",
       "retrato.rival",
       "juego.duelo",
       "juego.desafiante",
@@ -54,6 +56,17 @@ describe("diccionario", () => {
       expect(TEXTOS[clave], clave).toBeTruthy();
     }
     expect(t("retrato.rival", { rival: "Experto" })).toBe("Retrato de Experto");
+    expect(t("retrato.personaje", { personaje: "El Capitán" })).toBe("Retrato de El Capitán");
+  });
+
+  it("declara los cinco personajes humanos con nombre y descripción", () => {
+    const diccionario = TEXTOS as Record<string, string>;
+    const personajes = ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"];
+    for (const personaje of personajes) {
+      expect(diccionario[`personaje.${personaje}`]).toBeTruthy();
+      expect(diccionario[`personaje.${personaje}.desc`]).toBeTruthy();
+    }
+    expect(diccionario["config.personaje"]).toBe("Tu personaje");
   });
 });
 

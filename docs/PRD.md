@@ -129,11 +129,16 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
 ### 7.1 Configuración y ayudas
 
 - `Preferencias` (`src/persistencia/preferencias.ts`) guarda apariencia, sonido
-  y configuración habitual de partida: nivel, modo, comienzo y ayudas activas.
-  Valores por defecto: apariencia automática (`""`), sonido activado, nivel
-  `normal`, modo `clasica`, comienza `humano`, ayudas activadas. Registros
-  antiguos que aún guardaban idioma se cargan tolerándolo y no se vuelve a
-  escribir.
+  y configuración habitual de partida: nivel, modo, comienzo, ayudas activas y
+  personaje humano (`PERSONAJES_HUMANOS`: `estratega`, `ingeniera`, `profesor`,
+  `aristocrata` y `capitan`). Valores por defecto: apariencia automática (`""`),
+  sonido activado, nivel `normal`, modo `clasica`, comienza `humano`, ayudas
+  activadas y personaje `estratega` (El Estratega). Los registros antiguos sin
+  `personaje` se normalizan a El Estratega sin descartarse; un `personaje`
+  inválido descarta el registro. Los registros antiguos que aún guardaban
+  idioma se cargan tolerándolo y no se vuelve a escribir. La elección de
+  personaje es exclusivamente estética: no cambia reglas, capacidades ni
+  dificultad, y se conserva al continuar una partida guardada.
 - Ayudas de dominio (`src/dominio/partida.ts`): contador de sugerencias y de
   deshaceres; `registrarSugerencia` anota una sugerencia sin cambiar tablero ni
   turno; `sugerirColumna` propone una columna con el mismo motor de la IA de
@@ -269,8 +274,10 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 - Arte local en `public/art/`: piezas de cabecera (`sky-original.webp`,
   `sky-coast.webp`, `sky-valley.webp`, `sky-alpine.webp` y
   `cartela.webp`), ornamentos vectoriales (`esquina.svg`, `filigrana.svg` y
-  `separador.svg`), retrato del estratega (`human-original.webp`) y retratos de
-  los cinco niveles (`rival-0-original.webp` a `rival-4-original.webp`), textura
+  `separador.svg`), cinco retratos de personaje humano (`personaje-0-original.webp`
+  a `personaje-4-original.webp`, en orden El Estratega, La Ingeniera, El Profesor,
+  La Aristócrata y El Capitán) y retratos de los cinco niveles
+  (`rival-0-original.webp` a `rival-4-original.webp`), textura
   de madera (`grain.webp`), banda ilustrada del pie (`footer-original.webp`) y
   las escenas ilustradas de fondo en AVIF con respaldo WebP
   (`parlor-original.avif`, `study-original.avif`,
@@ -290,16 +297,20 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   `medalla-a-pulso.webp`, `medalla-veterano.webp` y
   `medalla-serie-ganada.webp`), cuyos PNG originales se conservan en
   `docs/connect-iv-v3/medallas/`; `retratoRival` asigna el retrato según el
-  nivel y los textos `retrato.*` y `marca.*` están en castellano. Los ficheros
+  nivel, `retratoPersonaje` según `PERSONAJES_HUMANOS` y los textos
+  `personaje.*`, `retrato.*` y `marca.*` están en castellano. El panel «Tu
+  personaje» de «Prepara la partida» se coloca antes de «Rival» con la misma
+  rejilla de tarjetas, se refleja en Inicio, Configuración y El duelo y su
+  elección es solo estética. Los ficheros
   servidos se optimizaron con vips a los tamaños documentados en
   `docs/art-exploration/inventario.md` y las fuentes de diseño viven en
   `docs/connect-iv-v3/assets/`.
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
   producción si el navegador soporta service workers. El service worker
-  (`public/sw.js`, caché `connect-iv-v18`) precarga el shell, las fuentes, el
-  arte mínimo —un cielo por defecto, las ocho miniaturas de medalla y los cinco
-  AVIF de escena— y los assets del build; el resto del arte (cielos alternativos
+  (`public/sw.js`, caché `connect-iv-v20`) precarga el shell, las fuentes, el
+  arte mínimo —un cielo por defecto, las ocho miniaturas de medalla, los cinco
+  retratos de personaje y los cinco AVIF de escena— y los assets del build; el resto del arte (cielos alternativos
   y medallas grandes) se cachea bajo demanda. Sirve navegación con red primero y
   respaldo cacheado, y assets con caché primero ignorando `Vary`. La operación
   offline en navegador real no está verificada.
@@ -333,7 +344,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RF-17 | Permitir deshacer en entrenamiento la última jugada humana y lo posterior, devolviendo el turno a la persona. | `partida.ts`: `deshacerPermitido`, `deshacerRonda`, `reconstruir` | Implementado |
 | RF-18 | Ofrecer ayudas de dominio: sugerencia determinista, aviso de victoria y amenaza inmediatas y contabilización de ayudas. | `partida.ts`: `registrarSugerencia`, `sugerirColumna`, `victoriaInmediata`, `amenazaInmediata`, `usoAyudas` | Implementado en dominio |
 | RF-19 | Persistir registros con versión, validándolos al cargar y descartando solo el registro corrupto o incompatible. | `src/persistencia/registro.ts`: `VERSION_ESQUEMA`, `CLAVES`, `guardarRegistro`, `cargarRegistro`; `src/interfaz/almacen-local.ts`: `crearAlmacenLocal` | Implementado |
-| RF-20 | Guardar y cargar preferencias de apariencia, sonido, nivel, modo, comienzo y ayudas. | `src/persistencia/preferencias.ts`: `Preferencias`, `PREFERENCIAS_POR_DEFECTO`, `cargarPreferencias`, `guardarPreferencias` | Implementado |
+| RF-20 | Guardar y cargar preferencias de apariencia, sonido, nivel, modo, comienzo, ayudas y personaje humano, con compatibilidad para registros antiguos sin personaje. | `src/persistencia/preferencias.ts`: `Preferencias`, `PERSONAJES_HUMANOS`, `esPersonajeHumano`, `PREFERENCIAS_POR_DEFECTO`, `cargarPreferencias`, `guardarPreferencias` | Implementado |
 | RF-21 | Guardar y recuperar la instantánea de la partida y de la serie con validación de coherencia. | `src/persistencia/instantanea.ts`: `Instantanea`, `esPartida`, `esSerie`, `esInstantanea`, `cargarInstantanea`, `guardarInstantanea`, `borrarInstantanea` | Implementado |
 | RF-22 | Derivar una entrada de historial por partida terminada y rechazar las que siguen en juego. | `src/progresion/historial.ts`: `crearRegistro`, `cargarHistorial`, `guardarHistorial`, `esHistorial` | Implementado |
 | RF-23 | Calcular estadísticas solo desde el historial real, sin inventar ceros: porcentaje, rachas, duración media, grupos por nivel y modo, actividad de 14 días, y paginar y filtrar el historial completo del más reciente al más antiguo. | `src/progresion/estadisticas.ts`: `calcularEstadisticas`, `porcentaje`, `rachas`, `duracionMedia`, `porNivel`, `porModo`, `actividad`, `paginarHistorial`, `FiltroHistorial`, `PaginaHistorial` | Implementado |
@@ -346,6 +357,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RF-30 | No realizar peticiones de red ni recoger datos personales o telemetría. | Ausencia de red en `src/`; `persistencia/registro.ts` con claves locales `connect4.*` | Implementado en el código existente |
 | RF-31 | Mantener la interfaz gráfica de inicio, juego, configuración y progreso. | `src/interfaz/App.vue` | Implementado en código; verificación visual en Chromium realizada (1440, 390 y 320 px, ambos temas y movimiento reducido); aceptación visual del PO pendiente |
 | RF-32 | Mantener la identidad CONNECT IV — El arte de la estrategia con arte local y retratos por nivel. | `index.html`; `public/manifest.webmanifest`; `public/art/`; `textos.ts` (`marca.*`, `retrato.*`); `App.vue` (`retratoRival`) | Implementado en código |
+| RF-33 | Ofrecer cinco personajes humanos seleccionables (El Estratega, La Ingeniera, El Profesor, La Aristócrata y El Capitán) en un panel «Tu personaje» antes de «Rival», persistir la elección y mostrarla en Inicio, Configuración y El duelo sin afectar a las reglas, la dificultad ni los adversarios. | `src/persistencia/preferencias.ts`: `PERSONAJES_HUMANOS`, `PersonajeHumano`; `src/interfaz/App.vue`: `personaje`, `retratoPersonaje`, `nombrePersonaje`, panel `.grupo-personaje`, `previa-personaje`, panel humano del duelo; `src/interfaz/textos.ts`: `personaje.*`, `config.personaje*`, `retrato.personaje`; `public/art/personaje-0-original.webp` a `personaje-4-original.webp` | Implementado en código; composición verificada en Chromium (1440, 1024, 768, 390 y 320 px, ambos temas) con persistencia y recuperación; aceptación visual del PO pendiente |
 
 ## 9. Requisitos no funcionales
 
@@ -370,7 +382,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 
 1. `npx vitest run src/motor src/ia src/dominio` termina en verde con las 48
    pruebas de motor (18), IA (14) y dominio (16).
-2. `npx vitest run` termina en verde con las 171 pruebas de las 14 suites
+2. `npx vitest run` termina en verde con las 179 pruebas de las 14 suites
    (motor, IA, dominio, persistencia, progresión, textos, tema, PWA —8—, SVG e
    interfaz, gestor de IA, sonido, App y arquitectura).
 3. Los valores de los cinco perfiles en `docs/ia.md` coinciden exactamente con
@@ -390,7 +402,8 @@ La columna «Estado» distingue lo implementado de lo pendiente.
    diccionario castellano está tipada y sin duplicados, y ninguna queda vacía.
 9. Los recursos PWA referenciados (`/manifest.webmanifest`, `/sw.js`,
    `/favicon.svg`) existen, el service worker precarga el arte mínimo (un cielo,
-   las miniaturas de medalla y los AVIF de escena) con la caché `connect-iv-v18`
+   las miniaturas de medalla, los cinco retratos de personaje y los AVIF de escena)
+   con la caché `connect-iv-v20`
    y el registro se completa; la operación offline en navegador real no está
    verificada.
 10. La interfaz cubre inicio, configuración, juego, resultado y progreso en
@@ -400,4 +413,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
     vitrina de condecoraciones del duelo se verificó en Chromium el 2026-12-22
     a 1440×900, 1280×800, 1024×768, 768×1024, 844×390, 390×844 y 320×568, con
     su diseño responsive por container queries y la ronda anterior a 1440×900
-    en ambos temas; la aceptación visual del PO está pendiente.
+    en ambos temas; la selección del personaje humano se verificó en Chromium el
+    2026-12-22 a 1440×900, 1024×768, 768×1024, 390×844 y 320×568 en ambos temas,
+    con persistencia y recuperación comprobadas; la aceptación visual del PO
+    está pendiente.

@@ -18,7 +18,13 @@ import {
   guardarInstantanea,
   type Instantanea,
 } from "./instantanea.ts";
-import { cargarPreferencias, guardarPreferencias, PREFERENCIAS_POR_DEFECTO } from "./preferencias.ts";
+import {
+  cargarPreferencias,
+  esPersonajeHumano,
+  guardarPreferencias,
+  PERSONAJES_HUMANOS,
+  PREFERENCIAS_POR_DEFECTO,
+} from "./preferencias.ts";
 import { CLAVES, cargarRegistro, guardarRegistro, VERSION_ESQUEMA } from "./registro.ts";
 
 const FECHA = "2026-12-19T12:00:00.000Z";
@@ -119,11 +125,19 @@ describe("preferencias", () => {
     expect(cargarPreferencias(almacen)).toEqual({ ok: false, motivo: "ausente" });
     expect("idioma" in PREFERENCIAS_POR_DEFECTO).toBe(false);
     expect(PREFERENCIAS_POR_DEFECTO.ayudas).toBe(true);
+    expect(PREFERENCIAS_POR_DEFECTO.personaje).toBe("estratega");
+    expect(PERSONAJES_HUMANOS).toEqual(["estratega", "ingeniera", "profesor", "aristocrata", "capitan"]);
+    expect(PERSONAJES_HUMANOS.every((personaje) => esPersonajeHumano(personaje))).toBe(true);
+    expect(esPersonajeHumano("otro")).toBe(false);
   });
 
   it("hacen roundtrip y un valor inválido se descarta", () => {
     const almacen = crearAlmacenMemoria();
-    const preferencias = { ...PREFERENCIAS_POR_DEFECTO, nivel: "experto" as const };
+    const preferencias = {
+      ...PREFERENCIAS_POR_DEFECTO,
+      nivel: "experto" as const,
+      personaje: "capitan" as const,
+    };
     guardarPreferencias(almacen, preferencias);
     expect(cargarPreferencias(almacen)).toEqual({ ok: true, valor: preferencias });
 
@@ -131,7 +145,51 @@ describe("preferencias", () => {
     expect(cargarPreferencias(almacen).ok).toBe(false);
   });
 
-  it("carga preferencias antiguas que todavía guardan idioma", () => {
+  it("un personaje inválido descarta el registro como corrupto", () => {
+    const almacen = crearAlmacenMemoria();
+    almacen.poner(
+      CLAVES.preferencias,
+      JSON.stringify({
+        version: VERSION_ESQUEMA,
+        datos: { ...PREFERENCIAS_POR_DEFECTO, personaje: "desconocido" },
+      }),
+    );
+    expect(cargarPreferencias(almacen)).toEqual({ ok: false, motivo: "corrupto" });
+    expect(almacen.obtener(CLAVES.preferencias)).toBeNull();
+  });
+
+  it("carga preferencias antiguas sin personaje y las normaliza a El Estratega", () => {
+    const almacen = crearAlmacenMemoria();
+    almacen.poner(
+      CLAVES.preferencias,
+      JSON.stringify({
+        version: VERSION_ESQUEMA,
+        datos: {
+          apariencia: "dark",
+          sonido: false,
+          nivel: "dificil",
+          modo: "clasica",
+          comienza: "maquina",
+          ayudas: false,
+        },
+      }),
+    );
+    const cargada = cargarPreferencias(almacen);
+    expect(cargada).toEqual({
+      ok: true,
+      valor: {
+        apariencia: "dark",
+        sonido: false,
+        nivel: "dificil",
+        modo: "clasica",
+        comienza: "maquina",
+        ayudas: false,
+        personaje: "estratega",
+      },
+    });
+  });
+
+  it("carga preferencias antiguas que todavía guardan idioma sin conservarlo", () => {
     const almacen = crearAlmacenMemoria();
     almacen.poner(
       CLAVES.preferencias,
@@ -142,7 +200,10 @@ describe("preferencias", () => {
     );
     const cargada = cargarPreferencias(almacen);
     expect(cargada.ok).toBe(true);
-    if (cargada.ok) expect(cargada.valor.nivel).toBe("dificil");
+    if (cargada.ok) {
+      expect(cargada.valor.nivel).toBe("dificil");
+      expect("idioma" in cargada.valor).toBe(false);
+    }
   });
 });
 

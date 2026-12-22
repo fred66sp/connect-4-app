@@ -33,8 +33,10 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
 - **Arte local**: `public/art/` contiene las piezas de cabecera
   (`sky-original.webp`, `sky-coast.webp`, `sky-valley.webp`, `sky-alpine.webp` y
   `cartela.webp`), los ornamentos vectoriales
-  (`esquina.svg`, `filigrana.svg` y `separador.svg`), el retrato del estratega
-  (`human-original.webp`) y los retratos de los cinco niveles
+  (`esquina.svg`, `filigrana.svg` y `separador.svg`), los cinco retratos de
+  personaje humano (`personaje-0-original.webp` a
+  `personaje-4-original.webp`: El Estratega, La Ingeniera, El Profesor,
+  La Aristócrata y El Capitán) y los retratos de los cinco niveles
   (`rival-0-original.webp` a `rival-4-original.webp`), la textura de madera
   (`grain.webp`), la banda ilustrada del pie (`footer-original.webp`) y las
   escenas ilustradas en AVIF con respaldo WebP (`parlor-original.avif`,
@@ -215,18 +217,26 @@ los mismos tokens.
   sepia, que alterna al azar en cada carga entre `sky-original.webp`,
   `sky-coast.webp`, `sky-valley.webp` y `sky-alpine.webp`, navegación principal y
   acciones de sonido y
-  apariencia; los retratos (`human-original.webp`, `rival-0-original.webp` a
-  `rival-4-original.webp`) y el resto del arte viven en `public/art/`. La PWA
-  precarga un cielo por defecto, las miniaturas de medalla y los AVIF de escena;
-  los cielos alternativos y las medallas grandes se cachean bajo demanda.
+  apariencia; los retratos de personaje (`personaje-0-original.webp` a
+  `personaje-4-original.webp`) y de rival (`rival-0-original.webp` a
+  `rival-4-original.webp`) y el resto del arte viven en `public/art/`. Los
+  retratos de personaje comparten con los rivales el recorte cuadrado 360 × 360
+  y el lenguaje de tarjeta; «Prepara la partida» presenta el panel «Tu
+  personaje» justo antes de «Rival» con la misma rejilla de cinco columnas y
+  selección por `:has(input:checked)`. La PWA precarga un cielo por defecto, las
+  miniaturas de medalla y los AVIF de escena; los cielos alternativos y las
+  medallas grandes se cachean bajo demanda.
 - Materiales: `.pergamino` usa papel crema con tinta oscura en tema claro y
   pergamino tostado con tinta oscura en tema oscuro; los paneles del duelo (`.panel-jugador`) son verde petróleo con marco dorado y
   texto crema, con el turno indicado por el encabezado textual y las filas de datos y los botones de acción como placas de pergamino.
   Los chips del duelo y el botón de cerrar son placas pergamino. Las escenas
   ilustradas quedan detrás de esos materiales, que conservan su opacidad y
   contraste en ambos temas.
-- Los textos de marca y retratos están en `src/interfaz/textos.ts` (`marca.*`,
-  `retrato.*`); el retrato rival se asigna por nivel con `retratoRival`.
+- Los textos de marca, personajes y retratos están en `src/interfaz/textos.ts`
+  (`marca.*`, `personaje.*`, `retrato.*`); el retrato rival se asigna por nivel
+  con `retratoRival` y el de personaje por la lista `PERSONAJES_HUMANOS` con
+  `retratoPersonaje`. La elección de personaje es solo estética y se muestra en
+  Inicio, Configuración y El duelo.
 - La marca se compone sobre una cartela con engranajes; el icono
   de la PWA (`public/favicon.svg`) comparte mesa verde petróleo, marco de latón
   y fichas roja y oro.

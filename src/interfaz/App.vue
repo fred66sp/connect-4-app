@@ -39,6 +39,8 @@ import {
   guardarInstantanea,
   guardarPreferencias,
   type Instantanea,
+  PERSONAJES_HUMANOS,
+  type PersonajeHumano,
   PREFERENCIAS_POR_DEFECTO,
 } from "../persistencia/index.ts";
 import {
@@ -80,6 +82,15 @@ export const DURACION_CAIDA_MS = 340;
 export const DURACION_CELEBRACION_MS = 2400;
 /** Duración del resplandor de una medalla recién conseguida; coincide con --c4-dur-celebracion. */
 export const DURACION_RESPLANDOR_MS = 1100;
+
+/** Retrato servido para cada personaje humano; atado al identificador persistido, no a su posición. */
+export const RETRATO_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
+  estratega: "/art/personaje-0-original.webp",
+  ingeniera: "/art/personaje-1-original.webp",
+  profesor: "/art/personaje-2-original.webp",
+  aristocrata: "/art/personaje-3-original.webp",
+  capitan: "/art/personaje-4-original.webp",
+};
 
 /** Cielos de cabecera: uno al azar por carga, todos del mismo estilo grabado. */
 export const CIELOS_CABECERA = [
@@ -156,6 +167,7 @@ export default defineComponent({
       modo: "clasica" as ModoJuego,
       comienza: "humano" as Comienzo,
       ayudasActivas: true,
+      personaje: "estratega" as PersonajeHumano,
       partida: null as Partida | null,
       serie: null as Serie | null,
       historial: [] as readonly RegistroPartida[],
@@ -204,6 +216,9 @@ export default defineComponent({
     },
     nivelesDisponibles(): NivelIa[] {
       return [...NIVELES_IA];
+    },
+    personajesDisponibles(): PersonajeHumano[] {
+      return [...PERSONAJES_HUMANOS];
     },
     modosDisponibles(): {
       id: ModoJuego;
@@ -451,6 +466,9 @@ export default defineComponent({
     ayudasActivas() {
       this.persistirPreferencias();
     },
+    personaje() {
+      this.persistirPreferencias();
+    },
   },
   created() {
     this.almacen = crearAlmacenLocal() ?? crearAlmacenMemoria();
@@ -485,6 +503,15 @@ export default defineComponent({
     },
     retratoRival(nivel: NivelIa): string {
       return `/art/rival-${NIVELES_IA.indexOf(nivel)}-original.webp`;
+    },
+    nombrePersonaje(personaje: PersonajeHumano): string {
+      return this.texto(`personaje.${personaje}` as ClaveTexto);
+    },
+    descripcionPersonaje(personaje: PersonajeHumano): string {
+      return this.texto(`personaje.${personaje}.desc` as ClaveTexto);
+    },
+    retratoPersonaje(personaje: PersonajeHumano): string {
+      return RETRATO_PERSONAJE[personaje];
     },
     elegirRival(nivel: NivelIa): void {
       this.nivel = nivel;
@@ -960,6 +987,7 @@ export default defineComponent({
         modo: this.modo,
         comienza: this.comienza,
         ayudas: this.ayudasActivas,
+        personaje: this.personaje,
       });
     },
     persistirPartida(): void {
@@ -996,6 +1024,7 @@ export default defineComponent({
         this.modo = preferencias.valor.modo;
         this.comienza = preferencias.valor.comienza;
         this.ayudasActivas = preferencias.valor.ayudas;
+        this.personaje = preferencias.valor.personaje;
       } else {
         this.apariencia = PREFERENCIAS_POR_DEFECTO.apariencia;
       }
@@ -1104,8 +1133,8 @@ export default defineComponent({
             <div class="hero-escena" aria-hidden="true">
               <div class="hero-duelo">
                 <figure class="hero-jugador">
-                  <img class="retrato" src="/art/human-original.webp" alt="" width="144" height="144">
-                  <figcaption>{{ texto("juego.tu") }}</figcaption>
+                  <img class="retrato" :src="retratoPersonaje(personaje)" alt="" width="144" height="144">
+                  <figcaption>{{ nombrePersonaje(personaje) }}</figcaption>
                 </figure>
                 <span class="versus">vs</span>
                 <figure class="hero-jugador">
@@ -1192,7 +1221,21 @@ export default defineComponent({
 
         <div class="config-rejilla">
           <div class="config-formulario">
-            <fieldset class="grupo panel pergamino">
+            <fieldset class="grupo panel pergamino grupo-personaje">
+              <legend>{{ texto("config.personaje") }}</legend>
+              <div class="niveles">
+                <label v-for="opcion in personajesDisponibles" :key="opcion" class="tarjeta nivel">
+                  <input v-model="personaje" type="radio" name="personaje" :value="opcion">
+                  <img class="nivel-retrato" :src="retratoPersonaje(opcion)" alt="" width="144" height="144">
+                  <span class="nivel-cabecera">
+                    <strong>{{ nombrePersonaje(opcion) }}</strong>
+                  </span>
+                  <span class="nivel-descripcion">{{ descripcionPersonaje(opcion) }}</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="grupo panel pergamino grupo-rival">
               <legend>{{ texto("config.nivel") }}</legend>
               <div class="niveles">
                 <label v-for="opcion in nivelesDisponibles" :key="opcion" class="tarjeta nivel">
@@ -1275,17 +1318,31 @@ export default defineComponent({
           </div>
 
           <aside class="config-previa panel pergamino" :aria-label="texto('config.previa')">
-            <div class="previa-rival">
-              <p class="etiqueta">{{ texto("config.rivalElegido") }}</p>
-              <img
-                class="previa-retrato"
-                :src="retratoRival(nivel)"
-                :alt="texto('retrato.rival', { rival: nombreNivel(nivel) })"
-                width="144"
-                height="144"
-              >
-              <h2 class="previa-rival-nombre">{{ nombreNivel(nivel) }}</h2>
-              <p class="previa-rival-desc">{{ descripcionNivel(nivel) }}</p>
+            <div class="previa-duelo">
+              <div class="previa-personaje">
+                <p class="etiqueta">{{ texto("config.personajeElegido") }}</p>
+                <img
+                  class="previa-retrato"
+                  :src="retratoPersonaje(personaje)"
+                  :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personaje) })"
+                  width="144"
+                  height="144"
+                >
+                <h2 class="previa-nombre">{{ nombrePersonaje(personaje) }}</h2>
+                <p class="previa-desc">{{ descripcionPersonaje(personaje) }}</p>
+              </div>
+              <div class="previa-rival">
+                <p class="etiqueta">{{ texto("config.rivalElegido") }}</p>
+                <img
+                  class="previa-retrato"
+                  :src="retratoRival(nivel)"
+                  :alt="texto('retrato.rival', { rival: nombreNivel(nivel) })"
+                  width="144"
+                  height="144"
+                >
+                <h2 class="previa-nombre previa-rival-nombre">{{ nombreNivel(nivel) }}</h2>
+                <p class="previa-desc previa-rival-desc">{{ descripcionNivel(nivel) }}</p>
+              </div>
             </div>
             <div class="tablero-previa">
               <TableroConnect
@@ -1337,13 +1394,14 @@ export default defineComponent({
             <div class="retrato-marco">
               <img
                 class="retrato"
-                src="/art/human-original.webp"
-                :alt="texto('retrato.humano')"
+                :src="retratoPersonaje(personaje)"
+                :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personaje) })"
                 width="144"
                 height="144"
               >
             </div>
-            <h2 class="jugador-nombre">{{ texto("juego.tu") }}</h2>
+            <h2 class="jugador-nombre">{{ nombrePersonaje(personaje) }}</h2>
+            <p class="jugador-descripcion">{{ descripcionPersonaje(personaje) }}</p>
             <p class="jugador-fichas">
               <span class="ficha-muestra humano" aria-hidden="true" />{{ texto("juego.fichasHumano") }}
             </p>
@@ -2987,6 +3045,7 @@ export default defineComponent({
 }
 .tarjeta.nivel {
   display: grid;
+  grid-template-rows: auto 1fr auto;
   gap: 6px;
   padding: 10px;
   overflow: hidden;
@@ -3304,18 +3363,27 @@ export default defineComponent({
   display: grid;
   gap: 14px;
 }
-.previa-rival {
+.previa-duelo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.previa-rival,
+.previa-personaje {
   display: grid;
   justify-items: center;
   gap: 6px;
   text-align: center;
 }
-.previa-rival .etiqueta {
+.previa-rival .etiqueta,
+.previa-personaje .etiqueta {
   margin: 0;
 }
 .previa-retrato {
   width: min(200px, 100%);
-  height: 200px;
+  height: auto;
+  aspect-ratio: 1;
   object-fit: cover;
   object-position: center 18%;
   border: 2px solid var(--ui-borde-oro);
@@ -3323,14 +3391,14 @@ export default defineComponent({
   background: var(--c4-superficie-2);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--c4-superficie) 72%, transparent);
 }
-.aplicacion .previa-rival-nombre {
-  font-size: 22px;
+.aplicacion .previa-nombre {
+  font-size: 20px;
 }
-.previa-rival-desc {
+.previa-desc {
   margin: 0;
   color: var(--c4-texto-suave);
-  font-size: 14.5px;
-  line-height: 1.5;
+  font-size: 13.5px;
+  line-height: 1.45;
 }
 .config-previa .tablero-previa {
   width: 100%;
@@ -4529,6 +4597,12 @@ export default defineComponent({
   }
   .niveles {
     grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  }
+  .previa-duelo {
+    gap: 8px;
+  }
+  .aplicacion .previa-nombre {
+    font-size: 18px;
   }
   .juego-cabecera > .boton-icono {
     margin-left: auto;

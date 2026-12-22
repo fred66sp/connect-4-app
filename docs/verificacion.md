@@ -9,10 +9,10 @@ Ejecutados desde la raíz del proyecto:
 
 | Comando | Resultado observado |
 |---|---|
-| `npm run test` (`vitest run`) | 14 ficheros, **171 pruebas en verde** (3,29 s) |
+| `npm run test` (`vitest run`) | 14 ficheros, **179 pruebas en verde** (3,38 s) |
 | `npm run typecheck` (`vue-tsc --noEmit`) | sin errores |
 | `npm run lint` (`biome check .`) | **0 errores**, 18 avisos y 1 información preexistentes |
-| `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; **68 módulos**; `dist/` con índice, CSS, JS, chunk del worker y `ia-*.js` |
+| `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; **67 módulos**; `dist/` con índice, CSS, JS, chunk del worker y `ia-*.js` |
 | `npm run preview` | no ejecutado en esta ronda (lo usa el PO para revisar) |
 
 Artefactos del build: `dist/index.html`, `dist/assets/index-*.js`,
@@ -29,16 +29,16 @@ Los avisos de Biome son de estilo, no de corrección.
 | Motor | `src/motor/motor.test.ts` | 18 | Gravedad, inmutabilidad, columnas llenas e ilegales, turnos, victoria horizontal/vertical/diagonal ascendente y descendente en ambos sentidos, línea de cinco, empate, estado terminal, consultas tácticas |
 | IA | `src/ia/ia.test.ts` | 14 | Legalidad en partidas completas, no mutación, victoria inmediata, bloqueo, errores deliberados, presupuesto de nodos, cancelación, determinismo, diferencias reales entre niveles, posición compleja |
 | Dominio | `src/dominio/dominio.test.ts` | 16 | Turnos, rechazo fuera de turno y tras el final, victoria/derrota, deshacer de entrenamiento y coherencia del historial, ayudas, serie al mejor de tres |
-| Persistencia | `src/persistencia/persistencia.test.ts` | 14 | Envoltorio versionado, descarte de corrupto/incompatible/forma inválida, preferencias, tolerancia de registros antiguos con idioma, instantánea con turno de máquina, serie, instantáneas incoherentes, claves propias |
+| Persistencia | `src/persistencia/persistencia.test.ts` | 16 | Envoltorio versionado, descarte de corrupto/incompatible/forma inválida, preferencias con personaje por defecto, roundtrip, personaje inválido, registros antiguos sin personaje normalizados a El Estratega, tolerancia de registros antiguos con idioma, instantánea con turno de máquina, serie, instantáneas incoherentes, claves propias |
 | Progresión | `src/progresion/progresion.test.ts` | 18 | Entrada derivada de partida real, roundtrip, estadísticas sin inventar con historial vacío, porcentajes, rachas, media, por nivel, actividad, paginación y filtrado con tamaño no finito, logros únicos y persistidos |
-| Textos | `src/interfaz/textos.test.ts` | 8 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, interpolación |
+| Textos | `src/interfaz/textos.test.ts` | 9 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, cinco personajes con nombre y descripción, interpolación |
 | Tema | `src/interfaz/tema.test.ts` | 12 | Bloques claro equivalentes, paleta, movimiento reducido (incluidos `--c4-dur-laton` y `--c4-luz-activa`), tipografías locales, sin recursos externos |
-| PWA | `src/pwa.test.ts` | 8 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas WebP precargadas y versión de caché actual |
+| PWA | `src/pwa.test.ts` | 8 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas y cinco retratos de personaje WebP precargados y versión de caché actual |
 | Componentes | `src/interfaz/componentes.test.ts` | 15 | Gráficos derivados de props, iconografía, medallas WebP, estado bloqueado y vitrina de condecoraciones (orden, contador, tooltip, candado y resaltado) |
 | Tablero SVG | `src/interfaz/TableroConnect.test.ts` | 10 | Emisión de jugadas, columnas llenas y deshabilitadas, nombres accesibles, fichas ganadoras humana y máquina, marcas de jugador más allá del color |
 | IA en segundo plano | `src/interfaz/ia-gestor.test.ts` | 5 | Respuestas emparejadas por identidad, descarte de respuestas viejas, cancelación y terminación, copia plana, ausencia de fuente |
 | Sonido | `src/interfaz/sonido.test.ts` | 3 | Contexto perezoso, apagado no construye, tonos breves (incluido `recompensa`) |
-| App | `src/interfaz/App.test.ts` | 27 | Portada, sin cambio de idioma y preferencias persistidas, configuración y arranque, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
+| App | `src/interfaz/App.test.ts` | 32 | Portada, sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
 | Arquitectura | `src/arquitectura.test.ts` | 3 | Motor/IA/dominio no importan Vue, interfaz, persistencia ni tocan `localStorage`; solo el adaptador lo hace |
 
 ## 3. Navegador real: iteración final de acabado artístico
@@ -159,15 +159,75 @@ Pendiente en esta ronda:
 - Aceptación visual final del PO; comprobación con lector de pantalla real y
   emulación táctil.
 
-## 6. Lo que no se ha verificado
+## 6. Ronda de selección del personaje humano (2026-12-22)
+
+Ejecutado:
+
+- Puerta: `npm run test` = 14 ficheros y 179 pruebas en verde;
+  `npm run typecheck` sin errores; `npm run lint` con 0 errores, 18 avisos y 1
+  información preexistentes; `npm run build` correcto con 67 módulos.
+- Pruebas nuevas o ampliadas: persistencia (16) cubre personaje por defecto,
+  roundtrip con `capitan`, personaje inválido descartado, preferencias antiguas
+  sin `personaje` normalizadas a El Estratega, y el antiguo `idioma` ya no se
+  conserva; textos (9) declara los cinco personajes con nombre y descripción;
+  App (32) comprueba el panel «Tu personaje» antes de «Rival», los cinco
+  retratos en orden, el estado seleccionado, el mapeo fijo id→retrato, la persistencia tras remontar, el
+  reflejo en Inicio, Configuración y El duelo, la recuperación al continuar una
+  partida guardada y la compatibilidad con preferencias antiguas; PWA (8)
+  precarga los cinco retratos y la caché `connect-iv-v20`.
+- Raíz de recursos: los cinco PNG originales de 1254 × 1254 se movieron a
+  `docs/connect-iv-v3/assets/originales/personaje-0-original.png` a
+  `personaje-4-original.png` y la lámina de referencia a
+  `docs/connect-iv-v3/referencias/personajes-galeria.png`. Los WebP servidos
+  miden 360 × 360 con la receta de los rivales (vips thumbnail 360 + webpsave
+  Q=82 effort=6): 56.524, 48.400, 67.798, 48.100 y 48.974 B. Se retiró
+  `public/art/human-original.webp` y su precarga.
+- Verificación visual y funcional en Chromium real con `playwright-cli` 0.1.22
+  (sesión `c4-personaje`, perfil efímero headless sobre `http://localhost:5174`,
+  cerrada al terminar; capturas en `.run/personaje/`, no versionadas):
+
+| Viewport | Rejilla de personajes | Tarjetas | Retratos | Desbordamiento horizontal |
+|---|---|---|---|---|
+| 1440 × 900 (escritorio) | 5 columnas × 1 fila | 140,2 × 215,3 px | 118,2 × 118,2 px | 0 |
+| 1024 × 768 (portátil/tableta horizontal) | 5 columnas × 1 fila | 111 × 230 px | 89 × 89 px | 0 |
+| 768 × 1024 (tableta vertical) | 5 columnas × 1 fila | 128 × 222,2 px | 106 × 106 px | 0 |
+| 390 × 844 (móvil vertical) | 2 columnas, 3 filas | 155 × 230,1 px | 133 × 133 px | 0 |
+| 320 × 568 (móvil pequeño) | 2 columnas, 3 filas | 120 × ~195–214 px | 98 × 98 px | 0 |
+
+- Alineación: las columnas de «Tu personaje» y «Rival» comparten los mismos
+  ejes x (151 / 301,2 / 451,4 / 601,6 / 751,8 px a 1440; 51 / 172 / 293,1 /
+  414,1 / 535,1 px a 1024; 44 / 182 / 320 / 458 / 596 px a 768), con el mismo
+  ancho de tarjeta y retrato en ambas filas. Las alturas difieren porque la
+  tarjeta rival conserva su nivel, puntos y descripción; la rejilla de
+  personajes no fuerza alturas fijas.
+- Temas: en oscuro y claro el panel conserva el pergamino victoriano; el
+  estado seleccionado se distingue por borde de acento `#1e5b54`, velo interior
+  y sombra frente al borde latón de las no seleccionadas. Se revisaron capturas
+  a 1440, 768 y 390 px en oscuro y a 1440 y 390 px en claro.
+- Persistencia y recuperación: al seleccionar El Capitán se escribió
+  `personaje: "capitan"` en `connect4.preferencias`; tras recargar, Inicio
+  mostró `/art/personaje-4-original.webp` y «El Capitán»; al iniciar partida el
+  panel humano mostró el retrato y el nombre; tras recargar y pulsar
+  «Continuar partida», el duelo conservó El Capitán.
+- Compatibilidad: al sembrar en `localStorage` un registro antiguo sin
+  `personaje` (con `idioma: "en"`), tras recargar se cargó El Estratega sin
+  descartar el registro.
+
+Pendiente en esta ronda:
+
+- Aceptación visual final del PO.
+- Recorrido con lector de pantalla real y emulación táctil de la nueva selección.
+
+## 7. Lo que no se ha verificado
 
 - **Vitrina de condecoraciones con lector de pantalla real o emulación táctil**:
   sus anchos y rejillas se midieron en Chromium real el 2026-12-22 (ver §5 bis),
   pero la interacción accesible con lector y táctil sigue pendiente.
 - **Emulación táctil real** en dispositivo o emulador táctil.
 - **PWA instalada, service worker y offline** en navegador real: pendientes; el
-  manifiesto, el service worker, la caché `connect-iv-v19` y las ocho medallas
-  precacheadas están cubiertos por pruebas unitarias.
+  manifiesto, el service worker, la caché `connect-iv-v20`, los cinco retratos
+  de personaje y las ocho medallas precacheadas están cubiertos por pruebas
+  unitarias.
 - **Auditoría con lector de pantalla** y medición de contraste con herramienta.
 - **Web Worker real**: la lógica pura de la IA está probada y el gestor se
   probó con una fuente falsa; el worker en sí solo se compiló (chunk propio en

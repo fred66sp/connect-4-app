@@ -7,7 +7,12 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aplicarJugada, crearPartida, type Partida } from "../dominio/index.ts";
-import App, { CIELOS_CABECERA, DURACION_CELEBRACION_MS, DURACION_RESPLANDOR_MS } from "./App.vue";
+import App, {
+  CIELOS_CABECERA,
+  DURACION_CELEBRACION_MS,
+  DURACION_RESPLANDOR_MS,
+  RETRATO_PERSONAJE,
+} from "./App.vue";
 
 interface AppExpuesta {
   partida: Partida | null;
@@ -98,7 +103,8 @@ describe("portada", () => {
 
   it("el inicio cuida la escena y presenta los cinco adversarios en orden", async () => {
     const app = montar();
-    expect(app.get(".hero-duelo img").attributes("src")).toBe("/art/human-original.webp");
+    expect(app.get(".hero-duelo img").attributes("src")).toBe("/art/personaje-0-original.webp");
+    expect(app.get(".hero-duelo figcaption").text()).toBe("El Estratega");
     const retratos = app.findAll(".rejilla-rivales .rival-mini img").map((img) => img.attributes("src"));
     expect(retratos).toEqual([
       "/art/rival-0-original.webp",
@@ -118,7 +124,9 @@ describe("portada", () => {
     ]);
     await app.findAll(".rejilla-rivales .rival-mini")[4]?.trigger("click");
     expect(app.find("#titulo-configuracion").exists()).toBe(true);
-    expect(app.get(".config-previa .previa-retrato").attributes("src")).toBe("/art/rival-4-original.webp");
+    expect(app.get(".config-previa .previa-rival .previa-retrato").attributes("src")).toBe(
+      "/art/rival-4-original.webp",
+    );
   });
 
   it("tiene una región de anuncios accesible", () => {
@@ -189,7 +197,7 @@ describe("configuración", () => {
   it("muestra los cinco niveles con descripción y arranca con el elegido", async () => {
     const app = montar();
     await app.get(".hero-acciones .boton.secundario").trigger("click");
-    const niveles = app.findAll(".tarjeta.nivel");
+    const niveles = app.findAll(".grupo-rival .tarjeta.nivel");
     expect(niveles).toHaveLength(5);
     for (const nivel of niveles) expect(nivel.text().length).toBeGreaterThan(10);
     await niveles[4]?.get("input").setValue(true);
@@ -201,7 +209,9 @@ describe("configuración", () => {
   it("la preparación ilustrada enlaza los cinco retratos y sigue la selección", async () => {
     const app = montar();
     await app.get(".hero-acciones .boton.secundario").trigger("click");
-    const retratos = app.findAll(".tarjeta.nivel .nivel-retrato").map((img) => img.attributes("src"));
+    const retratos = app
+      .findAll(".grupo-rival .tarjeta.nivel .nivel-retrato")
+      .map((img) => img.attributes("src"));
     expect(retratos).toEqual([
       "/art/rival-0-original.webp",
       "/art/rival-1-original.webp",
@@ -209,14 +219,151 @@ describe("configuración", () => {
       "/art/rival-3-original.webp",
       "/art/rival-4-original.webp",
     ]);
-    const previa = app.get(".config-previa .previa-retrato");
+    const previa = app.get(".config-previa .previa-rival .previa-retrato");
     expect(previa.attributes("src")).toBe("/art/rival-2-original.webp");
     expect(previa.attributes("alt")).toBe("Retrato de Normal");
     expect(app.get(".config-previa .previa-rival-nombre").text()).toBe("Normal");
-    await app.findAll(".tarjeta.nivel")[4]?.get("input").setValue(true);
-    expect(app.get(".config-previa .previa-retrato").attributes("src")).toBe("/art/rival-4-original.webp");
-    expect(app.get(".config-previa .previa-retrato").attributes("alt")).toBe("Retrato de Experto");
+    await app.findAll(".grupo-rival .tarjeta.nivel")[4]?.get("input").setValue(true);
+    expect(app.get(".config-previa .previa-rival .previa-retrato").attributes("src")).toBe(
+      "/art/rival-4-original.webp",
+    );
+    expect(app.get(".config-previa .previa-rival .previa-retrato").attributes("alt")).toBe(
+      "Retrato de Experto",
+    );
     expect(app.get(".config-previa .previa-rival-nombre").text()).toBe("Experto");
+  });
+});
+
+describe("personaje humano", () => {
+  const NOMBRES = ["El Estratega", "La Ingeniera", "El Profesor", "La Aristócrata", "El Capitán"];
+  const DESCRIPCIONES = [
+    "Visión, cálculo y paciencia.",
+    "Precisión, táctica y método.",
+    "Conocimiento, análisis y orden.",
+    "Elegancia, estrategia y control.",
+    "Determinación, riesgo y liderazgo.",
+  ];
+  const RETRATOS = [0, 1, 2, 3, 4].map((indice) => `/art/personaje-${indice}-original.webp`);
+
+  it("asocia cada identificador persistido con su retrato", () => {
+    expect(RETRATO_PERSONAJE).toEqual({
+      estratega: "/art/personaje-0-original.webp",
+      ingeniera: "/art/personaje-1-original.webp",
+      profesor: "/art/personaje-2-original.webp",
+      aristocrata: "/art/personaje-3-original.webp",
+      capitan: "/art/personaje-4-original.webp",
+    });
+  });
+
+  async function abrirConfiguracion(app: VueWrapper): Promise<void> {
+    await app.get(".hero-acciones .boton.secundario").trigger("click");
+  }
+
+  async function irA(app: VueWrapper, texto: string): Promise<void> {
+    const boton = app.findAll(".nav-boton").find((opcion) => opcion.text().includes(texto));
+    await boton?.trigger("click");
+  }
+
+  it("coloca Tu personaje antes de Rival con cinco retratos en orden y selección visible", async () => {
+    const app = montar();
+    await abrirConfiguracion(app);
+    const leyendas = app.findAll(".config-formulario legend").map((leyenda) => leyenda.text());
+    expect(leyendas.slice(0, 2)).toEqual(["Tu personaje", "Rival"]);
+
+    const grupo = app.get(".grupo-personaje");
+    const tarjetas = grupo.findAll(".tarjeta.nivel");
+    expect(grupo.find(".niveles").exists()).toBe(true);
+    expect(tarjetas).toHaveLength(5);
+    expect(tarjetas.map((tarjeta) => tarjeta.get("strong").text())).toEqual(NOMBRES);
+    expect(tarjetas.map((tarjeta) => tarjeta.get(".nivel-descripcion").text())).toEqual(DESCRIPCIONES);
+    expect(grupo.findAll(".nivel-retrato").map((img) => img.attributes("src"))).toEqual(RETRATOS);
+    for (const tarjeta of tarjetas) {
+      expect(tarjeta.get("input").attributes("type")).toBe("radio");
+      expect(tarjeta.get("input").attributes("name")).toBe("personaje");
+    }
+    expect(grupo.get("input:checked").attributes("value")).toBe("estratega");
+
+    for (const [indice, nombre] of NOMBRES.entries()) {
+      await tarjetas[indice]?.get("input").setValue(true);
+      expect(grupo.get("input:checked").attributes("value")).toBe(
+        ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"][indice],
+      );
+      expect(app.get(".previa-personaje .previa-retrato").attributes("src")).toBe(RETRATOS[indice]);
+      expect(app.get(".previa-personaje .previa-retrato").attributes("alt")).toBe(`Retrato de ${nombre}`);
+      expect(app.get(".previa-personaje .previa-nombre").text()).toBe(nombre);
+      expect(app.get(".previa-personaje .previa-desc").text()).toBe(DESCRIPCIONES[indice]);
+    }
+  });
+
+  it("persiste el personaje y lo refleja en Inicio, Configuración y El duelo", async () => {
+    const app = montar();
+    await abrirConfiguracion(app);
+    await app.findAll(".grupo-personaje .tarjeta.nivel")[4]?.get("input").setValue(true);
+    const guardado = JSON.parse(window.localStorage.getItem("connect4.preferencias") ?? "{}") as {
+      datos?: { personaje?: string };
+    };
+    expect(guardado.datos?.personaje).toBe("capitan");
+
+    await irA(app, "Inicio");
+    expect(app.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(RETRATOS[4]);
+    expect(app.get(".hero-duelo .hero-jugador figcaption").text()).toBe("El Capitán");
+
+    await irA(app, "Configuración");
+    expect(app.get(".grupo-personaje input:checked").attributes("value")).toBe("capitan");
+    expect(app.get(".previa-personaje .previa-retrato").attributes("src")).toBe(RETRATOS[4]);
+
+    await app.get(".config-previa .boton.primario").trigger("click");
+    const humano = app.get(".panel-jugador.humano");
+    expect(humano.get(".retrato").attributes("src")).toBe(RETRATOS[4]);
+    expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de El Capitán");
+    expect(humano.get(".jugador-nombre").text()).toBe("El Capitán");
+  });
+
+  it("recupera el personaje tras remontar y al continuar una partida guardada", async () => {
+    const app = montar();
+    await abrirConfiguracion(app);
+    await app.findAll(".grupo-personaje .tarjeta.nivel")[1]?.get("input").setValue(true);
+    await app.get(".config-previa .boton.primario").trigger("click");
+    expect(app.find(".panel-jugador.humano .jugador-nombre").text()).toBe("La Ingeniera");
+    expect(window.localStorage.getItem("connect4.instantanea")).not.toBeNull();
+
+    wrapper?.unmount();
+    wrapper = null;
+    const otra = montar();
+    expect(otra.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(RETRATOS[1]);
+    expect(otra.get(".hero-duelo .hero-jugador figcaption").text()).toBe("La Ingeniera");
+    await abrirConfiguracion(otra);
+    expect(otra.get(".grupo-personaje input:checked").attributes("value")).toBe("ingeniera");
+    expect(otra.get(".previa-personaje .previa-retrato").attributes("src")).toBe(RETRATOS[1]);
+
+    await irA(otra, "Inicio");
+    await otra.get(".continuar").trigger("click");
+    const humano = otra.get(".panel-jugador.humano");
+    expect(humano.get(".retrato").attributes("src")).toBe(RETRATOS[1]);
+    expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de La Ingeniera");
+    expect(humano.get(".jugador-nombre").text()).toBe("La Ingeniera");
+  });
+
+  it("acepta preferencias antiguas sin personaje y usa El Estratega", async () => {
+    window.localStorage.setItem(
+      "connect4.preferencias",
+      JSON.stringify({
+        version: 1,
+        datos: {
+          apariencia: "dark",
+          sonido: true,
+          nivel: "normal",
+          modo: "clasica",
+          comienza: "humano",
+          ayudas: true,
+        },
+      }),
+    );
+    const app = montar();
+    expect(app.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(RETRATOS[0]);
+    expect(app.get(".hero-duelo .hero-jugador figcaption").text()).toBe("El Estratega");
+    await abrirConfiguracion(app);
+    expect(app.get(".grupo-personaje input:checked").attributes("value")).toBe("estratega");
   });
 });
 
@@ -295,8 +442,9 @@ describe("partida contra la máquina", () => {
     await app.get(".hero-acciones .boton.primario").trigger("click");
     const arena = app.get(".arena");
     const humano = arena.get(".panel-jugador.humano");
-    expect(humano.get(".retrato").attributes("src")).toBe("/art/human-original.webp");
-    expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de tu estratega");
+    expect(humano.get(".retrato").attributes("src")).toBe("/art/personaje-0-original.webp");
+    expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de El Estratega");
+    expect(humano.get(".jugador-nombre").text()).toBe("El Estratega");
     expect(humano.get(".estado").text()).toBe("Tu turno");
     expect(humano.findAll(".jugador-datos > div")).toHaveLength(3);
     expect(arena.find(".mesa-juego .tablero-connect").exists()).toBe(true);

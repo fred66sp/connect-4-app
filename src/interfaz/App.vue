@@ -59,6 +59,7 @@ import {
   unirHistorial,
   valorLogro,
 } from "../progresion/index.ts";
+import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
@@ -72,7 +73,7 @@ import TableroConnect from "./TableroConnect.vue";
 import { type ClaveTexto, t } from "./textos.ts";
 import VitrinaLogros from "./VitrinaLogros.vue";
 
-type Vista = "inicio" | "configuracion" | "juego" | "progreso";
+type Vista = "inicio" | "configuracion" | "juego" | "progreso" | "academia";
 
 /** Espera visible de la máquina: nunca responde de forma instantánea. */
 export const DURACION_MAQUINA_MINIMA_MS = 520;
@@ -150,6 +151,7 @@ export default defineComponent({
   components: {
     Icono,
     TableroConnect,
+    Academia,
     ProgresoDonut,
     ProgresoBarras,
     ProgresoLinea,
@@ -204,12 +206,13 @@ export default defineComponent({
   computed: {
     navegacion(): {
       vista: Vista;
-      icono: "inicio" | "jugar" | "configuracion" | "progreso";
+      icono: "inicio" | "jugar" | "academia" | "configuracion" | "progreso";
       clave: ClaveTexto;
     }[] {
       return [
         { vista: "inicio", icono: "inicio", clave: "nav.inicio" },
         { vista: "juego", icono: "jugar", clave: "nav.jugar" },
+        { vista: "academia", icono: "academia", clave: "nav.academia" },
         { vista: "configuracion", icono: "configuracion", clave: "nav.configuracion" },
         { vista: "progreso", icono: "progreso", clave: "nav.progreso" },
       ];
@@ -1206,6 +1209,9 @@ export default defineComponent({
           </section>
         </div>
       </section>
+
+      <!-- Academia -->
+      <Academia v-else-if="vista === 'academia'" @practicar="configurar" />
 
       <!-- Configuración -->
       <section

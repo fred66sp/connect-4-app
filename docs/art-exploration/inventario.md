@@ -47,7 +47,7 @@ de objetos a los lados y un hueco central amplio para la leyenda. Las
 ilustraciones `library-original.webp` y `sphere-original.webp` salen del pie y
 de `public/art/`; sus fuentes se conservan en `docs/connect-iv-v3/assets/`.
 
-Los seis fondos de escena son ilustraciones independientes de 1672 × 941
+Los ocho fondos de escena son ilustraciones independientes de 1672 × 941
 (1671 × 941 en `study-dark-original`) aportadas por el PO y optimizadas en
 `public/art/`: `parlor-original.webp` (salón victoriano cálido),
 `study-original.webp` (estudio oscuro al anochecer),
@@ -55,14 +55,18 @@ Los seis fondos de escena son ilustraciones independientes de 1672 × 941
 clara del Duelo), `study-sunset-original.webp` (estudio victoriano steampunk
 al atardecer para configuración y progreso en tema oscuro),
 `study-dark-original.webp` (estudio victoriano steampunk en modo oscuro para
-la pantalla de inicio) y `parlor-variant-original.webp` (variante clara del
-salón). Sus fuentes en PNG viven en
+la pantalla de inicio), `parlor-variant-original.webp` (variante clara del
+salón), `academia-dia-original.webp` (biblioteca de estudio en tema claro) y
+`academia-noche-original.webp` (biblioteca de estudio en tema oscuro).
+Sus fuentes en PNG viven en
 `docs/connect-iv-v3/assets/originales/parlor-original.png`,
 `docs/connect-iv-v3/assets/originales/study-original.png`,
 `docs/connect-iv-v3/assets/originales/study-light-original.png`,
 `docs/connect-iv-v3/assets/originales/study-sunset-original.png`,
-`docs/connect-iv-v3/assets/originales/study-dark-original.png` y
-`docs/connect-iv-v3/assets/originales/parlor-variant-original.png`.
+`docs/connect-iv-v3/assets/originales/study-dark-original.png`,
+`docs/connect-iv-v3/assets/originales/parlor-variant-original.png`,
+`docs/connect-iv-v3/assets/originales/academia-dia-original.png` y
+`docs/connect-iv-v3/assets/originales/academia-noche-original.png`.
 
 La cabecera cuenta ahora con cuatro cielos intercambiables al azar:
 `sky-original.webp` y las variantes `sky-coast.webp` (costa steampunk al
@@ -202,14 +206,38 @@ for n in parlor-original study-original study-light-original study-sunset-origin
 done
 ```
 
+### Escenas de la Academia · conversión con sharp
+
+La Academia de Estrategia estrena dos escenas de biblioteca de estudio a
+1672 × 941. Sus PNG originales pesan 2.735.438 B
+(`academia-dia-original.png`) y 2.076.645 B
+(`academia-noche-original.png`); como los originales ya medían 1672 × 941, el
+recorte o redimensionado no cambió nada.
+
+Se convirtieron con **sharp** (instalado con npm en `/tmp`, fuera del proyecto)
+porque `vips` no estaba disponible en este entorno, aplicando la misma receta
+que las demás escenas: AVIF a Q=45, effort 4 y WebP de respaldo a Q=82, effort
+6.
+
+| Recurso | WebP de respaldo | AVIF servido | Variación del AVIF frente al WebP | Dimensiones | Formato y calidad |
+|---|---:|---:|---:|---|---|
+| `academia-dia-original.avif` | 295.932 | 114.154 | −61,4 % | 1672 × 941 | WebP Q=82, effort 6; AVIF (AV1) Q=45, effort 4 |
+| `academia-noche-original.avif` | 181.848 | 73.108 | −59,8 % | 1672 × 941 | WebP Q=82, effort 6; AVIF (AV1) Q=45, effort 4 |
+
+Los cuatro ficheros servidos viven en `public/art/` y los AVIF se declararon en
+`tema.css` (`--c4-escena-academia`) con respaldo WebP y en `image-set` dentro
+de `@supports`, igual que las otras seis escenas.
+
 ### Precarga selectiva del service worker
 
-`public/sw.js` precarga en `install` la caché `connect-iv-v20` con el shell y
+`public/sw.js` precarga en `install` la caché `connect-iv-v21` con el shell y
 el arte mínimo para la primera pantalla: un único cielo (`sky-original.webp`),
-las ocho miniaturas `medalla-<nombre>-lista.webp` y los seis AVIF de escena (la
-escena clara del Duelo, `study-light-original.avif`, añade 121.899 B), además
-de cartela, ornamentos, los cinco retratos de personaje, retrato rival,
-textura, pie y fuentes.
+las ocho miniaturas `medalla-<nombre>-lista.webp` y los ocho AVIF de escena (la
+escena clara del Duelo, `study-light-original.avif`, añade 121.899 B, y las dos
+escenas de la Academia, `academia-dia-original.avif` y
+`academia-noche-original.avif`, añaden 114.154 B y 73.108 B), además de
+cartela, ornamentos, los cinco retratos de personaje, retrato rival, textura,
+pie y fuentes.
 El resto del arte —los otros tres cielos y las medallas grandes de 400 × 480—
 queda fuera de la precarga y se cachea bajo demanda en el primer uso. Respecto
 a la caché anterior `connect-iv-v14`, la precarga base de `connect-iv-v18`

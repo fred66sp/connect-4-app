@@ -41,11 +41,13 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   (`grain.webp`), la banda ilustrada del pie (`footer-original.webp`) y las
   escenas ilustradas en AVIF con respaldo WebP (`parlor-original.avif`,
   `study-original.avif`, `study-light-original.avif`,
-  `study-sunset-original.avif`, `study-dark-original.avif` y
-  `parlor-variant-original.avif`, junto a sus `parlor-original.webp`,
+  `study-sunset-original.avif`, `study-dark-original.avif`,
+  `parlor-variant-original.avif`, `academia-dia-original.avif` y
+  `academia-noche-original.avif`, junto a sus `parlor-original.webp`,
   `study-original.webp`, `study-light-original.webp`,
-  `study-sunset-original.webp`, `study-dark-original.webp` y
-  `parlor-variant-original.webp`). Las ocho condecoraciones viven como WebP con
+  `study-sunset-original.webp`, `study-dark-original.webp`,
+  `parlor-variant-original.webp`, `academia-dia-original.webp` y
+  `academia-noche-original.webp`). Las ocho condecoraciones viven como WebP con
   transparencia: la lista de progreso usa las variantes
   `medalla-<nombre>-lista.webp` de 192 × 230 px (`medalla-primera-victoria-lista.webp`,
   `medalla-en-racha-lista.webp`, `medalla-rival-domado-lista.webp`,
@@ -166,7 +168,10 @@ los mismos tokens.
   `study-light-original.avif` en claro, ambos con respaldo `.webp` (título y
   ayuda en crema con sombra oscura sobre la escena); configuración y
   progreso usan `parlor-variant-original.avif` en tema claro y
-  `study-sunset-original.avif` en oscuro, ambos con respaldo `.webp`.
+  `study-sunset-original.avif` en oscuro, ambos con respaldo `.webp`. La
+  Academia usa `academia-dia-original.avif` en tema claro y
+  `academia-noche-original.avif` en oscuro, ambos con respaldo `.webp` y
+  declarados en `--c4-escena-academia` con `image-set` dentro de `@supports`.
 - Pie: `footer-original.webp` (1600 × 533, con alfa; original de 2172 × 724) es
   una banda decorativa de hasta 1000 px con dos racimos de objetos a los lados; la leyenda se
   superpone centrada en el hueco transparente. La jerarquía es: ornamento
@@ -353,6 +358,52 @@ los mismos tokens.
   oscura en claro y tostado en oscuro) y respeta `prefers-reduced-motion`: se
   anulan las animaciones del halo y la medalla y se oculta el halo, mientras el
   contenido, las medallas y el tooltip siguen disponibles.
+
+### Academia de Estrategia
+- **Concepto**: `src/interfaz/Academia.vue` presenta la Academia como una
+  biblioteca victoriana de estudio, una estancia más del mismo universo: un
+  índice de estantería y un atril de lectura donde los paneles de pergamino
+  acogen el texto, las demostraciones y los ejercicios sobre el tablero
+  reutilizado (`TableroConnect.vue`). La escena de fondo es
+  `academia-dia-original.avif` en claro y `academia-noche-original.avif` en
+  oscuro, definidas en `--c4-escena-academia` de `tema.css` (WebP base e
+  `image-set` AVIF/WebP bajo `@supports`) y fundidas con el ambiente como las
+  demás escenas.
+- **Estantería y lomos**: el índice (`.estanteria`) es un mueble con lomos
+  verticales en una estantería de madera (`estante-madera`, degradado de latón
+  a superficie de fondo). Cuatro lomos de alturas escalonadas —252, 288, 268 y
+  240 px— usan `writing-mode: vertical-rl` para el título y placas de pergamino
+  o esmaltes propios por lección: el centro toma los tokens
+  `--c4-papel-placa-*`, la doble amenaza verde petróleo (`#245c55` a
+  `#123c38`), las amenazas superpuestas burdeos (`#71302a` a `#4a1d19`) y la
+  paridad cuero marrón (`#4c3820` a `#2c1e10`), con texto crema en los tres
+  últimos; todos comparten borde de latón, cinta dorada superior, número
+  romano en Inconsolata, icono `academia` y borde inferior de 5 px. Al pasar el
+  ratón o recibir foco, el lomo se eleva 6 px con sombra más profunda. Hasta
+  760 px la estantería pasa a rejilla de dos columnas con lomos horizontales y
+  muestra el resumen (`lomo-resumen`), y hasta 460 px a una sola columna.
+- **Atril y lectura**: la lección se compone en paneles `.pergamino` con papel
+  crema y tinta oscura en claro y pergamino tostado en oscuro. La lectura
+  (`.academia-lectura`) lleva título serif, resumen en cursiva y prosa en dos
+  columnas (`columns: 2 340px`); el principio estratégico (`.academia-principio`)
+  es un bloque con filete izquierdo de 4 px en acento y velo tenue del mismo
+  color. Debajo, `.academia-aprendizaje` dispone demostración y ejercicio en dos
+  columnas (siete columnas del tablero reutilizado, centrado a un máximo de
+  520 px, con la misma mesa, fichas y animaciones que el duelo), separados de la
+  conclusión y de la navegación anterior/siguiente. Los mensajes del ejercicio
+  usan el texto de estado como respaldo del color: acento para información,
+  oro de victoria para acierto, peligro para error y oro de acento 3 para pista.
+  Los botones reutilizan las placas `primario`, `secundario` y `fantasma`.
+- **Movimiento y accesibilidad**: las transiciones de los lomos usan
+  `--c4-dur-micro` y la caída de ficha del tablero sus tokens, de modo que con
+  `prefers-reduced-motion: reduce` quedan anuladas sin ocultar contenido ni
+  estados; los mensajes se anuncian en regiones vivas (`role="status"`). No
+  añade animaciones infinitas propias.
+- **Responsive**: a 960 px o menos la rejilla demostración/ejercicio pasa a una
+  columna; a 760 px o menos la prosa pasa a una columna, la estantería a dos
+  columnas con resumen visible y la navegación entre lecciones se apila en
+  vertical con botones a ancho completo; a 460 px o menos la estantería queda en
+  una columna.
 
 ### Celebración y presentación de desbloqueo
 - **Victoria humana** (`App.vue`): capa `.celebracion-victoria` superpuesta al

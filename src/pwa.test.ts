@@ -93,6 +93,8 @@ describe("service worker", () => {
       "study-sunset-original",
       "study-dark-original",
       "parlor-variant-original",
+      "academia-dia-original",
+      "academia-noche-original",
     ]) {
       const avif = `/art/${escena}.avif`;
       expect(serviceWorker).toContain(`"${avif}"`);
@@ -106,6 +108,8 @@ describe("service worker", () => {
       "study-sunset-original",
       "study-dark-original",
       "parlor-variant-original",
+      "academia-dia-original",
+      "academia-noche-original",
     ]) {
       expect(readFileSync(`public/art/${escena}.webp`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
     }
@@ -124,7 +128,7 @@ describe("service worker", () => {
   });
 
   it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v20"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v21"');
     const medallas = [
       "primera-victoria",
       "en-racha",

@@ -142,6 +142,7 @@
   --c4-escena-clara: url("/art/study-sunset-original.webp");
   --c4-escena-inicio: url("/art/study-dark-original.webp");
   --c4-escena-juego: url("/art/study-original.webp");
+  --c4-escena-academia: url("/art/academia-noche-original.webp");
   --c4-fondo-2: #2a1f14;
   --c4-superficie: #2b2016;
   --c4-superficie-2: #37291b;
@@ -174,6 +175,7 @@
     --c4-escena-clara: url("/art/parlor-variant-original.webp");
     --c4-escena-inicio: url("/art/parlor-original.webp");
     --c4-escena-juego: url("/art/study-light-original.webp");
+    --c4-escena-academia: url("/art/academia-dia-original.webp");
     --c4-fondo-2: #e8d6b3;
     --c4-superficie: #fbf2dc;
     --c4-superficie-2: #f0dfbd;
@@ -253,6 +255,7 @@
   --c4-escena-clara: url("/art/parlor-variant-original.webp");
   --c4-escena-inicio: url("/art/parlor-original.webp");
   --c4-escena-juego: url("/art/study-light-original.webp");
+  --c4-escena-academia: url("/art/academia-dia-original.webp");
   --c4-fondo-2: #e8d6b3;
   --c4-superficie: #fbf2dc;
   --c4-superficie-2: #f0dfbd;
@@ -343,6 +346,10 @@
       url("/art/study-original.avif") type("image/avif"),
       url("/art/study-original.webp") type("image/webp")
     );
+    --c4-escena-academia: -webkit-image-set(
+      url("/art/academia-noche-original.avif") type("image/avif"),
+      url("/art/academia-noche-original.webp") type("image/webp")
+    );
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
@@ -358,6 +365,10 @@
         url("/art/study-light-original.avif") type("image/avif"),
         url("/art/study-light-original.webp") type("image/webp")
       );
+      --c4-escena-academia: -webkit-image-set(
+        url("/art/academia-dia-original.avif") type("image/avif"),
+        url("/art/academia-dia-original.webp") type("image/webp")
+      );
     }
   }
   [data-theme="light"] {
@@ -372,6 +383,10 @@
     --c4-escena-juego: -webkit-image-set(
       url("/art/study-light-original.avif") type("image/avif"),
       url("/art/study-light-original.webp") type("image/webp")
+    );
+    --c4-escena-academia: -webkit-image-set(
+      url("/art/academia-dia-original.avif") type("image/avif"),
+      url("/art/academia-dia-original.webp") type("image/webp")
     );
   }
 }
@@ -390,6 +405,10 @@
       url("/art/study-original.avif") type("image/avif"),
       url("/art/study-original.webp") type("image/webp")
     );
+    --c4-escena-academia: image-set(
+      url("/art/academia-noche-original.avif") type("image/avif"),
+      url("/art/academia-noche-original.webp") type("image/webp")
+    );
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
@@ -405,6 +424,10 @@
         url("/art/study-light-original.avif") type("image/avif"),
         url("/art/study-light-original.webp") type("image/webp")
       );
+      --c4-escena-academia: image-set(
+        url("/art/academia-dia-original.avif") type("image/avif"),
+        url("/art/academia-dia-original.webp") type("image/webp")
+      );
     }
   }
   [data-theme="light"] {
@@ -419,6 +442,10 @@
     --c4-escena-juego: image-set(
       url("/art/study-light-original.avif") type("image/avif"),
       url("/art/study-light-original.webp") type("image/webp")
+    );
+    --c4-escena-academia: image-set(
+      url("/art/academia-dia-original.avif") type("image/avif"),
+      url("/art/academia-dia-original.webp") type("image/webp")
     );
   }
 }

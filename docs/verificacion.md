@@ -218,6 +218,35 @@ Pendiente en esta ronda:
 - Aceptación visual final del PO.
 - Recorrido con lector de pantalla real y emulación táctil de la nueva selección.
 
+## 6 bis. Ronda de la Academia de Estrategia (2026-12-23)
+
+- Puerta: `npx vitest run` en verde con 196 pruebas en 16 suites;
+  `npm run typecheck`, `npm run lint` (sin errores; avisos preexistentes) y
+  `npm run build` correctos.
+- Contenido: `src/academia/academia.test.ts` valida las cuatro lecciones sobre
+  el motor real: secuencias legales, gravedad, alternancia, ausencia de
+  victorias previas, amenazas afirmadas y respuestas del rival. Cubre además
+  que la doble amenaza crea dos victorias y que la columna impar reserva la
+  última ficha.
+- Navegador real: Chromium headless con `playwright-cli` 0.1.23 (sesión
+  `academia`, perfil efímero sobre `http://localhost:5174`, cerrada al
+  terminar; capturas en `.playwright-cli/`, no versionadas). Se revisaron el
+  índice y la lección I en tema oscuro y claro a 1440 × 900, el índice y la
+  demostración a 390 × 844 y la medida de 320 × 844, donde
+  `scrollWidth = clientWidth = 320` (sin desbordamiento horizontal).
+- Correcciones tras la primera inspección: cabecera con fondo legible sobre las
+  escenas, lomos completos y con número y emblema anclados, y materiales y
+  controles del sistema replicados en el componente porque los estilos
+  `scoped` de `App.vue` no alcanzan a los hijos.
+- Arte: `academia-dia-original` y `academia-noche-original` optimizados a
+  1672 × 941 (WebP Q82 y AVIF Q45), integrados en `tema.css` para claro y
+  oscuro y precargados en la caché `connect-iv-v21`.
+
+Pendiente en esta ronda:
+
+- Aceptación visual final del PO, que la revisa personalmente.
+- Recorrido con lector de pantalla real y emulación táctil de la Academia.
+
 ## 7. Lo que no se ha verificado
 
 - **Vitrina de condecoraciones con lector de pantalla real o emulación táctil**:
@@ -225,7 +254,7 @@ Pendiente en esta ronda:
   pero la interacción accesible con lector y táctil sigue pendiente.
 - **Emulación táctil real** en dispositivo o emulador táctil.
 - **PWA instalada, service worker y offline** en navegador real: pendientes; el
-  manifiesto, el service worker, la caché `connect-iv-v20`, los cinco retratos
+  manifiesto, el service worker, la caché `connect-iv-v21`, los cinco retratos
   de personaje y las ocho medallas precacheadas están cubiertos por pruebas
   unitarias.
 - **Auditoría con lector de pantalla** y medición de contraste con herramienta.

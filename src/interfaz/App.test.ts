@@ -86,7 +86,9 @@ describe("portada", () => {
     expect(app.get("#titulo-inicio").text().length).toBeGreaterThan(10);
     expect(app.findAll(".tarjeta.modo")).toHaveLength(4);
     expect(app.get(".navegacion").element).toBeTruthy();
-    expect(app.findAll(".nav-boton")).toHaveLength(4);
+    const botonesNav = app.findAll(".nav-boton");
+    expect(botonesNav).toHaveLength(5);
+    expect(botonesNav[2]?.text()).toContain("Academia");
   });
 
   it("rota el cielo de la cabecera al pulsarla, en ciclo y sin perder el inicial", async () => {

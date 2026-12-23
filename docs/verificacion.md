@@ -305,6 +305,26 @@ Pendiente en esta ronda:
 - Aceptación visual final del PO y revisión en dispositivo táctil real y con
   lector de pantalla.
 
+## 6 quater. Refinamiento de proporciones y composición de la Academia (2026-12-23)
+
+- Puerta: `npm test` con 16 ficheros y **203 pruebas en verde**;
+  `npm run typecheck` sin errores; `npm run lint` con 0 errores (42 avisos y 2
+  informaciones preexistentes); `npm run build` correcto con 74 módulos.
+- Medido en Chromium headless a 1440 × 900: la portada alinea presentación,
+  cabecera del índice e invitación a 840 px (x = 300) y solo `.academia-catalogo`
+  ocupa 1120 px (x = 160). La lección mide 1180 px con lectura (793 px) y
+  conclusión (365 px) en columnas independientes, y el taller deja el tablero a
+  la izquierda (683 px de envoltorio, SVG de 588,6 px) y la fase a la derecha.
+- Mismo tablero que la partida convencional, medido en el mismo viewport:
+  1440 × 900 → SVG 588,6 px en ambos; 768 × 1024 → 602 px en ambos; 390 × 844 →
+  311,3 px en ambos. Sin desbordamiento horizontal en 1440, 768, 390 y 320 px;
+  el fondo de la lección mide una altura de viewport (900 y 844 px) aunque el
+  contenido crezca.
+- Capturas revisadas en `.run/academia-refine/` (no versionadas): lección y
+  práctica en oscuro a 1440 × 900, lección en claro a 1440 × 900, lección en
+  oscuro a 390 × 844 y vista de juego en oscuro a 1440 × 900. La captura de
+  portada fue aportada por el PO. La aceptación visual final corresponde al PO.
+
 ## 7. Lo que no se ha verificado
 
 - **Vitrina de condecoraciones con lector de pantalla real o emulación táctil**:

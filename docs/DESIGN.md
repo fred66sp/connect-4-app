@@ -377,7 +377,9 @@ los mismos tokens.
   mide siempre el alto del viewport (`100svh`), se ancla arriba y se funde por
   su borde inferior con la máscara de `.escena`, sin depender de la altura del
   contenido. La introducción completa de la Academia aparece solo en el índice.
-- **Índice de volúmenes**: `.academia-catalogo` dispone cuatro botones `.libro`
+- **Índice de volúmenes**: la portada usa dos anchuras: 840 px para la
+  cabecera introductoria, la cabecera del índice y la invitación a practicar, y
+  1120 px solo para `.academia-catalogo`. Este dispone cuatro botones `.libro`
   con la portada a color (`<img alt="" width="600" height="800">`, sin texto
   incrustado) y una cartela HTML inferior en pergamino con filete de latón:
   número romano en medalla, título en Cinzel, resumen breve en Alegreya y la
@@ -393,14 +395,20 @@ los mismos tokens.
 - **Cabecera y lectura**: la lección sustituye la cabecera introductoria por una
   cabecera compacta sobre velo del tema con identificación «Academia de
   Estrategia · Lección N», título, resumen como contexto didáctico y acceso al
-  índice. La lectura (`.academia-lectura`) usa una única columna de prosa de
-  68ch y un principio estratégico en columna lateral en escritorio; por debajo
-  de 960 px el principio pasa debajo de la prosa. El cuerpo es de 16,5–18 px con
-  interlineado 1,65 y se elimina la fragmentación en dos columnas.
+  índice. La composición editorial de la lección tiene 1180 px y dos columnas
+  independientes en escritorio: a la izquierda la ficha didáctica
+  (`.academia-lectura`, con prosa de 68ch y principio estratégico) y a la
+  derecha la conclusión práctica (`.academia-conclusion`); por debajo de
+  1200 px la lectura apila principio y prosa, y por debajo de 980 px todo pasa a
+  una columna con orden cabecera, lectura, taller, conclusión y navegación. El
+  cuerpo es de 16,5–18 px con interlineado 1,65.
 - **Tablero único y fases**: `.academia-taller` reúne las pestañas ARIA
   «Demostración» y «Práctica» (`role="tablist"`, `aria-selected`, navegación con
-  flechas, Inicio y Fin) y un solo `TableroConnect` central de hasta 700 px de
-  envoltorio (SVG de 700 px dentro de la Academia, sin padding lateral añadido).
+  flechas, Inicio y Fin) y un solo `TableroConnect`. En escritorio el tablero
+  ocupa la misma columna que en la partida convencional
+  (`minmax(410px, min(58%, 112svh - 276px))`) con el envoltorio de hasta 700 px
+  y el padding lateral del 7 % de `TableroConnect`, y el contenido de la fase se
+  sitúa a su derecha; por debajo de 980 px se apilan pestañas, tablero y fase.
   Cada fase conserva su estado al alternar: la demostración mantiene su paso y
   el ejercicio su selección, mensaje y pista. Al completar la demostración se
   ofrece la acción principal «Practicar lo aprendido», que pasa a la pestaña de

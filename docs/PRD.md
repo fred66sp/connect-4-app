@@ -347,12 +347,16 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 - La vista `src/interfaz/Academia.vue` (componente `AcademiaEstrategia`) se
   alcanza desde la navegación principal de `App.vue` entre Jugar y
   Configuración. El índice presenta la introducción completa y cuatro libros con
-  portada y cartela HTML; al abrir una lección muestra una cabecera compacta, la
-  lectura en una columna, un único `TableroConnect` protagonista con las fases
-  «Demostración» y «Práctica» que conservan su estado, el ejercicio interactivo
-  con «Comprobar», «Pista», «Ver solución» y «Reiniciar», la conclusión y la
-  navegación anterior/siguiente. Al terminar la demostración, «Practicar lo
-  aprendido» conduce a la práctica. Los aciertos y errores se anuncian en una
+  portada y cartela HTML con la anchura principal de 840 px para los bloques
+  textuales y 1120 px para la colección; al abrir una lección muestra una
+  cabecera compacta, una composición editorial de dos columnas (ficha didáctica
+  a la izquierda y conclusión práctica a la derecha), un taller con un único
+  `TableroConnect` de la misma escala que el de una partida convencional y el
+  contenido de las fases «Demostración» y «Práctica» a su lado en escritorio,
+  que conservan su estado; incluye el ejercicio interactivo con «Comprobar»,
+  «Pista», «Ver solución» y «Reiniciar», la conclusión y la navegación
+  anterior/siguiente. Al terminar la demostración, «Practicar lo aprendido»
+  conduce a la práctica. Los aciertos y errores se anuncian en una
   región viva y cada error explica la columna elegida sin penalizar.
 - El estado de demostración y ejercicio es local e independiente del componente:
   vive en memoria mientras la Academia está montada, sin escribir en

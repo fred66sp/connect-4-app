@@ -894,6 +894,8 @@ h3 {
   font-weight: 700;
 }
 .academia {
+  --academia-ancho: 840px;
+  --academia-ancho-amplio: 1120px;
   padding-bottom: clamp(24px, 4vw, 48px);
   min-height: 100svh;
 }
@@ -924,9 +926,9 @@ h3 {
 
 /* --- Presentación del índice --- */
 .academia-presentacion {
-  max-width: 840px;
+  max-width: var(--academia-ancho);
   margin-inline: auto;
-  padding: clamp(20px, 2.8vw, 34px) clamp(18px, 3vw, 36px);
+  padding: clamp(18px, 2.4vw, 28px) clamp(18px, 3vw, 32px);
   border: 1px solid color-mix(in srgb, var(--c4-borde) 62%, transparent);
   border-radius: 4px;
   background: color-mix(in srgb, var(--c4-fondo) 88%, transparent);
@@ -949,10 +951,12 @@ h3 {
 
 /* --- Índice: cuatro volúmenes con portada y cartela --- */
 .academia-indice {
-  max-width: 1120px;
-  margin: clamp(22px, 3vw, 34px) auto 0;
+  max-width: var(--academia-ancho-amplio);
+  margin: clamp(18px, 2.4vw, 28px) auto 0;
 }
 .academia-indice-cabecera {
+  max-width: var(--academia-ancho);
+  margin-inline: auto;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -975,8 +979,9 @@ h3 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(16px, 2.2vw, 28px);
   align-items: stretch;
-  margin: 0;
-  padding: clamp(18px, 2.4vw, 28px) clamp(4px, 1.4vw, 16px) 0;
+  max-width: var(--academia-ancho-amplio);
+  margin: 0 auto;
+  padding: clamp(16px, 2.1vw, 24px) clamp(4px, 1.4vw, 16px) 0;
   list-style: none;
 }
 .academia-volumen {
@@ -1118,17 +1123,24 @@ h3 {
 /* --- Lección: cabecera compacta y lectura editorial --- */
 .academia-leccion {
   display: grid;
-  gap: clamp(16px, 2.2vw, 26px);
-  max-width: 1120px;
+  grid-template-columns: minmax(0, 1.85fr) minmax(260px, 0.85fr);
+  grid-template-areas:
+    "cabecera cabecera"
+    "lectura conclusion"
+    "taller taller"
+    "navegacion navegacion";
+  gap: clamp(14px, 2vw, 22px);
+  max-width: 1180px;
   margin-inline: auto;
 }
 .academia-leccion-cabecera {
+  grid-area: cabecera;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px 22px;
   flex-wrap: wrap;
-  padding: clamp(14px, 2vw, 20px) clamp(16px, 2.4vw, 26px);
+  padding: clamp(12px, 1.6vw, 18px) clamp(16px, 2.4vw, 26px);
   border: 1px solid color-mix(in srgb, var(--c4-borde) 60%, transparent);
   border-radius: 4px;
   background: color-mix(in srgb, var(--c4-fondo) 88%, transparent);
@@ -1170,11 +1182,12 @@ h3 {
 }
 
 .academia-lectura {
+  grid-area: lectura;
   display: grid;
   grid-template-columns: minmax(0, 68ch) minmax(220px, 1fr);
-  gap: clamp(20px, 3vw, 36px);
+  gap: clamp(18px, 2.5vw, 30px);
   align-items: start;
-  padding: clamp(20px, 2.8vw, 34px);
+  padding: clamp(18px, 2.4vw, 30px);
 }
 .academia-prosa p {
   margin: 0 0 14px;
@@ -1210,11 +1223,21 @@ h3 {
 
 /* --- Taller: un tablero protagonista en dos fases --- */
 .academia-taller {
+  grid-area: taller;
   display: grid;
-  gap: clamp(12px, 1.8vw, 18px);
-  padding: clamp(16px, 2.4vw, 28px);
+  grid-template-columns: minmax(410px, min(58%, 112svh - 276px)) minmax(0, 1fr);
+  grid-template-areas:
+    "fases fases"
+    "tablero fase";
+  column-gap: 0;
+  row-gap: clamp(12px, 1.8vw, 18px);
+  padding: clamp(14px, 2vw, 24px) 0;
+  border: 0;
+  outline: 1px solid var(--c4-papel-borde);
+  outline-offset: -1px;
 }
 .academia-fases {
+  grid-area: fases;
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
@@ -1284,15 +1307,19 @@ h3 {
   outline-offset: 2px;
 }
 .academia-tablero {
-  width: min(100%, 700px);
+  grid-area: tablero;
+  width: 100%;
+  max-width: 700px;
+  min-width: 0;
   margin-inline: auto;
 }
-.academia-tablero :deep(.tablero-connect) {
-  padding-inline: 0;
-}
 .academia-fase-contenido {
+  grid-area: fase;
   display: grid;
+  align-self: center;
   gap: 12px;
+  min-width: 0;
+  padding-inline: clamp(16px, 2vw, 26px);
 }
 .academia-fase-cabecera,
 .academia-ejercicio-cabecera {
@@ -1392,7 +1419,9 @@ h3 {
   line-height: 1.6;
 }
 .academia-conclusion {
+  grid-area: conclusion;
   display: grid;
+  align-content: center;
   gap: 6px;
   padding: clamp(16px, 2.2vw, 24px) clamp(20px, 2.6vw, 30px);
 }
@@ -1403,14 +1432,15 @@ h3 {
   line-height: 1.65;
 }
 .academia-navegacion {
+  grid-area: navegacion;
   display: flex;
   justify-content: space-between;
   gap: 12px;
 }
 .academia-practica {
-  max-width: 1120px;
-  margin: clamp(22px, 3vw, 34px) auto 0;
-  padding: clamp(18px, 2.6vw, 28px);
+  max-width: var(--academia-ancho);
+  margin: clamp(18px, 2.4vw, 28px) auto 0;
+  padding: clamp(16px, 2.3vw, 24px) clamp(18px, 2.6vw, 28px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1425,14 +1455,34 @@ h3 {
   line-height: 1.55;
 }
 
+@media (max-width: 1200px) {
+  .academia-lectura {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 980px) {
+  .academia-leccion {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "cabecera"
+      "lectura"
+      "taller"
+      "conclusion"
+      "navegacion";
+  }
+  .academia-taller {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "fases"
+      "tablero"
+      "fase";
+  }
+}
 @media (max-width: 960px) {
   .academia-catalogo {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 660px;
     margin-inline: auto;
-  }
-  .academia-lectura {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 760px) {
@@ -1449,7 +1499,7 @@ h3 {
     align-items: flex-start;
   }
   .academia-fases {
-    width: 100%;
+    width: calc(100% - 28px);
   }
   .academia-fase {
     flex: 1 1 130px;
@@ -1488,7 +1538,7 @@ h3 {
     letter-spacing: 0.08em;
   }
   .academia-taller {
-    padding: 14px 12px;
+    padding: 14px 0;
   }
   .academia-lectura {
     padding: 18px 16px;

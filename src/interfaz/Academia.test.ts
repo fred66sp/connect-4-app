@@ -140,4 +140,178 @@ describe("Academia de Estrategia", () => {
     expect(app.get("#tab-demostracion").attributes("aria-selected")).toBe("true");
     expect(app.findAll(".guia-fila")).toHaveLength(6);
   });
+
+  it("muestra portada en miniatura, numeración romana, tratado y conceptos de cada lección", async () => {
+    const app = montar();
+    const casos = [
+      {
+        indice: 0,
+        id: "centro",
+        numero: "I",
+        portada: "/art/academia-libro-centro-original.webp",
+        conceptos: ["Columna central", "Líneas abiertas", "Flancos"],
+      },
+      {
+        indice: 1,
+        id: "doble-amenaza",
+        numero: "II",
+        portada: "/art/academia-libro-doble-amenaza-original.webp",
+        conceptos: ["Doble amenaza", "Extremos abiertos", "Cierre del rival"],
+      },
+      {
+        indice: 2,
+        id: "amenazas-superpuestas",
+        numero: "III",
+        portada: "/art/academia-libro-amenazas-superpuestas-original.webp",
+        conceptos: ["Casilla objetivo", "Casilla de apoyo", "Bloqueo como apoyo"],
+      },
+      {
+        indice: 3,
+        id: "paridad",
+        numero: "IV",
+        portada: "/art/academia-libro-paridad-original.webp",
+        conceptos: ["Filas desde la base", "Paridad de huecos", "Orden de turnos"],
+      },
+    ];
+    for (const caso of casos) {
+      await app.findAll(".libro")[caso.indice]?.trigger("click");
+      const portada = app.get(".academia-leccion-portada img");
+      expect(portada.attributes("src")).toBe(caso.portada);
+      expect(portada.attributes("width")).toBe("600");
+      expect(portada.attributes("height")).toBe("800");
+      expect(portada.attributes("alt")).toBe("");
+      expect(app.get(".academia-leccion-numero").text()).toBe(`Lección ${caso.numero}`);
+      expect(app.find(`.academia-tratado-${caso.id}`).exists()).toBe(true);
+      expect(app.findAll(".academia-concepto").map((concepto) => concepto.text())).toEqual(caso.conceptos);
+      await app.get(".academia-indice-acceso").trigger("click");
+    }
+  });
+
+  it("navega la demostración con anterior, siguiente, reiniciar y segmentos", async () => {
+    const app = montar();
+    await abrirPrimera(app);
+    expect(app.get(".academia-paso").text()).toBe("7 pasos");
+    expect(app.get(".academia-demo-anterior").attributes("disabled")).toBeDefined();
+    expect(app.get(".academia-demo-reiniciar").attributes("disabled")).toBeDefined();
+    const segmentos = app.findAll(".academia-demo-segmento");
+    expect(segmentos).toHaveLength(7);
+    expect(segmentos[3]?.attributes("aria-label")).toBe("Ver el paso 4 de 7");
+    expect(app.findAll(".academia-demo-segmento[aria-current='step']")).toHaveLength(0);
+
+    await app.get(".academia-demo-siguiente").trigger("click");
+    expect(app.get(".academia-paso").text()).toBe("Paso 1 de 7");
+    expect(app.get(".academia-demo-texto").text()).toContain("Tu ficha ocupa el centro");
+    expect(app.findAll(".ficha-posicion")).toHaveLength(1);
+    expect(app.get(".academia-demo-anterior").attributes("disabled")).toBeUndefined();
+    expect(app.findAll(".academia-demo-segmento[aria-current='step']")[0]?.text()).toBe("1");
+
+    await app.get(".academia-demo-anterior").trigger("click");
+    expect(app.get(".academia-paso").text()).toBe("7 pasos");
+    expect(app.findAll(".ficha-posicion")).toHaveLength(0);
+    expect(app.get(".academia-demo-anterior").attributes("disabled")).toBeDefined();
+
+    await segmentos[3]?.trigger("click");
+    expect(app.get(".academia-paso").text()).toBe("Paso 4 de 7");
+    expect(app.get(".academia-demo-texto").text()).toContain("El rival insiste en el flanco");
+    expect(app.findAll(".ficha-posicion")).toHaveLength(4);
+    const segmentosPaso4 = app.findAll(".academia-demo-segmento");
+    expect(segmentosPaso4[3]?.classes()).toContain("completo");
+    expect(segmentosPaso4[3]?.classes()).toContain("actual");
+    expect(segmentosPaso4[3]?.attributes("aria-current")).toBe("step");
+    expect(segmentosPaso4[4]?.classes()).not.toContain("completo");
+    expect(segmentosPaso4[4]?.attributes("aria-current")).toBeUndefined();
+
+    await segmentosPaso4[1]?.trigger("click");
+    expect(app.get(".academia-paso").text()).toBe("Paso 2 de 7");
+    expect(app.findAll(".ficha-posicion")).toHaveLength(2);
+
+    await app.get(".academia-demo-reiniciar").trigger("click");
+    expect(app.get(".academia-paso").text()).toBe("7 pasos");
+    expect(app.findAll(".ficha-posicion")).toHaveLength(0);
+    expect(app.get(".academia-demo-reiniciar").attributes("disabled")).toBeDefined();
+  });
+
+  it("completa la demostración, mantiene los controles y pasa a la práctica con el mismo botón", async () => {
+    const app = montar();
+    await abrirPrimera(app);
+    for (let paso = 0; paso < 7; paso += 1) {
+      await app.get(".academia-demo-siguiente").trigger("click");
+    }
+    expect(app.get(".academia-paso").text()).toBe("Paso 7 de 7");
+    expect(app.findAll(".academia-demo-segmento.completo")).toHaveLength(7);
+    expect(app.get(".academia-demo-siguiente").text()).toBe("Practicar lo aprendido");
+    expect(app.find(".academia-demo-anterior").exists()).toBe(true);
+    expect(app.find(".academia-demo-reiniciar").exists()).toBe(true);
+    await app.get(".academia-demo-siguiente").trigger("click");
+    expect(app.get("#tab-practica").attributes("aria-selected")).toBe("true");
+    expect(app.find("#panel-practica").exists()).toBe(true);
+  });
+
+  it("la lección del centro muestra las cuatro direcciones tras la jugada humana", async () => {
+    const app = montar();
+    await abrirPrimera(app);
+    expect(app.findAll(".guia-linea-direccion")).toHaveLength(0);
+    await app.get(".academia-demo-siguiente").trigger("click");
+    expect(app.findAll(".guia-columna-central")).toHaveLength(3);
+    expect(app.findAll(".guia-linea-direccion")).toHaveLength(4);
+    await app.get(".academia-demo-siguiente").trigger("click");
+    expect(app.findAll(".guia-linea-direccion")).toHaveLength(0);
+  });
+
+  it("la lección de amenazas superpuestas marca la casilla apilada y la vertical sin adelantar la pista", async () => {
+    const app = montar();
+    await app.findAll(".libro")[2]?.trigger("click");
+    await irAPractica(app);
+    expect(app.findAll(".guia-celda")).toHaveLength(0);
+    expect(app.findAll(".guia-linea")).toHaveLength(0);
+    expect(app.findAll(".guia-columna")).toHaveLength(0);
+    await app.findAll(".academia-acciones button")[1]?.trigger("click");
+    expect(app.findAll(".guia-celda-apilada")).toHaveLength(1);
+    expect(app.findAll(".guia-linea-vertical")).toHaveLength(1);
+    expect(app.get(".guia-celda-apilada").attributes("data-columna")).toBe("3");
+    expect(app.get(".guia-celda-apilada").attributes("data-fila")).toBe("1");
+  });
+
+  it("la lección de paridad marca el objetivo en la fila real de caída y conserva tres pares y tres impares", async () => {
+    const app = montar();
+    await app.findAll(".libro")[3]?.trigger("click");
+    await irAPractica(app);
+    expect(app.findAll(".guia-celda")).toHaveLength(0);
+    expect(app.findAll(".guia-columna")).toHaveLength(0);
+    await app.findAll(".academia-acciones button")[1]?.trigger("click");
+    const objetivo = app.get(".guia-celda-objetivo");
+    expect(objetivo.attributes("data-columna")).toBe("0");
+    expect(objetivo.attributes("data-fila")).toBe("3");
+    expect(app.findAll(".guia-fila-par")).toHaveLength(3);
+    expect(app.findAll(".guia-fila-impar")).toHaveLength(3);
+  });
+
+  it("la demostración de paridad marca el objetivo también en los turnos del rival", async () => {
+    const app = montar();
+    await app.findAll(".libro")[3]?.trigger("click");
+    expect(app.get(".guia-celda-objetivo").attributes("data-fila")).toBe("2");
+    await app.get(".academia-demo-siguiente").trigger("click");
+    expect(app.get(".academia-demo-texto").text()).toContain("ocupas la fila 3");
+    expect(app.get(".guia-celda-objetivo").attributes("data-fila")).toBe("3");
+  });
+
+  it("la pista se calcula sobre la posición previa si había una columna preparada sin comprobar", async () => {
+    const app = montar();
+    await app.findAll(".libro")[3]?.trigger("click");
+    await irAPractica(app);
+    await app.get(".tablero-connect button[aria-label^='Soltar ficha en la columna 1']").trigger("click");
+    await app.findAll(".academia-acciones button")[1]?.trigger("click");
+    const objetivoParidad = app.get(".guia-celda-objetivo");
+    expect(objetivoParidad.attributes("data-columna")).toBe("0");
+    expect(objetivoParidad.attributes("data-fila")).toBe("3");
+
+    await app.get(".academia-indice-acceso").trigger("click");
+    await app.findAll(".libro")[2]?.trigger("click");
+    await irAPractica(app);
+    await app.get(".tablero-connect button[aria-label^='Soltar ficha en la columna 4']").trigger("click");
+    await app.findAll(".academia-acciones button")[1]?.trigger("click");
+    expect(app.findAll(".guia-celda-apilada")).toHaveLength(1);
+    expect(app.get(".guia-celda-apilada").attributes("data-fila")).toBe("1");
+    expect(app.findAll(".guia-linea-vertical")).toHaveLength(1);
+  });
 });

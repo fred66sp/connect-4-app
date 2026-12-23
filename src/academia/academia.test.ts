@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   celdaEn,
   columnasDisponibles,
+  crearTablero,
   esTableroValido,
   estadoDelTablero,
   soltar,
@@ -9,7 +10,9 @@ import {
 } from "../motor/index.ts";
 import { LECCIONES } from "./contenidos.ts";
 import {
+  amenazasApiladas,
   columnasGanadoras,
+  direccionesDeConexion,
   duenoDeLaUltimaFicha,
   huecosDe,
   JUGADOR_ACADEMIA,
@@ -134,5 +137,54 @@ describe("Academia: posiciones y ejercicios", () => {
     expect(duenoDeLaUltimaFicha(tablero, 0, 1)).toBe(2);
     expect(huecosDe(tablero, 1)).toBe(5);
     expect(duenoDeLaUltimaFicha(tablero, 1, 1)).toBe(1);
+  });
+
+  it("las amenazas superpuestas apilan una segunda victoria sobre la casilla bloqueada", () => {
+    const superpuestas = tableroDeSecuencia(LECCIONES[2]!.ejercicio.inicial);
+    expect(amenazasApiladas(superpuestas, JUGADOR_ACADEMIA)).toEqual([
+      { columna: 3, fila: 0, filaApilada: 1 },
+    ]);
+    expect(amenazasApiladas(tableroDeSecuencia(LECCIONES[0]!.ejercicio.inicial), JUGADOR_ACADEMIA)).toEqual(
+      [],
+    );
+    expect(amenazasApiladas(tableroDeSecuencia(LECCIONES[3]!.ejercicio.inicial), JUGADOR_ACADEMIA)).toEqual(
+      [],
+    );
+  });
+
+  it("no declara apilada una amenaza si el bloqueo rival gana antes en otra línea", () => {
+    const tablero = tableroDeSecuencia([
+      5, 0, 4, 6, 1, 5, 1, 6, 1, 0, 5, 3, 3, 1, 6, 0, 2, 5, 6, 6, 2, 6, 3, 3, 5, 5, 2, 2, 0, 2, 1, 4,
+    ]);
+    expect(
+      jugadasGanadoras(tablero, JUGADOR_ACADEMIA).map((jugada) => [jugada.columna, jugada.fila]),
+    ).toEqual([[4, 2]]);
+    expect(amenazasApiladas(tablero, JUGADOR_ACADEMIA)).toEqual([]);
+  });
+
+  it("las direcciones de conexión cruzan la casilla y se detienen ante el rival", () => {
+    const jugada = soltar(crearTablero(), 3, JUGADOR_ACADEMIA);
+    if (!jugada) throw new Error("Jugada central ilegal");
+    const lineas = direccionesDeConexion(jugada.tablero, 0, 3, JUGADOR_ACADEMIA);
+    expect(lineas.map((linea) => linea.length)).toEqual([7, 6, 4, 4]);
+    for (const linea of lineas) expect(linea).toContainEqual({ fila: 0, columna: 3 });
+
+    const conRival = tableroDeSecuencia([3, 1]);
+    const lineasConRival = direccionesDeConexion(conRival, 0, 3, JUGADOR_ACADEMIA);
+    expect(lineasConRival[0]).toEqual([
+      { fila: 0, columna: 2 },
+      { fila: 0, columna: 3 },
+      { fila: 0, columna: 4 },
+      { fila: 0, columna: 5 },
+      { fila: 0, columna: 6 },
+    ]);
+    expect(lineasConRival[0]).not.toContainEqual({ fila: 0, columna: 1 });
+  });
+
+  it("cada lección declara sus conceptos fundamentales", () => {
+    for (const leccion of LECCIONES) {
+      expect(leccion.conceptos.length).toBeGreaterThan(0);
+      for (const concepto of leccion.conceptos) expect(concepto.trim().length).toBeGreaterThan(0);
+    }
   });
 });

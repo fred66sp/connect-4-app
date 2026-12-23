@@ -325,6 +325,101 @@ Pendiente en esta ronda:
   oscuro a 390 × 844 y vista de juego en oscuro a 1440 × 900. La captura de
   portada fue aportada por el PO. La aceptación visual final corresponde al PO.
 
+## 6 quinquies. Cuarta iteración de la Academia de Estrategia (2026-12-23)
+
+- Puerta: `npx vitest run` con 16 ficheros y **217 pruebas en verde**;
+  `npm run typecheck` sin errores; `npm run lint` con salida 0 (45 avisos y 2
+  informaciones de estilo; 3 avisos nuevos de aserción no nula en las pruebas de
+  Academia respecto a los 42 previos); `npm run build` correcto con 74 módulos.
+- Revisión posterior: `amenazasApiladas` descarta el bloqueo rival que termina
+  la partida antes de la ficha apilada (probado con una posición concreta), la
+  pista de práctica se calcula sobre `tableroAnterior ?? tablero` si había una
+  columna preparada sin comprobar, se retira la clave muerta
+  `academia.repetir`, y los controles de demostración pasan a rejilla estable
+  por container query `academia-fase` (≤430 px), de modo que a 1024 × 768 el pie
+  mide 100,5 px tanto en inicio como completa (antes saltaba de 45,3 a 100,5) y
+  a 1440 × 900 permanece en una fila (45,3 px).
+- Identidad cromática por tratado en `tema.css`: tokens
+  `--c4-academia-centro`, `--c4-academia-doble-amenaza`,
+  `--c4-academia-superpuestas` y `--c4-academia-paridad` (escena oscura
+  `#7fc8bb`/`#d98b78`/`#8bc5d6`/`#d9ad78`; escena clara
+  `#134e45`/`#7d2a25`/`#164a5c`/`#6b4226`) y variantes `-papel`
+  (`#0d3b34`/`#641d19`/`#0f3445`/`#4a2c15` en ambos temas). `tema.test.ts`
+  comprueba contraste AA ≥ 4,5 sobre escena oscura `#1f1710`, escena clara
+  `#f5ead1` y pergamino `#cdb78f` y `#fbf2dc`. Se aplican como acento en sello,
+  numeración romana, cartelas de conceptos, filetes (`separador.svg`), principio,
+  conclusión, etiqueta de ficha, número de cartela del índice y estado
+  informativo de práctica; no son temas independientes ni alteran botones o
+  estados semánticos.
+- Cabecera editorial de lección: miniatura de portada (mismo WebP de 600 × 800,
+  `alt=""`, 44–62 px de ancho, 3:4), sello «Academia de Estrategia · Lección N»,
+  título, contexto, acceso al índice y ornamento de separador. Altura medida en
+  1440 × 900: 139,6 px frente a 138,6 px anteriores; a 390 × 844 la miniatura va
+  junto al título y la cabecera mide 259,6 px.
+- Ficha didáctica: fila de `leccion.conceptos` como cartelas, etiqueta «Ficha
+  didáctica», filete ornamental con `separador.svg`, capitular en el primer
+  párrafo, principio estratégico como anotación ligera (regla lateral y fondo
+  tenue, sin marco completo) y conclusión con título y filete en acento. Se
+  conservan las dos columnas lectura/conclusión y el apilado a ≤980 px.
+- Navegación de demostraciones: `irAPasoDemo(n)` reconstruye el tablero y la guía
+  con el motor (`tableroDeSecuencia` + `soltar` + `turnoDeTablero`), sin duplicar
+  reglas; controles Anterior (deshabilitado en 0), primario Siguiente paso que al
+  completar pasa a Practicar lo aprendido y Reiniciar siempre visible; indicador
+  segmentado `.academia-demo-indicador` con un botón numerado por paso,
+  `aria-current="step"`, `aria-label` «Ver el paso n de total» y selección
+  directa; texto «Paso n de total» y «N pasos» al inicio; sin reproducción
+  automática.
+- Indicadores pedagógicos: I conserva columnas centrales 2–4 y añade cuatro
+  líneas `direccion` con `direccionesDeConexion` tras jugada humana; II mantiene
+  las dos amenazas simultáneas numeradas; III añade `amenazasApiladas` (casilla
+  `apilada` encima del objetivo y línea `vertical` entre ambas, además del
+  `apoyo` existente) en demo y práctica con pista (la posición inicial de demo
+  actual no produce amenaza apilada según el motor; la práctica con pista sí);
+  IV numera filas 1–6 desde la base, pinta filas pares con círculo relleno e
+  impares con aro discontinuo, destaca la fila con celda objetivo/amenaza/apilada
+  y corrige la casilla objetivo de la práctica a la fila real de caída
+  (`alturaColumna`). Extensión de `TableroConnect`: `CeldaGuia.tipo` admite
+  `apilada`, `LineaGuia.tipo` admite `direccion` y `vertical`, animación breve
+  `guia-aparecer` con reduced-motion; el tablero convencional sin `guia`
+  conserva viewBox y geometría.
+- Estabilidad y movimiento: contenido de fase alineado arriba (`align-self:
+  start`) con `padding-block`, `min-height` de 5,4em en texto de demo y 7,8em en
+  mensaje; cuando la columna de fase mide ≤430 px (container query
+  `academia-fase`, que cubre móvil y 1024 px) los controles de demo pasan a
+  rejilla estable (primario arriba, Anterior/Reiniciar debajo) y los segmentos
+  caben en una fila incluso a 320 px con 9 pasos. Medido en 1440 × 900: cabecera de fase en 1035,6
+  px, indicador en 1105,8 px y pie de controles en 1254,3 px en paso 0, paso 1 y
+  paso 7; práctica inicial y resuelta con cabecera 1035,6 px y controles
+  1300,1 px; SVG del tablero en 1039,8 px en todos los pasos y fases. Animaciones
+  `academia-entrada` y `academia-realce`, contenido de fase con `:key="fase"`,
+  anuladas con `prefers-reduced-motion`. No se añade sonido.
+- Conservación: mismas portadas, anchuras 840/1120, lección 1180 px, taller con
+  tablero en la misma columna y SVG de 588,6 × 554,9 px a 1440 × 900 igual que la
+  partida convencional; 602 px a 768 × 1024 y 311,3 px a 390 × 844 igual que el
+  juego; sin desbordamiento horizontal a 768/390/320; capa de escena de Academia
+  y `min-height: 100svh` intactas.
+- Capturas comparables antes/después en `.run/academia-v4/antes` y
+  `.run/academia-v4/despues` (no versionadas): índice oscuro/claro 1440 × 900,
+  lección I oscura/clara 1440 × 900, lecciones I–IV oscuras 1440 × 900, demo de I
+  en paso 1 y completa, práctica resuelta de I, demo de II en paso 5, práctica con
+  pista de III y IV, índice y lección I oscuros 390 × 844, demo de IV oscura
+  390 × 844.
+- Verificación visual en Chromium headless con `playwright-cli`, ambos temas,
+  1440 × 900, 768 × 1024, 390 × 844 y 320 × 844; en la lección III el `apoyo` se
+  ve en la demo y la `apilada` + `vertical` en la práctica con pista.
+
+Limitaciones declaradas en esta ronda:
+
+- Aceptación visual final del PO pendiente.
+- Sin lector de pantalla real ni dispositivo táctil.
+- Sin verificación de PWA offline en navegador real en esta ronda.
+- Sin medición con herramienta externa de contraste: el contraste se comprueba
+  por prueba de tokens.
+- Las capturas no se versionan; el uso de Playwright se limitó a la comprobación
+  visual solicitada.
+- No hay sonido de apertura de libro porque no existe recurso adecuado y era
+  opcional; no se añadieron ilustraciones nuevas.
+
 ## 7. Lo que no se ha verificado
 
 - **Vitrina de condecoraciones con lector de pantalla real o emulación táctil**:

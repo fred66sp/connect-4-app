@@ -115,6 +115,23 @@ Los tokens `--c4-papel-*` centralizan las superficies de pergamino, su tinta,
 filetes y sombras; en claro reproducen los valores crema anteriores y en oscuro
 el pergamino tostado.
 
+Cada tratado de la Academia tiene una identidad cromática propia en `tema.css`,
+aplicada solo como acento (sello, numeración romana, cartelas de conceptos,
+filetes con `separador.svg`, principio, conclusión, etiqueta de ficha, número de
+la cartela del índice y estado informativo de la práctica). No son temas
+independientes ni alteran botones o estados semánticos:
+
+| Token | Oscuro | Claro | Variante `-papel` (ambos temas) |
+|---|---|---|---|
+| `--c4-academia-centro` | `#7fc8bb` | `#134e45` | `#0d3b34` |
+| `--c4-academia-doble-amenaza` | `#d98b78` | `#7d2a25` | `#641d19` |
+| `--c4-academia-superpuestas` | `#8bc5d6` | `#164a5c` | `#0f3445` |
+| `--c4-academia-paridad` | `#d9ad78` | `#6b4226` | `#4a2c15` |
+
+`tema.test.ts` comprueba el contraste AA (≥ 4,5) de los acentos de escena sobre
+`#1f1710` en oscuro y `#f5ead1` en claro, y el de las variantes `-papel` sobre
+pergamino `#cdb78f` y `#fbf2dc`.
+
 La mesa y las fichas se definen en el ámbito del tablero
 (`src/interfaz/TableroConnect.vue`: `--mesa-madera-*`, `--mesa-laton-*`,
 `--mesa-hueco-*`, `--mesa-roja-*`, `--mesa-oro-*`); `tema.css` expone además
@@ -377,13 +394,19 @@ los mismos tokens.
   mide siempre el alto del viewport (`100svh`), se ancla arriba y se funde por
   su borde inferior con la máscara de `.escena`, sin depender de la altura del
   contenido. La introducción completa de la Academia aparece solo en el índice.
+  Cada tratado tiene una identidad cromática propia definida en `tema.css` y
+  aplicada como acento en su sello, numeración romana, cartelas de conceptos,
+  filetes, principio, conclusión, etiqueta de ficha, número de la cartela del
+  índice y estado informativo de la práctica; no son temas independientes ni
+  alteran botones o estados semánticos.
 - **Índice de volúmenes**: la portada usa dos anchuras: 840 px para la
   cabecera introductoria, la cabecera del índice y la invitación a practicar, y
   1120 px solo para `.academia-catalogo`. Este dispone cuatro botones `.libro`
   con la portada a color (`<img alt="" width="600" height="800">`, sin texto
   incrustado) y una cartela HTML inferior en pergamino con filete de latón:
   número romano en medalla, título en Cinzel, resumen breve en Alegreya y la
-  acción permanente «Abrir lección →». No hay estantería estriada ni tarjetas
+  acción permanente «Abrir lección →». El número de la cartela usa el acento del
+  tratado. No hay estantería estriada ni tarjetas
   genéricas: el libro es el control y la cartela es una etiqueta de colección.
   La rejilla pasa de cuatro columnas a dos desde 960 px y a una desde 380 px,
   con ancho máximo por volumen para no depender de medidas fijas de escritorio.
@@ -393,15 +416,24 @@ los mismos tokens.
   viven en `docs/connect-iv-v3/assets/originales/` y los WebP servidos en
   `public/art/`.
 - **Cabecera y lectura**: la lección sustituye la cabecera introductoria por una
-  cabecera compacta sobre velo del tema con identificación «Academia de
-  Estrategia · Lección N», título, resumen como contexto didáctico y acceso al
-  índice. La composición editorial de la lección tiene 1180 px y dos columnas
-  independientes en escritorio: a la izquierda la ficha didáctica
-  (`.academia-lectura`, con prosa de 68ch y principio estratégico) y a la
-  derecha la conclusión práctica (`.academia-conclusion`); por debajo de
-  1200 px la lectura apila principio y prosa, y por debajo de 980 px todo pasa a
-  una columna con orden cabecera, lectura, taller, conclusión y navegación. El
-  cuerpo es de 16,5–18 px con interlineado 1,65.
+  cabecera editorial compacta sobre velo del tema con miniatura de la portada
+  (mismo WebP de 600 × 800 px, `alt=""`, de 44 a 62 px de ancho y proporción
+  3:4), sello «Academia de Estrategia · Lección N» con la numeración romana en el
+  acento del tratado, título, resumen como contexto didáctico, acceso al índice y
+  ornamento de `separador.svg` en la cabecera. La altura se mantiene: 139,6 px en
+  1440 × 900 frente a 138,6 px de la cabecera anterior; a 390 × 844 la miniatura
+  va junto al título y la cabecera mide 259,6 px. La composición editorial de la
+  lección tiene 1180 px y dos columnas independientes en escritorio: a la
+  izquierda la ficha didáctica (`.academia-lectura`, con prosa de 68ch), con
+  etiqueta «Ficha didáctica», fila de `leccion.conceptos` como cartelas, filete
+  ornamental con `separador.svg`, capitular en el primer párrafo y principio
+  estratégico como anotación ligera (regla lateral y fondo tenue, sin marco
+  completo); a la derecha la conclusión práctica (`.academia-conclusion`) con
+  título y filete en el acento del tratado. Se conservan las dos columnas
+  lectura/conclusión; por debajo de 1200 px la ficha pasa a una columna y, por
+  debajo de 980 px, todo se apila con orden
+  cabecera, lectura, taller, conclusión y navegación. El cuerpo es de 16,5–18 px
+  con interlineado 1,65.
 - **Tablero único y fases**: `.academia-taller` reúne las pestañas ARIA
   «Demostración» y «Práctica» (`role="tablist"`, `aria-selected`, navegación con
   flechas, Inicio y Fin) y un solo `TableroConnect`. En escritorio el tablero
@@ -409,32 +441,69 @@ los mismos tokens.
   (`minmax(410px, min(58%, 112svh - 276px))`) con el envoltorio de hasta 700 px
   y el padding lateral del 7 % de `TableroConnect`, y el contenido de la fase se
   sitúa a su derecha; por debajo de 980 px se apilan pestañas, tablero y fase.
-  Cada fase conserva su estado al alternar: la demostración mantiene su paso y
-  el ejercicio su selección, mensaje y pista. Al completar la demostración se
-  ofrece la acción principal «Practicar lo aprendido», que pasa a la pestaña de
-  práctica con el ejercicio listo; «Repetir la demostración» queda como
-  secundaria. La práctica conserva «Comprobar» como primaria, «Pista» y «Ver
-  solución» como secundarias y «Reiniciar» como fantasma. Los mensajes usan el
-  texto de estado como respaldo del color.
+  La demostración se gobierna con `irAPasoDemo(n)`, que reconstruye el tablero y
+  la guía con el motor (`tableroDeSecuencia`, `soltar` y `turnoDeTablero`), sin
+  duplicar reglas; cualquier salto deja tablero y guía consistentes. Los
+  controles son «Anterior» (deshabilitado en el paso 0), el botón primario
+  «Siguiente paso», que al completar pasa a «Practicar lo aprendido», y
+  «Reiniciar» siempre visible. El indicador segmentado
+  `.academia-demo-indicador` ofrece un botón numerado por paso con
+  `aria-current="step"`, `aria-label` «Ver el paso n de total» y selección
+  directa; el texto muestra «Paso n de total» y «N pasos» al inicio. No hay
+  reproducción automática. El contenido de fase se alinea arriba
+  (`align-self: start`) con `padding-block` y reserva `min-height` de 5,4em en el
+  texto de demostración y 7,8em en el mensaje para no saltar; cuando la columna
+  de fase mide ≤430 px (container query `academia-fase`, que cubre móvil y
+  1024 px) los controles pasan a una rejilla estable (primario arriba,
+  Anterior/Reiniciar debajo) y los segmentos caben en una fila incluso a 320 px
+  con 9 pasos. Medido
+  en 1440 × 900: cabecera de fase en 1035,6 px, indicador en 1105,8 px y pie de
+  controles en 1254,3 px en los pasos 0, 1 y 7; práctica inicial y resuelta con
+  cabecera en 1035,6 px y controles en 1300,1 px; SVG del tablero en 1039,8 px en
+  todos los pasos y fases. Cada fase conserva su estado al alternar: la
+  demostración mantiene su paso y el ejercicio su selección, mensaje y pista. Al
+  completar la demostración se ofrece la acción principal «Practicar lo
+  aprendido», que pasa a la pestaña de práctica con el ejercicio listo;
+  «Repetir la demostración» queda como secundaria. La práctica conserva
+  «Comprobar» como primaria, «Pista» y «Ver solución» como secundarias y
+  «Reiniciar» como fantasma. Los mensajes usan el texto de estado como respaldo
+  del color.
 - **Guía visual opcional**: `TableroConnect` acepta la prop `guia` (nula por
   defecto) con `columnas` (central, recomendada o estudio), `celdas` (objetivo,
-  amenaza o apoyo), `lineas` (potencial o amenaza) y `numerarFilas`. Todo el
-  marcado es SVG `aria-hidden` y no altera el tablero convencional cuando no se
-  pasa la prop. La Academia deriva las anotaciones del estado real del tablero y
-  de los datos didácticos: `jugadasGanadoras` (en `src/academia/ejercicios.ts`)
-  devuelve casilla de caída y línea ganadora; la columna siguiente, las casillas
-  objetivo, las amenazas simultáneas numeradas, la casilla de apoyo bajo una
-  amenaza apilada y la numeración de filas 1–6 de la lección de paridad se
-  calculan con el motor. En práctica la guía de solución solo aparece con la
-  pista y nunca antes, para no revelar la respuesta; al resolver se limpia y
-  queda el resaltado de la línea ganadora.
+  amenaza, apoyo o apilada), `lineas` (potencial, amenaza, direccion o vertical)
+  y `numerarFilas`. Todo el marcado es SVG `aria-hidden` y no altera el tablero
+  convencional cuando no se pasa la prop; sin `guia` se conservan `viewBox` y
+  geometría. La Academia deriva las anotaciones del estado real del tablero y de
+  los datos didácticos: `jugadasGanadoras` (en `src/academia/ejercicios.ts`)
+  devuelve casilla de caída y línea ganadora; `direccionesDeConexion` devuelve
+  las cuatro líneas que cruzan la última ficha humana; `amenazasApiladas`
+  devuelve la casilla apilada sobre el objetivo y la línea vertical entre ambas.
+  La lección I conserva las columnas centrales 2–4 y añade cuatro líneas
+  `direccion` tras la jugada humana; la II mantiene las dos amenazas simultáneas
+  numeradas; la III añade la casilla `apilada` encima del objetivo y la línea
+  `vertical` entre ambas, además del `apoyo` existente, en demostración y en
+  práctica con pista (la posición inicial de la demostración no produce amenaza
+  apilada según el motor; la práctica con pista sí); la IV numera las filas 1–6
+  desde la base, pinta las pares con círculo relleno y las impares con aro
+  discontinuo, destaca la fila que contiene la celda objetivo, amenaza o apilada
+  y sitúa el objetivo de la práctica en la fila real de caída (`alturaColumna`).
+  Las anotaciones aparecen con la animación breve `guia-aparecer`, anulada con
+  movimiento reducido. En práctica la guía de solución solo aparece con la pista
+  y nunca antes, para no revelar la respuesta; al resolver se limpia y queda el
+  resaltado de la línea ganadora.
 - **Materiales y movimiento**: los paneles reutilizan los materiales `.pergamino`
   con pergamino crema en claro y tostado en oscuro, filete de latón, esquinas de
   24 px y sombra de gabinete. Las transiciones usan `--c4-dur-micro` y la caída
-  de ficha sus tokens; con `prefers-reduced-motion: reduce` se anulan las
-  elevaciones y transiciones sin ocultar contenido ni estados. Los mensajes se
-  anuncian en regiones vivas (`role="status"`); no hay animaciones infinitas
-  propias.
+  de ficha sus tokens; las animaciones `academia-entrada` y `academia-realce` y
+  el cambio de contenido de fase con `:key="fase"` se anulan con
+  `prefers-reduced-motion: reduce`, sin ocultar contenido ni estados. Los
+  mensajes se anuncian en regiones vivas (`role="status"`); no hay animaciones
+  infinitas propias ni se añade sonido. Se conservan las mismas portadas, las
+  anchuras 840/1120 px, la lección de 1180 px, el taller con el tablero en la
+  misma columna y el SVG de 588,6 × 554,9 px a 1440 × 900 igual que la partida
+  convencional, 602 px a 768 × 1024 y 311,3 px a 390 × 844 igual que el juego,
+  sin desbordamiento horizontal a 768, 390 y 320 px; la capa de escena de Academia
+  y `min-height: 100svh` permanecen intactas.
 
 ### Celebración y presentación de desbloqueo
 - **Victoria humana** (`App.vue`): capa `.celebracion-victoria` superpuesta al
@@ -489,7 +558,8 @@ paneles, tarjetas, KPIs y medallas con retrasos escalonados hasta 175 ms. No hay
 animaciones infinitas nuevas: solo persiste `.estado.pensando::after`.
 
 Con `prefers-reduced-motion: reduce` todos los tokens caen a `0.01ms` (incluido
-`--c4-dur-laton`), las animaciones y transiciones nuevas quedan anuladas,
+`--c4-dur-laton`), las animaciones y transiciones nuevas quedan anuladas
+(incluidas `academia-entrada`, `academia-realce` y `guia-aparecer`),
 `.particula` y `.desbloqueo-destello` se ocultan con `display: none`, y el
 cartel, el halo (opacidad 0.9), la medalla (opacidad 1), el nombre, la
 descripción y el botón permanecen visibles.

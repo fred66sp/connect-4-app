@@ -47,6 +47,7 @@ export interface Leccion {
   readonly numero: string;
   readonly titulo: string;
   readonly resumen: string;
+  readonly conceptos: readonly string[];
   readonly explicacion: readonly string[];
   readonly principio: string;
   readonly demostracion: Demostracion;

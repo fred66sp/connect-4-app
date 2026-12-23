@@ -55,13 +55,13 @@ export interface ColumnaGuia {
 export interface CeldaGuia {
   readonly fila: number;
   readonly columna: number;
-  readonly tipo: "objetivo" | "amenaza" | "apoyo";
+  readonly tipo: "objetivo" | "amenaza" | "apoyo" | "apilada";
   readonly orden?: number;
 }
 
 export interface LineaGuia {
   readonly casillas: readonly Posicion[];
-  readonly tipo: "potencial" | "amenaza";
+  readonly tipo: "potencial" | "amenaza" | "direccion" | "vertical";
 }
 
 export interface GuiaTablero {
@@ -258,9 +258,19 @@ export default defineComponent({
     guiaLineas(): readonly LineaGuia[] {
       return this.guia?.lineas ?? [];
     },
-    numerosFila(): readonly { n: number; y: number }[] {
+    numerosFila(): readonly { n: number; y: number; par: boolean; destacada: boolean }[] {
       if (!this.guia?.numerarFilas) return [];
-      return Array.from({ length: FILAS }, (_, fila) => ({ n: fila + 1, y: centroFila(fila) }));
+      const destacadas = new Set(
+        this.guiaCeldas
+          .filter(
+            (celda) => celda.tipo === "objetivo" || celda.tipo === "amenaza" || celda.tipo === "apilada",
+          )
+          .map((celda) => celda.fila + 1),
+      );
+      return Array.from({ length: FILAS }, (_, fila) => {
+        const n = fila + 1;
+        return { n, y: centroFila(fila), par: n % 2 === 0, destacada: destacadas.has(n) };
+      });
     },
     columnaActiva(): number | null {
       return this.columnaHover ?? this.columnaFoco;
@@ -1140,7 +1150,7 @@ export default defineComponent({
       <g v-if="guiaLineas.length > 0" class="guia-lineas" aria-hidden="true">
         <polyline
           v-for="(linea, indice) in guiaLineas"
-          :key="`guia-linea-${indice}`"
+          :key="`guia-linea-${linea.tipo}-${indice}`"
           class="guia-linea"
           :class="`guia-linea-${linea.tipo}`"
           :points="puntosLinea(linea.casillas)"
@@ -1165,6 +1175,10 @@ export default defineComponent({
           <template v-else>
             <circle class="guia-celda-aro" r="45" />
             <circle v-if="celda.tipo === 'amenaza'" class="guia-celda-aro-exterior" r="53" />
+            <template v-if="celda.tipo === 'apilada'">
+              <circle class="guia-celda-aro-interior" r="36" />
+              <path class="guia-celda-galones" d="M -15 8 L 0 -6 L 15 8 M -15 20 L 0 6 L 15 20" />
+            </template>
             <path
               v-if="celda.tipo === 'objetivo'"
               class="guia-celda-diana"
@@ -1182,6 +1196,7 @@ export default defineComponent({
           v-for="fila in numerosFila"
           :key="`guia-fila-${fila.n}`"
           class="guia-fila"
+          :class="[fila.par ? 'guia-fila-par' : 'guia-fila-impar', { 'guia-fila-destacada': fila.destacada }]"
           :transform="`translate(11, ${fila.y})`"
         >
           <circle class="guia-fila-fondo" r="8.5" />
@@ -1474,6 +1489,18 @@ export default defineComponent({
 .guia-fila {
   pointer-events: none;
 }
+.guia-columna,
+.guia-linea,
+.guia-celda,
+.guia-fila {
+  animation: guia-aparecer var(--c4-dur-entrada) var(--c4-curva) both;
+}
+/* El fotograma final implícito conserva la opacidad base de cada trazo. */
+@keyframes guia-aparecer {
+  from {
+    opacity: 0;
+  }
+}
 .guia-columna-central {
   fill: rgba(127, 200, 187, 0.1);
   stroke: rgba(127, 200, 187, 0.45);
@@ -1511,6 +1538,19 @@ export default defineComponent({
   opacity: 0.92;
   filter: drop-shadow(0 1px 3px rgba(36, 8, 2, 0.75));
 }
+.guia-linea-direccion {
+  stroke: #a9ddd5;
+  stroke-width: 1.8;
+  stroke-dasharray: 2 8;
+  opacity: 0.6;
+}
+.guia-linea-vertical {
+  stroke: #fff1c2;
+  stroke-width: 3;
+  stroke-dasharray: 9 5;
+  opacity: 0.95;
+  filter: drop-shadow(0 1px 2px rgba(20, 10, 2, 0.85));
+}
 .guia-celda-aro {
   fill: rgba(20, 10, 2, 0.16);
   stroke: #ffd77a;
@@ -1533,6 +1573,27 @@ export default defineComponent({
   fill: rgba(255, 215, 122, 0.28);
   stroke: #ffe8b0;
   stroke-width: 2.4;
+}
+.guia-celda-apilada .guia-celda-aro {
+  fill: rgba(255, 241, 194, 0.14);
+  stroke: #fff1c2;
+  stroke-width: 4;
+  stroke-dasharray: none;
+}
+.guia-celda-aro-interior {
+  fill: none;
+  stroke: #ffd77a;
+  stroke-width: 2.4;
+  stroke-dasharray: 8 5;
+  opacity: 0.95;
+}
+.guia-celda-galones {
+  fill: none;
+  stroke: #fff7df;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px rgba(20, 10, 2, 0.85));
 }
 .guia-celda-apoyo .guia-apoyo {
   fill: none;
@@ -1559,11 +1620,31 @@ export default defineComponent({
   stroke-width: 1.2;
   opacity: 0.94;
 }
+.guia-fila-par .guia-fila-fondo {
+  fill: #2a170a;
+  stroke: #d9ad5f;
+  stroke-width: 1.4;
+}
+.guia-fila-impar .guia-fila-fondo {
+  fill: none;
+  stroke: #d9ad5f;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 2.4;
+}
+.guia-fila-destacada .guia-fila-fondo {
+  stroke: #ffe9ac;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 3px rgba(255, 233, 172, 0.9));
+}
 .guia-fila-numero {
   fill: #ffe9ac;
   font-family: var(--c4-fuente-mono);
   font-size: 12px;
   font-weight: 700;
+}
+.guia-fila-destacada .guia-fila-numero {
+  fill: #fff7df;
+  font-weight: 800;
 }
 .fantasma {
   pointer-events: none;
@@ -1811,7 +1892,11 @@ export default defineComponent({
   .ficha.cayendo .reflejo-punto,
   .poste-llama-brillo,
   .poste-remate-brillo,
-  .poste-capital-brillo {
+  .poste-capital-brillo,
+  .guia-columna,
+  .guia-linea,
+  .guia-celda,
+  .guia-fila {
     animation: none;
   }
   .ficha.victoria-humana .halo {

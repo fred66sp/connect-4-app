@@ -221,6 +221,7 @@ describe("TableroConnect", () => {
   it("pinta anotaciones pedagógicas solo cuando recibe una guía", () => {
     const sinGuia = montar();
     expect(sinGuia.find(".guia-columnas").exists()).toBe(false);
+    expect(sinGuia.find(".guia-lineas").exists()).toBe(false);
     expect(sinGuia.find(".guia-anotaciones").exists()).toBe(false);
 
     const conGuia = montar({
@@ -259,6 +260,86 @@ describe("TableroConnect", () => {
     expect(conGuia.findAll(".guia-fila")).toHaveLength(FILAS);
     expect(conGuia.get(".guia-anotaciones").attributes("aria-hidden")).toBe("true");
     expect(conGuia.get("svg").attributes("viewBox")).toBe("0 0 700 660");
+  });
+
+  it("pinta apiladas, direcciones, conectores verticales y filas alternas con la fila destacada", () => {
+    const tablero = tableroCon([
+      [1, 1],
+      [2, 2],
+    ]);
+    const sinGuia = montar({ tablero });
+    for (const selector of [
+      ".guia-columnas",
+      ".guia-lineas",
+      ".guia-anotaciones",
+      ".guia-celda-apilada",
+      ".guia-linea-direccion",
+      ".guia-linea-vertical",
+      ".guia-fila-par",
+      ".guia-fila-impar",
+      ".guia-fila-destacada",
+    ]) {
+      expect(sinGuia.find(selector).exists()).toBe(false);
+    }
+    const convencional = {
+      huecos: sinGuia.findAll(".hueco").map((hueco) => [hueco.attributes("cx"), hueco.attributes("cy")]),
+      fichas: sinGuia.findAll("g.ficha-posicion").map((grupo) => grupo.attributes("transform")),
+      viewBox: sinGuia.get("svg").attributes("viewBox"),
+    };
+
+    const conGuia = montar({
+      tablero,
+      guia: {
+        columnas: [
+          { columna: 2, tipo: "central" },
+          { columna: 3, tipo: "recomendada" },
+          { columna: 4, tipo: "estudio" },
+        ],
+        celdas: [
+          { fila: 0, columna: 2, tipo: "apilada", orden: 1 },
+          { fila: 4, columna: 3, tipo: "objetivo" },
+          { fila: 1, columna: 3, tipo: "amenaza", orden: 2 },
+          { fila: 5, columna: 4, tipo: "apoyo" },
+        ],
+        lineas: [
+          {
+            casillas: [
+              { fila: 0, columna: 2 },
+              { fila: 0, columna: 3 },
+              { fila: 0, columna: 4 },
+            ],
+            tipo: "direccion",
+          },
+          {
+            casillas: [
+              { fila: 0, columna: 2 },
+              { fila: 1, columna: 2 },
+            ],
+            tipo: "vertical",
+          },
+        ],
+        numerarFilas: true,
+      },
+    });
+    expect(conGuia.findAll(".guia-celda-apilada")).toHaveLength(1);
+    expect(conGuia.findAll(".guia-celda-apilada .guia-celda-aro-interior")).toHaveLength(1);
+    expect(conGuia.findAll(".guia-celda-apilada .guia-celda-galones")).toHaveLength(1);
+    expect(conGuia.findAll(".guia-linea-direccion")).toHaveLength(1);
+    expect(conGuia.findAll(".guia-linea-vertical")).toHaveLength(1);
+    expect(conGuia.findAll(".guia-fila")).toHaveLength(FILAS);
+    expect(conGuia.findAll(".guia-fila-par")).toHaveLength(3);
+    expect(conGuia.findAll(".guia-fila-impar")).toHaveLength(3);
+    expect(conGuia.findAll(".guia-fila-destacada").map((fila) => fila.text())).toEqual(["1", "2", "5"]);
+    for (const grupo of [".guia-columnas", ".guia-lineas", ".guia-anotaciones"]) {
+      expect(conGuia.get(grupo).attributes("aria-hidden")).toBe("true");
+    }
+    expect(
+      conGuia.findAll(".hueco").map((hueco) => [hueco.attributes("cx"), hueco.attributes("cy")]),
+    ).toEqual(convencional.huecos);
+    expect(conGuia.findAll("g.ficha-posicion").map((grupo) => grupo.attributes("transform"))).toEqual(
+      convencional.fichas,
+    );
+    expect(conGuia.get("svg").attributes("viewBox")).toBe(convencional.viewBox);
   });
 
   it("describe turno, fichas por columna y última jugada", () => {

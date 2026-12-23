@@ -164,6 +164,16 @@
   --c4-logo-3: #e3bf76;
   --c4-luz: #e3bf76;
   --c4-luz-activa: rgba(227, 191, 118, 0.18);
+
+  /* Identidad cromática de los tratados de la Academia. */
+  --c4-academia-centro: #7fc8bb;
+  --c4-academia-doble-amenaza: #d98b78;
+  --c4-academia-superpuestas: #8bc5d6;
+  --c4-academia-paridad: #d9ad78;
+  --c4-academia-centro-papel: #0d3b34;
+  --c4-academia-doble-amenaza-papel: #641d19;
+  --c4-academia-superpuestas-papel: #0f3445;
+  --c4-academia-paridad-papel: #4a2c15;
 }
 
 /* Modo claro equivalente: pergamino, tinta y acento verde petróleo. */
@@ -196,6 +206,14 @@
     --c4-logo-2: #9b4235;
     --c4-logo-3: #8a5a00;
     --c4-luz: #fff8e6;
+    --c4-academia-centro: #134e45;
+    --c4-academia-doble-amenaza: #7d2a25;
+    --c4-academia-superpuestas: #164a5c;
+    --c4-academia-paridad: #6b4226;
+    --c4-academia-centro-papel: #0d3b34;
+    --c4-academia-doble-amenaza-papel: #641d19;
+    --c4-academia-superpuestas-papel: #0f3445;
+    --c4-academia-paridad-papel: #4a2c15;
     --c4-sombra: 0 1px 0 rgba(255, 248, 230, 0.7), 0 22px 50px -30px rgba(75, 48, 33, 0.48);
     --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
     --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);
@@ -276,6 +294,14 @@
   --c4-logo-2: #9b4235;
   --c4-logo-3: #8a5a00;
   --c4-luz: #fff8e6;
+  --c4-academia-centro: #134e45;
+  --c4-academia-doble-amenaza: #7d2a25;
+  --c4-academia-superpuestas: #164a5c;
+  --c4-academia-paridad: #6b4226;
+  --c4-academia-centro-papel: #0d3b34;
+  --c4-academia-doble-amenaza-papel: #641d19;
+  --c4-academia-superpuestas-papel: #0f3445;
+  --c4-academia-paridad-papel: #4a2c15;
   --c4-sombra: 0 1px 0 rgba(255, 248, 230, 0.7), 0 22px 50px -30px rgba(75, 48, 33, 0.48);
   --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
   --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);

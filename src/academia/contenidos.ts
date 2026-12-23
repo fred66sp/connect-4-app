@@ -10,6 +10,7 @@ const CENTRO: Leccion = {
   numero: "I",
   titulo: "El dominio del centro",
   resumen: "Por qué las columnas centrales multiplican tus opciones de conexión.",
+  conceptos: ["Columna central", "Líneas abiertas", "Flancos"],
   explicacion: [
     "Una ficha en el centro del tablero participa en más líneas que una ficha en el borde: puede crecer en horizontal, en vertical y en las dos diagonales.",
     "Eso no significa que ocupar el centro garantice la victoria. Significa que cada ficha central forma parte de más combinaciones y que las líneas que cruzan el centro son las más fáciles de ampliar por ambos lados.",
@@ -76,6 +77,7 @@ const DOBLE_AMENAZA: Leccion = {
   numero: "II",
   titulo: "La doble amenaza",
   resumen: "Cómo crear dos victorias inmediatas que el rival no puede bloquear a la vez.",
+  conceptos: ["Doble amenaza", "Extremos abiertos", "Cierre del rival"],
   explicacion: [
     "Una amenaza se convierte en doble amenaza cuando una sola ficha tuya crea dos casillas ganadoras distintas. El rival solo puede jugar una: la otra te da la partida.",
     "La doble amenaza no depende de tener más fichas, sino de colocarlas donde una pieza nueva alimente dos líneas a la vez. Una ficha entre dos grupos separados suele ser el gesto que las une.",
@@ -148,6 +150,7 @@ const AMENAZAS_SUPERPUESTAS: Leccion = {
   numero: "III",
   titulo: "Las amenazas superpuestas",
   resumen: "Dos casillas ganadoras en la misma columna: una encima de otra.",
+  conceptos: ["Casilla objetivo", "Casilla de apoyo", "Bloqueo como apoyo"],
   explicacion: [
     "En una columna, las fichas se apilan: la gravedad decide qué casilla ocupa cada jugada. Si tienes tres fichas en una columna, la cuarta casilla es una amenaza de victoria vertical. Si el rival la bloquea, su ficha ocupa esa casilla y la siguiente jugada de la columna cae justo encima.",
     "Ahí está la amenaza superpuesta: la cuarta y la quinta casilla pueden ser ganadoras a la vez, por líneas distintas. El rival solo puede ocupar una. No es lo mismo que una simple alineación vertical: en una vertical normal, tapar la cuarta casilla agota la amenaza; con amenazas superpuestas, el bloqueo es el apoyo de tu siguiente jugada.",
@@ -209,6 +212,7 @@ const PARIDAD: Leccion = {
   numero: "IV",
   titulo: "La paridad y el control del final",
   resumen: "Filas pares e impares desde la base para saber quién pone la última ficha.",
+  conceptos: ["Filas desde la base", "Paridad de huecos", "Orden de turnos"],
   explicacion: [
     "Numera las filas desde la base: la fila 1 es la de abajo, la 2 la siguiente, y así hasta la 6. Cada ficha que cae ocupa la primera casilla libre de su columna, así que su fila depende de cuántas fichas haya debajo.",
     "Si una columna se disputa alternadamente, el número de huecos decide quién pondrá la última ficha: con un número impar de huecos la pone quien empieza; con un número par, el otro. Contar huecos es contar turnos.",

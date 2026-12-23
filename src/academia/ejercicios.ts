@@ -5,7 +5,9 @@
 import {
   alturaColumna,
   COLUMNAS,
+  celdaEn,
   crearTablero,
+  estadoDelTablero,
   FILAS,
   type Jugador,
   lineaGanadora,
@@ -70,4 +72,64 @@ export function duenoDeLaUltimaFicha(tablero: Tablero, columna: number, empieza:
   let jugador = turnoDeTablero(tablero, empieza);
   for (let restantes = 1; restantes < huecos; restantes += 1) jugador = otroJugador(jugador);
   return jugador;
+}
+
+export interface AmenazaApilada {
+  readonly columna: number;
+  readonly fila: number;
+  readonly filaApilada: number;
+}
+
+/** Jugadas ganadoras cuya victoria sobrevive a un bloqueo rival en la misma columna. */
+export function amenazasApiladas(tablero: Tablero, jugador: Jugador): readonly AmenazaApilada[] {
+  const amenazas: AmenazaApilada[] = [];
+  for (const ganadora of jugadasGanadoras(tablero, jugador)) {
+    const bloqueo = soltar(tablero, ganadora.columna, otroJugador(jugador));
+    if (!bloqueo) continue;
+    if (estadoDelTablero(bloqueo.tablero).tipo !== "en_curso") continue;
+    const apilada = soltar(bloqueo.tablero, ganadora.columna, jugador);
+    if (!apilada || apilada.fila !== ganadora.fila + 1) continue;
+    if (!lineaGanadora(apilada.tablero, apilada.fila, apilada.columna, jugador)) continue;
+    amenazas.push({ columna: ganadora.columna, fila: ganadora.fila, filaApilada: apilada.fila });
+  }
+  return amenazas;
+}
+
+/** Las cuatro líneas contiguas que cruzan una casilla, detenidas por el rival. */
+export function direccionesDeConexion(
+  tablero: Tablero,
+  fila: number,
+  columna: number,
+  jugador: Jugador,
+): readonly (readonly Posicion[])[] {
+  if (celdaEn(tablero, fila, columna) === null) return [];
+  const rival = otroJugador(jugador);
+  const direcciones: readonly (readonly [number, number])[] = [
+    [0, 1],
+    [1, 0],
+    [1, 1],
+    [1, -1],
+  ];
+  const lineas: Posicion[][] = [];
+  for (const [deltaFila, deltaColumna] of direcciones) {
+    const antes: Posicion[] = [];
+    const despues: Posicion[] = [];
+    for (const [sentido, destino] of [
+      [-1, antes],
+      [1, despues],
+    ] as const) {
+      let f = fila + deltaFila * sentido;
+      let c = columna + deltaColumna * sentido;
+      while (true) {
+        const celda = celdaEn(tablero, f, c);
+        if (celda === null || celda === rival) break;
+        destino.push({ fila: f, columna: c });
+        f += deltaFila * sentido;
+        c += deltaColumna * sentido;
+      }
+    }
+    const linea = [...antes.reverse(), { fila, columna }, ...despues];
+    if (linea.length >= 2) lineas.push(linea);
+  }
+  return lineas;
 }

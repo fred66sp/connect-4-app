@@ -127,8 +127,16 @@ describe("service worker", () => {
     }
   });
 
+  it("precarga las cuatro portadas de la Academia como WebP con transparencia", () => {
+    for (const libro of ["centro", "doble-amenaza", "amenazas-superpuestas", "paridad"]) {
+      const ruta = `/art/academia-libro-${libro}-original.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+  });
+
   it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v21"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v22"');
     const medallas = [
       "primera-victoria",
       "en-racha",

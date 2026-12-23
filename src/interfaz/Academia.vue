@@ -4,9 +4,10 @@
  * El contenido vive en src/academia y las reglas en el motor; este componente
  * solo orquesta el estado de la demostración y del ejercicio.
  */
-import { defineComponent } from "vue";
+import { defineComponent, nextTick } from "vue";
 import {
   JUGADOR_ACADEMIA,
+  jugadasGanadoras,
   LECCIONES,
   type Leccion,
   type PasoEjercicio,
@@ -14,8 +15,11 @@ import {
 } from "../academia/index.ts";
 import type { Movimiento } from "../dominio/index.ts";
 import {
+  alturaColumna,
+  celdaEn,
   crearTablero,
   estadoDelTablero,
+  FILAS,
   type Jugador,
   otroJugador,
   type Posicion,
@@ -24,10 +28,23 @@ import {
   turnoDeTablero,
 } from "../motor/index.ts";
 import Icono from "./Icono.vue";
-import TableroConnect from "./TableroConnect.vue";
+import TableroConnect, {
+  type CeldaGuia,
+  type ColumnaGuia,
+  type GuiaTablero,
+  type LineaGuia,
+} from "./TableroConnect.vue";
 import { type ClaveTexto, t } from "./textos.ts";
 
 type TipoMensaje = "info" | "acierto" | "error" | "pista";
+type Fase = "demostracion" | "practica";
+
+const PORTADAS: Record<string, string> = {
+  centro: "/art/academia-libro-centro-original.webp",
+  "doble-amenaza": "/art/academia-libro-doble-amenaza-original.webp",
+  "amenazas-superpuestas": "/art/academia-libro-amenazas-superpuestas-original.webp",
+  paridad: "/art/academia-libro-paridad-original.webp",
+};
 
 function movimiento(columna: number, fila: number, jugador: Jugador): Movimiento {
   return { columna, fila, jugador };
@@ -42,6 +59,7 @@ export default defineComponent({
   data() {
     return {
       leccionActiva: null as string | null,
+      fase: "demostracion" as Fase,
       // Demostración
       demoTablero: crearTablero(),
       demoPaso: 0,
@@ -96,17 +114,128 @@ export default defineComponent({
       if (this.tipoMensaje === "pista") return "academia.etiquetaPista";
       return "academia.etiquetaInfo";
     },
+    tableroActivo(): Tablero {
+      return this.fase === "demostracion" ? this.demoTablero : this.tablero;
+    },
+    turnoActivo(): Jugador {
+      return this.fase === "demostracion" ? turnoDeTablero(this.demoTablero, JUGADOR_ACADEMIA) : this.turno;
+    },
+    lineaActiva(): readonly Posicion[] | null {
+      return this.fase === "demostracion" ? this.demoLinea : this.linea;
+    },
+    ultimaActiva(): Movimiento | null {
+      return this.fase === "demostracion" ? this.demoUltima : this.ultima;
+    },
+    deshabilitadoActivo(): boolean {
+      return this.fase === "demostracion" || this.resuelto;
+    },
+    guiaDemo(): GuiaTablero {
+      const leccion = this.leccion;
+      if (!leccion) return {};
+      const numerarFilas = leccion.id === "paridad";
+      if (this.demoCompleta) return { numerarFilas };
+      const columnas: ColumnaGuia[] = [];
+      const celdas: CeldaGuia[] = [];
+      const lineas: LineaGuia[] = [];
+      if (leccion.id === "centro") {
+        for (const columna of [2, 3, 4]) columnas.push({ columna, tipo: "central" });
+      }
+      this.anadirAmenazas(this.demoTablero, JUGADOR_ACADEMIA, celdas, lineas);
+      const paso = leccion.demostracion.pasos[this.demoPaso];
+      if (paso) {
+        const turno = turnoDeTablero(this.demoTablero, JUGADOR_ACADEMIA);
+        const tipo = turno === JUGADOR_ACADEMIA ? "recomendada" : "estudio";
+        columnas.push({ columna: paso.columna, tipo });
+        const fila = alturaColumna(this.demoTablero, paso.columna);
+        if (
+          turno === JUGADOR_ACADEMIA &&
+          fila < FILAS &&
+          !celdas.some((celda) => celda.fila === fila && celda.columna === paso.columna)
+        ) {
+          celdas.push({ fila, columna: paso.columna, tipo: "objetivo" });
+        }
+      }
+      return { columnas, celdas, lineas, numerarFilas };
+    },
+    guiaPractica(): GuiaTablero {
+      const leccion = this.leccion;
+      const numerarFilas = leccion?.id === "paridad";
+      const paso = this.paso;
+      if (!leccion || !paso || !this.pistaVisible || this.resuelto) return { numerarFilas };
+      const columnas: ColumnaGuia[] = [{ columna: paso.solucion, tipo: "recomendada" }];
+      const celdas: CeldaGuia[] = [];
+      const lineas: LineaGuia[] = [];
+      this.anadirAmenazas(this.tablero, JUGADOR_ACADEMIA, celdas, lineas);
+      const filaCaida = alturaColumna(this.tablero, paso.solucion);
+      if (leccion.id === "paridad") {
+        let fila = FILAS - 1;
+        while (fila > 0 && celdaEn(this.tablero, fila, paso.solucion) !== 0) fila -= 1;
+        celdas.push({ fila, columna: paso.solucion, tipo: "objetivo" });
+      } else if (!celdas.some((celda) => celda.fila === filaCaida && celda.columna === paso.solucion)) {
+        celdas.push({ fila: filaCaida, columna: paso.solucion, tipo: "objetivo" });
+      }
+      return { columnas, celdas, lineas, numerarFilas };
+    },
+    guiaActiva(): GuiaTablero {
+      return this.fase === "demostracion" ? this.guiaDemo : this.guiaPractica;
+    },
   },
   methods: {
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
       return t(clave, valores);
     },
+    portadaDe(id: string): string {
+      return PORTADAS[id] ?? "";
+    },
+    anadirAmenazas(tablero: Tablero, jugador: Jugador, celdas: CeldaGuia[], lineas: LineaGuia[]): void {
+      const jugadas = jugadasGanadoras(tablero, jugador);
+      jugadas.forEach((jugada, indice) => {
+        const tipo = jugadas.length > 1 ? "amenaza" : "objetivo";
+        celdas.push(
+          jugadas.length > 1
+            ? { fila: jugada.fila, columna: jugada.columna, tipo, orden: indice + 1 }
+            : { fila: jugada.fila, columna: jugada.columna, tipo },
+        );
+        lineas.push({
+          casillas: jugada.linea,
+          tipo: jugadas.length > 1 ? "amenaza" : "potencial",
+        });
+        if (jugada.fila > 0 && celdaEn(tablero, jugada.fila - 1, jugada.columna) !== 0) {
+          celdas.push({ fila: jugada.fila - 1, columna: jugada.columna, tipo: "apoyo" });
+        }
+      });
+    },
     abrirLeccion(id: string): void {
       this.leccionActiva = id;
+      this.fase = "demostracion";
       this.iniciarLeccion();
     },
     volverAlIndice(): void {
       this.leccionActiva = null;
+    },
+    cambiarFase(fase: Fase): void {
+      this.fase = fase;
+    },
+    alPulsarFase(evento: KeyboardEvent): void {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(evento.key)) return;
+      evento.preventDefault();
+      let destino: Fase = this.fase;
+      if (evento.key === "Home") destino = "demostracion";
+      else if (evento.key === "End") destino = "practica";
+      else if (evento.key === "ArrowRight") {
+        destino = this.fase === "demostracion" ? "practica" : "demostracion";
+      } else if (evento.key === "ArrowLeft") {
+        destino = this.fase === "practica" ? "demostracion" : "practica";
+      }
+      this.fase = destino;
+      const ref = destino === "demostracion" ? this.$refs.tabDemostracion : this.$refs.tabPractica;
+      (ref as HTMLButtonElement | undefined)?.focus();
+    },
+    practicarLoAprendido(): void {
+      this.fase = "practica";
+      void nextTick(() => {
+        (this.$refs.tabPractica as HTMLButtonElement | undefined)?.focus();
+      });
     },
     iniciarLeccion(): void {
       this.iniciarDemo();
@@ -160,7 +289,7 @@ export default defineComponent({
       this.resuelto = false;
     },
     jugarColumna(columna: number): void {
-      if (this.resuelto || this.seleccion !== null || !this.paso) return;
+      if (this.fase !== "practica" || this.resuelto || this.seleccion !== null || !this.paso) return;
       const jugada = soltar(this.tablero, columna, JUGADOR_ACADEMIA);
       if (!jugada) {
         this.mensaje = this.texto("academia.columnaLlena", { n: columna + 1 });
@@ -264,40 +393,56 @@ export default defineComponent({
 </script>
 
 <template>
-  <section class="vista academia escena escena-academia" aria-labelledby="titulo-academia">
-    <header class="vista-cabecera academia-cabecera">
-      <p class="etiqueta">{{ texto("academia.capitulo") }}</p>
-      <h1 id="titulo-academia">{{ texto("academia.titulo") }}</h1>
-      <p class="vista-subtitulo">{{ texto("academia.subtitulo") }}</p>
-      <p class="vista-descripcion">{{ texto("academia.introduccion") }}</p>
-    </header>
-
+  <section
+    class="vista academia escena escena-academia"
+    :aria-labelledby="leccion ? 'titulo-leccion' : 'titulo-academia'"
+  >
     <template v-if="!leccion">
+      <header class="academia-presentacion">
+        <p class="etiqueta">{{ texto("academia.capitulo") }}</p>
+        <h1 id="titulo-academia">{{ texto("academia.titulo") }}</h1>
+        <p class="academia-subtitulo">{{ texto("academia.subtitulo") }}</p>
+        <p class="academia-introduccion">{{ texto("academia.introduccion") }}</p>
+      </header>
+
       <section class="academia-indice" aria-labelledby="titulo-indice">
         <div class="academia-indice-cabecera">
           <h2 id="titulo-indice" class="titulo-seccion">{{ texto("academia.indice") }}</h2>
           <p class="academia-indice-desc">{{ texto("academia.indiceDesc") }}</p>
         </div>
-        <div class="estanteria">
-          <div class="estante">
+        <ul class="academia-catalogo">
+          <li v-for="entrada in lecciones" :key="entrada.id" class="academia-volumen">
             <button
-              v-for="entrada in lecciones"
-              :key="entrada.id"
               type="button"
-              class="lomo"
-              :class="`lomo-${entrada.id}`"
+              class="libro"
+              :class="`libro-${entrada.id}`"
               :aria-label="texto('academia.abrir', { numero: entrada.numero, titulo: entrada.titulo })"
               @click="abrirLeccion(entrada.id)"
             >
-              <span class="lomo-cinta" aria-hidden="true" />
-              <span class="lomo-numero">{{ entrada.numero }}</span>
-              <span class="lomo-titulo">{{ entrada.titulo }}</span>
-              <span class="lomo-resumen">{{ entrada.resumen }}</span>
-              <span class="lomo-icono" aria-hidden="true"><Icono nombre="academia" /></span>
+              <span class="libro-portada">
+                <img
+                  class="libro-imagen"
+                  :src="portadaDe(entrada.id)"
+                  alt=""
+                  width="600"
+                  height="800"
+                  draggable="false"
+                >
+              </span>
+              <span class="libro-cartela">
+                <span class="libro-numero" aria-hidden="true">{{ entrada.numero }}</span>
+                <span class="libro-textos">
+                  <span class="libro-titulo">{{ entrada.titulo }}</span>
+                  <span class="libro-resumen">{{ entrada.resumen }}</span>
+                </span>
+                <span class="libro-accion">
+                  {{ texto("academia.abrirLeccion") }}
+                  <Icono nombre="flecha" class="libro-flecha" />
+                </span>
+              </span>
             </button>
-          </div>
-          <div class="estante-madera" aria-hidden="true" />
-        </div>
+          </li>
+        </ul>
       </section>
 
       <section class="academia-practica academia-panel panel pergamino" aria-labelledby="titulo-practicar">
@@ -314,20 +459,24 @@ export default defineComponent({
 
     <template v-else>
       <div class="academia-leccion">
-        <nav class="academia-migas" aria-label="Navegación de la Academia">
-          <button class="boton secundario academia-volver" type="button" @click="volverAlIndice">
-            <Icono nombre="flecha" class="academia-volver-icono" />
+        <header class="academia-leccion-cabecera">
+          <div class="academia-leccion-identidad">
+            <p class="etiqueta academia-leccion-sello">
+              <span>{{ texto("academia.identidad") }}</span>
+              <span class="academia-leccion-numero">{{
+                texto("academia.leccion", { numero: leccion.numero })
+              }}</span>
+            </p>
+            <h1 id="titulo-leccion" class="academia-titulo-leccion">{{ leccion.titulo }}</h1>
+            <p class="academia-contexto">{{ leccion.resumen }}</p>
+          </div>
+          <button class="boton secundario academia-indice-acceso" type="button" @click="volverAlIndice">
+            <Icono nombre="academia" />
             {{ texto("academia.volver") }}
           </button>
-          <span class="academia-miga-leccion">{{
-            texto("academia.leccion", { numero: leccion.numero })
-          }}</span>
-        </nav>
+        </header>
 
-        <article class="academia-lectura academia-panel panel pergamino" aria-labelledby="titulo-leccion">
-          <p class="etiqueta">{{ texto("academia.leccion", { numero: leccion.numero }) }}</p>
-          <h2 id="titulo-leccion" class="academia-titulo-leccion">{{ leccion.titulo }}</h2>
-          <p class="academia-resumen-leccion">{{ leccion.resumen }}</p>
+        <article class="academia-lectura academia-panel panel pergamino">
           <div class="academia-prosa">
             <p v-for="(parrafo, indice) in leccion.explicacion" :key="indice">{{ parrafo }}</p>
           </div>
@@ -337,54 +486,97 @@ export default defineComponent({
           </blockquote>
         </article>
 
-        <div class="academia-aprendizaje">
-          <section
-            class="academia-demostracion academia-panel panel pergamino"
-            aria-labelledby="titulo-demostracion"
+        <section class="academia-taller academia-panel panel pergamino" aria-label="Demostración y práctica">
+          <div class="academia-fases" role="tablist" aria-label="Fases de la lección">
+            <button
+              id="tab-demostracion"
+              ref="tabDemostracion"
+              type="button"
+              role="tab"
+              class="academia-fase"
+              :class="{ activa: fase === 'demostracion' }"
+              :aria-selected="fase === 'demostracion'"
+              aria-controls="panel-demostracion"
+              :tabindex="fase === 'demostracion' ? 0 : -1"
+              @click="cambiarFase('demostracion')"
+              @keydown="alPulsarFase($event)"
+            >
+              <span class="academia-fase-numero" aria-hidden="true">I</span>
+              {{ texto("academia.faseDemostracion") }}
+            </button>
+            <button
+              id="tab-practica"
+              ref="tabPractica"
+              type="button"
+              role="tab"
+              class="academia-fase"
+              :class="{ activa: fase === 'practica' }"
+              :aria-selected="fase === 'practica'"
+              aria-controls="panel-practica"
+              :tabindex="fase === 'practica' ? 0 : -1"
+              @click="cambiarFase('practica')"
+              @keydown="alPulsarFase($event)"
+            >
+              <span class="academia-fase-numero" aria-hidden="true">II</span>
+              {{ texto("academia.fasePractica") }}
+            </button>
+          </div>
+
+          <div class="academia-tablero">
+            <TableroConnect
+              :tablero="tableroActivo"
+              :turno="turnoActivo"
+              :linea="lineaActiva"
+              :ultima="ultimaActiva"
+              :animar="true"
+              :deshabilitado="deshabilitadoActivo"
+              :guia="guiaActiva"
+              @jugar="jugarColumna"
+            />
+          </div>
+
+          <div
+            v-if="fase === 'demostracion'"
+            id="panel-demostracion"
+            role="tabpanel"
+            aria-labelledby="tab-demostracion"
+            class="academia-fase-contenido"
           >
-            <h3 id="titulo-demostracion" class="titulo-seccion">{{ texto("academia.demostracion") }}</h3>
-            <div class="academia-tablero">
-              <TableroConnect
-                :tablero="demoTablero"
-                :turno="1"
-                :linea="demoLinea"
-                :ultima="demoUltima"
-                :animar="true"
-                deshabilitado
-              />
-            </div>
-            <p class="academia-demo-texto" role="status" aria-live="polite">{{ demoTexto }}</p>
-            <div class="academia-demo-pie">
+            <div class="academia-fase-cabecera">
+              <h2 class="titulo-seccion">{{ texto("academia.demostracion") }}</h2>
               <span class="academia-paso">
                 {{ texto("academia.paso", { n: Math.min(demoPaso + 1, demoTotal), total: demoTotal }) }}
               </span>
-              <button class="boton secundario" type="button" @click="siguienteDemo">
-                {{ demoCompleta ? texto("academia.repetir") : texto("academia.siguientePaso") }}
+            </div>
+            <p class="academia-demo-texto" role="status" aria-live="polite">{{ demoTexto }}</p>
+            <div class="academia-demo-pie">
+              <button v-if="!demoCompleta" class="boton primario" type="button" @click="siguienteDemo">
+                {{ texto("academia.siguientePaso") }}
               </button>
+              <template v-else>
+                <button class="boton primario" type="button" @click="practicarLoAprendido">
+                  {{ texto("academia.practicarLoAprendido") }}
+                </button>
+                <button class="boton secundario" type="button" @click="siguienteDemo">
+                  {{ texto("academia.repetir") }}
+                </button>
+              </template>
             </div>
             <p v-if="demoCompleta" class="academia-demo-cierre">{{ leccion.demostracion.cierre }}</p>
-          </section>
+          </div>
 
-          <section
-            class="academia-ejercicio academia-panel panel pergamino"
-            aria-labelledby="titulo-ejercicio"
+          <div
+            v-else
+            id="panel-practica"
+            role="tabpanel"
+            aria-labelledby="tab-practica"
+            class="academia-fase-contenido"
           >
             <div class="academia-ejercicio-cabecera">
-              <h3 id="titulo-ejercicio" class="titulo-seccion">{{ paso?.enunciado }}</h3>
+              <h2 class="titulo-seccion">{{ paso?.enunciado }}</h2>
               <span class="academia-paso">
                 {{ texto("academia.ejercicio", { n: pasoActual + 1, total: totalPasos }) }}
               </span>
-            </div>
-            <div class="academia-tablero">
-              <TableroConnect
-                :tablero="tablero"
-                :turno="turno"
-                :linea="linea"
-                :ultima="ultima"
-                :animar="true"
-                :deshabilitado="resuelto"
-                @jugar="jugarColumna"
-              />
             </div>
             <p
               class="academia-mensaje"
@@ -415,14 +607,14 @@ export default defineComponent({
               </button>
             </div>
             <p v-if="resuelto" class="academia-ejercicio-conclusion">{{ leccion.ejercicio.conclusion }}</p>
-          </section>
-        </div>
+          </div>
+        </section>
 
         <section
           class="academia-conclusion academia-panel panel pergamino"
           aria-labelledby="titulo-conclusion"
         >
-          <h3 id="titulo-conclusion" class="titulo-seccion">{{ texto("academia.conclusion") }}</h3>
+          <h2 id="titulo-conclusion" class="titulo-seccion">{{ texto("academia.conclusion") }}</h2>
           <p>{{ leccion.conclusion }}</p>
         </section>
 
@@ -702,239 +894,299 @@ h3 {
   font-weight: 700;
 }
 .academia {
-  padding-bottom: 40px;
+  padding-bottom: clamp(24px, 4vw, 48px);
+  min-height: 100svh;
 }
 
 .escena-academia {
-  padding-block: clamp(16px, 2.6vw, 34px) clamp(34px, 4.5vw, 56px);
+  padding-block: clamp(14px, 2.4vw, 30px) clamp(34px, 4.5vw, 56px);
+  min-height: 100svh;
 }
-.escena-academia::before {
+/* Mismo anclaje que .escena-clara; la doble clase vence a .escena::before de App.vue. */
+.escena.escena-academia::before {
+  inset: 0 0 auto 0;
+  height: 100%;
+  max-height: 100svh;
   background-image: var(--c4-escena-academia);
 }
-.academia-cabecera {
-  max-width: 820px;
-  margin-inline: auto;
-  padding: clamp(18px, 2.6vw, 28px) clamp(18px, 3vw, 34px) 34px;
-  border: 1px solid color-mix(in srgb, var(--c4-borde) 55%, transparent);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--c4-fondo) 84%, transparent);
-  box-shadow: 0 18px 40px -32px rgba(0, 0, 0, 0.85);
+
+.titulo-seccion {
+  margin: 0;
+  font-family: var(--c4-fuente-titulo);
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
 }
-.vista-subtitulo {
-  margin: -4px 0 10px;
+
+.academia-panel {
+  position: relative;
+}
+
+/* --- Presentación del índice --- */
+.academia-presentacion {
+  max-width: 840px;
+  margin-inline: auto;
+  padding: clamp(20px, 2.8vw, 34px) clamp(18px, 3vw, 36px);
+  border: 1px solid color-mix(in srgb, var(--c4-borde) 62%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c4-fondo) 88%, transparent);
+  box-shadow: 0 16px 34px -28px rgba(0, 0, 0, 0.8);
+}
+.academia-subtitulo {
+  margin: 8px 0 12px;
   font-style: italic;
   color: var(--c4-texto-suave);
-  font-size: clamp(15px, 1.8vw, 18px);
+  font-size: clamp(17px, 1.9vw, 20px);
+  line-height: 1.4;
 }
+.academia-introduccion {
+  margin: 0;
+  max-width: 66ch;
+  color: var(--c4-texto-suave);
+  font-size: clamp(15.5px, 1.5vw, 17px);
+  line-height: 1.6;
+}
+
+/* --- Índice: cuatro volúmenes con portada y cartela --- */
 .academia-indice {
-  margin-top: 26px;
+  max-width: 1120px;
+  margin: clamp(22px, 3vw, 34px) auto 0;
 }
 .academia-indice-cabecera {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 18px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
   padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--c4-borde) 45%, transparent);
   border-radius: 3px;
-  background: color-mix(in srgb, var(--c4-fondo) 84%, transparent);
+  background: color-mix(in srgb, var(--c4-fondo) 90%, transparent);
 }
 .academia-indice-desc {
   margin: 0;
   color: var(--c4-texto-suave);
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: right;
 }
-/* --- Estantería --- */
-.estanteria {
-  position: relative;
-  padding: clamp(16px, 2.4vw, 30px) clamp(12px, 2vw, 26px) 0;
-  border-radius: 6px;
-  border: 1px solid var(--c4-borde);
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent 28%, rgba(0, 0, 0, 0.22)),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 3px, transparent 3px 11px),
-    linear-gradient(180deg, var(--c4-superficie-3), var(--c4-superficie-2) 55%, var(--c4-superficie));
-  box-shadow:
-    var(--c4-sombra),
-    inset 0 1px 0 var(--c4-reflejo);
+.academia-catalogo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 28px);
+  align-items: stretch;
+  margin: 0;
+  padding: clamp(18px, 2.4vw, 28px) clamp(4px, 1.4vw, 16px) 0;
+  list-style: none;
 }
-.estante {
+.academia-volumen {
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(10px, 1.6vw, 22px);
-  min-height: 400px;
-}
-.estante-madera {
-  height: 18px;
-  margin: 0 calc(-1 * clamp(12px, 2vw, 26px));
-  background: linear-gradient(180deg, var(--c4-borde-fuerte), var(--c4-borde) 40%, var(--c4-fondo-2));
-  box-shadow: 0 10px 18px -10px rgba(0, 0, 0, 0.6);
-}
-.lomo {
-  position: relative;
-  flex: 0 1 132px;
+  width: 100%;
+  max-width: 246px;
   min-width: 0;
-  min-height: 348px;
+  justify-self: center;
+}
+.libro {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 52px 10px;
-  border-radius: 4px 4px 2px 2px;
-  border: 1px solid var(--c4-borde);
-  border-bottom: 5px solid var(--c4-borde-fuerte);
-  color: var(--c4-papel-tinta);
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.14), transparent 12%, transparent 88%, rgba(0, 0, 0, 0.2)),
-    linear-gradient(180deg, var(--lomo-1), var(--lomo-2));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 8px 16px -12px rgba(0, 0, 0, 0.8);
+  gap: 11px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
+}
+.libro:focus-visible {
+  outline: 2px solid var(--c4-foco);
+  outline-offset: 5px;
+}
+.libro-portada {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}
+.libro-imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 13px 16px rgba(8, 4, 2, 0.52)) drop-shadow(0 2px 3px rgba(8, 4, 2, 0.45));
   transition:
     transform var(--c4-dur-micro) var(--c4-curva),
-    box-shadow var(--c4-dur-micro) var(--c4-curva);
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
+    filter var(--c4-dur-micro) var(--c4-curva);
 }
-.lomo:nth-child(1) {
-  min-height: 332px;
-}
-.lomo:nth-child(2) {
-  min-height: 384px;
-}
-.lomo:nth-child(3) {
-  min-height: 360px;
-}
-.lomo:nth-child(4) {
-  min-height: 344px;
-}
-.lomo:hover,
-.lomo:focus-visible {
-  transform: translateY(-6px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 16px 24px -14px rgba(0, 0, 0, 0.85);
-}
-.lomo-centro {
-  --lomo-1: var(--c4-papel-placa-1);
-  --lomo-2: var(--c4-papel-placa-2);
-}
-.lomo-doble-amenaza {
-  --lomo-1: #245c55;
-  --lomo-2: #123c38;
-  color: #f3e7cb;
-}
-.lomo-amenazas-superpuestas {
-  --lomo-1: #71302a;
-  --lomo-2: #4a1d19;
-  color: #f6e6c8;
-}
-.lomo-paridad {
-  --lomo-1: #4c3820;
-  --lomo-2: #2c1e10;
-  color: #f0ddb8;
-}
-.lomo-cinta {
-  position: absolute;
-  inset: 10px 8px auto;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--c4-borde-fuerte) 18%,
-    var(--c4-acento-3) 50%,
-    var(--c4-borde-fuerte) 82%,
-    transparent
-  );
-}
-.lomo-numero {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  writing-mode: horizontal-tb;
-  font-family: var(--c4-fuente-mono, monospace);
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  padding: 5px 9px;
-  border: 1px solid currentColor;
-  border-radius: 2px;
-  opacity: 0.9;
-}
-.lomo-titulo {
-  font-family: var(--c4-fuente-titulo, serif);
-  font-size: clamp(14px, 1.15vw, 17px);
-  letter-spacing: 0.05em;
-  line-height: 1.18;
-  text-align: center;
-}
-.lomo-resumen {
-  display: none;
-}
-.lomo-icono {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  writing-mode: horizontal-tb;
-  opacity: 0.75;
-}
-/* --- Lección --- */
-.academia-leccion {
+.libro-cartela {
   display: grid;
-  gap: clamp(18px, 2.4vw, 28px);
-  margin-top: 22px;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 2px 9px;
+  padding: 9px 11px 8px;
+  border: 1px solid var(--c4-papel-borde);
+  border-radius: 3px;
+  color: var(--c4-papel-tinta);
+  background:
+    radial-gradient(ellipse at 18% 0%, var(--c4-papel-brillo), transparent 58%),
+    linear-gradient(180deg, var(--c4-papel-grad-1), var(--c4-papel-grad-2) 62%, var(--c4-papel-grad-3));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo) 42%, transparent),
+    0 6px 12px -9px rgba(8, 4, 2, 0.75);
+  transition:
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
 }
-.academia-migas {
+.libro-numero {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border: 1px solid var(--c4-papel-borde);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c4-papel-1) 72%, transparent);
+  color: var(--c4-papel-acento);
+  font-family: var(--c4-fuente-titulo);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.libro-textos {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.libro-titulo {
+  font-family: var(--c4-fuente-titulo);
+  font-size: clamp(15px, 1.15vw, 17px);
+  font-weight: 700;
+  line-height: 1.18;
+}
+.libro-resumen {
+  color: var(--c4-papel-tinta-tenue);
+  font-size: 13.5px;
+  line-height: 1.42;
+}
+.libro-accion {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.academia-volver {
   gap: 8px;
-}
-.academia-volver-icono {
-  transform: rotate(180deg);
-}
-.academia-miga-leccion {
-  font-family: var(--c4-fuente-titulo, serif);
-  font-size: 12px;
-  letter-spacing: 0.16em;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--c4-papel-borde) 34%, transparent);
+  color: var(--c4-papel-acento);
+  font-family: var(--c4-fuente-titulo);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1.3;
   text-transform: uppercase;
-  color: var(--c4-texto-suave);
-  padding: 4px 10px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--c4-fondo) 82%, transparent);
 }
-.academia-lectura {
-  padding: clamp(18px, 2.6vw, 30px);
+.libro-flecha {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  transition: transform var(--c4-dur-micro) var(--c4-curva);
+}
+.libro:hover .libro-imagen,
+.libro:focus-visible .libro-imagen {
+  transform: translateY(-5px);
+  filter: drop-shadow(0 20px 24px rgba(8, 4, 2, 0.6)) drop-shadow(0 4px 5px rgba(8, 4, 2, 0.5))
+    brightness(1.05);
+}
+.libro:hover .libro-cartela,
+.libro:focus-visible .libro-cartela {
+  border-color: var(--c4-laton-claro);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c4-papel-brillo) 55%, transparent),
+    0 8px 15px -9px rgba(8, 4, 2, 0.82);
+}
+.libro:hover .libro-flecha,
+.libro:focus-visible .libro-flecha {
+  transform: translateX(3px);
+}
+
+/* --- Lección: cabecera compacta y lectura editorial --- */
+.academia-leccion {
+  display: grid;
+  gap: clamp(16px, 2.2vw, 26px);
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.academia-leccion-cabecera {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 22px;
+  flex-wrap: wrap;
+  padding: clamp(14px, 2vw, 20px) clamp(16px, 2.4vw, 26px);
+  border: 1px solid color-mix(in srgb, var(--c4-borde) 60%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c4-fondo) 88%, transparent);
+  box-shadow: 0 14px 28px -26px rgba(0, 0, 0, 0.8);
+}
+.academia-leccion-identidad {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+.academia-leccion-sello {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.academia-leccion-numero {
+  padding-left: 9px;
+  border-left: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  font-family: var(--c4-fuente-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
 }
 .academia-titulo-leccion {
-  margin: 2px 0 6px;
-  font-size: clamp(24px, 3.2vw, 34px);
+  margin: 0 0 6px;
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.12;
 }
-.academia-resumen-leccion {
-  margin: 0 0 14px;
+.academia-contexto {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--c4-texto-suave);
+  font-size: clamp(16px, 1.7vw, 18px);
   font-style: italic;
-  color: var(--c4-papel-tinta-tenue);
+  line-height: 1.5;
 }
-.academia-prosa {
-  columns: 2 340px;
-  column-gap: 30px;
+.academia-indice-acceso {
+  flex: 0 0 auto;
+}
+
+.academia-lectura {
+  display: grid;
+  grid-template-columns: minmax(0, 68ch) minmax(220px, 1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+  padding: clamp(20px, 2.8vw, 34px);
 }
 .academia-prosa p {
-  margin: 0 0 12px;
-  line-height: 1.6;
+  margin: 0 0 14px;
+  font-size: clamp(16.5px, 1.5vw, 18px);
+  line-height: 1.65;
+}
+.academia-prosa p:last-child {
+  margin-bottom: 0;
 }
 .academia-principio {
-  margin: 16px 0 0;
-  padding: 16px 20px;
+  margin: 0;
+  padding: 16px 18px;
   border: 1px solid var(--c4-borde-fuerte);
   border-left: 4px solid var(--c4-papel-acento);
   border-radius: 3px;
@@ -942,87 +1194,164 @@ h3 {
 }
 .academia-principio-etiqueta {
   display: block;
-  font-family: var(--c4-fuente-titulo, serif);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--c4-papel-acento);
   margin-bottom: 6px;
+  color: var(--c4-papel-acento);
+  font-family: var(--c4-fuente-titulo);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 .academia-principio p {
   margin: 0;
-  font-size: clamp(16px, 1.9vw, 19px);
+  font-size: clamp(16.5px, 1.7vw, 18.5px);
   font-style: italic;
+  line-height: 1.55;
 }
-.academia-aprendizaje {
+
+/* --- Taller: un tablero protagonista en dos fases --- */
+.academia-taller {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(18px, 2.4vw, 28px);
-  align-items: start;
+  gap: clamp(12px, 1.8vw, 18px);
+  padding: clamp(16px, 2.4vw, 28px);
 }
-.academia-demostracion,
-.academia-ejercicio {
-  padding: clamp(16px, 2.2vw, 24px);
+.academia-fases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 4px;
+  border: 1px solid var(--c4-borde);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c4-papel-tinta) 10%, transparent);
+  box-shadow: inset 0 1px 3px rgba(58, 34, 18, 0.2);
+}
+.academia-fase {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--c4-papel-tinta-suave);
+  font: inherit;
+  font-family: var(--c4-fuente-titulo);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--c4-dur-micro) var(--c4-curva),
+    background var(--c4-dur-micro) var(--c4-curva),
+    border-color var(--c4-dur-micro) var(--c4-curva),
+    box-shadow var(--c4-dur-micro) var(--c4-curva);
+}
+.academia-fase-numero {
+  font-family: var(--c4-fuente-mono);
+  font-size: 12px;
+  opacity: 0.82;
+}
+.academia-fase:hover {
+  color: var(--c4-papel-tinta);
+  background: color-mix(in srgb, var(--c4-papel-1) 55%, transparent);
+}
+.academia-fase.activa {
+  border-color: var(--c4-laton-medio);
+  color: #fff8df;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.24), transparent 56%),
+    linear-gradient(
+      180deg,
+      var(--c4-esmalte-claro) 0%,
+      var(--c4-esmalte-medio) 30%,
+      #123e3c 65%,
+      var(--c4-esmalte-oscuro) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 224, 0.36),
+    inset 0 0 0 1px rgba(230, 201, 135, 0.22),
+    inset 0 -6px 10px rgba(4, 20, 19, 0.4),
+    0 2px 4px rgba(28, 16, 8, 0.34);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+.academia-fase:focus-visible {
+  outline: 2px solid var(--c4-papel-foco);
+  outline-offset: 2px;
+}
+.academia-tablero {
+  width: min(100%, 700px);
+  margin-inline: auto;
+}
+.academia-tablero :deep(.tablero-connect) {
+  padding-inline: 0;
+}
+.academia-fase-contenido {
   display: grid;
   gap: 12px;
 }
+.academia-fase-cabecera,
 .academia-ejercicio-cabecera {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px 14px;
   flex-wrap: wrap;
 }
 .academia-ejercicio-cabecera .titulo-seccion {
-  margin: 0;
-}
-.academia-tablero {
-  width: min(100%, 520px);
-  margin-inline: auto;
+  flex: 1 1 360px;
+  min-width: 0;
 }
 .academia-paso {
-  font-family: var(--c4-fuente-mono, monospace);
-  font-size: 12px;
-  letter-spacing: 0.08em;
   color: var(--c4-papel-tinta-tenue);
+  font-family: var(--c4-fuente-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 .academia-demo-texto {
-  min-height: 3.6em;
+  min-height: 3.2em;
   margin: 0;
-  line-height: 1.5;
+  font-size: clamp(16px, 1.5vw, 17.5px);
+  line-height: 1.6;
 }
 .academia-demo-pie {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .academia-demo-cierre {
   margin: 0;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--c4-borde);
   color: var(--c4-papel-tinta-tenue);
+  font-size: 16px;
   font-style: italic;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 .academia-mensaje {
+  min-height: 4.2em;
   margin: 0;
-  min-height: 4.8em;
   padding: 12px 14px;
   border: 1px solid var(--c4-borde);
   border-left-width: 4px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--c4-papel-hover-alto) 32%, transparent);
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
 }
 .academia-mensaje-etiqueta {
   display: block;
-  font-family: var(--c4-fuente-titulo, serif);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   margin-bottom: 4px;
+  font-family: var(--c4-fuente-titulo);
+  font-size: 11.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
 .academia-mensaje-info {
   border-left-color: var(--c4-papel-acento);
@@ -1055,17 +1384,23 @@ h3 {
 }
 .academia-ejercicio-conclusion {
   margin: 0;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--c4-borde);
   color: var(--c4-papel-tinta-tenue);
+  font-size: 16px;
   font-style: italic;
+  line-height: 1.6;
 }
 .academia-conclusion {
-  padding: clamp(16px, 2.2vw, 24px);
+  display: grid;
+  gap: 6px;
+  padding: clamp(16px, 2.2vw, 24px) clamp(20px, 2.6vw, 30px);
 }
 .academia-conclusion p {
+  max-width: 78ch;
   margin: 0;
-  line-height: 1.6;
+  font-size: clamp(16px, 1.5vw, 17px);
+  line-height: 1.65;
 }
 .academia-navegacion {
   display: flex;
@@ -1073,7 +1408,8 @@ h3 {
   gap: 12px;
 }
 .academia-practica {
-  margin-top: clamp(22px, 3vw, 34px);
+  max-width: 1120px;
+  margin: clamp(22px, 3vw, 34px) auto 0;
   padding: clamp(18px, 2.6vw, 28px);
   display: flex;
   align-items: center;
@@ -1082,56 +1418,41 @@ h3 {
   flex-wrap: wrap;
 }
 .academia-practica p {
+  max-width: 62ch;
   margin: 6px 0 0;
   color: var(--c4-papel-tinta-tenue);
-  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.55;
 }
+
 @media (max-width: 960px) {
-  .academia-aprendizaje {
+  .academia-catalogo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 660px;
+    margin-inline: auto;
+  }
+  .academia-lectura {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 760px) {
-  .estante {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: 0;
-  }
-  .lomo {
-    writing-mode: horizontal-tb;
-    min-height: 0;
-    padding: 16px 12px;
-    text-align: left;
+  .academia-indice-cabecera {
     align-items: flex-start;
   }
-  .lomo:nth-child(n) {
-    min-height: 0;
-  }
-  .lomo-numero,
-  .lomo-icono {
-    position: static;
-    transform: none;
-  }
-  .lomo-numero {
-    align-self: flex-start;
-  }
-  .lomo-icono {
-    align-self: flex-end;
-  }
-  .lomo-titulo {
+  .academia-indice-desc {
     text-align: left;
   }
-  .lomo-resumen {
-    display: block;
-    font-size: 13px;
-    line-height: 1.45;
-    opacity: 0.85;
+  .academia-indice-acceso {
+    width: 100%;
   }
-  .lomo-icono {
-    margin-top: 4px;
+  .academia-leccion-cabecera {
+    align-items: flex-start;
   }
-  .academia-prosa {
-    columns: 1;
+  .academia-fases {
+    width: 100%;
+  }
+  .academia-fase {
+    flex: 1 1 130px;
   }
   .academia-navegacion {
     flex-direction: column-reverse;
@@ -1139,10 +1460,69 @@ h3 {
   .academia-navegacion .boton {
     width: 100%;
   }
+  .academia-acciones .boton {
+    flex: 1 1 auto;
+  }
 }
-@media (max-width: 460px) {
-  .estante {
+@media (max-width: 560px) {
+  .academia-presentacion,
+  .academia-leccion-cabecera {
+    padding: 16px 15px;
+  }
+  .academia-catalogo {
+    gap: 14px;
+    padding-inline: 0;
+  }
+  .libro {
+    gap: 9px;
+  }
+  .libro-cartela {
+    gap: 2px 7px;
+    padding: 8px 9px 7px;
+  }
+  .libro-resumen {
+    font-size: 13px;
+  }
+  .libro-accion {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .academia-taller {
+    padding: 14px 12px;
+  }
+  .academia-lectura {
+    padding: 18px 16px;
+  }
+  .academia-conclusion {
+    padding: 16px;
+  }
+  .academia-practica {
+    padding: 18px 16px;
+  }
+  .academia-practica .boton {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .academia-catalogo {
     grid-template-columns: minmax(0, 1fr);
+    max-width: 280px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .libro-imagen,
+  .libro-cartela,
+  .libro-flecha,
+  .academia-fase {
+    transition: none;
+  }
+  .libro:hover .libro-imagen,
+  .libro:focus-visible .libro-imagen {
+    transform: none;
+  }
+  .libro:hover .libro-flecha,
+  .libro:focus-visible .libro-flecha {
+    transform: none;
   }
 }
 </style>

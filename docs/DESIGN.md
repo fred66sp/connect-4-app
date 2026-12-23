@@ -47,7 +47,10 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   `study-original.webp`, `study-light-original.webp`,
   `study-sunset-original.webp`, `study-dark-original.webp`,
   `parlor-variant-original.webp`, `academia-dia-original.webp` y
-  `academia-noche-original.webp`). Las ocho condecoraciones viven como WebP con
+  `academia-noche-original.webp`), las cuatro portadas de la Academia
+  (`academia-libro-centro-original.webp`, `academia-libro-doble-amenaza-original.webp`,
+  `academia-libro-amenazas-superpuestas-original.webp` y
+  `academia-libro-paridad-original.webp`, 600 × 800 px con alfa). Las ocho condecoraciones viven como WebP con
   transparencia: la lista de progreso usa las variantes
   `medalla-<nombre>-lista.webp` de 192 × 230 px (`medalla-primera-victoria-lista.webp`,
   `medalla-en-racha-lista.webp`, `medalla-rival-domado-lista.webp`,
@@ -172,6 +175,10 @@ los mismos tokens.
   Academia usa `academia-dia-original.avif` en tema claro y
   `academia-noche-original.avif` en oscuro, ambos con respaldo `.webp` y
   declarados en `--c4-escena-academia` con `image-set` dentro de `@supports`.
+  En configuración, progreso y Academia la capa se ancla arriba con
+  `inset: 0 0 auto 0`, `height: 100%` y `max-height: 100svh`; la sección de
+  Academia añade `min-height: 100svh`, de modo que la ilustración conserva la
+  misma escala y posición aunque el contenido de la lección cambie de altura.
 - Pie: `footer-original.webp` (1600 × 533, con alfa; original de 2172 × 724) es
   una banda decorativa de hasta 1000 px con dos racimos de objetos a los lados; la leyenda se
   superpone centrada en el hueco transparente. La jerarquía es: ornamento
@@ -362,48 +369,64 @@ los mismos tokens.
 ### Academia de Estrategia
 - **Concepto**: `src/interfaz/Academia.vue` presenta la Academia como una
   biblioteca victoriana de estudio, una estancia más del mismo universo: un
-  índice de estantería y un atril de lectura donde los paneles de pergamino
-  acogen el texto, las demostraciones y los ejercicios sobre el tablero
-  reutilizado (`TableroConnect.vue`). La escena de fondo es
-  `academia-dia-original.avif` en claro y `academia-noche-original.avif` en
-  oscuro, definidas en `--c4-escena-academia` de `tema.css` (WebP base e
-  `image-set` AVIF/WebP bajo `@supports`) y fundidas con el ambiente como las
-  demás escenas.
-- **Estantería y lomos**: el índice (`.estanteria`) es un mueble con lomos
-  verticales en una estantería de madera (`estante-madera`, degradado de latón
-  a superficie de fondo). Cuatro lomos de alturas escalonadas —252, 288, 268 y
-  240 px— usan `writing-mode: vertical-rl` para el título y placas de pergamino
-  o esmaltes propios por lección: el centro toma los tokens
-  `--c4-papel-placa-*`, la doble amenaza verde petróleo (`#245c55` a
-  `#123c38`), las amenazas superpuestas burdeos (`#71302a` a `#4a1d19`) y la
-  paridad cuero marrón (`#4c3820` a `#2c1e10`), con texto crema en los tres
-  últimos; todos comparten borde de latón, cinta dorada superior, número
-  romano en Inconsolata, icono `academia` y borde inferior de 5 px. Al pasar el
-  ratón o recibir foco, el lomo se eleva 6 px con sombra más profunda. Hasta
-  760 px la estantería pasa a rejilla de dos columnas con lomos horizontales y
-  muestra el resumen (`lomo-resumen`), y hasta 460 px a una sola columna.
-- **Atril y lectura**: la lección se compone en paneles `.pergamino` con papel
-  crema y tinta oscura en claro y pergamino tostado en oscuro. La lectura
-  (`.academia-lectura`) lleva título serif, resumen en cursiva y prosa en dos
-  columnas (`columns: 2 340px`); el principio estratégico (`.academia-principio`)
-  es un bloque con filete izquierdo de 4 px en acento y velo tenue del mismo
-  color. Debajo, `.academia-aprendizaje` dispone demostración y ejercicio en dos
-  columnas (siete columnas del tablero reutilizado, centrado a un máximo de
-  520 px, con la misma mesa, fichas y animaciones que el duelo), separados de la
-  conclusión y de la navegación anterior/siguiente. Los mensajes del ejercicio
-  usan el texto de estado como respaldo del color: acento para información,
-  oro de victoria para acierto, peligro para error y oro de acento 3 para pista.
-  Los botones reutilizan las placas `primario`, `secundario` y `fantasma`.
-- **Movimiento y accesibilidad**: las transiciones de los lomos usan
-  `--c4-dur-micro` y la caída de ficha del tablero sus tokens, de modo que con
-  `prefers-reduced-motion: reduce` quedan anuladas sin ocultar contenido ni
-  estados; los mensajes se anuncian en regiones vivas (`role="status"`). No
-  añade animaciones infinitas propias.
-- **Responsive**: a 960 px o menos la rejilla demostración/ejercicio pasa a una
-  columna; a 760 px o menos la prosa pasa a una columna, la estantería a dos
-  columnas con resumen visible y la navegación entre lecciones se apila en
-  vertical con botones a ancho completo; a 460 px o menos la estantería queda en
-  una columna.
+  índice de cuatro volúmenes con portada, una lección editorial con cabecera
+  compacta y un taller con un único tablero protagonista en dos fases. La
+  escena de fondo es `academia-dia-original.avif` en claro y
+  `academia-noche-original.avif` en oscuro, definidas en `--c4-escena-academia`
+  de `tema.css` (WebP base e `image-set` AVIF/WebP bajo `@supports`); la capa
+  mide siempre el alto del viewport (`100svh`), se ancla arriba y se funde por
+  su borde inferior con la máscara de `.escena`, sin depender de la altura del
+  contenido. La introducción completa de la Academia aparece solo en el índice.
+- **Índice de volúmenes**: `.academia-catalogo` dispone cuatro botones `.libro`
+  con la portada a color (`<img alt="" width="600" height="800">`, sin texto
+  incrustado) y una cartela HTML inferior en pergamino con filete de latón:
+  número romano en medalla, título en Cinzel, resumen breve en Alegreya y la
+  acción permanente «Abrir lección →». No hay estantería estriada ni tarjetas
+  genéricas: el libro es el control y la cartela es una etiqueta de colección.
+  La rejilla pasa de cuatro columnas a dos desde 960 px y a una desde 380 px,
+  con ancho máximo por volumen para no depender de medidas fijas de escritorio.
+  Al pasar el ratón o recibir foco, la portada se eleva 5 px con sombra más
+  profunda y la flecha avanza 3 px; con movimiento reducido la elevación se
+  anula y el foco conserva contorno visible. Los cuatro originales normalizados
+  viven en `docs/connect-iv-v3/assets/originales/` y los WebP servidos en
+  `public/art/`.
+- **Cabecera y lectura**: la lección sustituye la cabecera introductoria por una
+  cabecera compacta sobre velo del tema con identificación «Academia de
+  Estrategia · Lección N», título, resumen como contexto didáctico y acceso al
+  índice. La lectura (`.academia-lectura`) usa una única columna de prosa de
+  68ch y un principio estratégico en columna lateral en escritorio; por debajo
+  de 960 px el principio pasa debajo de la prosa. El cuerpo es de 16,5–18 px con
+  interlineado 1,65 y se elimina la fragmentación en dos columnas.
+- **Tablero único y fases**: `.academia-taller` reúne las pestañas ARIA
+  «Demostración» y «Práctica» (`role="tablist"`, `aria-selected`, navegación con
+  flechas, Inicio y Fin) y un solo `TableroConnect` central de hasta 700 px de
+  envoltorio (SVG de 700 px dentro de la Academia, sin padding lateral añadido).
+  Cada fase conserva su estado al alternar: la demostración mantiene su paso y
+  el ejercicio su selección, mensaje y pista. Al completar la demostración se
+  ofrece la acción principal «Practicar lo aprendido», que pasa a la pestaña de
+  práctica con el ejercicio listo; «Repetir la demostración» queda como
+  secundaria. La práctica conserva «Comprobar» como primaria, «Pista» y «Ver
+  solución» como secundarias y «Reiniciar» como fantasma. Los mensajes usan el
+  texto de estado como respaldo del color.
+- **Guía visual opcional**: `TableroConnect` acepta la prop `guia` (nula por
+  defecto) con `columnas` (central, recomendada o estudio), `celdas` (objetivo,
+  amenaza o apoyo), `lineas` (potencial o amenaza) y `numerarFilas`. Todo el
+  marcado es SVG `aria-hidden` y no altera el tablero convencional cuando no se
+  pasa la prop. La Academia deriva las anotaciones del estado real del tablero y
+  de los datos didácticos: `jugadasGanadoras` (en `src/academia/ejercicios.ts`)
+  devuelve casilla de caída y línea ganadora; la columna siguiente, las casillas
+  objetivo, las amenazas simultáneas numeradas, la casilla de apoyo bajo una
+  amenaza apilada y la numeración de filas 1–6 de la lección de paridad se
+  calculan con el motor. En práctica la guía de solución solo aparece con la
+  pista y nunca antes, para no revelar la respuesta; al resolver se limpia y
+  queda el resaltado de la línea ganadora.
+- **Materiales y movimiento**: los paneles reutilizan los materiales `.pergamino`
+  con pergamino crema en claro y tostado en oscuro, filete de latón, esquinas de
+  24 px y sombra de gabinete. Las transiciones usan `--c4-dur-micro` y la caída
+  de ficha sus tokens; con `prefers-reduced-motion: reduce` se anulan las
+  elevaciones y transiciones sin ocultar contenido ni estados. Los mensajes se
+  anuncian en regiones vivas (`role="status"`); no hay animaciones infinitas
+  propias.
 
 ### Celebración y presentación de desbloqueo
 - **Victoria humana** (`App.vue`): capa `.celebracion-victoria` superpuesta al

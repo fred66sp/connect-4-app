@@ -10,6 +10,7 @@ import {
   type Jugador,
   lineaGanadora,
   otroJugador,
+  type Posicion,
   soltar,
   type Tablero,
   turnoDeTablero,
@@ -29,16 +30,27 @@ export function tableroDeSecuencia(secuencia: readonly number[]): Tablero {
   return tablero;
 }
 
-/** Todas las columnas en las que `jugador` ganaría de inmediato. */
-export function columnasGanadoras(tablero: Tablero, jugador: Jugador): readonly number[] {
-  const ganadoras: number[] = [];
+export interface JugadaGanadora {
+  readonly columna: number;
+  readonly fila: number;
+  readonly linea: readonly Posicion[];
+}
+
+/** Todas las jugadas inmediatas de `jugador` que ganan, con su casilla y línea. */
+export function jugadasGanadoras(tablero: Tablero, jugador: Jugador): readonly JugadaGanadora[] {
+  const ganadoras: JugadaGanadora[] = [];
   for (let columna = 0; columna < COLUMNAS; columna += 1) {
     const jugada = soltar(tablero, columna, jugador);
-    if (jugada && lineaGanadora(jugada.tablero, jugada.fila, jugada.columna, jugador)) {
-      ganadoras.push(columna);
-    }
+    if (!jugada) continue;
+    const linea = lineaGanadora(jugada.tablero, jugada.fila, jugada.columna, jugador);
+    if (linea) ganadoras.push({ columna, fila: jugada.fila, linea });
   }
   return ganadoras;
+}
+
+/** Todas las columnas en las que `jugador` ganaría de inmediato. */
+export function columnasGanadoras(tablero: Tablero, jugador: Jugador): readonly number[] {
+  return jugadasGanadoras(tablero, jugador).map((jugada) => jugada.columna);
 }
 
 /** Huecos que le quedan a una columna hasta llenarse. */

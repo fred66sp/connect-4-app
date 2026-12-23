@@ -21,3 +21,7 @@ La celebración de victoria, la presentación de desbloqueo y las microinteracci
 
 ## Pendientes
 Retratos, panorama, ambientes, escudo, instrumentos y texturas independientes de alta resolución todavía no se han generado. Conservar los actuales hasta aprobar sustitutos. No usar las láminas como sprites. No desplegar sin autorización del PO.
+
+
+## Portadas de la Academia
+Los cuatro PNG normalizados del paquete `connect-iv-portadas-academia.zip` se conservan como originales en `assets/originales/academia-libro-{centro,doble-amenaza,amenazas-superpuestas,paridad}-original.png` (1086 × 1448 px, RGBA, relación 3:4, libro de 1420 px de alto con base común y fondo transparente). Las versiones de producción viven en `public/art/academia-libro-*-original.webp` a 600 × 800 px con alfa, obtenidas con `vips thumbnail <original> <tmp> 600 --height 800` y `vips webpsave <tmp> <destino> --Q=82 --alpha-q=80 --effort=6`, y se precargan en la caché `connect-iv-v22` del service worker. Los títulos, números y textos de las cartelas son HTML en `Academia.vue`.

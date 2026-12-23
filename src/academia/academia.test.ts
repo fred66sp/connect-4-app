@@ -13,6 +13,7 @@ import {
   duenoDeLaUltimaFicha,
   huecosDe,
   JUGADOR_ACADEMIA,
+  jugadasGanadoras,
   tableroDeSecuencia,
 } from "./ejercicios.ts";
 
@@ -111,6 +112,20 @@ describe("Academia: posiciones y ejercicios", () => {
       expect(dueno, `columna ${columna + 1}`).toBe(impar ? 1 : 2);
     }
     expect(huecosDe(inicial, 0)).toBeLessThan(huecosDe(inicial, 1));
+  });
+
+  it("las jugadas ganadoras devuelven la casilla de caída y la línea completa", () => {
+    const leccion = LECCIONES[1]!;
+    const inicial = tableroDeSecuencia(leccion.ejercicio.inicial);
+    const trasCentro = soltar(inicial, leccion.ejercicio.pasos[0]!.solucion, JUGADOR_ACADEMIA)!;
+    const amenazas = jugadasGanadoras(trasCentro.tablero, JUGADOR_ACADEMIA);
+    expect(amenazas.map((jugada) => jugada.columna)).toEqual([0, 4]);
+    for (const amenaza of amenazas) {
+      expect(amenaza.fila).toBe(0);
+      expect(amenaza.linea).toHaveLength(4);
+      expect(amenaza.linea).toContainEqual({ fila: amenaza.fila, columna: amenaza.columna });
+    }
+    expect(columnasGanadoras(trasCentro.tablero, JUGADOR_ACADEMIA)).toEqual([0, 4]);
   });
 
   it("la paridad de una columna decide quién pone su última ficha", () => {

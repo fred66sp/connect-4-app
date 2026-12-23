@@ -218,6 +218,49 @@ describe("TableroConnect", () => {
     expect(document.activeElement).toBe(botones[6]?.element);
   });
 
+  it("pinta anotaciones pedagógicas solo cuando recibe una guía", () => {
+    const sinGuia = montar();
+    expect(sinGuia.find(".guia-columnas").exists()).toBe(false);
+    expect(sinGuia.find(".guia-anotaciones").exists()).toBe(false);
+
+    const conGuia = montar({
+      guia: {
+        columnas: [
+          { columna: 2, tipo: "central" },
+          { columna: 3, tipo: "recomendada" },
+          { columna: 4, tipo: "estudio" },
+        ],
+        celdas: [
+          { fila: 0, columna: 3, tipo: "objetivo" },
+          { fila: 1, columna: 3, tipo: "amenaza", orden: 1 },
+          { fila: 0, columna: 3, tipo: "apoyo" },
+        ],
+        lineas: [
+          {
+            casillas: [
+              { fila: 0, columna: 2 },
+              { fila: 0, columna: 3 },
+              { fila: 0, columna: 4 },
+              { fila: 0, columna: 5 },
+            ],
+            tipo: "potencial",
+          },
+        ],
+        numerarFilas: true,
+      },
+    });
+    expect(conGuia.findAll(".guia-columna")).toHaveLength(3);
+    expect(conGuia.find(".guia-columna-recomendada").exists()).toBe(true);
+    expect(conGuia.findAll(".guia-celda")).toHaveLength(3);
+    expect(conGuia.find(".guia-celda-objetivo").exists()).toBe(true);
+    expect(conGuia.find(".guia-celda-amenaza").exists()).toBe(true);
+    expect(conGuia.find(".guia-celda-apoyo").exists()).toBe(true);
+    expect(conGuia.findAll(".guia-linea")).toHaveLength(1);
+    expect(conGuia.findAll(".guia-fila")).toHaveLength(FILAS);
+    expect(conGuia.get(".guia-anotaciones").attributes("aria-hidden")).toBe("true");
+    expect(conGuia.get("svg").attributes("viewBox")).toBe("0 0 700 660");
+  });
+
   it("describe turno, fichas por columna y última jugada", () => {
     const tablero = tableroCon([[1, 2]]);
     const wrapper = montar({

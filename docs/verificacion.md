@@ -240,12 +240,70 @@ Pendiente en esta ronda:
   `scoped` de `App.vue` no alcanzan a los hijos.
 - Arte: `academia-dia-original` y `academia-noche-original` optimizados a
   1672 × 941 (WebP Q82 y AVIF Q45), integrados en `tema.css` para claro y
-  oscuro y precargados en la caché `connect-iv-v21`.
+  oscuro y precargados en la caché `connect-iv-v22`.
 
 Pendiente en esta ronda:
 
 - Aceptación visual final del PO, que la revisa personalmente.
 - Recorrido con lector de pantalla real y emulación táctil de la Academia.
+
+## 6 ter. Segunda iteración de diseño de la Academia (2026-12-23)
+
+- Puerta: `npm test` con 16 ficheros y **203 pruebas en verde**;
+  `npm run typecheck` sin errores; `npm run lint` con 0 errores, 42 avisos y 2
+  informaciones (avisos de estilo, en su mayoría aserciones no nulas de pruebas
+  preexistentes y nuevas); `npm run build` correcto con 74 módulos.
+- Portadas: los cuatro PNG normalizados del paquete del PO (1086 × 1448 px RGBA,
+  alto de libro 1420 px, base común) se conservaron en
+  `docs/connect-iv-v3/assets/originales/academia-libro-*-original.png` y se
+  optimizaron con vips 8.18.0 a WebP de 600 × 800 px con alfa
+  (`thumbnail 600 --height 800` + `webpsave --Q=82 --alpha-q=80 --effort=6`):
+  centro 222 KB, doble amenaza 207 KB, amenazas superpuestas 206 KB y paridad
+  215 KB. Se añadieron a `FIJOS` y la caché pasó a `connect-iv-v22`.
+- Fondo ambiental: causa corregida —`.escena-academia::before` heredaba
+  `inset: 0` y se estiraba a la altura del contenido—; la capa se ancla arriba
+  con `height: 100%` y `max-height: 100svh`, y la sección tiene
+  `min-height: 100svh`. Medido en Chromium real a 1440 × 900:
+
+| Vista | Alto de sección | Alto de capa de fondo | Posición / tamaño |
+|---|---:|---:|---|
+| Índice | 1146 px | 900 px | `50% 50%` / `cover` |
+| Lección I | 1831 px | 900 px | `50% 50%` / `cover` |
+| Lección II | 1862 px | 900 px | `50% 50%` / `cover` |
+| Lección III | 1922 px | 900 px | `50% 50%` / `cover` |
+| Lección IV | 1892 px | 900 px | `50% 50%` / `cover` |
+
+Todas las vistas parten de `sectionTop = 237 px`; la imagen cambia entre
+`academia-dia-original` y `academia-noche-original` con el tema. Al pedir pista
+y resolver la lección I, el alto de sección pasó de 1877 a 1952 px mientras la
+capa de fondo permaneció en 900 px. A 768 × 1024, 390 × 844 y 320 × 568 la capa
+midió respectivamente 1024, 844 y 568 px, igual que el viewport, sin
+desbordamiento horizontal (`scrollWidth = clientWidth`).
+- Capturas reales revisadas con `playwright-cli` 0.1.23 (sesión
+  `academia-verif`, perfil efímero headless sobre `http://localhost:5174`,
+  cerrada al terminar; archivos en `.run/academia-verif/`, no versionados):
+  índice en claro y oscuro a 1440 × 900, 768 × 1024, 390 × 844 y 320 px; las
+  cuatro lecciones en claro y oscuro a 1440 × 900; demostración de centro y
+  doble amenaza en ejecución; guía de amenazas superpuestas con casilla de
+  apoyo; numeración de filas de paridad; ejercicio de centro con pista y
+  ejercicio de doble amenaza resuelto; lección de paridad a 320 px.
+- Interacción comprobada: pestañas «Demostración» y «Práctica» conservan el
+  estado al alternar; al completar la demostración aparece la acción principal
+  «Practicar lo aprendido» y conduce al ejercicio; la guía de práctica solo
+  aparece con «Pista» y desaparece al resolver; la lección de paridad mantiene
+  la numeración de filas en ambas fases; el tablero convencional no recibe la
+  prop `guia` y conserva su viewBox y comportamiento.
+- Pruebas nuevas o ampliadas: `Academia.test.ts` (8 pruebas: índice de libros,
+  introducción solo en índice, cabecera compacta, estado de fases, acción
+  principal al terminar la demostración, pista con guía, error explicado y
+  paridad con teclado en pestañas), `TableroConnect.test.ts` (11: anotaciones
+  solo con `guia`), `academia.test.ts` (14: `jugadasGanadoras`) y `pwa.test.ts`
+  (9: portadas precargadas).
+
+Pendiente en esta ronda:
+
+- Aceptación visual final del PO y revisión en dispositivo táctil real y con
+  lector de pantalla.
 
 ## 7. Lo que no se ha verificado
 
@@ -254,7 +312,7 @@ Pendiente en esta ronda:
   pero la interacción accesible con lector y táctil sigue pendiente.
 - **Emulación táctil real** en dispositivo o emulador táctil.
 - **PWA instalada, service worker y offline** en navegador real: pendientes; el
-  manifiesto, el service worker, la caché `connect-iv-v21`, los cinco retratos
+  manifiesto, el service worker, la caché `connect-iv-v22`, los cinco retratos
   de personaje y las ocho medallas precacheadas están cubiertos por pruebas
   unitarias.
 - **Auditoría con lector de pantalla** y medición de contraste con herramienta.

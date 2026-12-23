@@ -316,7 +316,7 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
   producción si el navegador soporta service workers. El service worker
-  (`public/sw.js`, caché `connect-iv-v21`) precarga el shell, las fuentes, el
+  (`public/sw.js`, caché `connect-iv-v22`) precarga el shell, las fuentes, el
   arte mínimo —un cielo por defecto, las ocho miniaturas de medalla, los cinco
   retratos de personaje y los ocho AVIF de escena, incluidos los dos de la
   Academia— y los assets del build; el resto del arte (cielos alternativos
@@ -330,35 +330,47 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 ### 7.8 Academia de Estrategia
 
 - Contenido didáctico en `src/academia/`: `tipos.ts` define el contrato
-  (`Leccion`, `Ejercicio`, `PasoEjercicio`, `Demostracion`, `PasoDemostracion` y
-  `ExplicacionColumna`); `contenidos.ts` declara `LECCIONES` con cuatro
-  lecciones en orden fijo —`centro` (I, «El dominio del centro»),
-  `doble-amenaza` (II, «La doble amenaza»), `amenazas-superpuestas` (III, «Las
-  amenazas superpuestas») y `paridad` (IV, «La paridad y el control del
-  final»)—, cada una con resumen, explicación, principio, demostración guiada
-  sobre el tablero, ejercicio con pasos y conclusión.
+  (`Leccion`, `Ejercicio`, `PasoEjercicio`, `Demostracion`, `PasoDemostracion`,
+  `ExplicacionColumna` y las anotaciones visuales en `TableroConnect` vía
+  `GuiaTablero`); `contenidos.ts` declara `LECCIONES` con cuatro lecciones en
+  orden fijo —`centro` (I, «El dominio del centro»), `doble-amenaza` (II, «La
+  doble amenaza»), `amenazas-superpuestas` (III, «Las amenazas superpuestas») y
+  `paridad` (IV, «La paridad y el control del final»)—, cada una con resumen,
+  explicación, principio, demostración guiada sobre el tablero, ejercicio con
+  pasos y conclusión.
 - `ejercicios.ts` deriva posiciones con el motor existente
   (`tableroDeSecuencia`, `JUGADOR_ACADEMIA`) y ofrece las consultas tácticas
-  `columnasGanadoras`, `huecosDe` y `duenoDeLaUltimaFicha`, que orientan la
-  paridad sin prometer resultado.
+  `jugadasGanadoras` (columna, fila y línea ganadora), `columnasGanadoras`,
+  `huecosDe` y `duenoDeLaUltimaFicha`; las anotaciones pedagógicas de la guía se
+  derivan de estas consultas y del estado real del tablero, sin tocar las reglas
+  ni el tablero convencional.
 - La vista `src/interfaz/Academia.vue` (componente `AcademiaEstrategia`) se
   alcanza desde la navegación principal de `App.vue` entre Jugar y
-  Configuración. En el índice muestra la estantería de lomos; al abrir una
-  lección presenta la lectura, la demostración paso a paso sobre
-  `TableroConnect` deshabilitado, el ejercicio interactivo con «Comprobar»,
-  «Pista», «Ver solución» y «Reiniciar», la conclusión y la navegación anterior
-  y siguiente. Los aciertos y errores se anuncian en una región viva y cada
-  error explica la columna elegida sin penalizar.
+  Configuración. El índice presenta la introducción completa y cuatro libros con
+  portada y cartela HTML; al abrir una lección muestra una cabecera compacta, la
+  lectura en una columna, un único `TableroConnect` protagonista con las fases
+  «Demostración» y «Práctica» que conservan su estado, el ejercicio interactivo
+  con «Comprobar», «Pista», «Ver solución» y «Reiniciar», la conclusión y la
+  navegación anterior/siguiente. Al terminar la demostración, «Practicar lo
+  aprendido» conduce a la práctica. Los aciertos y errores se anuncian en una
+  región viva y cada error explica la columna elegida sin penalizar.
 - El estado de demostración y ejercicio es local e independiente del componente:
-  vivir en memoria mientras la Academia está montada, sin escribir en
+  vive en memoria mientras la Academia está montada, sin escribir en
   `localStorage` ni añadir claves propias. No existe progreso académico
   persistido: las claves persistidas siguen siendo `instantanea`,
   `preferencias`, `historial` y `logros`. La invitación «Practicar en una
   partida» emite `practicar` y `App.vue` la conduce a la vista de configuración
   existente, sin alterar la configuración ni la partida guardada.
+- La escena de la Academia se ancla arriba y se acota a `100svh` como en
+  configuración y progreso, con `min-height: 100svh` en la sección, de modo que
+  la escala y posición de la biblioteca son estables entre índice y lecciones de
+  distinta altura y en ambos temas. Las portadas normalizadas (1086 × 1448 px,
+  alfa, 3:4) se conservan como originales y se sirven como WebP de 600 × 800 px
+  con alfa; se precargan en la caché `connect-iv-v22`.
 - Textos de interfaz en `src/interfaz/textos.ts` (`academia.*`); los textos
-  didácticos viven en `contenidos.ts`. Verificación visual en navegador de la
-  Academia pendiente; las pruebas unitarias de dominio y de interfaz están en
+  didácticos viven en `contenidos.ts`. Verificación visual en Chromium real de
+  ambos temas y anchos 1440, 768, 390 y 320 px en `docs/verificacion.md`; las
+  pruebas unitarias de dominio y de interfaz están en
   `src/academia/academia.test.ts` y `src/interfaz/Academia.test.ts`.
 
 ## 8. Requisitos funcionales
@@ -401,8 +413,8 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RF-31 | Mantener la interfaz gráfica de inicio, juego, configuración y progreso. | `src/interfaz/App.vue` | Implementado en código; verificación visual en Chromium realizada (1440, 390 y 320 px, ambos temas y movimiento reducido); aceptación visual del PO pendiente |
 | RF-32 | Mantener la identidad CONNECT IV — El arte de la estrategia con arte local y retratos por nivel. | `index.html`; `public/manifest.webmanifest`; `public/art/`; `textos.ts` (`marca.*`, `retrato.*`); `App.vue` (`retratoRival`) | Implementado en código |
 | RF-33 | Ofrecer cinco personajes humanos seleccionables (El Estratega, La Ingeniera, El Profesor, La Aristócrata y El Capitán) en un panel «Tu personaje» antes de «Rival», persistir la elección y mostrarla en Inicio, Configuración y El duelo sin afectar a las reglas, la dificultad ni los adversarios. | `src/persistencia/preferencias.ts`: `PERSONAJES_HUMANOS`, `PersonajeHumano`; `src/interfaz/App.vue`: `personaje`, `retratoPersonaje`, `nombrePersonaje`, panel `.grupo-personaje`, `previa-personaje`, panel humano del duelo; `src/interfaz/textos.ts`: `personaje.*`, `config.personaje*`, `retrato.personaje`; `public/art/personaje-0-original.webp` a `personaje-4-original.webp` | Implementado en código; composición verificada en Chromium (1440, 1024, 768, 390 y 320 px, ambos temas) con persistencia y recuperación; aceptación visual del PO pendiente |
-| RF-34 | Ofrecer la Academia de Estrategia con cuatro lecciones (centro, doble amenaza, amenazas superpuestas y paridad), cada una con explicación, principio, demostración guiada sobre el tablero, ejercicio con comprobación, pista, solución, reinicio, conclusión y navegación entre lecciones. | `src/academia/tipos.ts`: `Leccion`, `Demostracion`, `Ejercicio`, `PasoEjercicio`, `PasoDemostracion`, `ExplicacionColumna`; `src/academia/contenidos.ts`: `LECCIONES`; `src/interfaz/Academia.vue`: `abrirLeccion`, `siguienteDemo`, `jugarColumna`, `comprobar`, `pedirPista`, `verSolucion`, `reiniciarEjercicio`, `leccionAnterior`, `leccionSiguiente`; `src/interfaz/App.vue`: vista `academia` y componente `Academia` | Implementado en código; verificación visual en navegador pendiente |
-| RF-35 | Derivar las posiciones de la Academia con el motor sin DOM y mantener el estado de demostración y ejercicio solo en memoria local, sin persistir progreso académico ni alterar la configuración al invitar a practicar. | `src/academia/ejercicios.ts`: `JUGADOR_ACADEMIA`, `tableroDeSecuencia`, `columnasGanadoras`, `huecosDe`, `duenoDeLaUltimaFicha`; `src/interfaz/Academia.vue`: estado local `leccionActiva`, `demoTablero`, `pasoActual`, `tablero`, sin almacén; `src/interfaz/App.vue`: `configurar`; `src/interfaz/textos.ts`: `academia.*` | Implementado en código; pruebas `src/academia/academia.test.ts` y `src/interfaz/Academia.test.ts`; sin persistencia académica |
+| RF-34 | Ofrecer la Academia de Estrategia con cuatro lecciones (centro, doble amenaza, amenazas superpuestas y paridad), cada una con explicación, principio, demostración guiada sobre el tablero, ejercicio con comprobación, pista, solución, reinicio, conclusión y navegación entre lecciones. | `src/academia/tipos.ts`: `Leccion`, `Demostracion`, `Ejercicio`, `PasoEjercicio`, `PasoDemostracion`, `ExplicacionColumna`; `src/academia/contenidos.ts`: `LECCIONES`; `src/interfaz/Academia.vue`: `abrirLeccion`, `cambiarFase`, `practicarLoAprendido`, `siguienteDemo`, `jugarColumna`, `comprobar`, `pedirPista`, `verSolucion`, `reiniciarEjercicio`, `leccionAnterior`, `leccionSiguiente`; `src/interfaz/App.vue`: vista `academia` y componente `Academia` | Implementado y verificado en Chromium real; aceptación visual final del PO pendiente |
+| RF-35 | Derivar las posiciones de la Academia con el motor sin DOM y mantener el estado de demostración y ejercicio solo en memoria local, sin persistir progreso académico ni alterar la configuración al invitar a practicar. | `src/academia/ejercicios.ts`: `JUGADOR_ACADEMIA`, `tableroDeSecuencia`, `jugadasGanadoras`, `columnasGanadoras`, `huecosDe`, `duenoDeLaUltimaFicha`; `src/interfaz/Academia.vue`: estado local `leccionActiva`, `fase`, `demoTablero`, `pasoActual`, `tablero`, sin almacén; `src/interfaz/App.vue`: `configurar`; `src/interfaz/textos.ts`: `academia.*` | Implementado en código; pruebas `src/academia/academia.test.ts` y `src/interfaz/Academia.test.ts`; sin persistencia académica |
 
 ## 9. Requisitos no funcionales
 
@@ -429,7 +441,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
    pruebas de motor (18), IA (14) y dominio (16).
 2. `npx vitest run` termina en verde con las 196 pruebas de las 16 suites
    (motor, IA, dominio, persistencia, progresión, textos, tema, PWA —8—, SVG e
-   interfaz, gestor de IA, sonido, App, Academia de dominio —13—, Academia de
+   interfaz, gestor de IA, sonido, App, Academia de dominio —14—, Academia de
    interfaz —4—, TableroConnect y arquitectura).
 3. Los valores de los cinco perfiles en `docs/ia.md` coinciden exactamente con
    `src/ia/niveles.ts` en `profundidad`, `azar`, `omiteVictoria`,
@@ -450,7 +462,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
    `/favicon.svg`) existen, el service worker precarga el arte mínimo (un cielo,
    las miniaturas de medalla, los cinco retratos de personaje y los ocho AVIF de
    escena, incluidos `academia-dia-original.avif` y
-   `academia-noche-original.avif`) con la caché `connect-iv-v21`
+   `academia-noche-original.avif`) con la caché `connect-iv-v22`
    y el registro se completa; la operación offline en navegador real no está
    verificada.
 10. La interfaz cubre inicio, configuración, juego, resultado y progreso en
@@ -464,7 +476,9 @@ La columna «Estado» distingue lo implementado de lo pendiente.
     2026-12-22 a 1440×900, 1024×768, 768×1024, 390×844 y 320×568 en ambos temas,
     con persistencia y recuperación comprobadas; la aceptación visual del PO
     está pendiente.
-11. La Academia de Estrategia cubre sus cuatro lecciones con las 13 pruebas de
-    `src/academia/academia.test.ts` y las 4 de `src/interfaz/Academia.test.ts`
-    en verde, sin claves de persistencia académica; su composición visual en
-    navegador aún no se ha verificado.
+11. La Academia de Estrategia cubre sus cuatro lecciones con las 14 pruebas de
+    `src/academia/academia.test.ts`, las 8 de `src/interfaz/Academia.test.ts` y
+    las 11 de `src/interfaz/TableroConnect.test.ts` en verde, sin claves de
+    persistencia académica; su composición visual en ambos temas y a 1440, 768,
+    390 y 320 px se verificó en Chromium el 2026-12-23 (ver
+    `docs/verificacion.md`).

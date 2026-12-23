@@ -47,6 +47,30 @@ interface BotonColumna {
   readonly etiqueta: string;
 }
 
+export interface ColumnaGuia {
+  readonly columna: number;
+  readonly tipo: "central" | "recomendada" | "estudio";
+}
+
+export interface CeldaGuia {
+  readonly fila: number;
+  readonly columna: number;
+  readonly tipo: "objetivo" | "amenaza" | "apoyo";
+  readonly orden?: number;
+}
+
+export interface LineaGuia {
+  readonly casillas: readonly Posicion[];
+  readonly tipo: "potencial" | "amenaza";
+}
+
+export interface GuiaTablero {
+  readonly columnas?: readonly ColumnaGuia[];
+  readonly celdas?: readonly CeldaGuia[];
+  readonly lineas?: readonly LineaGuia[];
+  readonly numerarFilas?: boolean;
+}
+
 export function centroColumna(columna: number): number {
   return MARGEN_X + columna * CELDA + CELDA / 2;
 }
@@ -64,6 +88,7 @@ export default defineComponent({
     ultima: { type: Object as PropType<Movimiento | null>, default: null },
     deshabilitado: { type: Boolean, default: false },
     animar: { type: Boolean, default: false },
+    guia: { type: Object as PropType<GuiaTablero | null>, default: null },
   },
   emits: {
     jugar: (columna: number) => Number.isInteger(columna) && columna >= 0 && columna < COLUMNAS,
@@ -224,6 +249,19 @@ export default defineComponent({
       }
       return lista;
     },
+    guiaColumnas(): readonly ColumnaGuia[] {
+      return this.guia?.columnas ?? [];
+    },
+    guiaCeldas(): readonly CeldaGuia[] {
+      return this.guia?.celdas ?? [];
+    },
+    guiaLineas(): readonly LineaGuia[] {
+      return this.guia?.lineas ?? [];
+    },
+    numerosFila(): readonly { n: number; y: number }[] {
+      if (!this.guia?.numerarFilas) return [];
+      return Array.from({ length: FILAS }, (_, fila) => ({ n: fila + 1, y: centroFila(fila) }));
+    },
     columnaActiva(): number | null {
       return this.columnaHover ?? this.columnaFoco;
     },
@@ -266,6 +304,15 @@ export default defineComponent({
           return;
         }
       }
+    },
+    xColumna(columna: number): number {
+      return centroColumna(columna);
+    },
+    yFila(fila: number): number {
+      return centroFila(fila);
+    },
+    puntosLinea(casillas: readonly Posicion[]): string {
+      return casillas.map((p) => `${centroColumna(p.columna)},${centroFila(p.fila)}`).join(" ");
     },
     estiloFicha(celda: FichaVista): Record<string, string> | undefined {
       if (!celda.cayendo && !celda.ganadora) return undefined;
@@ -969,6 +1016,21 @@ export default defineComponent({
         />
       </g>
 
+      <g v-if="guiaColumnas.length > 0" class="guia-columnas" aria-hidden="true">
+        <rect
+          v-for="columna in guiaColumnas"
+          :key="`guia-columna-${columna.columna}-${columna.tipo}`"
+          class="guia-columna"
+          :class="`guia-columna-${columna.tipo}`"
+          :x="margenX + columna.columna * celda"
+          :y="yTablero"
+          :width="celda"
+          :height="alto - yTablero"
+          rx="10"
+          :data-columna="columna.columna"
+        />
+      </g>
+
       <rect
         v-if="columnaActiva !== null"
         class="columna-activa"
@@ -1072,6 +1134,58 @@ export default defineComponent({
           <circle class="reflejo-punto" cx="-19" cy="-19" r="2.2" fill="#ffffff" opacity="0.5" />
           <circle v-if="celda.jugador === 1" class="marca-anillo" r="21" fill="none" stroke-width="3" />
           <path v-else class="marca-rombo" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z" />
+        </g>
+      </g>
+
+      <g v-if="guiaLineas.length > 0" class="guia-lineas" aria-hidden="true">
+        <polyline
+          v-for="(linea, indice) in guiaLineas"
+          :key="`guia-linea-${indice}`"
+          class="guia-linea"
+          :class="`guia-linea-${linea.tipo}`"
+          :points="puntosLinea(linea.casillas)"
+        />
+      </g>
+
+      <g v-if="guiaCeldas.length > 0 || numerosFila.length > 0" class="guia-anotaciones" aria-hidden="true">
+        <g
+          v-for="(celda, indice) in guiaCeldas"
+          :key="`guia-celda-${celda.tipo}-${celda.columna}-${celda.fila}-${indice}`"
+          class="guia-celda"
+          :class="`guia-celda-${celda.tipo}`"
+          :transform="`translate(${xColumna(celda.columna)}, ${yFila(celda.fila)})`"
+          :data-columna="celda.columna"
+          :data-fila="celda.fila"
+        >
+          <path
+            v-if="celda.tipo === 'apoyo'"
+            class="guia-apoyo"
+            d="M -42 -27 V -42 H -27 M 27 -42 H 42 V -27 M 42 27 V 42 H 27 M -27 42 H -42 V 27"
+          />
+          <template v-else>
+            <circle class="guia-celda-aro" r="45" />
+            <circle v-if="celda.tipo === 'amenaza'" class="guia-celda-aro-exterior" r="53" />
+            <path
+              v-if="celda.tipo === 'objetivo'"
+              class="guia-celda-diana"
+              d="M 0 -14 L 14 0 L 0 14 L -14 0 Z"
+            />
+            <template v-if="celda.orden">
+              <circle class="guia-celda-insignia" cx="35" cy="-35" r="11" />
+              <text class="guia-celda-numero" x="35" y="-35" text-anchor="middle" dominant-baseline="central">
+                {{ celda.orden }}
+              </text>
+            </template>
+          </template>
+        </g>
+        <g
+          v-for="fila in numerosFila"
+          :key="`guia-fila-${fila.n}`"
+          class="guia-fila"
+          :transform="`translate(11, ${fila.y})`"
+        >
+          <circle class="guia-fila-fondo" r="8.5" />
+          <text class="guia-fila-numero" text-anchor="middle" dominant-baseline="central">{{ fila.n }}</text>
         </g>
       </g>
     </svg>
@@ -1350,6 +1464,106 @@ export default defineComponent({
 }
 .columna-activa {
   pointer-events: none;
+}
+.guia-columnas,
+.guia-lineas,
+.guia-anotaciones,
+.guia-columna,
+.guia-linea,
+.guia-celda,
+.guia-fila {
+  pointer-events: none;
+}
+.guia-columna-central {
+  fill: rgba(127, 200, 187, 0.1);
+  stroke: rgba(127, 200, 187, 0.45);
+  stroke-width: 1.8;
+  stroke-dasharray: 10 7;
+}
+.guia-columna-recomendada {
+  fill: rgba(127, 200, 187, 0.18);
+  stroke: #7ef7e7;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 5px rgba(126, 247, 231, 0.35));
+}
+.guia-columna-estudio {
+  fill: rgba(227, 191, 118, 0.14);
+  stroke: #e3bf76;
+  stroke-width: 2.2;
+  stroke-dasharray: 6 5;
+}
+.guia-linea {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guia-linea-potencial {
+  stroke: #f4d585;
+  stroke-width: 4;
+  stroke-dasharray: 4 10;
+  opacity: 0.9;
+  filter: drop-shadow(0 1px 2px rgba(20, 10, 2, 0.7));
+}
+.guia-linea-amenaza {
+  stroke: #ff9f7e;
+  stroke-width: 5;
+  stroke-dasharray: 2 9;
+  opacity: 0.92;
+  filter: drop-shadow(0 1px 3px rgba(36, 8, 2, 0.75));
+}
+.guia-celda-aro {
+  fill: rgba(20, 10, 2, 0.16);
+  stroke: #ffd77a;
+  stroke-width: 4;
+  stroke-dasharray: 9 6;
+  filter: drop-shadow(0 1px 3px rgba(20, 10, 2, 0.75));
+}
+.guia-celda-amenaza .guia-celda-aro {
+  stroke: #ff9f7e;
+  stroke-dasharray: none;
+}
+.guia-celda-aro-exterior {
+  fill: none;
+  stroke: #ffd77a;
+  stroke-width: 2;
+  stroke-dasharray: 5 6;
+  opacity: 0.9;
+}
+.guia-celda-diana {
+  fill: rgba(255, 215, 122, 0.28);
+  stroke: #ffe8b0;
+  stroke-width: 2.4;
+}
+.guia-celda-apoyo .guia-apoyo {
+  fill: none;
+  stroke: #7ef7e7;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px rgba(4, 22, 21, 0.8));
+}
+.guia-celda-insignia {
+  fill: #2a170a;
+  stroke: #ffd77a;
+  stroke-width: 1.6;
+}
+.guia-celda-numero {
+  fill: #fff1c2;
+  font-family: var(--c4-fuente-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.guia-fila-fondo {
+  fill: #2a170a;
+  stroke: #d9ad5f;
+  stroke-width: 1.2;
+  opacity: 0.94;
+}
+.guia-fila-numero {
+  fill: #ffe9ac;
+  font-family: var(--c4-fuente-mono);
+  font-size: 12px;
+  font-weight: 700;
 }
 .fantasma {
   pointer-events: none;

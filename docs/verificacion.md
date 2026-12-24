@@ -1,18 +1,19 @@
 # Verificación
 
-Evidencia de lo comprobado en este proyecto. Fecha de la ronda: 2026-12-22.
+Evidencia de lo comprobado en este proyecto. Fecha de la última ronda: 2026-12-24.
 Entorno: Linux, Node v26.13.1, npm 11.20.0.
 
 ## 1. Comandos de la puerta
 
-Ejecutados desde la raíz del proyecto:
+Ejecutados desde la raíz del proyecto en la última ronda (2026-12-24):
 
 | Comando | Resultado observado |
 |---|---|
-| `npm run test` (`vitest run`) | 14 ficheros, **179 pruebas en verde** (3,38 s) |
+| `npm test` (`vitest run`) | 16 ficheros, **228 pruebas en verde** (9,00 s) |
 | `npm run typecheck` (`vue-tsc --noEmit`) | sin errores |
-| `npm run lint` (`biome check .`) | **0 errores**, 18 avisos y 1 información preexistentes |
-| `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; **67 módulos**; `dist/` con índice, CSS, JS, chunk del worker y `ia-*.js` |
+| `npm run lint` (`biome check .`) | **0 errores**, 45 avisos y 2 informaciones de estilo, salida 0 |
+| `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; **74 módulos**; `dist/` con índice, CSS, JS, chunk del worker y `ia-*.js` |
+| `.tasks-ai/bin/tasks-ai adr export --check --dir docs/decisions` | sin deriva (`{"dir": "docs/decisions"}`), salida 0; sin `--dir` falla con código 2 porque el directorio es obligatorio |
 | `npm run preview` | no ejecutado en esta ronda (lo usa el PO para revisar) |
 
 Artefactos del build: `dist/index.html`, `dist/assets/index-*.js`,
@@ -31,14 +32,14 @@ Los avisos de Biome son de estilo, no de corrección.
 | Dominio | `src/dominio/dominio.test.ts` | 16 | Turnos, rechazo fuera de turno y tras el final, victoria/derrota, deshacer de entrenamiento y coherencia del historial, ayudas, serie al mejor de tres |
 | Persistencia | `src/persistencia/persistencia.test.ts` | 16 | Envoltorio versionado, descarte de corrupto/incompatible/forma inválida, preferencias con personaje por defecto, roundtrip, personaje inválido, registros antiguos sin personaje normalizados a El Estratega, tolerancia de registros antiguos con idioma, instantánea con turno de máquina, serie, instantáneas incoherentes, claves propias |
 | Progresión | `src/progresion/progresion.test.ts` | 18 | Entrada derivada de partida real, roundtrip, estadísticas sin inventar con historial vacío, porcentajes, rachas, media, por nivel, actividad, paginación y filtrado con tamaño no finito, logros únicos y persistidos |
-| Textos | `src/interfaz/textos.test.ts` | 9 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, cinco personajes con nombre y descripción, interpolación |
+| Textos | `src/interfaz/textos.test.ts` | 9 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, cinco personajes con nombre y descripción, textos de la portada (`inicio.*`, sin la clave retirada `inicio.etiqueta`), interpolación |
 | Tema | `src/interfaz/tema.test.ts` | 12 | Bloques claro equivalentes, paleta, movimiento reducido (incluidos `--c4-dur-laton` y `--c4-luz-activa`), tipografías locales, sin recursos externos |
 | PWA | `src/pwa.test.ts` | 8 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas y cinco retratos de personaje WebP precargados y versión de caché actual |
-| Componentes | `src/interfaz/componentes.test.ts` | 15 | Gráficos derivados de props, iconografía, medallas WebP, estado bloqueado y vitrina de condecoraciones (orden, contador, tooltip, candado y resaltado) |
+| Componentes | `src/interfaz/componentes.test.ts` | 17 | Gráficos derivados de props, iconografía, medallas WebP, estado bloqueado y vitrina de condecoraciones (orden, contador, tooltip, candado, resaltado, slot `pie` y props opcionales sin alterar la vitrina del duelo) |
 | Tablero SVG | `src/interfaz/TableroConnect.test.ts` | 10 | Emisión de jugadas, columnas llenas y deshabilitadas, nombres accesibles, fichas ganadoras humana y máquina, marcas de jugador más allá del color |
 | IA en segundo plano | `src/interfaz/ia-gestor.test.ts` | 5 | Respuestas emparejadas por identidad, descarte de respuestas viejas, cancelación y terminación, copia plana, ausencia de fuente |
 | Sonido | `src/interfaz/sonido.test.ts` | 3 | Contexto perezoso, apagado no construye, tonos breves (incluido `recompensa`) |
-| App | `src/interfaz/App.test.ts` | 32 | Portada, sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
+| App | `src/interfaz/App.test.ts` | 41 | Portada (titular, descripción, indicadores derivados con 5 personalidades, 5 adversarios, 4 modos, 4 tratados y 8 condecoraciones; 4 modos y 3 reglas), protagonistas (diez retratos en orden, selección con distintivo y `.sr-only`, persistencia, acciones a Configuración), Academia en portada (4 portadas y títulos reales y acción), vitrina de honores (0 de 8, 2 de 8, actualización tras victoria real, contador y acción), sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
 | Arquitectura | `src/arquitectura.test.ts` | 3 | Motor/IA/dominio no importan Vue, interfaz, persistencia ni tocan `localStorage`; solo el adaptador lo hace |
 
 ## 3. Navegador real: iteración final de acabado artístico
@@ -420,6 +421,76 @@ Limitaciones declaradas en esta ronda:
 - No hay sonido de apertura de libro porque no existe recurso adecuado y era
   opcional; no se añadieron ilustraciones nuevas.
 
+## 6 sexies. Revisión de la portada (2026-12-24)
+
+- Puerta final: `npm test` = 16 ficheros y **228 pruebas en verde**;
+  `npm run typecheck` sin errores; `npm run lint` con salida 0 (45 avisos y 2
+  informaciones de estilo de Biome, sin errores); `npm run build` correcto con
+  74 módulos; `.tasks-ai/bin/tasks-ai adr export --check --dir docs/decisions`
+  sin deriva (código 0). El comando sin `--dir` falla con código 2: la bandera
+  es obligatoria.
+- Pruebas por fichero: `src/interfaz/App.test.ts` 41 (portada con titular,
+  descripción e indicadores derivados con las cinco cifras; diez protagonistas
+  en orden, selección con distintivo y `.sr-only`, persistencia y acciones a
+  Configuración; Academia con las cuatro portadas y títulos reales y acción;
+  vitrina con 0 de 8, 2 de 8, actualización tras victoria real, contador y
+  botón dentro de `.vitrina`, y acceso a progreso), `src/interfaz/componentes.test.ts`
+  17 (slot `pie` de `VitrinaLogros`, props opcionales sin alterar el duelo,
+  geometría y tooltips existentes) y `src/interfaz/textos.test.ts` 9.
+- Medidas en Chromium headless (1440 × 900 salvo indicación): `.hero` de
+  1180 × 598,8 px, texto 484,8 px y escena 569,2 px; fila de indicadores en dos
+  líneas (4 + 1) a 1440 y en una a 768; paneles de protagonistas de
+  582 × 335,1 px, retratos de 95,2 × 95,2 px alineados en y (1391,3) y por
+  columnas, botones de 190 px centrados a y = 1552,2; bloque de Academia con
+  colección de 652,7 px, 1180 × 377,8 px, portadas de 151,2 × 201,6 px con base
+  común en y = 1908,4 y números/títulos alineados en y = 1923,4
+  independientemente de la longitud; vitrina de 1180 × 371,2 px e interior de
+  1158 × 349,2 px; tooltips primero y último dentro del viewport y de la vitrina
+  (x 162–311,6 y 1096,2–1278 dentro de 130–1310 a 1440).
+- Fondo ambiental: `.escena-inicio::before` anclado arriba con
+  `inset: 0 0 auto 0; height: 100%; max-height: 100svh`; alto medido 657,7/900
+  px a 1440 × 900, 591,3/768 px a 1024 × 768, 922,7/1024 px a 768 × 1024,
+  844/844 px a 390 × 844 y 568/568 px a 320 × 568.
+- Responsive: ≤1024 px protagonistas y Academia a una columna; ≤980 px hero a
+  una columna; ≤760 px ayuda a una columna y tratados a 2 columnas; ≤560 px
+  protagonistas en 3 columnas, indicadores sin separadores y botones de
+  Academia y honores a ancho completo. Sin desbordamiento horizontal en 1440,
+  1024, 768, 390 y 320 px.
+- Defecto corregido en esta revisión: `.inicio-tratados::before` con
+  `inset: -14% -7%` extendía el resplandor y provocaba 1 px de desbordamiento
+  horizontal a 1024 px; se cambió a `inset: -14% 0` y se volvió a medir sin
+  desbordamiento en 1024 y en el resto de anchos. También se corrigió antes
+  `.como-jugar.panel` en la regla de 760 px (especificidad) para que la ayuda
+  pase a una columna en móvil.
+- Evidencias visuales de la revisión en `.run/portada-revision/` (no
+  versionadas): capturas completas en ambos temas a 1440 × 900, 768 × 1024 y
+  390 × 844 (`rev-{dark,light}-{1440,768,390}.png`), tras cargar todas las
+  imágenes y sin foco activo; la ronda «antes» está en `.run/portada-antes/`.
+  Medidas de alineación de protagonistas y portadas de Academia y comprobación
+  de tooltips registradas arriba.
+- Movimiento: `aparicion` escalonada incluye `.protagonista` e
+  `.inicio-tratado`; hover de libros con elevación de 4 px; `inicio-halo` en
+  condecoraciones conseguidas; todo anulado en `prefers-reduced-motion`
+  (`App.vue` y `VitrinaLogros.vue`).
+- Sin cambios en `Academia.vue`, motor, IA, dominio, persistencia, progresión,
+  `public/sw.js` ni `public/art`; sin imágenes, dependencias ni claves de
+  persistencia nuevas. Los tratados no enlazan a su lección porque
+  `Academia.vue` no expone prop ni ruta para abrir una lección concreta.
+
+- Aceptación del PO: recibida el 2026-12-24 («revisión ok, tienes mi visto
+  bueno») tras revisar la aplicación ejecutada.
+
+Limitaciones declaradas en esta ronda:
+
+- Sin lector de pantalla real ni dispositivo táctil; foco y tooltips
+  comprobados en Chromium headless.
+- Sin verificación de contraste con herramienta externa; contraste por tokens
+  y revisión visual.
+- El offline se verificó en la ronda previa con `npm run preview` y service
+  worker (`connect-iv-v22`, 46 entradas) antes de las correcciones de acabado;
+  no se repitió tras ellas porque el cambio es de CSS/Vue y el build sirve los
+  assets. Se cita como verificado antes de la revisión y no repetido después.
+
 ## 7. Lo que no se ha verificado
 
 - **Vitrina de condecoraciones con lector de pantalla real o emulación táctil**:
@@ -429,7 +500,9 @@ Limitaciones declaradas en esta ronda:
 - **PWA instalada, service worker y offline** en navegador real: pendientes; el
   manifiesto, el service worker, la caché `connect-iv-v22`, los cinco retratos
   de personaje y las ocho medallas precacheadas están cubiertos por pruebas
-  unitarias.
+  unitarias. El offline se comprobó con `npm run preview` antes de las
+  correcciones de acabado de la portada, pero no se repitió tras ellas (§6
+  sexies).
 - **Auditoría con lector de pantalla** y medición de contraste con herramienta.
 - **Web Worker real**: la lógica pura de la IA está probada y el gestor se
   probó con una fuente falsa; el worker en sí solo se compiló (chunk propio en

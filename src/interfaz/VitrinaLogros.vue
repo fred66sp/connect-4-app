@@ -20,11 +20,10 @@ export default defineComponent({
     logros: { type: Array as PropType<readonly LogroVitrina[]>, required: true },
     desbloqueados: { type: Number, required: true },
     resaltados: { type: Array as PropType<readonly Logro[]>, default: () => [] },
+    titulo: { type: String, default: t("progreso.logros") },
+    subtitulo: { type: String, default: "" },
   },
   computed: {
-    titulo(): string {
-      return t("progreso.logros");
-    },
     total(): number {
       return this.logros.length;
     },
@@ -51,70 +50,79 @@ export default defineComponent({
 
 <template>
   <section class="vitrina" :aria-label="titulo">
-    <header class="vitrina-cabecera">
-      <h2 class="vitrina-titulo">{{ titulo }}</h2>
-      <span class="vitrina-contador">
-        <span aria-hidden="true">{{ desbloqueados }} / {{ total }}</span>
-        <span class="vitrina-sr">{{ resumen }}</span>
-      </span>
-    </header>
+    <div class="vitrina-cuerpo">
+      <header class="vitrina-cabecera">
+        <div class="vitrina-titulo-fila">
+          <h2 class="vitrina-titulo">{{ titulo }}</h2>
+          <span class="vitrina-contador">
+            <span aria-hidden="true">{{ desbloqueados }} / {{ total }}</span>
+            <span class="vitrina-sr">{{ resumen }}</span>
+          </span>
+        </div>
+        <p v-if="subtitulo" class="vitrina-subtitulo">{{ subtitulo }}</p>
+      </header>
 
-    <ul class="vitrina-medallas">
-      <li
-        v-for="logro in logros"
-        :key="logro.id"
-        class="vitrina-logro"
-        :class="{
-          desbloqueada: logro.desbloqueado,
-          bloqueada: !logro.desbloqueado,
-          resplandor: resaltado(logro.id),
-        }"
-      >
-        <button
-          class="vitrina-ficha"
-          type="button"
-          :aria-label="logro.nombre"
-          :aria-describedby="tooltipId(logro.id)"
+      <ul class="vitrina-medallas">
+        <li
+          v-for="logro in logros"
+          :key="logro.id"
+          class="vitrina-logro"
+          :class="{
+            desbloqueada: logro.desbloqueado,
+            bloqueada: !logro.desbloqueado,
+            resplandor: resaltado(logro.id),
+          }"
         >
-          <span class="vitrina-medalla">
-            <span class="vitrina-halo" aria-hidden="true" />
-            <img
-              class="vitrina-imagen"
-              :src="imagen(logro.forma)"
-              alt=""
-              aria-hidden="true"
-              draggable="false"
-              width="192"
-              height="230"
-              loading="lazy"
-              decoding="async"
-            >
-            <svg
-              v-if="!logro.desbloqueado"
-              class="candado"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path class="candado-arco" d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />
-              <rect class="candado-cuerpo" x="6" y="10" width="12" height="10" rx="2" />
-              <circle class="candado-hoja" cx="12" cy="14.4" r="1.5" />
-              <path class="candado-garganta" d="M12 15.2v2.6" />
-            </svg>
-          </span>
-        </button>
-        <span class="vitrina-tooltip" role="tooltip" :id="tooltipId(logro.id)">
-          <strong class="vitrina-tooltip-nombre">{{ logro.nombre }}</strong>
-          <span class="vitrina-tooltip-descripcion">{{ logro.descripcion }}</span>
-          <span class="vitrina-tooltip-pie">
-            <span class="vitrina-tooltip-estado" :class="{ bloqueada: !logro.desbloqueado }">
-              {{ estado(logro) }}
+          <button
+            class="vitrina-ficha"
+            type="button"
+            :aria-label="logro.nombre"
+            :aria-describedby="tooltipId(logro.id)"
+          >
+            <span class="vitrina-medalla">
+              <span class="vitrina-halo" aria-hidden="true" />
+              <img
+                class="vitrina-imagen"
+                :src="imagen(logro.forma)"
+                alt=""
+                aria-hidden="true"
+                draggable="false"
+                width="192"
+                height="230"
+                loading="lazy"
+                decoding="async"
+              >
+              <svg
+                v-if="!logro.desbloqueado"
+                class="candado"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path class="candado-arco" d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />
+                <rect class="candado-cuerpo" x="6" y="10" width="12" height="10" rx="2" />
+                <circle class="candado-hoja" cx="12" cy="14.4" r="1.5" />
+                <path class="candado-garganta" d="M12 15.2v2.6" />
+              </svg>
             </span>
-            <span class="vitrina-tooltip-progreso">{{ logro.progresoTexto }}</span>
+          </button>
+          <span class="vitrina-tooltip" role="tooltip" :id="tooltipId(logro.id)">
+            <strong class="vitrina-tooltip-nombre">{{ logro.nombre }}</strong>
+            <span class="vitrina-tooltip-descripcion">{{ logro.descripcion }}</span>
+            <span class="vitrina-tooltip-pie">
+              <span class="vitrina-tooltip-estado" :class="{ bloqueada: !logro.desbloqueado }">
+                {{ estado(logro) }}
+              </span>
+              <span class="vitrina-tooltip-progreso">{{ logro.progresoTexto }}</span>
+            </span>
           </span>
-        </span>
-      </li>
-    </ul>
+        </li>
+      </ul>
+
+      <div v-if="$slots.pie" class="vitrina-pie">
+        <slot name="pie" />
+      </div>
+    </div>
   </section>
 </template>
 
@@ -170,23 +178,39 @@ export default defineComponent({
   position: relative;
   z-index: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 2px 10px;
+  gap: 3px;
   margin: 0 0 8px;
   padding-inline: 12px;
   text-align: center;
 }
-.vitrina-cabecera::before,
-.vitrina-cabecera::after {
+.vitrina-titulo-fila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  width: 100%;
+}
+.vitrina-titulo-fila::before,
+.vitrina-titulo-fila::after {
   content: "";
   flex: 0 1 clamp(14px, 8cqi, 48px);
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(201, 162, 92, 0.7));
 }
-.vitrina-cabecera::after {
+.vitrina-titulo-fila::after {
   background: linear-gradient(90deg, rgba(201, 162, 92, 0.7), transparent);
+}
+.vitrina-subtitulo {
+  margin: 0;
+  color: #e7d3a8;
+  font-family: var(--c4-fuente);
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
 }
 .vitrina-titulo {
   color: #f2ddb0;
@@ -495,6 +519,18 @@ export default defineComponent({
   .vitrina-logro:nth-child(4n):not(:last-child) .vitrina-tooltip::after {
     left: 50%;
     right: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitrina-halo {
+    display: none;
+  }
+  .vitrina-tooltip {
+    transition: none;
+  }
+  .vitrina-logro.resplandor .vitrina-halo,
+  .vitrina-logro.desbloqueada.resplandor .vitrina-imagen {
+    animation: none;
   }
 }
 </style>

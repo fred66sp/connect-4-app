@@ -269,6 +269,8 @@ describe("VitrinaLogros", () => {
       props: { logros: logros(["primera_victoria", "racha_tres"]), desbloqueados: 2 },
     });
     expect(wrapper.get(".vitrina-titulo").text().toLowerCase()).toBe("condecoraciones");
+    expect(wrapper.find(".vitrina-subtitulo").exists()).toBe(false);
+    expect(wrapper.attributes("aria-label")).toBe("Condecoraciones");
     expect(wrapper.get(".vitrina-contador").text()).toContain("2 / 8");
     const items = wrapper.findAll(".vitrina-logro");
     expect(items).toHaveLength(8);
@@ -301,6 +303,40 @@ describe("VitrinaLogros", () => {
     expect(items[2]?.get(".vitrina-tooltip-estado").text()).toBe("Bloqueado");
     expect(items[0]?.find(".candado").exists()).toBe(false);
     expect(items[2]?.find(".candado").exists()).toBe(true);
+  });
+
+  it("no crea el pie sin slot y lo renderiza dentro de la vitrina cuando se le pasa", () => {
+    const sinPie = mount(VitrinaLogros, {
+      props: { logros: logros([]), desbloqueados: 0 },
+    });
+    expect(sinPie.find(".vitrina-pie").exists()).toBe(false);
+    expect(sinPie.find(".vitrina-cuerpo").exists()).toBe(true);
+
+    const conPie = mount(VitrinaLogros, {
+      props: { logros: logros([]), desbloqueados: 0 },
+      slots: { pie: '<p class="prueba-pie">Pie de prueba</p>' },
+    });
+    const cuerpo = conPie.get(".vitrina .vitrina-cuerpo");
+    const pie = cuerpo.get(".vitrina-pie");
+    expect(pie.get(".prueba-pie").text()).toBe("Pie de prueba");
+    expect(conPie.get(".vitrina").element.contains(pie.element)).toBe(true);
+    expect(cuerpo.element.lastElementChild).toBe(pie.element);
+  });
+
+  it("acepta título y subtítulo opcionales sin alterar el estado por defecto", () => {
+    const wrapper = mount(VitrinaLogros, {
+      props: {
+        logros: logros(["primera_victoria"]),
+        desbloqueados: 1,
+        titulo: "La vitrina de honores.",
+        subtitulo: "Cada victoria escribe una página de tu historia.",
+      },
+    });
+    expect(wrapper.get(".vitrina-titulo").text()).toBe("La vitrina de honores.");
+    expect(wrapper.get(".vitrina-subtitulo").text()).toBe("Cada victoria escribe una página de tu historia.");
+    expect(wrapper.attributes("aria-label")).toBe("La vitrina de honores.");
+    expect(wrapper.findAll(".vitrina-logro")).toHaveLength(8);
+    expect(wrapper.get(".vitrina-contador").text()).toContain("1 / 8");
   });
 
   it("marca solo las medallas resaltadas y mantiene el marco sin tarjetas", () => {
@@ -340,5 +376,10 @@ describe("VitrinaLogros", () => {
     const reducido = app.slice(app.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reducido).toContain(".vitrina :deep(.vitrina-halo)");
     expect(reducido).toContain(".vitrina :deep(.vitrina-tooltip)");
+    expect(componente).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(componente).toContain(".vitrina-halo");
+    expect(app).toContain(".inicio-honores :deep(.vitrina)");
+    expect(app).toContain("width: 100%");
+    expect(app).toContain(".inicio-honores :deep(.vitrina-contador)");
   });
 });

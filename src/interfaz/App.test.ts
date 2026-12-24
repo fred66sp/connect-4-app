@@ -71,7 +71,7 @@ afterEach(() => {
 });
 
 describe("portada", () => {
-  it("muestra la marca, el título y los cuatro modos", () => {
+  it("muestra la marca, el titular y los cuatro modos con la ayuda básica", () => {
     const app = montar();
     expect(app.get(".marca-imagen").attributes("src")).toBe("/art/cartela.webp");
     expect(app.get(".marca-imagen").attributes("alt")).toContain("CONNECT IV");
@@ -83,12 +83,52 @@ describe("portada", () => {
     expect(pie.attributes("loading")).toBe("lazy");
     expect(pie.attributes("decoding")).toBe("async");
     expect(CIELOS_CABECERA).toContain(app.get(".marca-sky").attributes("src"));
-    expect(app.get("#titulo-inicio").text().length).toBeGreaterThan(10);
+    expect(app.get("#titulo-inicio").text()).toBe("El arte de anticiparse al adversario.");
+    expect(app.get(".hero-texto .etiqueta").text()).toBe("Capítulo I · El gabinete de estrategia");
+    expect(app.get(".hero-descripcion").text()).toBe(
+      "Elige tu personalidad, desafía a cinco adversarios, perfecciona tu estrategia en la Academia y conquista tus propias condecoraciones.",
+    );
+    expect(app.find(".hero-indicadores").exists()).toBe(true);
     expect(app.findAll(".tarjeta.modo")).toHaveLength(4);
+    expect(app.findAll(".rejilla-modos .tarjeta.modo .modo-nombre").map((modo) => modo.text())).toEqual([
+      "Clásica",
+      "Rápida",
+      "Mejor de tres",
+      "Entrenamiento",
+    ]);
+    const ayuda = app.get(".inicio-modos .como-jugar");
+    expect(ayuda.get(".como-jugar-titulo").text()).toBe("Cómo se juega");
+    expect(ayuda.findAll("ol li").map((regla) => regla.text())).toEqual([
+      "Elige una columna: la ficha cae hasta el primer hueco libre.",
+      "Alinea cuatro fichas en horizontal, vertical o diagonal.",
+      "Si el tablero se llena sin línea de cuatro, es empate.",
+    ]);
     expect(app.get(".navegacion").element).toBeTruthy();
     const botonesNav = app.findAll(".nav-boton");
     expect(botonesNav).toHaveLength(5);
     expect(botonesNav[2]?.text()).toContain("Academia");
+  });
+
+  it("presenta las cinco cifras reales del dominio, incluidas las ocho condecoraciones", () => {
+    const app = montar();
+    const lista = app.get(".hero-indicadores");
+    expect(lista.element.tagName).toBe("UL");
+    expect(lista.attributes("aria-label")).toBe("El gabinete en cifras");
+    const indicadores = lista.findAll(".hero-indicador");
+    expect(indicadores.map((item) => item.get(".hero-indicador-cifra").text())).toEqual([
+      "5",
+      "5",
+      "4",
+      "4",
+      "8",
+    ]);
+    expect(indicadores.map((item) => item.get(".hero-indicador-etiqueta").text())).toEqual([
+      "Personalidades",
+      "Adversarios",
+      "Modos",
+      "Tratados",
+      "Condecoraciones",
+    ]);
   });
 
   it("rota el cielo de la cabecera al pulsarla, en ciclo y sin perder el inicial", async () => {
@@ -103,32 +143,68 @@ describe("portada", () => {
     expect(app.get(".marca-sky").attributes("src")).toBe(cielos[(indice + 1) % cielos.length]);
   });
 
-  it("el inicio cuida la escena y presenta los cinco adversarios en orden", async () => {
+  it("el inicio cuida la escena y presenta los diez protagonistas en orden", async () => {
     const app = montar();
     expect(app.get(".hero-duelo img").attributes("src")).toBe("/art/personaje-0-original.webp");
     expect(app.get(".hero-duelo figcaption").text()).toBe("El Estratega");
-    const retratos = app.findAll(".rejilla-rivales .rival-mini img").map((img) => img.attributes("src"));
-    expect(retratos).toEqual([
+
+    const personajes = app.get(".protagonistas-panel.personalidades");
+    expect(personajes.findAll(".protagonista")).toHaveLength(5);
+    expect(personajes.findAll(".protagonista-retrato").map((img) => img.attributes("src"))).toEqual([
+      "/art/personaje-0-original.webp",
+      "/art/personaje-1-original.webp",
+      "/art/personaje-2-original.webp",
+      "/art/personaje-3-original.webp",
+      "/art/personaje-4-original.webp",
+    ]);
+    expect(personajes.findAll(".protagonista-nombre").map((nombre) => nombre.text())).toEqual([
+      "El Estratega",
+      "La Ingeniera",
+      "El Profesor",
+      "La Aristócrata",
+      "El Capitán",
+    ]);
+    expect(personajes.findAll(".protagonista.seleccionado")).toHaveLength(1);
+    expect(personajes.get(".protagonista.seleccionado .protagonista-nombre").text()).toBe("El Estratega");
+    const seleccionado = personajes.get(".protagonista.seleccionado");
+    expect(seleccionado.get(".protagonista-distintivo").attributes("aria-hidden")).toBe("true");
+    expect(seleccionado.get(".sr-only").text()).toBe("Seleccionado");
+    expect(personajes.find(".protagonista-placa").exists()).toBe(false);
+    expect(personajes.get(".protagonistas-pie .boton").text()).toContain("Elegir personaje.");
+    expect(personajes.find(".protagonistas-cabecera .boton").exists()).toBe(false);
+
+    const adversarios = app.get(".protagonistas-panel.adversarios");
+    expect(adversarios.findAll(".protagonista")).toHaveLength(5);
+    expect(adversarios.findAll(".protagonista-retrato").map((img) => img.attributes("src"))).toEqual([
       "/art/rival-0-original.webp",
       "/art/rival-1-original.webp",
       "/art/rival-2-original.webp",
       "/art/rival-3-original.webp",
       "/art/rival-4-original.webp",
     ]);
-    const nombres = app.findAll(".rejilla-rivales .rival-mini span").map((span) => span.text());
-    expect(nombres).toEqual(["Principiante", "Fácil", "Normal", "Difícil", "Experto"]);
-    expect(app.findAll(".rival-mini strong").map((nombre) => nombre.text())).toEqual([
+    expect(adversarios.findAll(".protagonista-nombre").map((nombre) => nombre.text())).toEqual([
       "El Aprendiz",
       "El Relojero",
       "La Ingeniera",
       "El Inventor",
       "El Autómata",
     ]);
-    await app.findAll(".rejilla-rivales .rival-mini")[4]?.trigger("click");
-    expect(app.find("#titulo-configuracion").exists()).toBe(true);
-    expect(app.get(".config-previa .previa-rival .previa-retrato").attributes("src")).toBe(
-      "/art/rival-4-original.webp",
-    );
+    expect(adversarios.findAll(".protagonista-nivel").map((nivel) => nivel.text())).toEqual([
+      "Principiante",
+      "Fácil",
+      "Normal",
+      "Difícil",
+      "Experto",
+    ]);
+    expect(adversarios.findAll(".protagonista.seleccionado")).toHaveLength(1);
+    expect(adversarios.get(".protagonista.seleccionado .protagonista-nombre").text()).toBe("La Ingeniera");
+    expect(adversarios.get(".protagonista.seleccionado .protagonista-nivel").text()).toBe("Normal");
+    const adversarioSeleccionado = adversarios.get(".protagonista.seleccionado");
+    expect(adversarioSeleccionado.get(".protagonista-distintivo").attributes("aria-hidden")).toBe("true");
+    expect(adversarioSeleccionado.get(".sr-only").text()).toBe("Seleccionado");
+    expect(adversarios.find(".protagonista-placa").exists()).toBe(false);
+    expect(adversarios.get(".protagonistas-pie .boton").text()).toContain("Elegir adversario.");
+    expect(adversarios.find(".protagonistas-cabecera .boton").exists()).toBe(false);
   });
 
   it("tiene una región de anuncios accesible", () => {
@@ -140,7 +216,7 @@ describe("portada", () => {
   it("no ofrece cambio de idioma y persiste el resto de preferencias", async () => {
     const app = montar();
     expect(app.find(".boton-idioma").exists()).toBe(false);
-    expect(app.get("#titulo-inicio").text()).toBe("Cuatro en línea contra la máquina.");
+    expect(app.get("#titulo-inicio").text()).toBe("El arte de anticiparse al adversario.");
     await app.get('.acciones-cabecera .boton-icono[aria-label="Sonido"]').trigger("click");
     const guardado = window.localStorage.getItem("connect4.preferencias");
     expect(guardado).toContain('"sonido":false');
@@ -148,6 +224,198 @@ describe("portada", () => {
     await app.get(".hero-acciones .boton.secundario").trigger("click");
     const leyendas = app.findAll(".configuracion legend").map((leyenda) => leyenda.text());
     expect(leyendas).not.toContain("Idioma");
+  });
+});
+
+describe("protagonistas del duelo", () => {
+  async function irA(app: VueWrapper, texto: string): Promise<void> {
+    const boton = app.findAll(".nav-boton").find((opcion) => opcion.text().includes(texto));
+    await boton?.trigger("click");
+  }
+
+  it("Elegir personaje y Elegir adversario abren la Configuración existente", async () => {
+    const app = montar();
+    await app.get(".protagonistas-panel.personalidades .protagonistas-pie .boton").trigger("click");
+    expect(app.find("#titulo-configuracion").exists()).toBe(true);
+    expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
+
+    await irA(app, "Inicio");
+    await app.get(".protagonistas-panel.adversarios .protagonistas-pie .boton").trigger("click");
+    expect(app.find("#titulo-configuracion").exists()).toBe(true);
+    expect(app.get("#titulo-configuracion").text()).toBe("Prepara la partida");
+    expect(
+      app.findAll(".protagonistas-panel .protagonista input, .protagonistas-panel .protagonista button"),
+    ).toHaveLength(0);
+  });
+
+  it("refleja y conserva la personalidad y el adversario vigentes tras cambiarlos", async () => {
+    const app = montar();
+    await app.get(".protagonistas-panel.personalidades .protagonistas-pie .boton").trigger("click");
+    await app.findAll(".grupo-personaje .tarjeta.nivel")[4]?.get("input").setValue(true);
+    await app.findAll(".grupo-rival .tarjeta.nivel")[4]?.get("input").setValue(true);
+    const guardado = JSON.parse(window.localStorage.getItem("connect4.preferencias") ?? "{}") as {
+      datos?: { personaje?: string; nivel?: string };
+    };
+    expect(guardado.datos?.personaje).toBe("capitan");
+    expect(guardado.datos?.nivel).toBe("experto");
+
+    await irA(app, "Inicio");
+    expect(app.get(".hero-duelo .hero-jugador img").attributes("src")).toBe("/art/personaje-4-original.webp");
+    expect(app.get(".hero-duelo .hero-jugador figcaption").text()).toBe("El Capitán");
+    const personalidades = app.get(".protagonistas-panel.personalidades");
+    expect(personalidades.get(".protagonista.seleccionado .protagonista-nombre").text()).toBe("El Capitán");
+    expect(personalidades.get(".protagonista.seleccionado .sr-only").text()).toBe("Seleccionado");
+    expect(
+      personalidades.get(".protagonista.seleccionado .protagonista-distintivo").attributes("aria-hidden"),
+    ).toBe("true");
+
+    const heroFichas = app.findAll(".hero-duelo .hero-jugador img");
+    expect(heroFichas[1]?.attributes("src")).toBe("/art/rival-4-original.webp");
+    expect(app.findAll(".hero-duelo .hero-jugador figcaption")[1]?.text()).toBe("El Autómata");
+    const adversarios = app.get(".protagonistas-panel.adversarios");
+    expect(adversarios.get(".protagonista.seleccionado .protagonista-nombre").text()).toBe("El Autómata");
+    expect(adversarios.get(".protagonista.seleccionado .protagonista-nivel").text()).toBe("Experto");
+    expect(adversarios.get(".protagonista.seleccionado .sr-only").text()).toBe("Seleccionado");
+    expect(
+      adversarios.get(".protagonista.seleccionado .protagonista-distintivo").attributes("aria-hidden"),
+    ).toBe("true");
+
+    wrapper?.unmount();
+    wrapper = null;
+    const otra = montar();
+    expect(
+      otra.get(".protagonistas-panel.personalidades .protagonista.seleccionado .protagonista-nombre").text(),
+    ).toBe("El Capitán");
+    expect(
+      otra.get(".protagonistas-panel.adversarios .protagonista.seleccionado .protagonista-nombre").text(),
+    ).toBe("El Autómata");
+  });
+});
+
+describe("Academia en la portada", () => {
+  it("muestra el bloque editorial con las cuatro portadas originales y sus títulos reales", async () => {
+    const app = montar();
+    const bloque = app.get(".inicio-academia");
+    expect(bloque.get(".inicio-academia-etiqueta").text()).toBe("Academia de Estrategia");
+    expect(bloque.get("h2").text()).toBe("El conocimiento es tu ventaja.");
+    expect(bloque.get(".inicio-academia-desc").text()).toBe(
+      "Descubre los principios fundamentales de la estrategia mediante cuatro tratados, demostraciones interactivas y ejercicios prácticos.",
+    );
+    const tratados = bloque.findAll(".inicio-tratado");
+    expect(tratados).toHaveLength(4);
+    expect(tratados.map((tratado) => tratado.get("img").attributes("src"))).toEqual([
+      "/art/academia-libro-centro-original.webp",
+      "/art/academia-libro-doble-amenaza-original.webp",
+      "/art/academia-libro-amenazas-superpuestas-original.webp",
+      "/art/academia-libro-paridad-original.webp",
+    ]);
+    for (const tratado of tratados) {
+      const imagen = tratado.get("img");
+      expect(imagen.attributes("width")).toBe("600");
+      expect(imagen.attributes("height")).toBe("800");
+      expect(imagen.attributes("alt")).toBe("");
+    }
+    expect(tratados.map((tratado) => tratado.get(".inicio-tratado-numero").text())).toEqual([
+      "I",
+      "II",
+      "III",
+      "IV",
+    ]);
+    expect(tratados.map((tratado) => tratado.get(".inicio-tratado-titulo").text())).toEqual([
+      "El dominio del centro",
+      "La doble amenaza",
+      "Las amenazas superpuestas",
+      "La paridad y el control del final",
+    ]);
+
+    const accion = bloque.get(".boton.primario");
+    expect(accion.text()).toContain("Entrar en la Academia.");
+    await accion.trigger("click");
+    expect(app.find("#titulo-academia").exists()).toBe(true);
+    expect(app.get("#titulo-academia").text()).toBe("Academia de Estrategia");
+  });
+});
+
+describe("vitrina de honores en la portada", () => {
+  it("con un jugador nuevo muestra 0 de 8 condecoraciones y las ocho pendientes con candado", () => {
+    const app = montar();
+    const vitrina = app.get(".inicio-honores .vitrina");
+    expect(vitrina.get(".vitrina-titulo").text()).toBe("La vitrina de honores.");
+    expect(vitrina.get(".vitrina-subtitulo").text()).toBe("Cada victoria escribe una página de tu historia.");
+    expect(vitrina.findAll(".vitrina-logro")).toHaveLength(8);
+    expect(vitrina.findAll(".vitrina-logro.desbloqueada")).toHaveLength(0);
+    expect(vitrina.findAll(".vitrina-logro.bloqueada")).toHaveLength(8);
+    expect(vitrina.findAll(".candado")).toHaveLength(8);
+    const pie = vitrina.get(".vitrina-pie .inicio-honores-pie");
+    expect(pie.get(".inicio-honores-contador").text()).toBe("0 de 8 condecoraciones conseguidas.");
+    expect(pie.get(".boton").text()).toContain("Consultar mi progreso.");
+    expect(app.find(".inicio-honores > .inicio-honores-pie").exists()).toBe(false);
+  });
+
+  it("conserva las ocho fichas con tooltip accesible dentro de la portada", () => {
+    const app = montar();
+    const vitrina = app.get(".inicio-honores .vitrina");
+    const fichas = vitrina.findAll(".vitrina-ficha");
+    const tooltips = vitrina.findAll('.vitrina-tooltip[role="tooltip"]');
+    expect(fichas).toHaveLength(8);
+    expect(tooltips).toHaveLength(8);
+    fichas.forEach((ficha, indice) => {
+      expect(ficha.attributes("aria-label")).toBeTruthy();
+      expect(ficha.attributes("aria-describedby")).toBe(tooltips[indice]?.attributes("id"));
+      expect(tooltips[indice]?.text()).toMatch(/Desbloqueado|Bloqueado/);
+      expect(tooltips[indice]?.text()).toMatch(/[01] de 1|de 3|de 10/);
+    });
+  });
+
+  it("con logros guardados refleja 2 de 8 y dos condecoraciones desbloqueadas", () => {
+    window.localStorage.setItem(
+      "connect4.logros",
+      JSON.stringify({ version: 1, datos: ["primera_victoria", "victoria_sin_ayudas"] }),
+    );
+    const app = montar();
+    const vitrina = app.get(".inicio-honores .vitrina");
+    expect(vitrina.findAll(".vitrina-logro.desbloqueada")).toHaveLength(2);
+    expect(vitrina.findAll(".vitrina-logro.bloqueada")).toHaveLength(6);
+    expect(vitrina.findAll(".candado")).toHaveLength(6);
+    expect(vitrina.get(".vitrina-pie .inicio-honores-contador").text()).toBe(
+      "2 de 8 condecoraciones conseguidas.",
+    );
+  });
+
+  it("se actualiza tras ganar una partida real y volver a Inicio", async () => {
+    const app = montar();
+    let partida = crearPartida({ modo: "clasica", nivel: "normal", comienza: "humano", id: 70 });
+    for (const columna of [0, 6, 1, 6, 2, 6, 3]) {
+      const siguiente = aplicarJugada(partida, columna);
+      if (!siguiente) throw new Error("fixture ilegal");
+      partida = siguiente;
+    }
+    expuesta(app).partida = partida;
+    expuesta(app).vista = "juego";
+    await app.vm.$nextTick();
+    expuesta(app).finalizarPartida();
+    await app.vm.$nextTick();
+    const inicio = app.findAll(".nav-boton").find((boton) => boton.text().includes("Inicio"));
+    await inicio?.trigger("click");
+    await app.vm.$nextTick();
+    expect(app.find("#titulo-inicio").exists()).toBe(true);
+    const vitrina = app.get(".inicio-honores .vitrina");
+    expect(vitrina.findAll(".vitrina-logro.desbloqueada")).toHaveLength(2);
+    expect(vitrina.findAll(".vitrina-logro.bloqueada")).toHaveLength(6);
+    expect(vitrina.get(".vitrina-pie .inicio-honores-contador").text()).toBe(
+      "2 de 8 condecoraciones conseguidas.",
+    );
+  });
+
+  it("Consultar mi progreso abre la vista Progreso", async () => {
+    const app = montar();
+    const boton = app
+      .findAll(".inicio-honores .vitrina .vitrina-pie .inicio-honores-pie .boton")
+      .find((opcion) => opcion.text().includes("Consultar mi progreso."));
+    expect(boton).toBeTruthy();
+    await boton?.trigger("click");
+    expect(app.find("#titulo-progreso").exists()).toBe(true);
+    expect(app.get("#titulo-progreso").text()).toBe("Tu progreso");
   });
 });
 

@@ -192,10 +192,14 @@ los mismos tokens.
   Academia usa `academia-dia-original.avif` en tema claro y
   `academia-noche-original.avif` en oscuro, ambos con respaldo `.webp` y
   declarados en `--c4-escena-academia` con `image-set` dentro de `@supports`.
-  En configuración, progreso y Academia la capa se ancla arriba con
+  En Inicio, configuración, progreso y Academia la capa se ancla arriba con
   `inset: 0 0 auto 0`, `height: 100%` y `max-height: 100svh`; la sección de
   Academia añade `min-height: 100svh`, de modo que la ilustración conserva la
   misma escala y posición aunque el contenido de la lección cambie de altura.
+  En Inicio (`.escena-inicio::before`) la capa mide como máximo un viewport
+  (657,7/900 px a 1440 × 900, 591,3/768 px a 1024 × 768, 922,7/1024 px a
+  768 × 1024, 844/844 px a 390 × 844 y 568/568 px a 320 × 568) y permanece
+  estable al crecer la portada.
 - Pie: `footer-original.webp` (1600 × 533, con alfa; original de 2172 × 724) es
   una banda decorativa de hasta 1000 px con dos racimos de objetos a los lados; la leyenda se
   superpone centrada en el hueco transparente. La jerarquía es: ornamento
@@ -269,6 +273,83 @@ los mismos tokens.
 - La marca se compone sobre una cartela con engranajes; el icono
   de la PWA (`public/favicon.svg`) comparte mesa verde petróleo, marco de latón
   y fichas roja y oro.
+
+### Portada (vista Inicio)
+
+La portada de `App.vue` ordena cabecera/hero, «Elige cómo jugar» con ayuda
+compacta, «Los protagonistas del duelo», Academia de Estrategia, «La vitrina de
+honores.» y el pie existente. Todas las cadenas viven en `textos.ts` bajo
+`inicio.*`; no hay imágenes, dependencias ni claves de persistencia nuevas.
+
+- **Hero e indicadores**: `.hero` en dos columnas `0.92fr / 1.08fr` con
+  `gap: clamp(18px, 3vw, 36px)`, 1180 px de ancho y 598,8 px de alto a
+  1440 × 900; texto de 484,8 px y escena de 569,2 px; `.hero-tablero` con
+  `max-width: 480px`. Conserva `TableroConnect` de presentación, `.hero-duelo`
+  con los retratos vigentes y las acciones existentes. La lista
+  `.hero-indicadores` (`aria-label` «El gabinete en cifras») agrupa cinco
+  `.hero-indicador` con cifra en Cinzel dorada, etiqueta en versalitas y
+  separadores verticales de latón: 5 personalidades, 5 adversarios, 4 modos,
+  4 tratados y 8 condecoraciones, derivadas del dominio. A 1440 la fila
+  envuelve a dos líneas (4 + 1) y a 768 cabe en una; a ≤560 px pierde los
+  separadores y reduce tamaño.
+- **Modalidades y ayuda**: mismas cuatro tarjetas `.modo` con
+  `.modo-descripcion` a 15 px/1,55. «Cómo se juega» es `.como-jugar.panel`, con
+  las tres reglas a 15 px/1,55 y marcadores numerados de 20 px en tres columnas
+  en escritorio y una columna a ≤760 px (`.como-jugar.panel` en la regla para
+  vencer por especificidad).
+- **Protagonistas**: dos `.protagonistas-panel` simétricos (582 × 335,1 px cada
+  uno a 1440 × 900) con `grid-template-rows: auto 1fr auto`, cabeceras y
+  descripciones centradas con `min-height: 75px`. Cinco retratos por panel en
+  `.protagonistas-lista` (5 columnas; 3 a ≤560 px) de 95,2 × 95,2 px, alineados
+  en y y por columnas entre paneles. Los botones «Elegir personaje.» y «Elegir
+  adversario.» están en `.protagonistas-pie`, centrados bajo los retratos
+  (190 px de ancho), y abren Configuración. La selección usa el distintivo
+  `.protagonista-distintivo` (sello circular verde petróleo con marca de
+  verificación, `aria-hidden="true"`) en la esquina superior derecha de
+  `.protagonista-marco`, el texto `.sr-only` «Seleccionado» y la clase
+  `.seleccionado` en el `<li>`, sin inputs ni otro mecanismo de selección. El
+  panel tiene superficie diferenciada (mezcla de `--c4-fondo` y
+  `--c4-superficie`), doble filete de latón interior y sombra interna. A
+  ≤1024 px se apilan.
+- **Academia**: bloque `.inicio-academia` de 1180 × 377,8 px a 1440 × 900 con
+  columnas `0.78fr / 1.22fr` (652,7 px para la colección), materiales oscuros,
+  latón, `esquina.svg` y `separador.svg`. Las cuatro portadas WebP originales
+  (600 × 800, 3:4; `PORTADAS_ACADEMIA`) miden 151,2 × 201,6 px, comparten base
+  (y = 1908,4 a 1440) con `grid-template-rows: 1fr auto` y `align-self: end`;
+  `.inicio-tratado-numero` tiene 24 px de ancho fijo y `.inicio-tratado-titulo`
+  reserva `min-height: calc(1.25em * 3)`, de modo que números y títulos quedan
+  alineados en y (1923,4) aunque cambie la longitud. `.inicio-tratados::before`
+  añade un resplandor cálido discreto (radial ámbar 0,2 → 0,07 → transparente,
+  `inset: -14% 0`, `z-index: -1`); el `inset` horizontal es 0 para no desbordar
+  a 1024 px. La acción «Entrar en la Academia.» abre la vista Academia; los
+  tratados no enlazan a su lección concreta porque `Academia.vue` no expone
+  prop ni ruta para abrirla. A ≤1024 px pasa a una columna y a ≤760 px las
+  portadas pasan a 2 columnas (2 + 2 filas); el hover de los libros eleva 4 px.
+- **Vitrina de honores**: reutiliza `VitrinaLogros.vue` dentro de `.vitrina`
+  (1180 × 371,2 px a 1440 × 900) con marco de madera oscura y latón envejecido
+  (gradientes, `--c4-grano`, `esquina.svg` de 20–26 px), interior
+  `.vitrina-cuerpo` (1158 × 349,2 px) de terciopelo verde petróleo con luz
+  cálida superior, sombras interiores y filete de latón. Encabezado
+  `.vitrina-titulo` en `clamp(19px, 2.2vw, 28px)` y subtítulo
+  `.vitrina-subtitulo` en `clamp(14px, 1.3vw, 16.5px)`; el contador
+  `.inicio-honores-contador` y el botón «Consultar mi progreso.» viven en el
+  slot `pie` (`.vitrina-pie`), centrados sobre un filete de latón
+  (`border-image`). El `.vitrina-contador` interno se oculta en portada. La
+  identidad es oscura fija en ambos temas; las ocho medallas conservan
+  ilustración, estados (desbloqueada a color; bloqueada con filtro y candado),
+  rejillas por container queries y tooltips (`role="tooltip"`,
+  `aria-label`/`aria-describedby`, visibles con hover y `:focus-within`),
+  comprobados el primero y el último dentro del viewport y de la vitrina
+  (x 162–311,6 y 1096,2–1278 dentro de 130–1310 a 1440). Las condecoraciones
+  conseguidas reciben el reflejo `inicio-halo` de una pasada.
+- **Responsive y movimiento**: ≤1024 px protagonistas y Academia a una columna;
+  ≤980 px hero a una columna; ≤760 px ayuda a una columna y tratados a 2
+  columnas; ≤560 px protagonistas en 3 columnas, indicadores sin separadores y
+  botones de Academia y honores a ancho completo. Sin desbordamiento horizontal
+  en 1440, 1024, 768, 390 y 320 px. `aparicion` escalonada incluye
+  `.protagonista` e `.inicio-tratado`; `inicio-halo`, el resto de animaciones y
+  el hover se anulan con `prefers-reduced-motion` (`App.vue` y
+  `VitrinaLogros.vue`).
 
 ### Botones y controles
 - Materiales compartidos en `tema.css`: `--c4-esmalte-*` (verde petróleo),
@@ -382,6 +463,12 @@ los mismos tokens.
   oscura en claro y tostado en oscuro) y respeta `prefers-reduced-motion`: se
   anulan las animaciones del halo y la medalla y se oculta el halo, mientras el
   contenido, las medallas y el tooltip siguen disponibles.
+- **Reutilización en la portada**: el componente envuelve su contenido en
+  `.vitrina-cuerpo`, acepta las props opcionales `titulo` (por defecto
+  `progreso.logros`) y `subtitulo` (vacío por defecto) y un slot opcional `pie`
+  que solo se renderiza si se pasa (`.vitrina-pie`). La portada aplica su
+  variante victoriana descrita en «Portada (vista Inicio)» sin alterar el
+  comportamiento de la vitrina del duelo.
 
 ### Academia de Estrategia
 - **Concepto**: `src/interfaz/Academia.vue` presenta la Academia como una
@@ -554,12 +641,15 @@ caída de ficha.
 `DURACION_CELEBRACION_MS` (`App.vue`) fija en 2400 ms la celebración de victoria.
 `--c4-luz-activa` ilumina el interior de controles activos. La coreografía de
 entrada usa `vista-entrar` (translateY de 6 px) y `aparicion` progresiva en
-paneles, tarjetas, KPIs y medallas con retrasos escalonados hasta 175 ms. No hay
-animaciones infinitas nuevas: solo persiste `.estado.pensando::after`.
+paneles, tarjetas, KPIs y medallas con retrasos escalonados hasta 175 ms; en la
+portada incluye `.protagonista` e `.inicio-tratado`. `inicio-halo` recorre de
+una pasada las condecoraciones conseguidas. No hay animaciones infinitas
+nuevas: solo persiste `.estado.pensando::after`.
 
 Con `prefers-reduced-motion: reduce` todos los tokens caen a `0.01ms` (incluido
 `--c4-dur-laton`), las animaciones y transiciones nuevas quedan anuladas
-(incluidas `academia-entrada`, `academia-realce` y `guia-aparecer`),
+(incluidas `academia-entrada`, `academia-realce`, `guia-aparecer` e
+`inicio-halo`, y el hover de los libros de la portada sin elevación),
 `.particula` y `.desbloqueo-destello` se ocultan con `display: none`, y el
 cartel, el halo (opacidad 0.9), la medalla (opacidad 1), el nombre, la
 descripción y el botón permanecen visibles.

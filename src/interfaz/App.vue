@@ -1843,6 +1843,18 @@ export default defineComponent({
               <dt>{{ texto("progreso.mejorRacha") }}</dt>
               <dd>{{ estadisticas.mejorRacha }}</dd>
             </div>
+            <div class="kpi">
+              <dt>{{ texto("progreso.rachaActual") }}</dt>
+              <dd>{{ estadisticas.rachaActual }}</dd>
+            </div>
+            <div v-if="estadisticas.duracionMedia !== null" class="kpi">
+              <dt>{{ texto("progreso.duracionMedia") }}</dt>
+              <dd>{{ formatearDuracion(estadisticas.duracionMedia.mediaMs) }}</dd>
+            </div>
+            <div class="kpi">
+              <dt>{{ texto("progreso.conAyudas") }}</dt>
+              <dd>{{ estadisticas.partidasConAyudas }}</dd>
+            </div>
           </dl>
 
           <div class="progreso-rejilla">

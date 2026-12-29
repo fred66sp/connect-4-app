@@ -394,6 +394,10 @@ honores.» y el pie existente. Todas las cadenas viven en `textos.ts` bajo
   coherente con los botones y el tablero.
 
 ### Gráficos y condecoraciones
+- Fila de cifras de progreso con partidas, victorias, porcentaje de victorias,
+  mejor racha, racha actual, duración media (solo cuando hay partidas con
+  duración mayor que cero) y partidas con ayudas; se derivan de
+  `estadisticas` y reutilizan los textos `progreso.*` existentes.
 - Donut de resultados, línea de evolución, barras por dificultad y actividad de
   14 días, en SVG y CSS a partir de datos reales; sin librerías.
 - Ocho medallas victorianas con ilustración original propia en

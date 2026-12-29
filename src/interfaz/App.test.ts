@@ -1001,7 +1001,10 @@ describe("resultado y progresión", () => {
       "connect4.historial",
       JSON.stringify({
         version: 1,
-        datos: [registroHistorial("victoria", 14, "normal"), registroHistorial("derrota", 14, "experto")],
+        datos: [
+          registroHistorial("victoria", 14, "normal", 0, 2),
+          registroHistorial("derrota", 14, "experto"),
+        ],
       }),
     );
     const app = montar();
@@ -1011,8 +1014,20 @@ describe("resultado y progresión", () => {
     expect(valores[0]).toBe("2");
     expect(valores[1]).toBe("1");
     expect(valores[2]).toBe("50 %");
+    expect(valores[3]).toBe("1");
+    expect(valores[4]).toBe("0");
+    expect(valores[5]).toBe("1:00");
+    expect(valores[6]).toBe("1");
     expect(app.findAll(".historial-fila")).toHaveLength(2);
     expect(app.findAll(".medalla").length).toBeGreaterThan(5);
+  });
+
+  it("sin duraciones registradas, progreso no muestra duración media", async () => {
+    const app = await abrirProgresoCon([{ ...registroHistorial("victoria", 10), duracionMs: 0 }]);
+    const etiquetas = app.findAll(".kpi dt").map((dt) => dt.text());
+    expect(etiquetas).toContain("Racha actual");
+    expect(etiquetas).toContain("Con ayudas");
+    expect(etiquetas).not.toContain("Duración media");
   });
 
   function registroHistorial(
@@ -1020,6 +1035,7 @@ describe("resultado y progresión", () => {
     movimientos: number,
     nivel = "normal",
     indice = 0,
+    ayudas = 0,
   ) {
     return {
       fecha: `2026-12-${String((indice % 28) + 1).padStart(2, "0")}T10:00:00.000Z`,
@@ -1028,7 +1044,7 @@ describe("resultado y progresión", () => {
       resultado,
       duracionMs: 60_000 + indice * 1000,
       movimientos,
-      ayudas: 0,
+      ayudas,
       serie: null,
     };
   }

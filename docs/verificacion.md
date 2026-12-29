@@ -23,9 +23,10 @@ Artefactos del build: `dist/index.html`, `dist/assets/index-*.js`,
 
 Los avisos de Biome son de estilo, no de corrección.
 
-El 2026-12-29, tras mover el indicador de turno del duelo, se reejecutaron
-`npm test` (16 ficheros, 228 pruebas en verde, 7,90 s), `npm run typecheck`
-(sin errores) y `npm run lint` (0 errores, 45 avisos y 2 informaciones);
+El 2026-12-29 se reejecutaron `npm test`, `npm run typecheck` y `npm run lint`
+tras el ajuste del indicador de turno del duelo y de nuevo tras completar las
+cifras de Progreso: 16 ficheros y **229 pruebas en verde** (7,27 s),
+`typecheck` sin errores y `lint` con 0 errores, 45 avisos y 2 informaciones.
 `npm run build` no se repitió en esa ronda.
 
 ## 2. Cobertura por área
@@ -44,7 +45,7 @@ El 2026-12-29, tras mover el indicador de turno del duelo, se reejecutaron
 | Tablero SVG | `src/interfaz/TableroConnect.test.ts` | 10 | Emisión de jugadas, columnas llenas y deshabilitadas, nombres accesibles, fichas ganadoras humana y máquina, marcas de jugador más allá del color |
 | IA en segundo plano | `src/interfaz/ia-gestor.test.ts` | 5 | Respuestas emparejadas por identidad, descarte de respuestas viejas, cancelación y terminación, copia plana, ausencia de fuente |
 | Sonido | `src/interfaz/sonido.test.ts` | 3 | Contexto perezoso, apagado no construye, tonos breves (incluido `recompensa`) |
-| App | `src/interfaz/App.test.ts` | 41 | Portada (titular, descripción, indicadores derivados con 5 personalidades, 5 adversarios, 4 modos, 4 tratados y 8 condecoraciones; 4 modos y 3 reglas), protagonistas (diez retratos en orden, selección con distintivo y `.sr-only`, persistencia, acciones a Configuración), Academia en portada (4 portadas y títulos reales y acción), vitrina de honores (0 de 8, 2 de 8, actualización tras victoria real, contador y acción), sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
+| App | `src/interfaz/App.test.ts` | 42 | Portada (titular, descripción, indicadores derivados con 5 personalidades, 5 adversarios, 4 modos, 4 tratados y 8 condecoraciones; 4 modos y 3 reglas), protagonistas (diez retratos en orden, selección con distintivo y `.sr-only`, persistencia, acciones a Configuración), Academia en portada (4 portadas y títulos reales y acción), vitrina de honores (0 de 8, 2 de 8, actualización tras victoria real, contador y acción), sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, cifras completas de progreso con duración media condicional, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
 | Arquitectura | `src/arquitectura.test.ts` | 3 | Motor/IA/dominio no importan Vue, interfaz, persistencia ni tocan `localStorage`; solo el adaptador lo hace |
 
 ## 3. Navegador real: iteración final de acabado artístico
@@ -526,6 +527,22 @@ Medidas observadas en el DOM y en las capturas:
   animación de puntos se conserva en `src/interfaz/App.vue`; no se emuló
   movimiento reducido en el navegador en esta ronda. El estado de resultado no
   se reobservó en el navegador.
+
+## 6 octies. Cifras completas del progreso (2026-12-29)
+
+En `src/interfaz/App.vue`, la fila `.kpis` de Progreso añade racha actual,
+duración media (solo cuando `duracionMedia` no es nula) y partidas con ayudas,
+a partir de `src/progresion/estadisticas.ts` y de los textos `progreso.*`
+existentes; sin claves de persistencia, textos ni dependencias nuevas.
+`src/interfaz/App.test.ts` comprueba los siete valores y la ausencia de
+duración media cuando todas las duraciones son cero.
+
+- Comandos: `npm test` (16 ficheros, 229 pruebas en verde, 7,27 s),
+  `npm run typecheck` (sin errores) y `npm run lint` (0 errores, 45 avisos y
+  2 informaciones).
+- Revisión visual y funcional de Alfredo en navegador: conforme (2026-12-29);
+  no se ejecutó ronda de navegador con mediciones para este bloque.
+- Sin cambios en persistencia ni en datos guardados.
 
 ## 7. Lo que no se ha verificado
 

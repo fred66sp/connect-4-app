@@ -231,7 +231,7 @@ Los originales de alta resolución y las versiones normalizadas de entrega se co
 | Carpeta | Ficheros | Peso total |
 |---|---:|---:|
 | `docs/connect-iv-v3/assets/` | 1 | 2.177.674 B |
-| `docs/connect-iv-v3/assets/originales/` | 82 | 195.003.062 B |
+| `docs/connect-iv-v3/assets/originales/` | 69 | 193.486.626 B |
 | `docs/connect-iv-v3/capitulares/` | 5 | 645.885 B |
 | `docs/connect-iv-v3/medallas/` | 16 | 5.574.214 B |
 | `docs/connect-iv-v3/medallones/` | 10 | 3.812.358 B |

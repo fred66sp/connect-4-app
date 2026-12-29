@@ -1,6 +1,7 @@
 /** Fichas narrativas de las cinco personalidades y los cinco adversarios. */
 import { NIVELES_IA, type NivelIa } from "../ia/index.ts";
 import { PERSONAJES_HUMANOS, type PersonajeHumano } from "../persistencia/index.ts";
+import { rutaPublica } from "./rutas.ts";
 import { type ClaveTexto, t } from "./textos.ts";
 
 export type FichaReferencia =
@@ -27,35 +28,35 @@ export interface FichasVecinas {
 
 // Fichas de cuerpo entero entregadas; el retrato cuadrado queda como respaldo.
 const CUERPO_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
-  estratega: "/art/ficha-personaje-estratega-original.webp",
-  ingeniera: "/art/ficha-personaje-ingeniera-original.webp",
-  profesor: "/art/ficha-personaje-profesor-original.webp",
-  aristocrata: "/art/ficha-personaje-aristocrata-original.webp",
-  capitan: "/art/ficha-personaje-capitan-original.webp",
+  estratega: rutaPublica("/art/ficha-personaje-estratega-original.webp"),
+  ingeniera: rutaPublica("/art/ficha-personaje-ingeniera-original.webp"),
+  profesor: rutaPublica("/art/ficha-personaje-profesor-original.webp"),
+  aristocrata: rutaPublica("/art/ficha-personaje-aristocrata-original.webp"),
+  capitan: rutaPublica("/art/ficha-personaje-capitan-original.webp"),
 };
 
 const CUERPO_RIVAL: Readonly<Record<NivelIa, string>> = {
-  principiante: "/art/ficha-rival-principiante-original.webp",
-  facil: "/art/ficha-rival-facil-original.webp",
-  normal: "/art/ficha-rival-normal-original.webp",
-  dificil: "/art/ficha-rival-dificil-original.webp",
-  experto: "/art/ficha-rival-experto-original.webp",
+  principiante: rutaPublica("/art/ficha-rival-principiante-original.webp"),
+  facil: rutaPublica("/art/ficha-rival-facil-original.webp"),
+  normal: rutaPublica("/art/ficha-rival-normal-original.webp"),
+  dificil: rutaPublica("/art/ficha-rival-dificil-original.webp"),
+  experto: rutaPublica("/art/ficha-rival-experto-original.webp"),
 };
 
 const RETRATO_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
-  estratega: "/art/personaje-0-original.webp",
-  ingeniera: "/art/personaje-1-original.webp",
-  profesor: "/art/personaje-2-original.webp",
-  aristocrata: "/art/personaje-3-original.webp",
-  capitan: "/art/personaje-4-original.webp",
+  estratega: rutaPublica("/art/personaje-0-original.webp"),
+  ingeniera: rutaPublica("/art/personaje-1-original.webp"),
+  profesor: rutaPublica("/art/personaje-2-original.webp"),
+  aristocrata: rutaPublica("/art/personaje-3-original.webp"),
+  capitan: rutaPublica("/art/personaje-4-original.webp"),
 };
 
 const RETRATO_RIVAL: Readonly<Record<NivelIa, string>> = {
-  principiante: "/art/rival-0-original.webp",
-  facil: "/art/rival-1-original.webp",
-  normal: "/art/rival-2-original.webp",
-  dificil: "/art/rival-3-original.webp",
-  experto: "/art/rival-4-original.webp",
+  principiante: rutaPublica("/art/rival-0-original.webp"),
+  facil: rutaPublica("/art/rival-1-original.webp"),
+  normal: rutaPublica("/art/rival-2-original.webp"),
+  dificil: rutaPublica("/art/rival-3-original.webp"),
+  experto: rutaPublica("/art/rival-4-original.webp"),
 };
 
 /** Recorre el grupo de la ficha en el orden del catálogo, sin mezclar grupos. */

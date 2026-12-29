@@ -764,3 +764,91 @@ entero, condecoraciones bloqueadas, capitulares, origen de los nuevos recursos y
 generación del inventario Markdown) y se regeneran el `.tex`, los 102
 thumbnails y `connect-iv-asset-catalog.pdf` (22 páginas, 102 recursos, 102 en
 uso). `AGENTS.md`, `docs/PRD.md` y `docs/DESIGN.md` apuntan al inventario nuevo.
+
+## 6 septdecies. Doble despliegue preparado: Netlify en raíz y GitHub Pages bajo `/connect-4-app/` (2026-12-29)
+
+Se prepara el doble despliegue estático de CONNECT IV como en Jade VI, sin
+publicar ni tocar remotos: Netlify conserva su configuración en raíz
+(`netlify.toml` sin cambios) y se añade GitHub Pages como copia alternativa
+bajo `https://fred66sp.github.io/connect-4-app/`.
+
+Cambios realizados:
+
+- `src/interfaz/rutas.ts` añade `rutaPublica(ruta)`, que prefija con
+  `import.meta.env.BASE_URL` (`/` o `/connect-4-app/`). Se aplica a todas las
+  rutas de arte construidas en tiempo de ejecución de `App.vue` (retratos,
+  medallones, portadas, cielos y `retratoRival`), `Academia.vue` (portadas y
+  capitulares), `MedallaLogro.vue` (cuatro mapas de medallas) y `fichas.ts`
+  (fichas de cuerpo entero y retratos de respaldo). Con base `/` devuelve
+  exactamente las mismas cadenas `/art/...` anteriores.
+- `src/main.ts` registra el service worker con `${import.meta.env.BASE_URL}sw.js`.
+- `public/manifest.webmanifest`: `id`, `start_url` y `scope` pasan a `"./"` y el
+  icono a `"./favicon.svg"`; en Netlify resuelven a `/` y en Pages a
+  `/connect-4-app/`. No se genera JSON por build.
+- `public/sw.js`: `CACHE` pasa a `connect-iv-v27`; calcula `BASE` desde
+  `self.location.href`, prefija `FIJOS` y `OBLIGATORIOS`, descubre los assets
+  del build (incluido `ia.worker-*.js`) bajo `PREFIJO_ASSETS`, poda assets
+  antiguos al cambiar el índice y en `activate` borra solo cachés cuyo nombre
+  empieza por `connect-iv-` (no toca cachés de otras aplicaciones del dominio
+  `github.io`). Mantiene navegación network-first con caída al índice cacheado,
+  cache-first para assets y `ignoreVary: true`.
+- `src/interfaz/tema.css`: las dos consultas `@supports` de `image-set` usan
+  un `url("data:image/webp;base64,UklGRg==")` en lugar de una ruta raíz, para
+  que el CSS construido no conserve ninguna `url(/art/...)` sin prefijar.
+- `.github/workflows/pages.yml`: workflow con `push` a `main`,
+  `pull_request` a `main` y `workflow_dispatch`; permisos `contents: read`,
+  `pages: write`, `id-token: write`; concurrencia `pages`; build con Node 22,
+  `npm ci`, `npm run typecheck`, `npm test`, `npx vite build --base=/connect-4-app/`,
+  `.nojekyll` y `actions/upload-pages-artifact@v4`; deploy con
+  `actions/deploy-pages@v4` solo fuera de PR. No incluye `npm run lint` (misma
+  salvedad preexistente de esquema de Biome que Jade VI). No se añade `CNAME`
+  ni `404.html` porque la navegación es estado interno sin rutas de URL.
+- `src/pwa.test.ts`: manifiesto con resolución relativa en las dos URLs;
+  pruebas en `node:vm` del SW bajo `/connect-4-app/` (precarga, assets, worker,
+  navegación y offline), tolerancia a fallo opcional, poda de assets de builds
+  anteriores y limpieza de solo cachés `connect-iv-*`. Se añade la declaración
+  de `node:vm` en `src/recursos.d.ts`.
+- `README.md`, `CONTRIBUTING.md` y `AGENTS.md` documentan los dos destinos y la
+  autorización expresa necesaria para publicar o activar Pages.
+
+Puerta técnica local (desde la raíz):
+
+- `npm test` → 19 ficheros, **274 pruebas en verde** (7,38 s).
+- `npm run typecheck` → sin errores.
+- `npm run lint` → 0 errores, 80 avisos y 2 informaciones (preexistentes).
+- `npm run build` → correcto, 84 módulos; `index.html` con base `/`, sin
+  `/connect-4-app/`.
+- `npx vite build --base=/connect-4-app/ --outDir /tmp/opencode/c4-ghpages-dist`
+  → correcto, 84 módulos; `index.html` con `/connect-4-app/assets/...`,
+  `/connect-4-app/favicon.svg`, `/connect-4-app/manifest.webmanifest` y
+  `/connect-4-app/fonts/...`; CSS con 75 `url(/connect-4-app/art/...)` y 0
+  `url(/art/...)` de raíz.
+- `yq '.' .github/workflows/pages.yml` → YAML válido.
+- `git diff --check` → sin errores de espacio.
+
+Verificación en Chromium real por CDP con dos servidores locales simultáneos:
+
+- **GitHub Pages simulado** (sirve el build de subruta solo bajo
+  `/connect-4-app/`, 301 de `/connect-4-app` a `/connect-4-app/`, 404 fuera):
+  scope del SW `/connect-4-app/`, `scriptURL` y `controller`
+  `/connect-4-app/sw.js`; única caché `connect-iv-v27` con **75 entradas, 0
+  fuera de la subruta** (índice, CSS, 3 JS incluido `ia.worker-*.js`, fuentes y
+  arte); manifiesto servido desde `/connect-4-app/manifest.webmanifest` y campos
+  `./` resueltos en la subruta; **33 imágenes** cargadas con carga diferida,
+  **0 rotas y 0 fuera de la subruta**; **44 recursos** de red, 0 fuera; **0
+  peticiones al servidor fuera de la subruta, 0 respuestas HTTP ≥ 400 y 0
+  errores o avisos de consola**. Recarga offline real con la red cortada por
+  CDP: la aplicación carga desde el SW con título correcto y 33 imágenes, 0
+  rotas y 0 fuera de base.
+- **Netlify en raíz simulado** (fallback SPA y cabeceras `no-cache`):
+  paridad comprobada con scope `/`, `controller` `/sw.js`, misma caché
+  `connect-iv-v27` de 75 entradas sin entradas fuera de `/`, manifiesto en
+  `/manifest.webmanifest`, 33 imágenes cargadas sin roturas ni rutas
+  `/connect-4-app/`, 0 errores HTTP o de consola y recarga offline correcta.
+
+Queda **pendiente de autorización expresa del PO**: activar en GitHub la fuente
+Pages «GitHub Actions» para `fred66sp/connect-4-app`, hacer `push` a `main` o
+ejecutar `workflow_dispatch`, y comprobar la aceptación en las URLs públicas
+reales. Tampoco se ha operado en Netlify ni se ha medido el peso transferido en
+producción; la revisión visual en destino corresponde al PO. El detalle de
+ambos destinos se documenta en `README.md`.

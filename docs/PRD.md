@@ -344,9 +344,10 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   `docs/art-inventory.md` (inventario vigente; el de `docs/art-exploration/inventario.md` es histórico) y las fuentes de diseño viven en
   `docs/connect-iv-v3/assets/`.
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
-  `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
-  producción si el navegador soporta service workers. El service worker
-  (`public/sw.js`, caché `connect-iv-v26`) precarga el shell, las fuentes, el
+  `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra el service worker bajo
+  `BASE_URL` en producción (`/` en Netlify y `/connect-4-app/` en GitHub Pages) si el navegador
+  soporta service workers. El service worker
+  (`public/sw.js`, caché `connect-iv-v27`) precarga el shell, las fuentes, el
   arte mínimo —un cielo por defecto, las ocho miniaturas de medalla y sus ocho
   variantes bloqueadas, los diez medallones, las cinco capitulares, los cinco
   retratos de personaje y los ocho AVIF de escena, incluidos los dos de la
@@ -442,7 +443,7 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   convencional (602 px a 768 × 1024 y 311,3 px a 390 × 844 igual que el juego),
   sin desbordamiento horizontal a 768, 390 y 320 px. Las portadas normalizadas
   (1086 × 1448 px, alfa, 3:4) se conservan como originales y se sirven como WebP
-  de 600 × 800 px con alfa; se precargan en la caché `connect-iv-v26`.
+  de 600 × 800 px con alfa; se precargan en la caché `connect-iv-v27`.
 - Textos de interfaz en `src/interfaz/textos.ts` (`academia.*`); los textos
   didácticos viven en `contenidos.ts`. Verificación visual en Chromium real de
   ambos temas y anchos 1440, 768, 390 y 320 px en `docs/verificacion.md`; las
@@ -697,7 +698,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
    las miniaturas de medalla y sus variantes bloqueadas, los diez medallones,
    las cinco capitulares, los cinco retratos de personaje y los ocho AVIF de
    escena, incluidos `academia-dia-original.avif` y
-   `academia-noche-original.avif`) con la caché `connect-iv-v26`
+   `academia-noche-original.avif`) con la caché `connect-iv-v27`
    y el registro se completa; la operación offline en navegador real no está
    verificada.
 10. La interfaz cubre inicio, configuración, juego, resultado y progreso en
@@ -753,7 +754,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
   `docs/Connect-IV-medallones.zip`,
   `docs/Connect-IV-condecoraciones-bloqueadas.zip` y
   `docs/Connect-IV-capitulares.zip`. La caché del service worker pasa a
-  `connect-iv-v26`.
+  `connect-iv-v27`.
 - Solicitud de arte completada. Quedan solo los recursos opcionales de la
   sección 8 de `docs/art-exploration/image-prompts-chatgpt.md`; la verificación
   visual final del render y la aceptación del PO siguen abiertas.

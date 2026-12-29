@@ -20,7 +20,11 @@ contribución debe contradecirlo.
   integra en `main` con `merge --no-ff` cuando la política lo justifique y
   comprueba la contención con comandos de solo lectura.
 - Cada `push` y cada despliegue requieren su propia confirmación, aunque el
-  commit ya esté hecho. Publicar exige autorización expresa del PO (ADR-005).
+  commit ya esté hecho. Publicar exige autorización expresa del PO (ADR-005);
+  un `push` a `main` dispara los despliegues preparados en Netlify
+  (`netlify.toml`) y GitHub Pages (`.github/workflows/pages.yml`). Una ejecución
+  manual de `pages.yml` (`workflow_dispatch`) también publica en la URL pública
+  de Pages y requiere la misma autorización expresa.
 - No reescribas historia ya publicada ni uses `amend`, borrado forzado o `push`
   forzado sin autorización específica para ese comando.
 

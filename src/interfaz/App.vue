@@ -76,6 +76,7 @@ import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
 import ProgresoLinea from "./ProgresoLinea.vue";
+import { rutaPublica } from "./rutas.ts";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
 import TableroConnect from "./TableroConnect.vue";
 import TableroPrevia from "./TableroPrevia.vue";
@@ -95,49 +96,49 @@ export const DURACION_RESPLANDOR_MS = 1100;
 
 /** Retrato servido para cada personaje humano; atado al identificador persistido, no a su posición. */
 export const RETRATO_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
-  estratega: "/art/personaje-0-original.webp",
-  ingeniera: "/art/personaje-1-original.webp",
-  profesor: "/art/personaje-2-original.webp",
-  aristocrata: "/art/personaje-3-original.webp",
-  capitan: "/art/personaje-4-original.webp",
+  estratega: rutaPublica("/art/personaje-0-original.webp"),
+  ingeniera: rutaPublica("/art/personaje-1-original.webp"),
+  profesor: rutaPublica("/art/personaje-2-original.webp"),
+  aristocrata: rutaPublica("/art/personaje-3-original.webp"),
+  capitan: rutaPublica("/art/personaje-4-original.webp"),
 };
 
 /** Medallones con alfa para los paneles del duelo. */
 export const MEDALLON_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
-  estratega: "/art/medallon-estratega-original.webp",
-  ingeniera: "/art/medallon-ingeniera-original.webp",
-  profesor: "/art/medallon-profesor-original.webp",
-  aristocrata: "/art/medallon-aristocrata-original.webp",
-  capitan: "/art/medallon-capitan-original.webp",
+  estratega: rutaPublica("/art/medallon-estratega-original.webp"),
+  ingeniera: rutaPublica("/art/medallon-ingeniera-original.webp"),
+  profesor: rutaPublica("/art/medallon-profesor-original.webp"),
+  aristocrata: rutaPublica("/art/medallon-aristocrata-original.webp"),
+  capitan: rutaPublica("/art/medallon-capitan-original.webp"),
 };
 
 export const MEDALLON_RIVAL: Readonly<Record<NivelIa, string>> = {
-  principiante: "/art/medallon-principiante-original.webp",
-  facil: "/art/medallon-facil-original.webp",
-  normal: "/art/medallon-normal-original.webp",
-  dificil: "/art/medallon-dificil-original.webp",
-  experto: "/art/medallon-experto-original.webp",
+  principiante: rutaPublica("/art/medallon-principiante-original.webp"),
+  facil: rutaPublica("/art/medallon-facil-original.webp"),
+  normal: rutaPublica("/art/medallon-normal-original.webp"),
+  dificil: rutaPublica("/art/medallon-dificil-original.webp"),
+  experto: rutaPublica("/art/medallon-experto-original.webp"),
 };
 
 export { DURACION_PREVIA_PASO_MS, JUGADAS_PREVIA };
 
 export const PORTADAS_ACADEMIA = {
-  centro: "/art/academia-libro-centro-original.webp",
-  "doble-amenaza": "/art/academia-libro-doble-amenaza-original.webp",
-  "amenazas-superpuestas": "/art/academia-libro-amenazas-superpuestas-original.webp",
-  paridad: "/art/academia-libro-paridad-original.webp",
-  defensa: "/art/academia-libro-defensa-original.webp",
-  iniciativa: "/art/academia-libro-iniciativa-original.webp",
-  finales: "/art/academia-libro-finales-original.webp",
-  analisis: "/art/academia-libro-analisis-original.webp",
+  centro: rutaPublica("/art/academia-libro-centro-original.webp"),
+  "doble-amenaza": rutaPublica("/art/academia-libro-doble-amenaza-original.webp"),
+  "amenazas-superpuestas": rutaPublica("/art/academia-libro-amenazas-superpuestas-original.webp"),
+  paridad: rutaPublica("/art/academia-libro-paridad-original.webp"),
+  defensa: rutaPublica("/art/academia-libro-defensa-original.webp"),
+  iniciativa: rutaPublica("/art/academia-libro-iniciativa-original.webp"),
+  finales: rutaPublica("/art/academia-libro-finales-original.webp"),
+  analisis: rutaPublica("/art/academia-libro-analisis-original.webp"),
 } as const;
 
 /** Cielos de cabecera: uno al azar por carga, todos del mismo estilo grabado. */
 export const CIELOS_CABECERA = [
-  "/art/sky-original.webp",
-  "/art/sky-coast.webp",
-  "/art/sky-valley.webp",
-  "/art/sky-alpine.webp",
+  rutaPublica("/art/sky-original.webp"),
+  rutaPublica("/art/sky-coast.webp"),
+  rutaPublica("/art/sky-valley.webp"),
+  rutaPublica("/art/sky-alpine.webp"),
 ] as const;
 
 const FORMAS_LOGRO: Readonly<Record<Logro, FormaMedalla>> = {
@@ -605,7 +606,7 @@ export default defineComponent({
       return this.texto(`rival.${nivel}`);
     },
     retratoRival(nivel: NivelIa): string {
-      return `/art/rival-${NIVELES_IA.indexOf(nivel)}-original.webp`;
+      return rutaPublica(`/art/rival-${NIVELES_IA.indexOf(nivel)}-original.webp`);
     },
     nombrePersonaje(personaje: PersonajeHumano): string {
       return this.texto(`personaje.${personaje}` as ClaveTexto);

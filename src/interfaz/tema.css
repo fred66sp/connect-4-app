@@ -382,7 +382,7 @@
  * una propiedad personalizada acepta cualquier token y, sin soporte real, el
  * background-image que la consume quedaría inválido en vez de caer al WebP.
  */
-@supports (background-image: -webkit-image-set(url("/art/study-sunset-original.webp") type("image/webp"))) {
+@supports (background-image: -webkit-image-set(url("data:image/webp;base64,UklGRg==") type("image/webp"))) {
   :root {
     --c4-escena-clara: -webkit-image-set(
       url("/art/study-sunset-original.avif") type("image/avif"),
@@ -441,7 +441,7 @@
   }
 }
 
-@supports (background-image: image-set(url("/art/study-sunset-original.webp") type("image/webp"))) {
+@supports (background-image: image-set(url("data:image/webp;base64,UklGRg==") type("image/webp"))) {
   :root {
     --c4-escena-clara: image-set(
       url("/art/study-sunset-original.avif") type("image/avif"),

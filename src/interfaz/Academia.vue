@@ -30,6 +30,7 @@ import {
   turnoDeTablero,
 } from "../motor/index.ts";
 import Icono from "./Icono.vue";
+import { rutaPublica } from "./rutas.ts";
 import TableroConnect, {
   type CeldaGuia,
   type ColumnaGuia,
@@ -42,22 +43,22 @@ type TipoMensaje = "info" | "acierto" | "error" | "pista";
 type Fase = "demostracion" | "practica";
 
 const PORTADAS: Record<string, string> = {
-  centro: "/art/academia-libro-centro-original.webp",
-  "doble-amenaza": "/art/academia-libro-doble-amenaza-original.webp",
-  "amenazas-superpuestas": "/art/academia-libro-amenazas-superpuestas-original.webp",
-  paridad: "/art/academia-libro-paridad-original.webp",
-  defensa: "/art/academia-libro-defensa-original.webp",
-  iniciativa: "/art/academia-libro-iniciativa-original.webp",
-  finales: "/art/academia-libro-finales-original.webp",
-  analisis: "/art/academia-libro-analisis-original.webp",
+  centro: rutaPublica("/art/academia-libro-centro-original.webp"),
+  "doble-amenaza": rutaPublica("/art/academia-libro-doble-amenaza-original.webp"),
+  "amenazas-superpuestas": rutaPublica("/art/academia-libro-amenazas-superpuestas-original.webp"),
+  paridad: rutaPublica("/art/academia-libro-paridad-original.webp"),
+  defensa: rutaPublica("/art/academia-libro-defensa-original.webp"),
+  iniciativa: rutaPublica("/art/academia-libro-iniciativa-original.webp"),
+  finales: rutaPublica("/art/academia-libro-finales-original.webp"),
+  analisis: rutaPublica("/art/academia-libro-analisis-original.webp"),
 };
 
 const CAPITULARES: Readonly<Record<string, string>> = {
-  a: "/art/capitular-a-original.webp",
-  e: "/art/capitular-e-original.webp",
-  n: "/art/capitular-n-original.webp",
-  t: "/art/capitular-t-original.webp",
-  u: "/art/capitular-u-original.webp",
+  a: rutaPublica("/art/capitular-a-original.webp"),
+  e: rutaPublica("/art/capitular-e-original.webp"),
+  n: rutaPublica("/art/capitular-n-original.webp"),
+  t: rutaPublica("/art/capitular-t-original.webp"),
+  u: rutaPublica("/art/capitular-u-original.webp"),
 };
 
 function movimiento(columna: number, fila: number, jugador: Jugador): Movimiento {

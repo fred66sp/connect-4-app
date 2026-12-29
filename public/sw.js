@@ -8,7 +8,12 @@
  * ignoran `Vary` para que el offline no quede en blanco con servidores que
  * emiten `Vary: Origin`. Sin backend ni servicios externos.
  */
-const CACHE = "connect-iv-v26";
+const CACHE = "connect-iv-v27";
+// Base pública desde la URL del propio SW ("/" en Netlify, "/connect-4-app/" en GitHub Pages).
+const BASE = new URL("./", self.location.href).pathname;
+const enBase = (ruta) => `${BASE}${ruta.replace(/^\/+/, "")}`;
+const RUTA_INDICE = enBase("/index.html");
+const PREFIJO_ASSETS = enBase("/assets/");
 const FIJOS = [
   "/",
   "/index.html",
@@ -83,14 +88,69 @@ const FIJOS = [
   "/art/medallon-experto-original.webp",
 ];
 
+const OBLIGATORIOS = ["/", "/index.html"];
+
+// Los assets llevan hash: se descubren leyendo el index.html construido y
+// recorriendo las importaciones de los chunks JS (worker de la IA incluido).
+async function descubrirAssets(html) {
+  const patronAssets = new RegExp(`${PREFIJO_ASSETS}[^"'()\\s]+`, "g");
+  const assets = new Set(html.match(patronAssets) ?? []);
+  const pendientes = [...assets].filter((url) => url.endsWith(".js"));
+  for (let i = 0; i < pendientes.length && assets.size < 64; i += 1) {
+    const url = pendientes[i];
+    if (!url) continue;
+    try {
+      const texto = await (await fetch(url)).text();
+      for (const coincidencia of texto.matchAll(/(?:\.\/|assets\/)([A-Za-z0-9._-]+\.(?:js|css))/g)) {
+        const ruta = `${PREFIJO_ASSETS}${coincidencia[1]}`;
+        if (assets.has(ruta)) continue;
+        assets.add(ruta);
+        if (ruta.endsWith(".js")) pendientes.push(ruta);
+      }
+    } catch {
+      // Si un chunk no se puede leer, se intentará cachear bajo demanda.
+    }
+  }
+  return assets;
+}
+
+async function podarAssets(cache, vigentes) {
+  const peticiones = await cache.keys();
+  await Promise.all(
+    peticiones
+      .filter((peticion) => {
+        const ruta = new URL(peticion.url).pathname;
+        return ruta.startsWith(PREFIJO_ASSETS) && !vigentes.has(ruta);
+      })
+      .map((peticion) => cache.delete(peticion)),
+  );
+}
+
+async function actualizarIndice(cache, respuesta) {
+  const html = await respuesta.clone().text();
+  const anterior = await cache.match(RUTA_INDICE, { ignoreVary: true });
+  const htmlAnterior = anterior ? await anterior.text() : "";
+  await cache.put(RUTA_INDICE, respuesta.clone());
+  if (html !== htmlAnterior) {
+    await podarAssets(cache, await descubrirAssets(html));
+  }
+}
+
 self.addEventListener("install", (evento) => {
   evento.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      await cache.addAll(FIJOS);
-      // Los assets llevan hash: se descubren leyendo el index.html construido.
-      const html = await (await fetch("/index.html")).text();
-      const assets = new Set(html.match(/\/assets\/[^"'()\s]+/g) ?? []);
+      const obligatorios = OBLIGATORIOS.map(enBase);
+      await Promise.all(obligatorios.map((url) => cache.add(url)));
+      const opcionales = FIJOS.map(enBase).filter((url) => !obligatorios.includes(url));
+      await Promise.all(opcionales.map((url) => cache.add(url).catch(() => undefined)));
+      let html = "";
+      try {
+        html = await (await fetch(RUTA_INDICE)).text();
+      } catch {
+        // Sin red no se descubren assets; se cachearán bajo demanda.
+      }
+      const assets = await descubrirAssets(html);
       await Promise.all([...assets].map((url) => cache.add(url).catch(() => undefined)));
       await self.skipWaiting();
     })(),
@@ -101,7 +161,11 @@ self.addEventListener("activate", (evento) => {
   evento.waitUntil(
     (async () => {
       const claves = await caches.keys();
-      await Promise.all(claves.filter((clave) => clave !== CACHE).map((clave) => caches.delete(clave)));
+      await Promise.all(
+        claves
+          .filter((clave) => clave.startsWith("connect-iv-") && clave !== CACHE)
+          .map((clave) => caches.delete(clave)),
+      );
       await self.clients.claim();
     })(),
   );
@@ -118,10 +182,10 @@ self.addEventListener("fetch", (evento) => {
       if (request.mode === "navigate") {
         try {
           const respuesta = await fetch(request);
-          if (respuesta.ok) await cache.put("/index.html", respuesta.clone());
+          if (respuesta.ok) await actualizarIndice(cache, respuesta);
           return respuesta;
         } catch {
-          return (await cache.match("/index.html", { ignoreVary: true })) ?? Response.error();
+          return (await cache.match(RUTA_INDICE, { ignoreVary: true })) ?? Response.error();
         }
       }
       const guardada = await cache.match(request, { ignoreVary: true });

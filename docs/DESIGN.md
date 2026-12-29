@@ -261,7 +261,11 @@ los mismos tokens.
   medallas grandes se cachean bajo demanda.
 - Materiales: `.pergamino` usa papel crema con tinta oscura en tema claro y
   pergamino tostado con tinta oscura en tema oscuro; los paneles del duelo (`.panel-jugador`) son verde petróleo con marco dorado y
-  texto crema, con el turno indicado por el encabezado textual y las filas de datos y los botones de acción como placas de pergamino.
+  texto crema, con las filas de datos y los botones de acción como placas de pergamino.
+  El turno vive en `.mesa-juego`, inmediatamente antes de `.mesa-marco`, como placa
+  compacta centrada de esmalte verde petróleo, marco de latón y texto crema,
+  legible en ambos temas y visible encima del tablero en todos los tamaños; conserva
+  la tipografía de título y la animación de puntos de `.estado.pensando::after`.
   Los chips del duelo y el botón de cerrar son placas pergamino. Las escenas
   ilustradas quedan detrás de esos materiales, que conservan su opacidad y
   contraste en ambos temas.

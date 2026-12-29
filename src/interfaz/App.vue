@@ -1580,7 +1580,6 @@ export default defineComponent({
               <span class="ficha-muestra humano" aria-hidden="true" />{{ texto("juego.fichasHumano") }}
             </p>
             <hr class="separador">
-            <p class="estado" :class="{ pensando }">{{ estadoTexto }}</p>
             <dl class="jugador-datos">
               <div>
                 <dt>{{ texto("juego.tiempo") }}</dt>
@@ -1598,6 +1597,7 @@ export default defineComponent({
           </aside>
 
           <div class="mesa-juego">
+            <p class="estado" :class="{ pensando }">{{ estadoTexto }}</p>
             <div class="mesa-marco">
               <div class="tablero-juego">
                 <TableroConnect
@@ -4381,16 +4381,25 @@ export default defineComponent({
   border-top: 1px solid color-mix(in srgb, var(--ui-oro) 45%, transparent);
 }
 .estado {
-  margin: 4px 0 0;
-  min-height: 1.5em;
-  width: 100%;
-  padding: 0;
+  justify-self: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 16px;
   color: #f9edce;
-  background: none;
-  border: 0;
+  background:
+    var(--c4-grano), radial-gradient(ellipse at 50% 0%, rgba(126, 186, 172, 0.2), transparent 58%),
+    linear-gradient(166deg, #1e504d 0%, #133a39 46%, #0b2728 100%);
+  background-blend-mode: soft-light, normal, normal;
+  border: 1px solid rgba(201, 162, 92, 0.8);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 233, 180, 0.22),
+    inset 0 0 10px rgba(0, 0, 0, 0.35),
+    0 4px 10px -4px rgba(0, 0, 0, 0.6);
   font-family: var(--c4-fuente-titulo);
   font-size: 17px;
   font-weight: 700;
+  line-height: 1.2;
   text-align: center;
 }
 .estado.pensando::after {

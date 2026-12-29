@@ -706,7 +706,7 @@ describe("partida contra la máquina", () => {
     await vi.advanceTimersByTimeAsync(1200);
   });
 
-  it("la arena coloca retrato humano y estado, tablero y rival con acciones", async () => {
+  it("la arena coloca retrato humano, tablero con el turno encima y rival con acciones", async () => {
     vi.useFakeTimers();
     const app = montar();
     await app.get(".hero-acciones .boton.primario").trigger("click");
@@ -715,9 +715,29 @@ describe("partida contra la máquina", () => {
     expect(humano.get(".retrato").attributes("src")).toBe("/art/personaje-0-original.webp");
     expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de El Estratega");
     expect(humano.get(".jugador-nombre").text()).toBe("El Estratega");
-    expect(humano.get(".estado").text()).toBe("Tu turno");
+    expect(humano.find(".estado").exists()).toBe(false);
     expect(humano.findAll(".jugador-datos > div")).toHaveLength(3);
     expect(arena.find(".mesa-juego .tablero-connect").exists()).toBe(true);
+
+    const mesa = app.get(".mesa-juego");
+    const estados = mesa.findAll(":scope > .estado");
+    expect(estados).toHaveLength(1);
+    const estado = estados[0];
+    if (!estado) throw new Error("falta el indicador de turno");
+    const hijos = Array.from(mesa.element.children);
+    expect(hijos.indexOf(estado.element)).toBeLessThan(hijos.indexOf(mesa.get(".mesa-marco").element));
+    expect(estado.text()).toBe("Tu turno");
+    expect(estado.classes()).not.toContain("pensando");
+
+    await app.findAll(".columna")[3]?.trigger("click");
+    await vi.advanceTimersByTimeAsync(400);
+    expect(mesa.get(".estado").text()).toBe("La máquina piensa…");
+    expect(mesa.get(".estado").classes()).toContain("pensando");
+    await vi.advanceTimersByTimeAsync(1200);
+    expect(mesa.get(".estado").text()).toBe("Tu turno");
+    expect(mesa.get(".estado").classes()).not.toContain("pensando");
+    expect(app.findAll(".ficha")).toHaveLength(2);
+
     const rival = arena.get(".panel-jugador.rival");
     expect(rival.get(".retrato").attributes("src")).toBe("/art/rival-2-original.webp");
     expect(rival.get(".retrato").attributes("alt")).toBe("Retrato de Normal");
@@ -727,7 +747,6 @@ describe("partida contra la máquina", () => {
     const textos = acciones.map((boton) => boton.text()).join(" ");
     expect(textos).toContain("Sugerir columna");
     expect(textos).toContain("Nueva partida");
-    await vi.advanceTimersByTimeAsync(100);
   });
 
   it("el diálogo de confirmación conserva la identidad CONNECT IV", async () => {

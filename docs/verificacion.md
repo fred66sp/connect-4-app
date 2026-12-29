@@ -1,11 +1,11 @@
 # Verificación
 
-Evidencia de lo comprobado en este proyecto. Fecha de la última ronda: 2026-12-24.
+Evidencia de lo comprobado en este proyecto. Fecha de la última ronda: 2026-12-29.
 Entorno: Linux, Node v26.13.1, npm 11.20.0.
 
 ## 1. Comandos de la puerta
 
-Ejecutados desde la raíz del proyecto en la última ronda (2026-12-24):
+Ejecutados desde la raíz del proyecto en la ronda del 2026-12-24:
 
 | Comando | Resultado observado |
 |---|---|
@@ -22,6 +22,11 @@ Artefactos del build: `dist/index.html`, `dist/assets/index-*.js`,
 `dist/art/` (incluye los ornamentos SVG y las ocho medallas WebP).
 
 Los avisos de Biome son de estilo, no de corrección.
+
+El 2026-12-29, tras mover el indicador de turno del duelo, se reejecutaron
+`npm test` (16 ficheros, 228 pruebas en verde, 7,90 s), `npm run typecheck`
+(sin errores) y `npm run lint` (0 errores, 45 avisos y 2 informaciones);
+`npm run build` no se repitió en esa ronda.
 
 ## 2. Cobertura por área
 
@@ -490,6 +495,37 @@ Limitaciones declaradas en esta ronda:
   worker (`connect-iv-v22`, 46 entradas) antes de las correcciones de acabado;
   no se repitió tras ellas porque el cambio es de CSS/Vue y el build sirve los
   assets. Se cita como verificado antes de la revisión y no repetido después.
+
+## 6 septies. Indicador de turno del duelo (2026-12-29)
+
+Ajuste de c4-66: el indicador de turno único `.estado` vive en `.mesa-juego`,
+inmediatamente antes de `.mesa-marco`, y ya no dentro de `.panel-jugador.humano`.
+Sesión `playwright-cli` 0.1.23, Chromium headless con perfil en memoria sobre
+`http://localhost:5174`, duelo tras una jugada humana y respuesta de la máquina;
+sesión cerrada al terminar. Capturas no versionadas en `.run/c4-66/`:
+`c4-66-390-current.png` y `c4-66-390-dark.png` (390 × 800 claro y oscuro),
+`c4-66-1440-light.png` y `c4-66-1440-dark.png` (1440 × 900 claro y oscuro) y
+`c4-66-320-light.png` (320 × 568 claro).
+
+Medidas observadas en el DOM y en las capturas:
+
+- 390 × 800, claro y oscuro: `.estado` ocupa 379,28–409,67 px y el tablero
+  419,67–747,22 px; ambos visibles a la vez, `scrollWidth` 390, sin `.estado`
+  en `.panel-jugador.humano`.
+- 1440 × 900, claro y oscuro: `.estado` ocupa 303–333,39 px, el tablero
+  343,39–919,84 px; sin solape con tablero ni paneles, `scrollWidth` 1440.
+- 768 × 1024 en claro: indicador y tablero completos en el encuadre, sin
+  solapes, `scrollWidth` 768.
+- 320 × 568 en claro: indicador (373,80–404,19 px) y controles de columna
+  (414,19–454,19 px) visibles a la vez; el tablero completo (hasta 687,66 px)
+  exige desplazamiento vertical; `scrollWidth` 320, sin desbordamiento
+  horizontal.
+- Estados: «Tu turno» en la espera humana; el estado «La máquina piensa…» con
+  la clase `pensando` y el retorno a «Tu turno» quedan cubiertos por
+  `src/interfaz/App.test.ts`. La regla de movimiento reducido que anula la
+  animación de puntos se conserva en `src/interfaz/App.vue`; no se emuló
+  movimiento reducido en el navegador en esta ronda. El estado de resultado no
+  se reobservó en el navegador.
 
 ## 7. Lo que no se ha verificado
 

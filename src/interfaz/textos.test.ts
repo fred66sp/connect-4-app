@@ -31,13 +31,44 @@ describe("diccionario", () => {
   it("conserva el castellano y la identidad CONNECT IV", () => {
     expect(TEXTOS["marca.nombre"]).toBe("CONNECT IV");
     expect(TEXTOS["marca.lema"]).toBe("El arte de la estrategia");
-    expect(TEXTOS["inicio.titulo"]).toBe("Cuatro en línea contra la máquina.");
+    expect(TEXTOS["inicio.capitulo"]).toBe("Capítulo I · El gabinete de estrategia");
+    expect(TEXTOS["inicio.titulo"]).toBe("El arte de anticiparse al adversario.");
+    expect(TEXTOS["inicio.descripcion"]).toBe(
+      "Elige tu personalidad, desafía a cinco adversarios, perfecciona tu estrategia en la Academia y conquista tus propias condecoraciones.",
+    );
+    expect(TEXTOS["inicio.indicadores"]).toBe("El gabinete en cifras");
+    expect(TEXTOS["inicio.indicador.personalidades"]).toBe("Personalidades");
+    expect(TEXTOS["inicio.indicador.adversarios"]).toBe("Adversarios");
+    expect(TEXTOS["inicio.indicador.modos"]).toBe("Modos");
+    expect(TEXTOS["inicio.indicador.tratados"]).toBe("Tratados");
+    expect(TEXTOS["inicio.indicador.condecoraciones"]).toBe("Condecoraciones");
+    expect(TEXTOS["inicio.protagonistasTitulo"]).toBe("Los protagonistas del duelo");
+    expect(TEXTOS["inicio.personalidadAccion"]).toBe("Elegir personaje.");
+    expect(TEXTOS["inicio.adversariosAccion"]).toBe("Elegir adversario.");
+    expect(TEXTOS["inicio.academiaTitulo"]).toBe("El conocimiento es tu ventaja.");
+    expect(TEXTOS["inicio.academiaAccion"]).toBe("Entrar en la Academia.");
+    expect(TEXTOS["inicio.vitrinaTitulo"]).toBe("La vitrina de honores.");
+    expect(TEXTOS["inicio.vitrinaSubtitulo"]).toBe("Cada victoria escribe una página de tu historia.");
+    expect(t("inicio.vitrinaContador", { n: 0, total: 8 })).toBe("0 de 8 condecoraciones conseguidas.");
+    expect(TEXTOS["inicio.vitrinaAccion"]).toBe("Consultar mi progreso.");
     expect(TEXTOS["nivel.experto"]).toBe("Experto");
     const clavesEscena = [
       "nav.principal",
       "inicio.capitulo",
-      "inicio.rivalesTitulo",
-      "inicio.rivalesDesc",
+      "inicio.protagonistasTitulo",
+      "inicio.personalidadTitulo",
+      "inicio.personalidadDesc",
+      "inicio.adversariosTitulo",
+      "inicio.adversariosDesc",
+      "inicio.seleccionado",
+      "inicio.academiaEtiqueta",
+      "inicio.academiaTitulo",
+      "inicio.academiaDesc",
+      "inicio.academiaAccion",
+      "inicio.vitrinaTitulo",
+      "inicio.vitrinaSubtitulo",
+      "inicio.vitrinaContador",
+      "inicio.vitrinaAccion",
       "config.capitulo",
       "config.personaje",
       "config.personajeElegido",

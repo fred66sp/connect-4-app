@@ -14,6 +14,7 @@ la prosa no puede contradecirlo.
 | Reglas, invariantes y API del motor | [`docs/motor.md`](docs/motor.md) |
 | Niveles, garantías y búsqueda de la IA | [`docs/ia.md`](docs/ia.md) |
 | Accesibilidad y verificación | [`docs/accesibilidad.md`](docs/accesibilidad.md), [`docs/verificacion.md`](docs/verificacion.md) |
+| Inventario vigente del arte servido | [`docs/art-inventory.md`](docs/art-inventory.md) |
 | Trabajo del repositorio: crear, mover, bloquear y cerrar tareas | [`.tasks-ai/AGENTS.md`](.tasks-ai/AGENTS.md) |
 | Etiquetas: tipos, estructura, ámbito y catálogo | [`.tasks-ai/CONTRATO_ETIQUETAS.md`](.tasks-ai/CONTRATO_ETIQUETAS.md) |
 | Decisiones durables del proyecto | ADR en la base de `.tasks-ai/`, exportados a `docs/decisions/` |
@@ -28,6 +29,15 @@ la prosa no puede contradecirlo.
 - El motor y la IA deben poder probarse sin navegador.
 - Conventional commits; sin atribuciones a IA.
 - Dependencias mínimas: Vue, Vite, TypeScript y las herramientas de prueba.
+- El sitio queda preparado para dos despliegues estáticos: Netlify en la raíz
+  desde `main` (`netlify.toml`) y GitHub Pages en
+  `https://fred66sp.github.io/connect-4-app/` mediante
+  `.github/workflows/pages.yml` (push a `main` o `workflow_dispatch`; las PR a
+  `main` solo compilan y prueban). Publicar en `main`, ejecutar workflows de
+  publicación en remoto, hacer `push` o cambiar de rama o proveedor exige
+  autorización expresa del PO. Las rutas dinámicas de arte usan `rutaPublica`
+  (`BASE_URL`), el manifiesto usa rutas relativas `./` y `sw.js` deriva su base
+  de `self.location` para funcionar igual en `/` y en `/connect-4-app/`.
 
 ## Arrancar el tablero
 

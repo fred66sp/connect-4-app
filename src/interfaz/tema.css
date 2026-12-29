@@ -142,6 +142,7 @@
   --c4-escena-clara: url("/art/study-sunset-original.webp");
   --c4-escena-inicio: url("/art/study-dark-original.webp");
   --c4-escena-juego: url("/art/study-original.webp");
+  --c4-escena-academia: url("/art/academia-noche-original.webp");
   --c4-fondo-2: #2a1f14;
   --c4-superficie: #2b2016;
   --c4-superficie-2: #37291b;
@@ -163,6 +164,24 @@
   --c4-logo-3: #e3bf76;
   --c4-luz: #e3bf76;
   --c4-luz-activa: rgba(227, 191, 118, 0.18);
+
+  /* Identidad cromática de los tratados de la Academia. */
+  --c4-academia-centro: #7fc8bb;
+  --c4-academia-doble-amenaza: #d98b78;
+  --c4-academia-superpuestas: #8bc5d6;
+  --c4-academia-paridad: #d9ad78;
+  --c4-academia-centro-papel: #0d3b34;
+  --c4-academia-doble-amenaza-papel: #641d19;
+  --c4-academia-superpuestas-papel: #0f3445;
+  --c4-academia-paridad-papel: #4a2c15;
+  --c4-academia-defensa: #a8cf7f;
+  --c4-academia-iniciativa: #c5a8ea;
+  --c4-academia-finales: #e3a47a;
+  --c4-academia-analisis: #8fb8d8;
+  --c4-academia-defensa-papel: #2f4f16;
+  --c4-academia-iniciativa-papel: #3a2a61;
+  --c4-academia-finales-papel: #6b371a;
+  --c4-academia-analisis-papel: #163a53;
 }
 
 /* Modo claro equivalente: pergamino, tinta y acento verde petróleo. */
@@ -174,6 +193,7 @@
     --c4-escena-clara: url("/art/parlor-variant-original.webp");
     --c4-escena-inicio: url("/art/parlor-original.webp");
     --c4-escena-juego: url("/art/study-light-original.webp");
+    --c4-escena-academia: url("/art/academia-dia-original.webp");
     --c4-fondo-2: #e8d6b3;
     --c4-superficie: #fbf2dc;
     --c4-superficie-2: #f0dfbd;
@@ -194,6 +214,22 @@
     --c4-logo-2: #9b4235;
     --c4-logo-3: #8a5a00;
     --c4-luz: #fff8e6;
+    --c4-academia-centro: #134e45;
+    --c4-academia-doble-amenaza: #7d2a25;
+    --c4-academia-superpuestas: #164a5c;
+    --c4-academia-paridad: #6b4226;
+    --c4-academia-centro-papel: #0d3b34;
+    --c4-academia-doble-amenaza-papel: #641d19;
+    --c4-academia-superpuestas-papel: #0f3445;
+    --c4-academia-paridad-papel: #4a2c15;
+    --c4-academia-defensa: #3f6b1f;
+    --c4-academia-iniciativa: #4f3a80;
+    --c4-academia-finales: #8a4a26;
+    --c4-academia-analisis: #1f4c6b;
+    --c4-academia-defensa-papel: #2f4f16;
+    --c4-academia-iniciativa-papel: #3a2a61;
+    --c4-academia-finales-papel: #6b371a;
+    --c4-academia-analisis-papel: #163a53;
     --c4-sombra: 0 1px 0 rgba(255, 248, 230, 0.7), 0 22px 50px -30px rgba(75, 48, 33, 0.48);
     --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
     --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);
@@ -253,6 +289,7 @@
   --c4-escena-clara: url("/art/parlor-variant-original.webp");
   --c4-escena-inicio: url("/art/parlor-original.webp");
   --c4-escena-juego: url("/art/study-light-original.webp");
+  --c4-escena-academia: url("/art/academia-dia-original.webp");
   --c4-fondo-2: #e8d6b3;
   --c4-superficie: #fbf2dc;
   --c4-superficie-2: #f0dfbd;
@@ -273,6 +310,22 @@
   --c4-logo-2: #9b4235;
   --c4-logo-3: #8a5a00;
   --c4-luz: #fff8e6;
+  --c4-academia-centro: #134e45;
+  --c4-academia-doble-amenaza: #7d2a25;
+  --c4-academia-superpuestas: #164a5c;
+  --c4-academia-paridad: #6b4226;
+  --c4-academia-centro-papel: #0d3b34;
+  --c4-academia-doble-amenaza-papel: #641d19;
+  --c4-academia-superpuestas-papel: #0f3445;
+  --c4-academia-paridad-papel: #4a2c15;
+  --c4-academia-defensa: #3f6b1f;
+  --c4-academia-iniciativa: #4f3a80;
+  --c4-academia-finales: #8a4a26;
+  --c4-academia-analisis: #1f4c6b;
+  --c4-academia-defensa-papel: #2f4f16;
+  --c4-academia-iniciativa-papel: #3a2a61;
+  --c4-academia-finales-papel: #6b371a;
+  --c4-academia-analisis-papel: #163a53;
   --c4-sombra: 0 1px 0 rgba(255, 248, 230, 0.7), 0 22px 50px -30px rgba(75, 48, 33, 0.48);
   --c4-sombra-suave: 0 10px 24px -18px rgba(75, 48, 33, 0.36);
   --c4-reflejo: linear-gradient(180deg, rgba(255, 250, 235, 0.65), transparent 66%);
@@ -329,7 +382,7 @@
  * una propiedad personalizada acepta cualquier token y, sin soporte real, el
  * background-image que la consume quedaría inválido en vez de caer al WebP.
  */
-@supports (background-image: -webkit-image-set(url("/art/study-sunset-original.webp") type("image/webp"))) {
+@supports (background-image: -webkit-image-set(url("data:image/webp;base64,UklGRg==") type("image/webp"))) {
   :root {
     --c4-escena-clara: -webkit-image-set(
       url("/art/study-sunset-original.avif") type("image/avif"),
@@ -342,6 +395,10 @@
     --c4-escena-juego: -webkit-image-set(
       url("/art/study-original.avif") type("image/avif"),
       url("/art/study-original.webp") type("image/webp")
+    );
+    --c4-escena-academia: -webkit-image-set(
+      url("/art/academia-noche-original.avif") type("image/avif"),
+      url("/art/academia-noche-original.webp") type("image/webp")
     );
   }
   @media (prefers-color-scheme: light) {
@@ -358,6 +415,10 @@
         url("/art/study-light-original.avif") type("image/avif"),
         url("/art/study-light-original.webp") type("image/webp")
       );
+      --c4-escena-academia: -webkit-image-set(
+        url("/art/academia-dia-original.avif") type("image/avif"),
+        url("/art/academia-dia-original.webp") type("image/webp")
+      );
     }
   }
   [data-theme="light"] {
@@ -373,10 +434,14 @@
       url("/art/study-light-original.avif") type("image/avif"),
       url("/art/study-light-original.webp") type("image/webp")
     );
+    --c4-escena-academia: -webkit-image-set(
+      url("/art/academia-dia-original.avif") type("image/avif"),
+      url("/art/academia-dia-original.webp") type("image/webp")
+    );
   }
 }
 
-@supports (background-image: image-set(url("/art/study-sunset-original.webp") type("image/webp"))) {
+@supports (background-image: image-set(url("data:image/webp;base64,UklGRg==") type("image/webp"))) {
   :root {
     --c4-escena-clara: image-set(
       url("/art/study-sunset-original.avif") type("image/avif"),
@@ -389,6 +454,10 @@
     --c4-escena-juego: image-set(
       url("/art/study-original.avif") type("image/avif"),
       url("/art/study-original.webp") type("image/webp")
+    );
+    --c4-escena-academia: image-set(
+      url("/art/academia-noche-original.avif") type("image/avif"),
+      url("/art/academia-noche-original.webp") type("image/webp")
     );
   }
   @media (prefers-color-scheme: light) {
@@ -405,6 +474,10 @@
         url("/art/study-light-original.avif") type("image/avif"),
         url("/art/study-light-original.webp") type("image/webp")
       );
+      --c4-escena-academia: image-set(
+        url("/art/academia-dia-original.avif") type("image/avif"),
+        url("/art/academia-dia-original.webp") type("image/webp")
+      );
     }
   }
   [data-theme="light"] {
@@ -419,6 +492,10 @@
     --c4-escena-juego: image-set(
       url("/art/study-light-original.avif") type("image/avif"),
       url("/art/study-light-original.webp") type("image/webp")
+    );
+    --c4-escena-academia: image-set(
+      url("/art/academia-dia-original.avif") type("image/avif"),
+      url("/art/academia-dia-original.webp") type("image/webp")
     );
   }
 }

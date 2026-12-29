@@ -1,31 +1,54 @@
 <script lang="ts">
 /** Condecoración de logro con ilustración local optimizada a WebP. */
 import { defineComponent, type PropType } from "vue";
+import { rutaPublica } from "./rutas.ts";
 import { t } from "./textos.ts";
 
 export type FormaMedalla =
   "estrella" | "engranajes" | "torre" | "cristal" | "copa" | "rayo" | "corona" | "tres_estrellas";
 
 export const IMAGEN_MEDALLA: Readonly<Record<FormaMedalla, string>> = {
-  estrella: "/art/medalla-primera-victoria.webp",
-  engranajes: "/art/medalla-en-racha.webp",
-  torre: "/art/medalla-rival-domado.webp",
-  cristal: "/art/medalla-cabeza-fria.webp",
-  copa: "/art/medalla-maestro-de-la-maquina.webp",
-  rayo: "/art/medalla-a-pulso.webp",
-  corona: "/art/medalla-veterano.webp",
-  tres_estrellas: "/art/medalla-serie-ganada.webp",
+  estrella: rutaPublica("/art/medalla-primera-victoria.webp"),
+  engranajes: rutaPublica("/art/medalla-en-racha.webp"),
+  torre: rutaPublica("/art/medalla-rival-domado.webp"),
+  cristal: rutaPublica("/art/medalla-cabeza-fria.webp"),
+  copa: rutaPublica("/art/medalla-maestro-de-la-maquina.webp"),
+  rayo: rutaPublica("/art/medalla-a-pulso.webp"),
+  corona: rutaPublica("/art/medalla-veterano.webp"),
+  tres_estrellas: rutaPublica("/art/medalla-serie-ganada.webp"),
+};
+
+export const IMAGEN_MEDALLA_BLOQUEADA: Readonly<Record<FormaMedalla, string>> = {
+  estrella: rutaPublica("/art/medalla-primera-victoria-bloqueada.webp"),
+  engranajes: rutaPublica("/art/medalla-en-racha-bloqueada.webp"),
+  torre: rutaPublica("/art/medalla-rival-domado-bloqueada.webp"),
+  cristal: rutaPublica("/art/medalla-cabeza-fria-bloqueada.webp"),
+  copa: rutaPublica("/art/medalla-maestro-de-la-maquina-bloqueada.webp"),
+  rayo: rutaPublica("/art/medalla-a-pulso-bloqueada.webp"),
+  corona: rutaPublica("/art/medalla-veterano-bloqueada.webp"),
+  tres_estrellas: rutaPublica("/art/medalla-serie-ganada-bloqueada.webp"),
+};
+
+export const IMAGEN_MEDALLA_BLOQUEADA_LISTA: Readonly<Record<FormaMedalla, string>> = {
+  estrella: rutaPublica("/art/medalla-primera-victoria-bloqueada-lista.webp"),
+  engranajes: rutaPublica("/art/medalla-en-racha-bloqueada-lista.webp"),
+  torre: rutaPublica("/art/medalla-rival-domado-bloqueada-lista.webp"),
+  cristal: rutaPublica("/art/medalla-cabeza-fria-bloqueada-lista.webp"),
+  copa: rutaPublica("/art/medalla-maestro-de-la-maquina-bloqueada-lista.webp"),
+  rayo: rutaPublica("/art/medalla-a-pulso-bloqueada-lista.webp"),
+  corona: rutaPublica("/art/medalla-veterano-bloqueada-lista.webp"),
+  tres_estrellas: rutaPublica("/art/medalla-serie-ganada-bloqueada-lista.webp"),
 };
 
 export const IMAGEN_MEDALLA_LISTA: Readonly<Record<FormaMedalla, string>> = {
-  estrella: "/art/medalla-primera-victoria-lista.webp",
-  engranajes: "/art/medalla-en-racha-lista.webp",
-  torre: "/art/medalla-rival-domado-lista.webp",
-  cristal: "/art/medalla-cabeza-fria-lista.webp",
-  copa: "/art/medalla-maestro-de-la-maquina-lista.webp",
-  rayo: "/art/medalla-a-pulso-lista.webp",
-  corona: "/art/medalla-veterano-lista.webp",
-  tres_estrellas: "/art/medalla-serie-ganada-lista.webp",
+  estrella: rutaPublica("/art/medalla-primera-victoria-lista.webp"),
+  engranajes: rutaPublica("/art/medalla-en-racha-lista.webp"),
+  torre: rutaPublica("/art/medalla-rival-domado-lista.webp"),
+  cristal: rutaPublica("/art/medalla-cabeza-fria-lista.webp"),
+  copa: rutaPublica("/art/medalla-maestro-de-la-maquina-lista.webp"),
+  rayo: rutaPublica("/art/medalla-a-pulso-lista.webp"),
+  corona: rutaPublica("/art/medalla-veterano-lista.webp"),
+  tres_estrellas: rutaPublica("/art/medalla-serie-ganada-lista.webp"),
 };
 
 export default defineComponent({
@@ -39,7 +62,9 @@ export default defineComponent({
   },
   computed: {
     imagen(): string {
-      return IMAGEN_MEDALLA_LISTA[this.forma];
+      return this.desbloqueado
+        ? IMAGEN_MEDALLA_LISTA[this.forma]
+        : IMAGEN_MEDALLA_BLOQUEADA_LISTA[this.forma];
     },
     estado(): string {
       return t(this.desbloqueado ? "progreso.desbloqueado" : "progreso.bloqueado");
@@ -129,8 +154,7 @@ export default defineComponent({
   aspect-ratio: 5 / 6;
 }
 .bloqueada .medalla-imagen {
-  filter: grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9);
-  opacity: 0.78;
+  opacity: 0.94;
 }
 .candado {
   position: absolute;

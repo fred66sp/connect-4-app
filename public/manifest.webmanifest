@@ -1,19 +1,19 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "CONNECT IV — El arte de la estrategia",
   "short_name": "CONNECT IV",
   "description": "Conecta 4 contra la máquina en un gabinete victoriano. Local, sin cuentas y sin servidor.",
   "lang": "es",
   "dir": "ltr",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#17110d",
   "theme_color": "#17110d",
   "categories": ["games"],
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

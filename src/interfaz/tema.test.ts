@@ -141,4 +141,65 @@ describe("tema", () => {
     expect(css).not.toMatch(/url\(["']?https?:/);
     expect(css).not.toContain("@import");
   });
+
+  it("define la identidad cromática de los tratados con contraste AA", () => {
+    const oscuro = declaraciones(bloque(":root {"));
+    const claro = declaraciones(bloque('[data-theme="light"]'));
+    const media = declaraciones(bloque(':root:not([data-theme="dark"])'));
+    const esperadosOscuro: Record<string, string> = {
+      "--c4-academia-centro": "#7fc8bb",
+      "--c4-academia-doble-amenaza": "#d98b78",
+      "--c4-academia-superpuestas": "#8bc5d6",
+      "--c4-academia-paridad": "#d9ad78",
+      "--c4-academia-defensa": "#a8cf7f",
+      "--c4-academia-iniciativa": "#c5a8ea",
+      "--c4-academia-finales": "#e3a47a",
+      "--c4-academia-analisis": "#8fb8d8",
+    };
+    const esperadosClaro: Record<string, string> = {
+      "--c4-academia-centro": "#134e45",
+      "--c4-academia-doble-amenaza": "#7d2a25",
+      "--c4-academia-superpuestas": "#164a5c",
+      "--c4-academia-paridad": "#6b4226",
+      "--c4-academia-defensa": "#3f6b1f",
+      "--c4-academia-iniciativa": "#4f3a80",
+      "--c4-academia-finales": "#8a4a26",
+      "--c4-academia-analisis": "#1f4c6b",
+    };
+    const esperadosPapel: Record<string, string> = {
+      "--c4-academia-centro-papel": "#0d3b34",
+      "--c4-academia-doble-amenaza-papel": "#641d19",
+      "--c4-academia-superpuestas-papel": "#0f3445",
+      "--c4-academia-paridad-papel": "#4a2c15",
+      "--c4-academia-defensa-papel": "#2f4f16",
+      "--c4-academia-iniciativa-papel": "#3a2a61",
+      "--c4-academia-finales-papel": "#6b371a",
+      "--c4-academia-analisis-papel": "#163a53",
+    };
+    const luminancia = (hex: string): number => {
+      const [r, g, b] = [1, 3, 5].map((inicio) => {
+        const canal = parseInt(hex.slice(inicio, inicio + 2), 16) / 255;
+        return canal <= 0.03928 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+    };
+    const contraste = (a: string, b: string): number => {
+      const [mayor, menor] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+      return ((mayor ?? 0) + 0.05) / ((menor ?? 0) + 0.05);
+    };
+    for (const [clave, valor] of Object.entries(esperadosOscuro)) {
+      expect(oscuro.get(clave), clave).toBe(valor);
+      expect(contraste(valor, "#1f1710"), `${clave} oscuro`).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const [clave, valor] of Object.entries(esperadosClaro)) {
+      expect(claro.get(clave), clave).toBe(valor);
+      expect(media.get(clave), clave).toBe(valor);
+      expect(contraste(valor, "#f5ead1"), `${clave} claro`).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const [clave, valor] of Object.entries(esperadosPapel)) {
+      for (const mapa of [oscuro, claro, media]) expect(mapa.get(clave), clave).toBe(valor);
+      expect(contraste(valor, "#cdb78f"), `${clave} pergamino oscuro`).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(valor, "#fbf2dc"), `${clave} pergamino claro`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });

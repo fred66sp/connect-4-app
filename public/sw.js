@@ -8,7 +8,12 @@
  * ignoran `Vary` para que el offline no quede en blanco con servidores que
  * emiten `Vary: Origin`. Sin backend ni servicios externos.
  */
-const CACHE = "connect-iv-v20";
+const CACHE = "connect-iv-v27";
+// Base pública desde la URL del propio SW ("/" en Netlify, "/connect-4-app/" en GitHub Pages).
+const BASE = new URL("./", self.location.href).pathname;
+const enBase = (ruta) => `${BASE}${ruta.replace(/^\/+/, "")}`;
+const RUTA_INDICE = enBase("/index.html");
+const PREFIJO_ASSETS = enBase("/assets/");
 const FIJOS = [
   "/",
   "/index.html",
@@ -35,6 +40,16 @@ const FIJOS = [
   "/art/study-sunset-original.avif",
   "/art/study-dark-original.avif",
   "/art/parlor-variant-original.avif",
+  "/art/academia-dia-original.avif",
+  "/art/academia-noche-original.avif",
+  "/art/academia-libro-centro-original.webp",
+  "/art/academia-libro-doble-amenaza-original.webp",
+  "/art/academia-libro-amenazas-superpuestas-original.webp",
+  "/art/academia-libro-paridad-original.webp",
+  "/art/academia-libro-defensa-original.webp",
+  "/art/academia-libro-iniciativa-original.webp",
+  "/art/academia-libro-finales-original.webp",
+  "/art/academia-libro-analisis-original.webp",
   "/art/rival-0-original.webp",
   "/art/rival-1-original.webp",
   "/art/rival-2-original.webp",
@@ -48,16 +63,94 @@ const FIJOS = [
   "/art/medalla-a-pulso-lista.webp",
   "/art/medalla-veterano-lista.webp",
   "/art/medalla-serie-ganada-lista.webp",
+  "/art/medalla-primera-victoria-bloqueada-lista.webp",
+  "/art/medalla-en-racha-bloqueada-lista.webp",
+  "/art/medalla-rival-domado-bloqueada-lista.webp",
+  "/art/medalla-cabeza-fria-bloqueada-lista.webp",
+  "/art/medalla-maestro-de-la-maquina-bloqueada-lista.webp",
+  "/art/medalla-a-pulso-bloqueada-lista.webp",
+  "/art/medalla-veterano-bloqueada-lista.webp",
+  "/art/medalla-serie-ganada-bloqueada-lista.webp",
+  "/art/capitular-a-original.webp",
+  "/art/capitular-e-original.webp",
+  "/art/capitular-n-original.webp",
+  "/art/capitular-t-original.webp",
+  "/art/capitular-u-original.webp",
+  "/art/medallon-estratega-original.webp",
+  "/art/medallon-ingeniera-original.webp",
+  "/art/medallon-profesor-original.webp",
+  "/art/medallon-aristocrata-original.webp",
+  "/art/medallon-capitan-original.webp",
+  "/art/medallon-principiante-original.webp",
+  "/art/medallon-facil-original.webp",
+  "/art/medallon-normal-original.webp",
+  "/art/medallon-dificil-original.webp",
+  "/art/medallon-experto-original.webp",
 ];
+
+const OBLIGATORIOS = ["/", "/index.html"];
+
+// Los assets llevan hash: se descubren leyendo el index.html construido y
+// recorriendo las importaciones de los chunks JS (worker de la IA incluido).
+async function descubrirAssets(html) {
+  const patronAssets = new RegExp(`${PREFIJO_ASSETS}[^"'()\\s]+`, "g");
+  const assets = new Set(html.match(patronAssets) ?? []);
+  const pendientes = [...assets].filter((url) => url.endsWith(".js"));
+  for (let i = 0; i < pendientes.length && assets.size < 64; i += 1) {
+    const url = pendientes[i];
+    if (!url) continue;
+    try {
+      const texto = await (await fetch(url)).text();
+      for (const coincidencia of texto.matchAll(/(?:\.\/|assets\/)([A-Za-z0-9._-]+\.(?:js|css))/g)) {
+        const ruta = `${PREFIJO_ASSETS}${coincidencia[1]}`;
+        if (assets.has(ruta)) continue;
+        assets.add(ruta);
+        if (ruta.endsWith(".js")) pendientes.push(ruta);
+      }
+    } catch {
+      // Si un chunk no se puede leer, se intentará cachear bajo demanda.
+    }
+  }
+  return assets;
+}
+
+async function podarAssets(cache, vigentes) {
+  const peticiones = await cache.keys();
+  await Promise.all(
+    peticiones
+      .filter((peticion) => {
+        const ruta = new URL(peticion.url).pathname;
+        return ruta.startsWith(PREFIJO_ASSETS) && !vigentes.has(ruta);
+      })
+      .map((peticion) => cache.delete(peticion)),
+  );
+}
+
+async function actualizarIndice(cache, respuesta) {
+  const html = await respuesta.clone().text();
+  const anterior = await cache.match(RUTA_INDICE, { ignoreVary: true });
+  const htmlAnterior = anterior ? await anterior.text() : "";
+  await cache.put(RUTA_INDICE, respuesta.clone());
+  if (html !== htmlAnterior) {
+    await podarAssets(cache, await descubrirAssets(html));
+  }
+}
 
 self.addEventListener("install", (evento) => {
   evento.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      await cache.addAll(FIJOS);
-      // Los assets llevan hash: se descubren leyendo el index.html construido.
-      const html = await (await fetch("/index.html")).text();
-      const assets = new Set(html.match(/\/assets\/[^"'()\s]+/g) ?? []);
+      const obligatorios = OBLIGATORIOS.map(enBase);
+      await Promise.all(obligatorios.map((url) => cache.add(url)));
+      const opcionales = FIJOS.map(enBase).filter((url) => !obligatorios.includes(url));
+      await Promise.all(opcionales.map((url) => cache.add(url).catch(() => undefined)));
+      let html = "";
+      try {
+        html = await (await fetch(RUTA_INDICE)).text();
+      } catch {
+        // Sin red no se descubren assets; se cachearán bajo demanda.
+      }
+      const assets = await descubrirAssets(html);
       await Promise.all([...assets].map((url) => cache.add(url).catch(() => undefined)));
       await self.skipWaiting();
     })(),
@@ -68,7 +161,11 @@ self.addEventListener("activate", (evento) => {
   evento.waitUntil(
     (async () => {
       const claves = await caches.keys();
-      await Promise.all(claves.filter((clave) => clave !== CACHE).map((clave) => caches.delete(clave)));
+      await Promise.all(
+        claves
+          .filter((clave) => clave.startsWith("connect-iv-") && clave !== CACHE)
+          .map((clave) => caches.delete(clave)),
+      );
       await self.clients.claim();
     })(),
   );
@@ -85,10 +182,10 @@ self.addEventListener("fetch", (evento) => {
       if (request.mode === "navigate") {
         try {
           const respuesta = await fetch(request);
-          if (respuesta.ok) await cache.put("/index.html", respuesta.clone());
+          if (respuesta.ok) await actualizarIndice(cache, respuesta);
           return respuesta;
         } catch {
-          return (await cache.match("/index.html", { ignoreVary: true })) ?? Response.error();
+          return (await cache.match(RUTA_INDICE, { ignoreVary: true })) ?? Response.error();
         }
       }
       const guardada = await cache.match(request, { ignoreVary: true });

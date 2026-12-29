@@ -1,18 +1,19 @@
 # Verificación
 
-Evidencia de lo comprobado en este proyecto. Fecha de la ronda: 2026-12-22.
+Evidencia de lo comprobado en este proyecto. Fecha de la última ronda: 2026-12-29.
 Entorno: Linux, Node v26.13.1, npm 11.20.0.
 
 ## 1. Comandos de la puerta
 
-Ejecutados desde la raíz del proyecto:
+Ejecutados desde la raíz del proyecto en la ronda del 2026-12-24:
 
 | Comando | Resultado observado |
 |---|---|
-| `npm run test` (`vitest run`) | 14 ficheros, **179 pruebas en verde** (3,38 s) |
+| `npm test` (`vitest run`) | 16 ficheros, **228 pruebas en verde** (9,00 s) |
 | `npm run typecheck` (`vue-tsc --noEmit`) | sin errores |
-| `npm run lint` (`biome check .`) | **0 errores**, 18 avisos y 1 información preexistentes |
-| `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; **67 módulos**; `dist/` con índice, CSS, JS, chunk del worker y `ia-*.js` |
+| `npm run lint` (`biome check .`) | **0 errores**, 45 avisos y 2 informaciones de estilo, salida 0 |
+| `npm run build` (`vue-tsc --noEmit && vite build`) | correcto; **74 módulos**; `dist/` con índice, CSS, JS, chunk del worker y `ia-*.js` |
+| `.tasks-ai/bin/tasks-ai adr export --check --dir docs/decisions` | sin deriva (`{"dir": "docs/decisions"}`), salida 0; sin `--dir` falla con código 2 porque el directorio es obligatorio |
 | `npm run preview` | no ejecutado en esta ronda (lo usa el PO para revisar) |
 
 Artefactos del build: `dist/index.html`, `dist/assets/index-*.js`,
@@ -21,6 +22,12 @@ Artefactos del build: `dist/index.html`, `dist/assets/index-*.js`,
 `dist/art/` (incluye los ornamentos SVG y las ocho medallas WebP).
 
 Los avisos de Biome son de estilo, no de corrección.
+
+El 2026-12-29 se reejecutaron `npm test`, `npm run typecheck` y `npm run lint`
+tras el ajuste del indicador de turno del duelo y de nuevo tras completar las
+cifras de Progreso: 16 ficheros y **229 pruebas en verde** (7,27 s),
+`typecheck` sin errores y `lint` con 0 errores, 45 avisos y 2 informaciones.
+`npm run build` no se repitió en esa ronda.
 
 ## 2. Cobertura por área
 
@@ -31,14 +38,14 @@ Los avisos de Biome son de estilo, no de corrección.
 | Dominio | `src/dominio/dominio.test.ts` | 16 | Turnos, rechazo fuera de turno y tras el final, victoria/derrota, deshacer de entrenamiento y coherencia del historial, ayudas, serie al mejor de tres |
 | Persistencia | `src/persistencia/persistencia.test.ts` | 16 | Envoltorio versionado, descarte de corrupto/incompatible/forma inválida, preferencias con personaje por defecto, roundtrip, personaje inválido, registros antiguos sin personaje normalizados a El Estratega, tolerancia de registros antiguos con idioma, instantánea con turno de máquina, serie, instantáneas incoherentes, claves propias |
 | Progresión | `src/progresion/progresion.test.ts` | 18 | Entrada derivada de partida real, roundtrip, estadísticas sin inventar con historial vacío, porcentajes, rachas, media, por nivel, actividad, paginación y filtrado con tamaño no finito, logros únicos y persistidos |
-| Textos | `src/interfaz/textos.test.ts` | 9 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, cinco personajes con nombre y descripción, interpolación |
+| Textos | `src/interfaz/textos.test.ts` | 9 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, cinco personajes con nombre y descripción, textos de la portada (`inicio.*`, sin la clave retirada `inicio.etiqueta`), interpolación |
 | Tema | `src/interfaz/tema.test.ts` | 12 | Bloques claro equivalentes, paleta, movimiento reducido (incluidos `--c4-dur-laton` y `--c4-luz-activa`), tipografías locales, sin recursos externos |
 | PWA | `src/pwa.test.ts` | 8 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas y cinco retratos de personaje WebP precargados y versión de caché actual |
-| Componentes | `src/interfaz/componentes.test.ts` | 15 | Gráficos derivados de props, iconografía, medallas WebP, estado bloqueado y vitrina de condecoraciones (orden, contador, tooltip, candado y resaltado) |
+| Componentes | `src/interfaz/componentes.test.ts` | 17 | Gráficos derivados de props, iconografía, medallas WebP, estado bloqueado y vitrina de condecoraciones (orden, contador, tooltip, candado, resaltado, slot `pie` y props opcionales sin alterar la vitrina del duelo) |
 | Tablero SVG | `src/interfaz/TableroConnect.test.ts` | 10 | Emisión de jugadas, columnas llenas y deshabilitadas, nombres accesibles, fichas ganadoras humana y máquina, marcas de jugador más allá del color |
 | IA en segundo plano | `src/interfaz/ia-gestor.test.ts` | 5 | Respuestas emparejadas por identidad, descarte de respuestas viejas, cancelación y terminación, copia plana, ausencia de fuente |
 | Sonido | `src/interfaz/sonido.test.ts` | 3 | Contexto perezoso, apagado no construye, tonos breves (incluido `recompensa`) |
-| App | `src/interfaz/App.test.ts` | 32 | Portada, sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
+| App | `src/interfaz/App.test.ts` | 42 | Portada (titular, descripción, indicadores derivados con 5 personalidades, 5 adversarios, 4 modos, 4 tratados y 8 condecoraciones; 4 modos y 3 reglas), protagonistas (diez retratos en orden, selección con distintivo y `.sr-only`, persistencia, acciones a Configuración), Academia en portada (4 portadas y títulos reales y acción), vitrina de honores (0 de 8, 2 de 8, actualización tras victoria real, contador y acción), sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, cifras completas de progreso con duración media condicional, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
 | Arquitectura | `src/arquitectura.test.ts` | 3 | Motor/IA/dominio no importan Vue, interfaz, persistencia ni tocan `localStorage`; solo el adaptador lo hace |
 
 ## 3. Navegador real: iteración final de acabado artístico
@@ -218,6 +225,325 @@ Pendiente en esta ronda:
 - Aceptación visual final del PO.
 - Recorrido con lector de pantalla real y emulación táctil de la nueva selección.
 
+## 6 bis. Ronda de la Academia de Estrategia (2026-12-23)
+
+- Puerta: `npx vitest run` en verde con 196 pruebas en 16 suites;
+  `npm run typecheck`, `npm run lint` (sin errores; avisos preexistentes) y
+  `npm run build` correctos.
+- Contenido: `src/academia/academia.test.ts` valida las cuatro lecciones sobre
+  el motor real: secuencias legales, gravedad, alternancia, ausencia de
+  victorias previas, amenazas afirmadas y respuestas del rival. Cubre además
+  que la doble amenaza crea dos victorias y que la columna impar reserva la
+  última ficha.
+- Navegador real: Chromium headless con `playwright-cli` 0.1.23 (sesión
+  `academia`, perfil efímero sobre `http://localhost:5174`, cerrada al
+  terminar; capturas en `.playwright-cli/`, no versionadas). Se revisaron el
+  índice y la lección I en tema oscuro y claro a 1440 × 900, el índice y la
+  demostración a 390 × 844 y la medida de 320 × 844, donde
+  `scrollWidth = clientWidth = 320` (sin desbordamiento horizontal).
+- Correcciones tras la primera inspección: cabecera con fondo legible sobre las
+  escenas, lomos completos y con número y emblema anclados, y materiales y
+  controles del sistema replicados en el componente porque los estilos
+  `scoped` de `App.vue` no alcanzan a los hijos.
+- Arte: `academia-dia-original` y `academia-noche-original` optimizados a
+  1672 × 941 (WebP Q82 y AVIF Q45), integrados en `tema.css` para claro y
+  oscuro y precargados en la caché `connect-iv-v22`.
+
+Pendiente en esta ronda:
+
+- Aceptación visual final del PO, que la revisa personalmente.
+- Recorrido con lector de pantalla real y emulación táctil de la Academia.
+
+## 6 ter. Segunda iteración de diseño de la Academia (2026-12-23)
+
+- Puerta: `npm test` con 16 ficheros y **203 pruebas en verde**;
+  `npm run typecheck` sin errores; `npm run lint` con 0 errores, 42 avisos y 2
+  informaciones (avisos de estilo, en su mayoría aserciones no nulas de pruebas
+  preexistentes y nuevas); `npm run build` correcto con 74 módulos.
+- Portadas: los cuatro PNG normalizados del paquete del PO (1086 × 1448 px RGBA,
+  alto de libro 1420 px, base común) se conservaron en
+  `docs/connect-iv-v3/assets/originales/academia-libro-*-original.png` y se
+  optimizaron con vips 8.18.0 a WebP de 600 × 800 px con alfa
+  (`thumbnail 600 --height 800` + `webpsave --Q=82 --alpha-q=80 --effort=6`):
+  centro 222 KB, doble amenaza 207 KB, amenazas superpuestas 206 KB y paridad
+  215 KB. Se añadieron a `FIJOS` y la caché pasó a `connect-iv-v22`.
+- Fondo ambiental: causa corregida —`.escena-academia::before` heredaba
+  `inset: 0` y se estiraba a la altura del contenido—; la capa se ancla arriba
+  con `height: 100%` y `max-height: 100svh`, y la sección tiene
+  `min-height: 100svh`. Medido en Chromium real a 1440 × 900:
+
+| Vista | Alto de sección | Alto de capa de fondo | Posición / tamaño |
+|---|---:|---:|---|
+| Índice | 1146 px | 900 px | `50% 50%` / `cover` |
+| Lección I | 1831 px | 900 px | `50% 50%` / `cover` |
+| Lección II | 1862 px | 900 px | `50% 50%` / `cover` |
+| Lección III | 1922 px | 900 px | `50% 50%` / `cover` |
+| Lección IV | 1892 px | 900 px | `50% 50%` / `cover` |
+
+Todas las vistas parten de `sectionTop = 237 px`; la imagen cambia entre
+`academia-dia-original` y `academia-noche-original` con el tema. Al pedir pista
+y resolver la lección I, el alto de sección pasó de 1877 a 1952 px mientras la
+capa de fondo permaneció en 900 px. A 768 × 1024, 390 × 844 y 320 × 568 la capa
+midió respectivamente 1024, 844 y 568 px, igual que el viewport, sin
+desbordamiento horizontal (`scrollWidth = clientWidth`).
+- Capturas reales revisadas con `playwright-cli` 0.1.23 (sesión
+  `academia-verif`, perfil efímero headless sobre `http://localhost:5174`,
+  cerrada al terminar; archivos en `.run/academia-verif/`, no versionados):
+  índice en claro y oscuro a 1440 × 900, 768 × 1024, 390 × 844 y 320 px; las
+  cuatro lecciones en claro y oscuro a 1440 × 900; demostración de centro y
+  doble amenaza en ejecución; guía de amenazas superpuestas con casilla de
+  apoyo; numeración de filas de paridad; ejercicio de centro con pista y
+  ejercicio de doble amenaza resuelto; lección de paridad a 320 px.
+- Interacción comprobada: pestañas «Demostración» y «Práctica» conservan el
+  estado al alternar; al completar la demostración aparece la acción principal
+  «Practicar lo aprendido» y conduce al ejercicio; la guía de práctica solo
+  aparece con «Pista» y desaparece al resolver; la lección de paridad mantiene
+  la numeración de filas en ambas fases; el tablero convencional no recibe la
+  prop `guia` y conserva su viewBox y comportamiento.
+- Pruebas nuevas o ampliadas: `Academia.test.ts` (8 pruebas: índice de libros,
+  introducción solo en índice, cabecera compacta, estado de fases, acción
+  principal al terminar la demostración, pista con guía, error explicado y
+  paridad con teclado en pestañas), `TableroConnect.test.ts` (11: anotaciones
+  solo con `guia`), `academia.test.ts` (14: `jugadasGanadoras`) y `pwa.test.ts`
+  (9: portadas precargadas).
+
+Pendiente en esta ronda:
+
+- Aceptación visual final del PO y revisión en dispositivo táctil real y con
+  lector de pantalla.
+
+## 6 quater. Refinamiento de proporciones y composición de la Academia (2026-12-23)
+
+- Puerta: `npm test` con 16 ficheros y **203 pruebas en verde**;
+  `npm run typecheck` sin errores; `npm run lint` con 0 errores (42 avisos y 2
+  informaciones preexistentes); `npm run build` correcto con 74 módulos.
+- Medido en Chromium headless a 1440 × 900: la portada alinea presentación,
+  cabecera del índice e invitación a 840 px (x = 300) y solo `.academia-catalogo`
+  ocupa 1120 px (x = 160). La lección mide 1180 px con lectura (793 px) y
+  conclusión (365 px) en columnas independientes, y el taller deja el tablero a
+  la izquierda (683 px de envoltorio, SVG de 588,6 px) y la fase a la derecha.
+- Mismo tablero que la partida convencional, medido en el mismo viewport:
+  1440 × 900 → SVG 588,6 px en ambos; 768 × 1024 → 602 px en ambos; 390 × 844 →
+  311,3 px en ambos. Sin desbordamiento horizontal en 1440, 768, 390 y 320 px;
+  el fondo de la lección mide una altura de viewport (900 y 844 px) aunque el
+  contenido crezca.
+- Capturas revisadas en `.run/academia-refine/` (no versionadas): lección y
+  práctica en oscuro a 1440 × 900, lección en claro a 1440 × 900, lección en
+  oscuro a 390 × 844 y vista de juego en oscuro a 1440 × 900. La captura de
+  portada fue aportada por el PO. La aceptación visual final corresponde al PO.
+
+## 6 quinquies. Cuarta iteración de la Academia de Estrategia (2026-12-23)
+
+- Puerta: `npx vitest run` con 16 ficheros y **217 pruebas en verde**;
+  `npm run typecheck` sin errores; `npm run lint` con salida 0 (45 avisos y 2
+  informaciones de estilo; 3 avisos nuevos de aserción no nula en las pruebas de
+  Academia respecto a los 42 previos); `npm run build` correcto con 74 módulos.
+- Revisión posterior: `amenazasApiladas` descarta el bloqueo rival que termina
+  la partida antes de la ficha apilada (probado con una posición concreta), la
+  pista de práctica se calcula sobre `tableroAnterior ?? tablero` si había una
+  columna preparada sin comprobar, se retira la clave muerta
+  `academia.repetir`, y los controles de demostración pasan a rejilla estable
+  por container query `academia-fase` (≤430 px), de modo que a 1024 × 768 el pie
+  mide 100,5 px tanto en inicio como completa (antes saltaba de 45,3 a 100,5) y
+  a 1440 × 900 permanece en una fila (45,3 px).
+- Identidad cromática por tratado en `tema.css`: tokens
+  `--c4-academia-centro`, `--c4-academia-doble-amenaza`,
+  `--c4-academia-superpuestas` y `--c4-academia-paridad` (escena oscura
+  `#7fc8bb`/`#d98b78`/`#8bc5d6`/`#d9ad78`; escena clara
+  `#134e45`/`#7d2a25`/`#164a5c`/`#6b4226`) y variantes `-papel`
+  (`#0d3b34`/`#641d19`/`#0f3445`/`#4a2c15` en ambos temas). `tema.test.ts`
+  comprueba contraste AA ≥ 4,5 sobre escena oscura `#1f1710`, escena clara
+  `#f5ead1` y pergamino `#cdb78f` y `#fbf2dc`. Se aplican como acento en sello,
+  numeración romana, cartelas de conceptos, filetes (`separador.svg`), principio,
+  conclusión, etiqueta de ficha, número de cartela del índice y estado
+  informativo de práctica; no son temas independientes ni alteran botones o
+  estados semánticos.
+- Cabecera editorial de lección: miniatura de portada (mismo WebP de 600 × 800,
+  `alt=""`, 44–62 px de ancho, 3:4), sello «Academia de Estrategia · Lección N»,
+  título, contexto, acceso al índice y ornamento de separador. Altura medida en
+  1440 × 900: 139,6 px frente a 138,6 px anteriores; a 390 × 844 la miniatura va
+  junto al título y la cabecera mide 259,6 px.
+- Ficha didáctica: fila de `leccion.conceptos` como cartelas, etiqueta «Ficha
+  didáctica», filete ornamental con `separador.svg`, capitular en el primer
+  párrafo, principio estratégico como anotación ligera (regla lateral y fondo
+  tenue, sin marco completo) y conclusión con título y filete en acento. Se
+  conservan las dos columnas lectura/conclusión y el apilado a ≤980 px.
+- Navegación de demostraciones: `irAPasoDemo(n)` reconstruye el tablero y la guía
+  con el motor (`tableroDeSecuencia` + `soltar` + `turnoDeTablero`), sin duplicar
+  reglas; controles Anterior (deshabilitado en 0), primario Siguiente paso que al
+  completar pasa a Practicar lo aprendido y Reiniciar siempre visible; indicador
+  segmentado `.academia-demo-indicador` con un botón numerado por paso,
+  `aria-current="step"`, `aria-label` «Ver el paso n de total» y selección
+  directa; texto «Paso n de total» y «N pasos» al inicio; sin reproducción
+  automática.
+- Indicadores pedagógicos: I conserva columnas centrales 2–4 y añade cuatro
+  líneas `direccion` con `direccionesDeConexion` tras jugada humana; II mantiene
+  las dos amenazas simultáneas numeradas; III añade `amenazasApiladas` (casilla
+  `apilada` encima del objetivo y línea `vertical` entre ambas, además del
+  `apoyo` existente) en demo y práctica con pista (la posición inicial de demo
+  actual no produce amenaza apilada según el motor; la práctica con pista sí);
+  IV numera filas 1–6 desde la base, pinta filas pares con círculo relleno e
+  impares con aro discontinuo, destaca la fila con celda objetivo/amenaza/apilada
+  y corrige la casilla objetivo de la práctica a la fila real de caída
+  (`alturaColumna`). Extensión de `TableroConnect`: `CeldaGuia.tipo` admite
+  `apilada`, `LineaGuia.tipo` admite `direccion` y `vertical`, animación breve
+  `guia-aparecer` con reduced-motion; el tablero convencional sin `guia`
+  conserva viewBox y geometría.
+- Estabilidad y movimiento: contenido de fase alineado arriba (`align-self:
+  start`) con `padding-block`, `min-height` de 5,4em en texto de demo y 7,8em en
+  mensaje; cuando la columna de fase mide ≤430 px (container query
+  `academia-fase`, que cubre móvil y 1024 px) los controles de demo pasan a
+  rejilla estable (primario arriba, Anterior/Reiniciar debajo) y los segmentos
+  caben en una fila incluso a 320 px con 9 pasos. Medido en 1440 × 900: cabecera de fase en 1035,6
+  px, indicador en 1105,8 px y pie de controles en 1254,3 px en paso 0, paso 1 y
+  paso 7; práctica inicial y resuelta con cabecera 1035,6 px y controles
+  1300,1 px; SVG del tablero en 1039,8 px en todos los pasos y fases. Animaciones
+  `academia-entrada` y `academia-realce`, contenido de fase con `:key="fase"`,
+  anuladas con `prefers-reduced-motion`. No se añade sonido.
+- Conservación: mismas portadas, anchuras 840/1120, lección 1180 px, taller con
+  tablero en la misma columna y SVG de 588,6 × 554,9 px a 1440 × 900 igual que la
+  partida convencional; 602 px a 768 × 1024 y 311,3 px a 390 × 844 igual que el
+  juego; sin desbordamiento horizontal a 768/390/320; capa de escena de Academia
+  y `min-height: 100svh` intactas.
+- Capturas comparables antes/después en `.run/academia-v4/antes` y
+  `.run/academia-v4/despues` (no versionadas): índice oscuro/claro 1440 × 900,
+  lección I oscura/clara 1440 × 900, lecciones I–IV oscuras 1440 × 900, demo de I
+  en paso 1 y completa, práctica resuelta de I, demo de II en paso 5, práctica con
+  pista de III y IV, índice y lección I oscuros 390 × 844, demo de IV oscura
+  390 × 844.
+- Verificación visual en Chromium headless con `playwright-cli`, ambos temas,
+  1440 × 900, 768 × 1024, 390 × 844 y 320 × 844; en la lección III el `apoyo` se
+  ve en la demo y la `apilada` + `vertical` en la práctica con pista.
+
+Limitaciones declaradas en esta ronda:
+
+- Aceptación visual final del PO pendiente.
+- Sin lector de pantalla real ni dispositivo táctil.
+- Sin verificación de PWA offline en navegador real en esta ronda.
+- Sin medición con herramienta externa de contraste: el contraste se comprueba
+  por prueba de tokens.
+- Las capturas no se versionan; el uso de Playwright se limitó a la comprobación
+  visual solicitada.
+- No hay sonido de apertura de libro porque no existe recurso adecuado y era
+  opcional; no se añadieron ilustraciones nuevas.
+
+## 6 sexies. Revisión de la portada (2026-12-24)
+
+- Puerta final: `npm test` = 16 ficheros y **228 pruebas en verde**;
+  `npm run typecheck` sin errores; `npm run lint` con salida 0 (45 avisos y 2
+  informaciones de estilo de Biome, sin errores); `npm run build` correcto con
+  74 módulos; `.tasks-ai/bin/tasks-ai adr export --check --dir docs/decisions`
+  sin deriva (código 0). El comando sin `--dir` falla con código 2: la bandera
+  es obligatoria.
+- Pruebas por fichero: `src/interfaz/App.test.ts` 41 (portada con titular,
+  descripción e indicadores derivados con las cinco cifras; diez protagonistas
+  en orden, selección con distintivo y `.sr-only`, persistencia y acciones a
+  Configuración; Academia con las cuatro portadas y títulos reales y acción;
+  vitrina con 0 de 8, 2 de 8, actualización tras victoria real, contador y
+  botón dentro de `.vitrina`, y acceso a progreso), `src/interfaz/componentes.test.ts`
+  17 (slot `pie` de `VitrinaLogros`, props opcionales sin alterar el duelo,
+  geometría y tooltips existentes) y `src/interfaz/textos.test.ts` 9.
+- Medidas en Chromium headless (1440 × 900 salvo indicación): `.hero` de
+  1180 × 598,8 px, texto 484,8 px y escena 569,2 px; fila de indicadores en dos
+  líneas (4 + 1) a 1440 y en una a 768; paneles de protagonistas de
+  582 × 335,1 px, retratos de 95,2 × 95,2 px alineados en y (1391,3) y por
+  columnas, botones de 190 px centrados a y = 1552,2; bloque de Academia con
+  colección de 652,7 px, 1180 × 377,8 px, portadas de 151,2 × 201,6 px con base
+  común en y = 1908,4 y números/títulos alineados en y = 1923,4
+  independientemente de la longitud; vitrina de 1180 × 371,2 px e interior de
+  1158 × 349,2 px; tooltips primero y último dentro del viewport y de la vitrina
+  (x 162–311,6 y 1096,2–1278 dentro de 130–1310 a 1440).
+- Fondo ambiental: `.escena-inicio::before` anclado arriba con
+  `inset: 0 0 auto 0; height: 100%; max-height: 100svh`; alto medido 657,7/900
+  px a 1440 × 900, 591,3/768 px a 1024 × 768, 922,7/1024 px a 768 × 1024,
+  844/844 px a 390 × 844 y 568/568 px a 320 × 568.
+- Responsive: ≤1024 px protagonistas y Academia a una columna; ≤980 px hero a
+  una columna; ≤760 px ayuda a una columna y tratados a 2 columnas; ≤560 px
+  protagonistas en 3 columnas, indicadores sin separadores y botones de
+  Academia y honores a ancho completo. Sin desbordamiento horizontal en 1440,
+  1024, 768, 390 y 320 px.
+- Defecto corregido en esta revisión: `.inicio-tratados::before` con
+  `inset: -14% -7%` extendía el resplandor y provocaba 1 px de desbordamiento
+  horizontal a 1024 px; se cambió a `inset: -14% 0` y se volvió a medir sin
+  desbordamiento en 1024 y en el resto de anchos. También se corrigió antes
+  `.como-jugar.panel` en la regla de 760 px (especificidad) para que la ayuda
+  pase a una columna en móvil.
+- Evidencias visuales de la revisión en `.run/portada-revision/` (no
+  versionadas): capturas completas en ambos temas a 1440 × 900, 768 × 1024 y
+  390 × 844 (`rev-{dark,light}-{1440,768,390}.png`), tras cargar todas las
+  imágenes y sin foco activo; la ronda «antes» está en `.run/portada-antes/`.
+  Medidas de alineación de protagonistas y portadas de Academia y comprobación
+  de tooltips registradas arriba.
+- Movimiento: `aparicion` escalonada incluye `.protagonista` e
+  `.inicio-tratado`; hover de libros con elevación de 4 px; `inicio-halo` en
+  condecoraciones conseguidas; todo anulado en `prefers-reduced-motion`
+  (`App.vue` y `VitrinaLogros.vue`).
+- Sin cambios en `Academia.vue`, motor, IA, dominio, persistencia, progresión,
+  `public/sw.js` ni `public/art`; sin imágenes, dependencias ni claves de
+  persistencia nuevas. Los tratados no enlazan a su lección porque
+  `Academia.vue` no expone prop ni ruta para abrir una lección concreta.
+
+- Aceptación del PO: recibida el 2026-12-24 («revisión ok, tienes mi visto
+  bueno») tras revisar la aplicación ejecutada.
+
+Limitaciones declaradas en esta ronda:
+
+- Sin lector de pantalla real ni dispositivo táctil; foco y tooltips
+  comprobados en Chromium headless.
+- Sin verificación de contraste con herramienta externa; contraste por tokens
+  y revisión visual.
+- El offline se verificó en la ronda previa con `npm run preview` y service
+  worker (`connect-iv-v22`, 46 entradas) antes de las correcciones de acabado;
+  no se repitió tras ellas porque el cambio es de CSS/Vue y el build sirve los
+  assets. Se cita como verificado antes de la revisión y no repetido después.
+
+## 6 septies. Indicador de turno del duelo (2026-12-29)
+
+Ajuste de c4-66: el indicador de turno único `.estado` vive en `.mesa-juego`,
+inmediatamente antes de `.mesa-marco`, y ya no dentro de `.panel-jugador.humano`.
+Sesión `playwright-cli` 0.1.23, Chromium headless con perfil en memoria sobre
+`http://localhost:5174`, duelo tras una jugada humana y respuesta de la máquina;
+sesión cerrada al terminar. Capturas no versionadas en `.run/c4-66/`:
+`c4-66-390-current.png` y `c4-66-390-dark.png` (390 × 800 claro y oscuro),
+`c4-66-1440-light.png` y `c4-66-1440-dark.png` (1440 × 900 claro y oscuro) y
+`c4-66-320-light.png` (320 × 568 claro).
+
+Medidas observadas en el DOM y en las capturas:
+
+- 390 × 800, claro y oscuro: `.estado` ocupa 379,28–409,67 px y el tablero
+  419,67–747,22 px; ambos visibles a la vez, `scrollWidth` 390, sin `.estado`
+  en `.panel-jugador.humano`.
+- 1440 × 900, claro y oscuro: `.estado` ocupa 303–333,39 px, el tablero
+  343,39–919,84 px; sin solape con tablero ni paneles, `scrollWidth` 1440.
+- 768 × 1024 en claro: indicador y tablero completos en el encuadre, sin
+  solapes, `scrollWidth` 768.
+- 320 × 568 en claro: indicador (373,80–404,19 px) y controles de columna
+  (414,19–454,19 px) visibles a la vez; el tablero completo (hasta 687,66 px)
+  exige desplazamiento vertical; `scrollWidth` 320, sin desbordamiento
+  horizontal.
+- Estados: «Tu turno» en la espera humana; el estado «La máquina piensa…» con
+  la clase `pensando` y el retorno a «Tu turno» quedan cubiertos por
+  `src/interfaz/App.test.ts`. La regla de movimiento reducido que anula la
+  animación de puntos se conserva en `src/interfaz/App.vue`; no se emuló
+  movimiento reducido en el navegador en esta ronda. El estado de resultado no
+  se reobservó en el navegador.
+
+## 6 octies. Cifras completas del progreso (2026-12-29)
+
+En `src/interfaz/App.vue`, la fila `.kpis` de Progreso añade racha actual,
+duración media (solo cuando `duracionMedia` no es nula) y partidas con ayudas,
+a partir de `src/progresion/estadisticas.ts` y de los textos `progreso.*`
+existentes; sin claves de persistencia, textos ni dependencias nuevas.
+`src/interfaz/App.test.ts` comprueba los siete valores y la ausencia de
+duración media cuando todas las duraciones son cero.
+
+- Comandos: `npm test` (16 ficheros, 229 pruebas en verde, 7,27 s),
+  `npm run typecheck` (sin errores) y `npm run lint` (0 errores, 45 avisos y
+  2 informaciones).
+- Revisión visual y funcional de Alfredo en navegador: conforme (2026-12-29);
+  no se ejecutó ronda de navegador con mediciones para este bloque.
+- Sin cambios en persistencia ni en datos guardados.
+
 ## 7. Lo que no se ha verificado
 
 - **Vitrina de condecoraciones con lector de pantalla real o emulación táctil**:
@@ -225,9 +551,11 @@ Pendiente en esta ronda:
   pero la interacción accesible con lector y táctil sigue pendiente.
 - **Emulación táctil real** en dispositivo o emulador táctil.
 - **PWA instalada, service worker y offline** en navegador real: pendientes; el
-  manifiesto, el service worker, la caché `connect-iv-v20`, los cinco retratos
+  manifiesto, el service worker, la caché `connect-iv-v26`, los cinco retratos
   de personaje y las ocho medallas precacheadas están cubiertos por pruebas
-  unitarias.
+  unitarias. El offline se comprobó con `npm run preview` antes de las
+  correcciones de acabado de la portada, pero no se repitió tras ellas (§6
+  sexies).
 - **Auditoría con lector de pantalla** y medición de contraste con herramienta.
 - **Web Worker real**: la lógica pura de la IA está probada y el gestor se
   probó con una fuente falsa; el worker en sí solo se compiló (chunk propio en
@@ -239,3 +567,288 @@ Pendiente en esta ronda:
 
 Una dependencia no demostrada es no verificada: no se declara en verde lo que
 falta de la tabla anterior.
+
+## 6 nonies. Alineación con Jade VI (2026-12-29)
+
+Implementado en esta ronda: ficha narrativa de las diez figuras con navegación
+circular y trampa de foco; condecoraciones, historial y selector por personaje
+con migración de datos antiguos a El Estratega; trampa de foco y restauración en
+los diálogos modales; renombre del rival «La Mecánica»; Academia de ocho
+lecciones con cuatro pruebas específicas nuevas; previa animada del tablero en
+«Elige cómo jugar»; acceso directo desde la portada a cada lección y portadas
+provisionales para las cuatro lecciones nuevas; documento de solicitud de arte
+en `docs/art-exploration/image-prompts-chatgpt.md`.
+
+- Comandos ejecutados desde la raíz el 2026-12-29:
+  - `npm test` → 18 ficheros, **263 pruebas en verde**.
+  - `npm run typecheck` (`vue-tsc --noEmit`) → sin errores.
+  - `npm run lint` (`biome check .`) → 0 errores, 74 avisos y 2 informaciones de
+    estilo, salida 0.
+  - `npm run build` → correcto, **79 módulos**; `dist/` generado.
+- Sin verificación visual en navegador en esta ronda: el render y la aceptación
+  estética corresponden al PO. No se ejecutó ronda de Playwright.
+- Pendiente de arte: escenas día/noche, fichas de cuerpo entero, medallones,
+  condecoraciones bloqueadas, portadas nuevas y capitulares ilustradas.
+
+## 6 decies. Muestras de arte integradas (2026-12-29)
+
+Recibido `docs/Connect-IV-muestras-arte.zip` con tres PNG originales copiados a
+`docs/connect-iv-v3/assets/originales/`: `parlor-original.png` (portada día con
+personajes), `study-light-original.png` (duelo día) y
+`ficha-personaje-estratega-original.png` (cuerpo entero de El Estratega,
+1024 × 1536 con transparencia real). Optimizados con vips según
+`docs/art-exploration/inventario.md`; `public/art/` actualiza los WebP y AVIF de
+las dos escenas y añade `ficha-personaje-estratega-original.webp`.
+`src/interfaz/fichas.ts` y `FichaPersonaje.vue` usan la ficha de cuerpo entero
+para El Estratega y mantienen el retrato para el resto; la caché del service
+worker pasa a `connect-iv-v26`.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **264 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 75 avisos y 2 informaciones.
+  - `npm run build` → correcto, 79 módulos.
+- Sin verificación visual en navegador: la revisión del arte integrado
+  corresponde al PO. La pareja nocturna y el resto de recursos siguen pendientes.
+
+## 6 undecies. Escenas día/noche integradas (2026-12-29)
+
+Recibido `docs/Connect-IV-escenas-dia-noche.zip` con las seis escenas restantes
+de 1672 × 941 px: `academia-dia-original.png`, `academia-noche-original.png`,
+`parlor-variant-original.png`, `study-dark-original.png`, `study-original.png`
+y `study-sunset-original.png`. Copiadas a
+`docs/connect-iv-v3/assets/originales/` y optimizadas con vips (WebP Q=82 y
+AVIF Q=45) a los mismos nombres servidos; completan las cuatro parejas
+día/noche con composición idéntica. La caché del service worker pasa a
+`connect-iv-v26`.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **264 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 75 avisos y 2 informaciones.
+  - `npm run build` → correcto, 79 módulos.
+- Revisión visual del arte en navegador: corresponde al PO. En esa ronda
+  quedaban solicitadas las nueve fichas restantes, los medallones, las
+  condecoraciones bloqueadas, las portadas nuevas y las capitulares; las fichas
+  y portadas se integraron después (§6 duodecies).
+
+## 6 duodecies. Fichas de cuerpo entero y portadas V–VIII integradas (2026-12-29)
+
+Recibidos `docs/Connect-IV-fichas-personajes-y-rivales.zip` (nueve PNG
+1024 × 1536 RGBA con transparencia) y `docs/Connect-IV-portadas-academia-V-VIII.zip`
+(cuatro PNG 1086 × 1448 RGBA). Copiados a
+`docs/connect-iv-v3/assets/originales/` y optimizados con vips:
+
+- Fichas: `public/art/ficha-{personaje,rival}-<id>-original.webp` a 1024 × 1536
+  con WebP Q=82, alpha-q=80, effort 6; pesos entre 160.554 B y 248.948 B.
+- Portadas: `public/art/academia-libro-{defensa,iniciativa,finales,analisis}-original.webp`
+  a 600 × 800 con `vips thumbnail` y WebP Q=82, alpha-q=80, effort 6; pesos
+  entre 169.200 B y 199.318 B.
+
+`src/interfaz/fichas.ts` usa las diez fichas de cuerpo entero (retrato como
+respaldo); `PORTADAS` en `Academia.vue` y `PORTADAS_ACADEMIA` en `App.vue`
+incluyen las ocho portadas. `public/sw.js` pasa a la caché `connect-iv-v26` y
+precarga las ocho portadas; las fichas se cargan bajo demanda.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **264 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 76 avisos y 2 informaciones.
+  - `npm run build` → correcto.
+- Revisión visual en navegador: corresponde al PO. Siguen solicitados los 10
+  medallones, las 8 condecoraciones bloqueadas y las 3 capitulares ilustradas.
+
+## 6 terdecies. Medallones, condecoraciones bloqueadas y capitulares (2026-12-29)
+
+Recibidos `docs/Connect-IV-medallones.zip` (10 PNG 1254 × 1254 RGBA, con
+versión normalizada en `integracion-448/`), `docs/Connect-IV-condecoraciones-bloqueadas.zip`
+(8 PNG 1145 × 1374 RGBA, con `integracion-400x480/`) y
+`docs/Connect-IV-capitulares.zip` (5 PNG 1254 × 1254 RGBA, con
+`integracion-256/`). Los originales grandes se guardan en
+`docs/connect-iv-v3/assets/originales/`; las versiones normalizadas en
+`docs/connect-iv-v3/medallones/`, `docs/connect-iv-v3/medallas/` y
+`docs/connect-iv-v3/capitulares/`; los servidos en `public/art/`:
+
+- 10 medallones `medallon-<id>-original.webp` (448 × 448, 54.720–61.528 B).
+- 8 condecoraciones `medalla-<nombre>-bloqueada.webp` (400 × 480, 39.296–49.276 B)
+  y `medalla-<nombre>-bloqueada-lista.webp` (192 × 230, 11.276–13.678 B).
+- 5 capitulares `capitular-<letra>-original.webp` (256 × 256, 14.886–16.608 B).
+
+`App.vue` usa los medallones en los paneles del duelo; `MedallaLogro.vue` y
+`VitrinaLogros.vue` usan el arte bloqueado propio sin filtro CSS de
+desaturación, con candado; `Academia.vue` renderiza la capitular ilustrada del
+primer párrafo con el texto completo en `.sr-only`. `public/sw.js` pasa a la
+caché `connect-iv-v26` y precarga medallones, listas bloqueadas y capitulares.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **266 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 77 avisos y 2 informaciones.
+  - `npm run build` → correcto.
+- Revisión visual en navegador: corresponde al PO. La solicitud de arte está
+  completa; solo quedan los recursos opcionales de la sección 8 del documento
+  de prompts.
+
+## 6 quaterdecies. Portada: hero sobre la escena (2026-12-29)
+
+Tras la revisión visual del PO sobre la captura de portada (1440 px, tema
+oscuro), se corrige el hero: el panel de pergamino opaco tapaba la escena de
+portada con personajes. Ahora la escena ocupa todo el hero, el contenido
+editorial se alinea a la izquierda sobre un velo horizontal localizado y los
+personajes y el tablero de la ilustración quedan visibles; `.hero-duelo` pasa a
+la columna de texto con los dos medallones de 46 px. A ≤980 px la escena es una
+banda superior sobre fondo oscuro con el contenido apilado debajo. No cambia
+la lógica, los datos ni los textos.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **266 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 79 avisos y 2 informaciones.
+  - `npm run build` → correcto, 79 módulos.
+- Revisión visual posterior en navegador: corresponde al PO. La captura
+  desechable aportada por el PO se eliminó del repositorio tras la corrección.
+  Ajuste posterior: la columna del hero pasa a 660 px y se alinea arriba
+  (`align-items: start`, 64–92 px de aire superior; ajustado tras revisión del PO para no quedar tan arriba) para que el título parta en
+  dos líneas; a ≤980 px conserva el apilado con 560 px de ancho máximo de texto.
+
+## 6 quindecies. Previa del tablero aislada y pausada fuera de pantalla (2026-12-29)
+
+El PO reportó lag del navegador con la previa animada de «Así se juega». La
+causa era que el temporizador vivía en `App.vue`: cada paso re-renderizaba toda
+la portada y seguía ejecutándose aunque la previa no estuviera en pantalla. Se
+extrae a `src/interfaz/TableroPrevia.vue` con su propio temporizador; solo
+avanza cuando el componente es visible (`IntersectionObserver`, umbral 0,15),
+la pestaña está activa y no hay movimiento reducido; al salir de Inicio se
+desmonta y limpia el temporizador. `src/interfaz/demo-previa.ts` concentra
+`JUGADAS_PREVIA`, duraciones y `estadoPrevia`. Como el lag continuaba, el
+tablero SVG de `TableroConnect` se monta una sola vez vacío y estático (el
+filtro de sombra del marco no se repinta) y las fichas de ejemplo se superponen
+encima; cada paso añade un nodo y no re-renderiza el SVG pesado ni la portada.
+Tras comprobar el PO que las fichas del overlay no coincidían con las del juego,
+cada ficha superpuesta se dibuja como SVG ligero con el mismo dibujo de
+`TableroConnect` (gradientes de cobre y oro, sombra, aro, reflejos, anillo
+interior y rombo). Se corrige así la causa frente a Jade VI, cuyo
+`TableroDemo.vue` no usa Web Worker: precomputa los estados y usa temporizador +
+IntersectionObserver.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 19 ficheros, **269 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 80 avisos y 2 informaciones.
+  - `npm run build` → correcto, 83 módulos.
+- Revisión visual y de fluidez en navegador: corresponde al PO.
+
+### Ajuste de la ficha narrativa (2026-12-29)
+
+El diálogo de ficha de personajes y adversarios reparte sus dos columnas al
+50 % en escritorio (`grid-template-columns: repeat(2, minmax(0, 1fr))`);
+en ≤760 px sigue en una sola columna.
+
+- El botón «Elegir personaje.» / «Elegir adversario.» de `FichaPersonaje.vue`
+  recibe el acabado primario de esmalte y latón del juego dentro del propio
+  componente, con hover, pulsación, foco visible y anulación de movimiento;
+  prueba en `src/interfaz/fichas.test.ts`.
+
+## 6 sexdecies. Inventario vigente y catálogo de arte regenerados (2026-12-29)
+
+Se crea `docs/art-inventory.md` como inventario vigente del arte servido (102
+recursos: 101 de `public/art/` y `public/favicon.svg`; 102 en uso visual, 0 sin
+uso), con clasificación por familias, fichas por función con dimensiones, peso,
+origen y uso visual, originales conservados, descartados, solicitudes y límites.
+El histórico `docs/art-exploration/inventario.md` se marca como documento de
+iteraciones previas.
+
+Se actualiza `.explanations/art-catalog/generate_catalog.py` (fecha, escenas
+día/noche, rival La Mecánica, ocho portadas, medallones, fichas de cuerpo
+entero, condecoraciones bloqueadas, capitulares, origen de los nuevos recursos y
+generación del inventario Markdown) y se regeneran el `.tex`, los 102
+thumbnails y `connect-iv-asset-catalog.pdf` (22 páginas, 102 recursos, 102 en
+uso). `AGENTS.md`, `docs/PRD.md` y `docs/DESIGN.md` apuntan al inventario nuevo.
+
+## 6 septdecies. Doble despliegue preparado: Netlify en raíz y GitHub Pages bajo `/connect-4-app/` (2026-12-29)
+
+Se prepara el doble despliegue estático de CONNECT IV como en Jade VI, sin
+publicar ni tocar remotos: Netlify conserva su configuración en raíz
+(`netlify.toml` sin cambios) y se añade GitHub Pages como copia alternativa
+bajo `https://fred66sp.github.io/connect-4-app/`.
+
+Cambios realizados:
+
+- `src/interfaz/rutas.ts` añade `rutaPublica(ruta)`, que prefija con
+  `import.meta.env.BASE_URL` (`/` o `/connect-4-app/`). Se aplica a todas las
+  rutas de arte construidas en tiempo de ejecución de `App.vue` (retratos,
+  medallones, portadas, cielos y `retratoRival`), `Academia.vue` (portadas y
+  capitulares), `MedallaLogro.vue` (cuatro mapas de medallas) y `fichas.ts`
+  (fichas de cuerpo entero y retratos de respaldo). Con base `/` devuelve
+  exactamente las mismas cadenas `/art/...` anteriores.
+- `src/main.ts` registra el service worker con `${import.meta.env.BASE_URL}sw.js`.
+- `public/manifest.webmanifest`: `id`, `start_url` y `scope` pasan a `"./"` y el
+  icono a `"./favicon.svg"`; en Netlify resuelven a `/` y en Pages a
+  `/connect-4-app/`. No se genera JSON por build.
+- `public/sw.js`: `CACHE` pasa a `connect-iv-v27`; calcula `BASE` desde
+  `self.location.href`, prefija `FIJOS` y `OBLIGATORIOS`, descubre los assets
+  del build (incluido `ia.worker-*.js`) bajo `PREFIJO_ASSETS`, poda assets
+  antiguos al cambiar el índice y en `activate` borra solo cachés cuyo nombre
+  empieza por `connect-iv-` (no toca cachés de otras aplicaciones del dominio
+  `github.io`). Mantiene navegación network-first con caída al índice cacheado,
+  cache-first para assets y `ignoreVary: true`.
+- `src/interfaz/tema.css`: las dos consultas `@supports` de `image-set` usan
+  un `url("data:image/webp;base64,UklGRg==")` en lugar de una ruta raíz, para
+  que el CSS construido no conserve ninguna `url(/art/...)` sin prefijar.
+- `.github/workflows/pages.yml`: workflow con `push` a `main`,
+  `pull_request` a `main` y `workflow_dispatch`; permisos `contents: read`,
+  `pages: write`, `id-token: write`; concurrencia `pages`; build con Node 22,
+  `npm ci`, `npm run typecheck`, `npm test`, `npx vite build --base=/connect-4-app/`,
+  `.nojekyll` y `actions/upload-pages-artifact@v4`; deploy con
+  `actions/deploy-pages@v4` solo fuera de PR. No incluye `npm run lint` (misma
+  salvedad preexistente de esquema de Biome que Jade VI). No se añade `CNAME`
+  ni `404.html` porque la navegación es estado interno sin rutas de URL.
+- `src/pwa.test.ts`: manifiesto con resolución relativa en las dos URLs;
+  pruebas en `node:vm` del SW bajo `/connect-4-app/` (precarga, assets, worker,
+  navegación y offline), tolerancia a fallo opcional, poda de assets de builds
+  anteriores y limpieza de solo cachés `connect-iv-*`. Se añade la declaración
+  de `node:vm` en `src/recursos.d.ts`.
+- `README.md`, `CONTRIBUTING.md` y `AGENTS.md` documentan los dos destinos y la
+  autorización expresa necesaria para publicar o activar Pages.
+
+Puerta técnica local (desde la raíz):
+
+- `npm test` → 19 ficheros, **274 pruebas en verde** (7,38 s).
+- `npm run typecheck` → sin errores.
+- `npm run lint` → 0 errores, 80 avisos y 2 informaciones (preexistentes).
+- `npm run build` → correcto, 84 módulos; `index.html` con base `/`, sin
+  `/connect-4-app/`.
+- `npx vite build --base=/connect-4-app/ --outDir /tmp/opencode/c4-ghpages-dist`
+  → correcto, 84 módulos; `index.html` con `/connect-4-app/assets/...`,
+  `/connect-4-app/favicon.svg`, `/connect-4-app/manifest.webmanifest` y
+  `/connect-4-app/fonts/...`; CSS con 75 `url(/connect-4-app/art/...)` y 0
+  `url(/art/...)` de raíz.
+- `yq '.' .github/workflows/pages.yml` → YAML válido.
+- `git diff --check` → sin errores de espacio.
+
+Verificación en Chromium real por CDP con dos servidores locales simultáneos:
+
+- **GitHub Pages simulado** (sirve el build de subruta solo bajo
+  `/connect-4-app/`, 301 de `/connect-4-app` a `/connect-4-app/`, 404 fuera):
+  scope del SW `/connect-4-app/`, `scriptURL` y `controller`
+  `/connect-4-app/sw.js`; única caché `connect-iv-v27` con **75 entradas, 0
+  fuera de la subruta** (índice, CSS, 3 JS incluido `ia.worker-*.js`, fuentes y
+  arte); manifiesto servido desde `/connect-4-app/manifest.webmanifest` y campos
+  `./` resueltos en la subruta; **33 imágenes** cargadas con carga diferida,
+  **0 rotas y 0 fuera de la subruta**; **44 recursos** de red, 0 fuera; **0
+  peticiones al servidor fuera de la subruta, 0 respuestas HTTP ≥ 400 y 0
+  errores o avisos de consola**. Recarga offline real con la red cortada por
+  CDP: la aplicación carga desde el SW con título correcto y 33 imágenes, 0
+  rotas y 0 fuera de base.
+- **Netlify en raíz simulado** (fallback SPA y cabeceras `no-cache`):
+  paridad comprobada con scope `/`, `controller` `/sw.js`, misma caché
+  `connect-iv-v27` de 75 entradas sin entradas fuera de `/`, manifiesto en
+  `/manifest.webmanifest`, 33 imágenes cargadas sin roturas ni rutas
+  `/connect-4-app/`, 0 errores HTTP o de consola y recarga offline correcta.
+
+Queda **pendiente de autorización expresa del PO**: activar en GitHub la fuente
+Pages «GitHub Actions» para `fred66sp/connect-4-app`, hacer `push` a `main` o
+ejecutar `workflow_dispatch`, y comprobar la aceptación en las URLs públicas
+reales. Tampoco se ha operado en Netlify ni se ha medido el peso transferido en
+producción; la revisión visual en destino corresponde al PO. El detalle de
+ambos destinos se documenta en `README.md`.

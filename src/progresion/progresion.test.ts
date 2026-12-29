@@ -12,6 +12,7 @@ import {
 } from "../dominio/index.ts";
 import type { NivelIa } from "../ia/index.ts";
 import { crearAlmacenMemoria } from "../persistencia/almacen.ts";
+import type { PersonajeHumano } from "../persistencia/preferencias.ts";
 import {
   actividad,
   calcularEstadisticas,
@@ -23,7 +24,9 @@ import {
   esHistorial,
   guardarHistorial,
   guardarLogros,
+  historialDePersonaje,
   IDS_LOGROS,
+  LOGROS_POR_PERSONAJE_VACIO,
   logrosCumplidos,
   nuevosLogros,
   paginarHistorial,
@@ -44,6 +47,7 @@ function registro(
     fecha: "2026-12-19T10:00:00.000Z",
     modo: "clasica" as ModoJuego,
     nivel: "normal" as NivelIa,
+    personaje: "estratega" as PersonajeHumano,
     duracionMs: 60_000,
     movimientos: 12,
     ayudas: 0,
@@ -70,11 +74,13 @@ describe("historial", () => {
       fecha: "2026-12-19T10:00:00.000Z",
       duracionMs: 45_000.4,
       serie: null,
+      personaje: "ingeniera",
     });
     expect(entrada).toEqual({
       fecha: "2026-12-19T10:00:00.000Z",
       modo: "clasica",
       nivel: "normal",
+      personaje: "ingeniera",
       resultado: "victoria",
       duracionMs: 45_000,
       movimientos: 7,
@@ -82,7 +88,9 @@ describe("historial", () => {
       serie: null,
     });
     const enCurso = crearPartida({ modo: "clasica", nivel: "normal", comienza: "humano" });
-    expect(crearRegistro({ partida: enCurso, fecha: HOY, duracionMs: 0, serie: null })).toBeNull();
+    expect(
+      crearRegistro({ partida: enCurso, fecha: HOY, duracionMs: 0, serie: null, personaje: "estratega" }),
+    ).toBeNull();
   });
 
   it("hace roundtrip y descarta entradas con forma inválida", () => {
@@ -93,6 +101,27 @@ describe("historial", () => {
     expect(cargado).toEqual({ ok: true, valor: historial });
     expect(esHistorial([{ resultado: "victoria" }])).toBe(false);
     expect(esHistorial([registro({ resultado: "victoria", duracionMs: -1 })])).toBe(false);
+  });
+
+  it("carga registros antiguos sin personaje y los asigna a El Estratega", () => {
+    const almacen = crearAlmacenMemoria();
+    const legado = {
+      fecha: "2026-12-01T10:00:00.000Z",
+      modo: "clasica",
+      nivel: "normal",
+      resultado: "victoria",
+      duracionMs: 60_000,
+      movimientos: 12,
+      ayudas: 0,
+      serie: null,
+    };
+    almacen.poner("connect4.historial", JSON.stringify({ version: 1, datos: [legado] }));
+    const cargado = cargarHistorial(almacen);
+    expect(cargado.ok).toBe(true);
+    if (!cargado.ok) return;
+    expect(cargado.valor).toHaveLength(1);
+    expect(cargado.valor[0]?.personaje).toBe("estratega");
+    expect(cargado.valor[0]?.resultado).toBe("victoria");
   });
 });
 
@@ -279,15 +308,43 @@ describe("logros", () => {
     expect(valorLogro("diez_partidas", historial)).toBe(10);
   });
 
-  it("persiste los desbloqueados y descarta listas inválidas o duplicadas", () => {
+  it("persiste los desbloqueados por personaje y descarta listas inválidas o duplicadas", () => {
     const almacen = crearAlmacenMemoria();
-    guardarLogros(almacen, ["primera_victoria", "racha_tres"]);
-    expect(cargarLogros(almacen)).toEqual({ ok: true, valor: ["primera_victoria", "racha_tres"] });
+    const logros = { ...LOGROS_POR_PERSONAJE_VACIO, ingeniera: ["primera_victoria", "racha_tres"] as const };
+    guardarLogros(almacen, logros);
+    expect(cargarLogros(almacen)).toEqual({ ok: true, valor: logros });
     almacen.poner(
       "connect4.logros",
       JSON.stringify({ version: 1, datos: ["primera_victoria", "primera_victoria"] }),
     );
     expect(cargarLogros(almacen).ok).toBe(false);
+  });
+
+  it("carga la lista antigua de logros bajo El Estratega sin perderla", () => {
+    const almacen = crearAlmacenMemoria();
+    almacen.poner(
+      "connect4.logros",
+      JSON.stringify({ version: 1, datos: ["primera_victoria", "racha_tres"] }),
+    );
+    const cargado = cargarLogros(almacen);
+    expect(cargado.ok).toBe(true);
+    if (!cargado.ok) return;
+    expect(cargado.valor.estratega).toEqual(["primera_victoria", "racha_tres"]);
+    expect(cargado.valor.ingeniera).toEqual([]);
+  });
+
+  it("separa historial y logros por personaje", () => {
+    const historial = [
+      registro({ resultado: "victoria", personaje: "estratega" }),
+      registro({ resultado: "derrota", personaje: "capitan" }),
+      registro({ resultado: "victoria", nivel: "experto", personaje: "capitan" }),
+    ];
+    expect(historialDePersonaje(historial, "estratega")).toHaveLength(1);
+    expect(historialDePersonaje(historial, "capitan")).toHaveLength(2);
+    expect(nuevosLogros(historialDePersonaje(historial, "capitan"), [])).toEqual(
+      expect.arrayContaining(["primera_victoria", "victoria_experto"]),
+    );
+    expect(nuevosLogros(historialDePersonaje(historial, "profesor"), [])).toEqual([]);
   });
 });
 

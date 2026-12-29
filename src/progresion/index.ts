@@ -25,18 +25,22 @@ export {
   crearRegistro,
   esHistorial,
   guardarHistorial,
+  PERSONAJE_PREDETERMINADO,
   RESULTADOS,
   RESULTADOS_SERIE,
   unirHistorial,
 } from "./historial.ts";
-export type { Logro } from "./logros.ts";
+export type { Logro, LogrosPorPersonaje } from "./logros.ts";
 export {
   cargarLogros,
   cumpleLogro,
   esLogros,
+  esLogrosPorPersonaje,
   guardarLogros,
+  historialDePersonaje,
   IDS_LOGROS,
   LOGROS,
+  LOGROS_POR_PERSONAJE_VACIO,
   logrosCumplidos,
   nuevosLogros,
   valorLogro,

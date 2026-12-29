@@ -4,7 +4,13 @@ import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import Icono, { type NombreIcono } from "./Icono.vue";
-import MedallaLogro, { type FormaMedalla, IMAGEN_MEDALLA, IMAGEN_MEDALLA_LISTA } from "./MedallaLogro.vue";
+import MedallaLogro, {
+  type FormaMedalla,
+  IMAGEN_MEDALLA,
+  IMAGEN_MEDALLA_BLOQUEADA,
+  IMAGEN_MEDALLA_BLOQUEADA_LISTA,
+  IMAGEN_MEDALLA_LISTA,
+} from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
@@ -181,7 +187,7 @@ describe("MedallaLogro", () => {
     expect(img.attributes("width")).toBe("192");
     expect(img.attributes("height")).toBe("230");
     expect(img.attributes("style")).toBeUndefined();
-    expect(estilos).toMatch(/\.bloqueada \.medalla-imagen\s*\{[^}]*filter:/);
+    expect(estilos).not.toMatch(/\.bloqueada \.medalla-imagen\s*\{[^}]*filter:/);
     expect(estilos).not.toMatch(/\.desbloqueada \.medalla-imagen\s*\{[^}]*filter:/);
   });
 
@@ -197,7 +203,9 @@ describe("MedallaLogro", () => {
     });
     expect(wrapper.classes()).toContain("bloqueada");
     expect(wrapper.text()).toContain("Bloqueado");
-    expect(wrapper.get("img.medalla-imagen").attributes("src")).toBe("/art/medalla-a-pulso-lista.webp");
+    expect(wrapper.get("img.medalla-imagen").attributes("src")).toBe(
+      "/art/medalla-a-pulso-bloqueada-lista.webp",
+    );
     const candado = wrapper.get(".candado");
     expect(candado.attributes("aria-hidden")).toBe("true");
     expect(candado.attributes("viewBox")).toBe("0 0 24 24");
@@ -238,6 +246,14 @@ describe("MedallaLogro", () => {
     expect(new Set(srcs).size).toBe(formas.length);
     const grandes = formas.map((forma) => IMAGEN_MEDALLA[forma]);
     expect(new Set(grandes).size).toBe(formas.length);
+    const bloqueadasLista = formas.map((forma) => IMAGEN_MEDALLA_BLOQUEADA_LISTA[forma]);
+    const bloqueadasGrandes = formas.map((forma) => IMAGEN_MEDALLA_BLOQUEADA[forma]);
+    expect(new Set(bloqueadasLista).size).toBe(formas.length);
+    expect(new Set(bloqueadasGrandes).size).toBe(formas.length);
+    for (const forma of formas) {
+      expect(IMAGEN_MEDALLA_BLOQUEADA_LISTA[forma]).toMatch(/^\/art\/medalla-[a-z-]+-bloqueada-lista\.webp$/);
+      expect(IMAGEN_MEDALLA_BLOQUEADA[forma]).toMatch(/^\/art\/medalla-[a-z-]+-bloqueada\.webp$/);
+    }
   });
 });
 
@@ -269,6 +285,8 @@ describe("VitrinaLogros", () => {
       props: { logros: logros(["primera_victoria", "racha_tres"]), desbloqueados: 2 },
     });
     expect(wrapper.get(".vitrina-titulo").text().toLowerCase()).toBe("condecoraciones");
+    expect(wrapper.find(".vitrina-subtitulo").exists()).toBe(false);
+    expect(wrapper.attributes("aria-label")).toBe("Condecoraciones");
     expect(wrapper.get(".vitrina-contador").text()).toContain("2 / 8");
     const items = wrapper.findAll(".vitrina-logro");
     expect(items).toHaveLength(8);
@@ -276,7 +294,11 @@ describe("VitrinaLogros", () => {
       definiciones.map((definicion) => definicion.nombre),
     );
     expect(items.map((item) => item.get("img.vitrina-imagen").attributes("src"))).toEqual(
-      definiciones.map((definicion) => IMAGEN_MEDALLA_LISTA[definicion.forma]),
+      definiciones.map((definicion) =>
+        ["primera_victoria", "racha_tres"].includes(definicion.id)
+          ? IMAGEN_MEDALLA_LISTA[definicion.forma]
+          : IMAGEN_MEDALLA_BLOQUEADA_LISTA[definicion.forma],
+      ),
     );
     expect(wrapper.findAll(".vitrina-logro.desbloqueada")).toHaveLength(2);
     expect(wrapper.findAll(".vitrina-logro.bloqueada")).toHaveLength(6);
@@ -301,6 +323,40 @@ describe("VitrinaLogros", () => {
     expect(items[2]?.get(".vitrina-tooltip-estado").text()).toBe("Bloqueado");
     expect(items[0]?.find(".candado").exists()).toBe(false);
     expect(items[2]?.find(".candado").exists()).toBe(true);
+  });
+
+  it("no crea el pie sin slot y lo renderiza dentro de la vitrina cuando se le pasa", () => {
+    const sinPie = mount(VitrinaLogros, {
+      props: { logros: logros([]), desbloqueados: 0 },
+    });
+    expect(sinPie.find(".vitrina-pie").exists()).toBe(false);
+    expect(sinPie.find(".vitrina-cuerpo").exists()).toBe(true);
+
+    const conPie = mount(VitrinaLogros, {
+      props: { logros: logros([]), desbloqueados: 0 },
+      slots: { pie: '<p class="prueba-pie">Pie de prueba</p>' },
+    });
+    const cuerpo = conPie.get(".vitrina .vitrina-cuerpo");
+    const pie = cuerpo.get(".vitrina-pie");
+    expect(pie.get(".prueba-pie").text()).toBe("Pie de prueba");
+    expect(conPie.get(".vitrina").element.contains(pie.element)).toBe(true);
+    expect(cuerpo.element.lastElementChild).toBe(pie.element);
+  });
+
+  it("acepta título y subtítulo opcionales sin alterar el estado por defecto", () => {
+    const wrapper = mount(VitrinaLogros, {
+      props: {
+        logros: logros(["primera_victoria"]),
+        desbloqueados: 1,
+        titulo: "La vitrina de honores.",
+        subtitulo: "Cada victoria escribe una página de tu historia.",
+      },
+    });
+    expect(wrapper.get(".vitrina-titulo").text()).toBe("La vitrina de honores.");
+    expect(wrapper.get(".vitrina-subtitulo").text()).toBe("Cada victoria escribe una página de tu historia.");
+    expect(wrapper.attributes("aria-label")).toBe("La vitrina de honores.");
+    expect(wrapper.findAll(".vitrina-logro")).toHaveLength(8);
+    expect(wrapper.get(".vitrina-contador").text()).toContain("1 / 8");
   });
 
   it("marca solo las medallas resaltadas y mantiene el marco sin tarjetas", () => {
@@ -340,5 +396,10 @@ describe("VitrinaLogros", () => {
     const reducido = app.slice(app.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reducido).toContain(".vitrina :deep(.vitrina-halo)");
     expect(reducido).toContain(".vitrina :deep(.vitrina-tooltip)");
+    expect(componente).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(componente).toContain(".vitrina-halo");
+    expect(app).toContain(".inicio-honores :deep(.vitrina)");
+    expect(app).toContain("width: 100%");
+    expect(app).toContain(".inicio-honores :deep(.vitrina-contador)");
   });
 });

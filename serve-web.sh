@@ -71,7 +71,7 @@ start() {
 		return
 	fi
 
-	[[ -d node_modules/vite ]] || { echo "Faltan dependencias: ejecuta npm install." >&2; return 1; }
+	[[ -x node_modules/.bin/vite ]] || { echo "Faltan dependencias: ejecuta npm install." >&2; return 1; }
 
 	mkdir -p "$state"
 	: >"$logfile"

@@ -8,7 +8,7 @@
  * ignoran `Vary` para que el offline no quede en blanco con servidores que
  * emiten `Vary: Origin`. Sin backend ni servicios externos.
  */
-const CACHE = "connect-iv-v27";
+const CACHE = "connect-iv-v28";
 // Base pública desde la URL del propio SW ("/" en Netlify, "/connect-4-app/" en GitHub Pages).
 const BASE = new URL("./", self.location.href).pathname;
 const enBase = (ruta) => `${BASE}${ruta.replace(/^\/+/, "")}`;
@@ -86,6 +86,27 @@ const FIJOS = [
   "/art/medallon-normal-original.webp",
   "/art/medallon-dificil-original.webp",
   "/art/medallon-experto-original.webp",
+  "/art/icono-inicio.webp",
+  "/art/icono-jugar.webp",
+  "/art/icono-academia.webp",
+  "/art/icono-configuracion.webp",
+  "/art/icono-progreso.webp",
+  "/art/icono-sonido.webp",
+  "/art/icono-silencio.webp",
+  "/art/icono-tema-claro.webp",
+  "/art/icono-tema-oscuro.webp",
+  "/art/icono-tema-auto.webp",
+  "/art/icono-continuar.webp",
+  "/art/icono-personaje.webp",
+  "/art/icono-adversario.webp",
+  "/art/icono-clasica.webp",
+  "/art/icono-rapida.webp",
+  "/art/icono-mejor-de-tres.webp",
+  "/art/icono-entrenamiento.webp",
+  "/art/icono-cerrar.webp",
+  "/art/icono-anterior.webp",
+  "/art/icono-siguiente.webp",
+  "/art/icono-confirmar.webp",
 ];
 
 const OBLIGATORIOS = ["/", "/index.html"];

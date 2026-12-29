@@ -163,7 +163,7 @@ export default defineComponent({
         :aria-label="etiquetaAnterior"
         @click="navegar(vecinas.anterior)"
       >
-        <Icono nombre="flecha" />
+        <Icono nombre="anterior" />
       </button>
 
       <button
@@ -172,7 +172,7 @@ export default defineComponent({
         :aria-label="etiquetaSiguiente"
         @click="navegar(vecinas.siguiente)"
       >
-        <Icono nombre="flecha" />
+        <Icono nombre="siguiente" />
       </button>
 
       <div class="ficha-cuerpo" :class="{ 'ficha-cuerpo-navegada': navegado }">
@@ -210,6 +210,7 @@ export default defineComponent({
           </div>
           <div v-if="puedeElegir" class="ficha-acciones">
             <button class="boton primario ficha-elegir" type="button" @click="elegir">
+              <Icono nombre="confirmar" />
               {{ etiquetaElegir }}
             </button>
           </div>
@@ -357,15 +358,20 @@ export default defineComponent({
 .ficha-cerrar:hover {
   transform: translateX(-50%) scale(1.06);
 }
+.ficha-cerrar .icono {
+  width: 28px;
+  height: 28px;
+}
 .ficha-nav {
   top: 50%;
   margin-top: -23px;
 }
+.ficha-nav .icono {
+  width: 28px;
+  height: 28px;
+}
 .ficha-nav-anterior {
   left: -23px;
-}
-.ficha-nav-anterior :deep(svg) {
-  transform: scaleX(-1);
 }
 .ficha-nav-siguiente {
   right: -23px;
@@ -477,6 +483,10 @@ export default defineComponent({
   display: flex;
   justify-content: center;
   padding-top: 0.4rem;
+}
+.ficha-elegir .icono {
+  width: 24px;
+  height: 24px;
 }
 .ficha-elegir {
   display: inline-flex;

@@ -332,7 +332,10 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   y `medalla-<nombre>-bloqueada-lista.webp`, 192 × 230), los diez medallones del
   duelo viven en `public/art/medallon-<id>-original.webp` (448 × 448 con alfa) y
   las cinco capitulares de la Academia en
-  `public/art/capitular-<letra>-original.webp` (256 × 256 con alfa). Los paneles
+  `public/art/capitular-<letra>-original.webp` (256 × 256 con alfa), y los 21
+  iconos ilustrados en latón se sirven en `public/art/icono-*.webp`
+  (128 × 128 con alfa, misma imagen en ambos temas, centralizados en
+  `Icono.vue`; véase «Iconografía» en `docs/DESIGN.md`). Los paneles
   del duelo usan los medallones; portada y Configuración conservan el retrato
   cuadrado. `retratoRival` asigna el retrato según el nivel,
   `retratoPersonaje` según `PERSONAJES_HUMANOS` y los textos
@@ -463,7 +466,7 @@ bloque de la mesa; «Los protagonistas del duelo»; bloque
 «Academia de Estrategia»; «La vitrina de honores.»; y el pie existente.
 
 - **Cabecera y hero**: la escena día/noche de portada ocupa ahora todo el hero
-  como fondo a sangre (`parlor-original` / `study-dark-original`, 1672 × 941,
+  como fondo a sangre (`parlor-original` / `study-dark-original`, 1671 × 941,
   fundido inferior); ya no hay panel de pergamino opaco sobre ella. El
   contenido editorial vive en una columna de hasta 660 px a la izquierda,
   alineada con la columna de 1180 px de las secciones y alineada arriba del

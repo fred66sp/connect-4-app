@@ -53,7 +53,9 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   `academia-libro-paridad-original.webp`, 600 × 800 px con alfa). Las portadas
   de las cuatro lecciones nuevas (`defensa`, `iniciativa`, `finales` y
   `analisis`) ya están integradas; si faltara alguna imagen se muestra una
-  portada provisional con su número romano como respaldo. Las ocho condecoraciones viven como WebP con
+  portada provisional con su número romano como respaldo. Los 21 iconos
+  victorianos se sirven como `icono-*.webp` (128 × 128 px con alfa; véase
+  «Iconografía» e `docs/art-inventory.md`). Las ocho condecoraciones viven como WebP con
   transparencia: la lista de progreso usa las variantes
   `medalla-<nombre>-lista.webp` de 192 × 230 px (`medalla-primera-victoria-lista.webp`,
   `medalla-en-racha-lista.webp`, `medalla-rival-domado-lista.webp`,
@@ -392,15 +394,40 @@ anteriores se conservan en `docs/verificacion.md`.
   desplazamiento vertical de 6 px.
 
 ### Iconografía
-- `Icono.vue` dibuja siluetas grabadas de 24 px con huecos y trazo de color
-  heredado, no iconos lineales genéricos: casa victoriana, triángulo biselado,
-  engranaje, corona de laurel con estrella, sol radiante, luna con estrellas,
-  campana con ondas o tachada, pluma, flecha de retorno, arco de reinicio,
-  aspa con extremos ensanchados y flecha con plumas.
-- Los cuatro modos de la portada tienen emblema propio: templo clásico,
-  reloj de bolsillo, tres estrellas y diana con flecha. Cada emblema se monta
-  sobre una placa circular de esmalte verde petróleo con marco de latón,
-  coherente con los botones y el tablero.
+- `Icono.vue` centraliza la iconografía: `ICONOS_ILUSTRADOS` asocia los 21
+  nombres con sus ilustraciones originales en latón envejecido, grabado
+  ornamental y detalles de esmalte verde petróleo, servidas en WebP de
+  128 × 128 px con alfa y margen homogéneo (`public/art/icono-*.webp`, trazadas
+  con `rutaPublica`). Se renderizan como `<img>` con `alt=""`,
+  `aria-hidden="true"` y `object-fit: contain`, usando la misma imagen en claro
+  y en oscuro (sin variantes por tema ni recolorado CSS); en botones
+  secundarios sobre pergamino llevan una sombra suave mínima para separarse.
+- Correspondencia: navegación (inicio, jugar, academia, configuración,
+  progreso); estados de cabecera (`sonido`/`silencio` y apariencia según la
+  preferencia real `apariencia`: `claro`, `oscuro` o `auto`); hero (`jugar`,
+  `configuracion` y `continuar` en la reanudación); protagonistas
+  (`personaje` y `adversario` en cabeceras de sección y botones de elegir);
+  modalidades (`clasica`, `rapida`, `mejor_de_tres` y `entrenamiento` en las
+  tarjetas de Inicio y en la selección de Configuración); Academia (libro en
+  la cabecera del índice y accesos); progreso (medalla estrella en cabecera,
+  estado vacío y consulta desde honores); ficha narrativa (`cerrar`,
+  `anterior`, `siguiente` y `confirmar` en «Elegir personaje.» /
+  «Elegir adversario.»).
+- Proporciones: menú de 20–24 px (22 px en navegación, 24 px en estados de
+  cabecera), botones del hero de 26 px, botones generales con icono de 22 px,
+  cierre y navegación de ficha de 28 px dentro de sus botones circulares de
+  46 px de esmalte con marco de latón, cabeceras y tarjetas de 40–44 px (48 px
+  en el estado vacío de Progreso) y modos de 28 px dentro del medallón
+  circular `.modo-emblema` de 38 px de Inicio. Los botones conservan su
+  `min-height` y alinean verticalmente icono y texto; no todos los botones
+  llevan icono (la navegación de lecciones y la gestión de partida priorizan
+  el texto).
+- Los cuatro modos de la portada conservan su medallón circular de esmalte
+  verde petróleo con marco de latón albergando la nueva ilustración.
+- Quedan en SVG en línea (`currentColor`, 24 px de lienzo) solo cuatro
+  recursos sin ilustración entregada: `deshacer`, `pista` y `reiniciar` en la
+  gestión del duelo y `flecha` en la fila compacta de acción de cada libro de
+  la Academia.
 
 ### Gráficos y condecoraciones
 - Fila de cifras de progreso con partidas, victorias, porcentaje de victorias,
@@ -651,10 +678,12 @@ anteriores se conservan en `docs/verificacion.md`.
   (`--c4-esmalte-*`, `--c4-burdeos-*`, `--c4-laton-*`, `--c4-superficie`,
   `--c4-texto`, `--c4-acento-3`), `esquina.svg` en las cuatro esquinas,
   `separador.svg` entre dificultad y biografía, cierre circular centrado en el
-  borde superior y dos botones laterales circulares para navegar. El botón
-  «Elegir personaje.» / «Elegir adversario.» replica el acabado primario del
-  juego dentro del componente (esmalte verde petróleo, borde de latón, relieve,
-  hover, pulsación y foco visible). La ilustración
+  borde superior (`icono-cerrar`) y dos botones laterales circulares que
+  sobresalen de los bordes para navegar (`icono-anterior` e `icono-siguiente`,
+  sin volteo CSS, limitados al grupo de personalidades o de adversarios). El
+  botón «Elegir personaje.» / «Elegir adversario.» replica el acabado primario
+  del juego dentro del componente (esmalte verde petróleo, borde de latón,
+  relieve, hover, pulsación y foco visible) y antepone `icono-confirmar`. La ilustración
   de las diez figuras es su ficha de cuerpo entero entregada (1024 × 1536 con
   transparencia, sin marco ni fondo; `ficha-personaje-*` y `ficha-rival-*`); el
   retrato cuadrado 360 × 360 queda como respaldo en `fichas.ts`.

@@ -98,7 +98,7 @@ function ejecutarServiceWorker(
     self,
     caches: {
       open: async () => cache,
-      keys: async () => opciones.clavesCache ?? ["connect-iv-v26"],
+      keys: async () => opciones.clavesCache ?? ["connect-iv-v27"],
       delete: async (clave: string) => {
         cachesEliminadas.push(clave);
         return true;
@@ -294,15 +294,15 @@ describe("service worker", () => {
   });
 
   it("invalida el precache anterior al activar la versión nueva sin tocar cachés ajenas", async () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v27"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v28"');
     const entorno = ejecutarServiceWorker(
       {},
       {
-        clavesCache: ["connect-iv-v26", "connect-iv-v27", "jade-vi-v17", "otra-cache"],
+        clavesCache: ["connect-iv-v27", "connect-iv-v28", "jade-vi-v17", "otra-cache"],
       },
     );
     await esperarEvento(entorno, "activate", {}, "waitUntil");
-    expect(entorno.cachesEliminadas).toEqual(["connect-iv-v26"]);
+    expect(entorno.cachesEliminadas).toEqual(["connect-iv-v27"]);
   });
 
   it("precarga el marcador y las ilustraciones locales del gabinete", () => {
@@ -415,8 +415,40 @@ describe("service worker", () => {
     }
   });
 
+  it("precarga los 21 iconos victorianos como WebP locales con alfa", () => {
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v28"');
+    const iconos = [
+      "icono-inicio",
+      "icono-jugar",
+      "icono-academia",
+      "icono-configuracion",
+      "icono-progreso",
+      "icono-sonido",
+      "icono-silencio",
+      "icono-tema-claro",
+      "icono-tema-oscuro",
+      "icono-tema-auto",
+      "icono-continuar",
+      "icono-personaje",
+      "icono-adversario",
+      "icono-clasica",
+      "icono-rapida",
+      "icono-mejor-de-tres",
+      "icono-entrenamiento",
+      "icono-cerrar",
+      "icono-anterior",
+      "icono-siguiente",
+      "icono-confirmar",
+    ];
+    for (const nombre of iconos) {
+      const ruta = `/art/${nombre}.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+  });
+
   it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v27"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v28"');
     const medallas = [
       "primera-victoria",
       "en-racha",

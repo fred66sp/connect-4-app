@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import Icono, { type NombreIcono } from "./Icono.vue";
+import Icono, { ICONOS_ILUSTRADOS, type NombreIcono } from "./Icono.vue";
 import MedallaLogro, {
   type FormaMedalla,
   IMAGEN_MEDALLA,
@@ -18,38 +18,35 @@ import ProgresoLinea from "./ProgresoLinea.vue";
 import VitrinaLogros, { type LogroVitrina } from "./VitrinaLogros.vue";
 
 describe("Icono", () => {
-  const nombres: NombreIcono[] = [
-    "inicio",
-    "jugar",
-    "configuracion",
-    "progreso",
-    "claro",
-    "oscuro",
-    "sonido",
-    "silencio",
-    "deshacer",
-    "pista",
-    "cerrar",
-    "reiniciar",
-    "flecha",
-    "clasica",
-    "rapida",
-    "mejor_de_tres",
-    "entrenamiento",
-  ];
+  it("sirve los 21 iconos ilustrados como imagen WebP decorativa de 24 sin duplicar por tema", () => {
+    const entradas = Object.entries(ICONOS_ILUSTRADOS);
+    expect(entradas).toHaveLength(21);
+    for (const [nombre, ruta] of entradas) {
+      const wrapper = mount(Icono, { props: { nombre: nombre as NombreIcono } });
+      expect(wrapper.find("svg").exists()).toBe(false);
+      const imagen = wrapper.get("img");
+      expect(imagen.classes()).toContain("icono");
+      expect(imagen.attributes("src")).toBe(ruta);
+      expect(ruta).toMatch(/^\/art\/icono-[a-z-]+\.webp$/);
+      expect(imagen.attributes("width")).toBe("24");
+      expect(imagen.attributes("height")).toBe("24");
+      expect(imagen.attributes("alt")).toBe("");
+      expect(imagen.attributes("aria-hidden")).toBe("true");
+    }
+  });
 
-  it("dibuja cada nombre como SVG decorativo de 24 con trazo uniforme", () => {
-    for (const nombre of nombres) {
+  it("conserva en SVG los cuatro iconos de gestión sin recurso ilustrado", () => {
+    const residuales: NombreIcono[] = ["deshacer", "pista", "reiniciar", "flecha"];
+    for (const nombre of residuales) {
       const wrapper = mount(Icono, { props: { nombre } });
+      expect(wrapper.find("img").exists()).toBe(false);
       const svg = wrapper.get("svg");
       expect(svg.attributes("width")).toBe("24");
       expect(svg.attributes("height")).toBe("24");
       expect(svg.attributes("viewBox")).toBe("0 0 24 24");
-      expect(svg.attributes("stroke")).toBe("currentColor");
-      expect(svg.attributes("stroke-width")).toBe("1.75");
       expect(svg.attributes("aria-hidden")).toBe("true");
       expect(svg.attributes("focusable")).toBe("false");
-      expect(svg.findAll("path, circle").length).toBeGreaterThan(0);
+      expect(svg.findAll("path").length).toBeGreaterThan(0);
     }
   });
 });

@@ -551,6 +551,36 @@ describe("apariencia", () => {
       Reflect.deleteProperty(window, "matchMedia");
     }
   });
+
+  it("refleja en los iconos de cabecera los estados reales de sonido y apariencia", async () => {
+    Object.defineProperty(window, "matchMedia", {
+      value: () => ({ matches: false }),
+      configurable: true,
+    });
+    try {
+      const app = montar();
+      const botonSonido = app.get('.acciones-cabecera .boton-icono[aria-label="Sonido"]');
+      const botonTema = app.get('.acciones-cabecera .boton-icono[aria-label="Cambiar apariencia"]');
+      const srcIcono = (): string => botonTema.get("img").attributes("src") ?? "";
+
+      expect(botonSonido.get("img").attributes("src")).toBe("/art/icono-sonido.webp");
+      expect(srcIcono()).toBe("/art/icono-tema-auto.webp");
+
+      await botonTema.trigger("click");
+      expect(srcIcono()).toBe("/art/icono-tema-oscuro.webp");
+      await botonTema.trigger("click");
+      expect(srcIcono()).toBe("/art/icono-tema-claro.webp");
+      await botonTema.trigger("click");
+      expect(srcIcono()).toBe("/art/icono-tema-auto.webp");
+
+      await botonSonido.trigger("click");
+      expect(botonSonido.get("img").attributes("src")).toBe("/art/icono-silencio.webp");
+      await botonSonido.trigger("click");
+      expect(botonSonido.get("img").attributes("src")).toBe("/art/icono-sonido.webp");
+    } finally {
+      Reflect.deleteProperty(window, "matchMedia");
+    }
+  });
 });
 
 describe("configuración", () => {
@@ -1297,6 +1327,15 @@ describe("fichas narrativas", () => {
     expect(
       app.get(".protagonistas-panel.personalidades .protagonista.seleccionado .protagonista-nombre").text(),
     ).toBe("La Ingeniera");
+  });
+
+  it("usa los nuevos iconos victorianos en cierre, navegación y elegir de la ficha", async () => {
+    const app = montar();
+    await app.findAll(".protagonistas-panel.personalidades .protagonista-marco")[0]!.trigger("click");
+    expect(app.get(".ficha-cerrar img").attributes("src")).toBe("/art/icono-cerrar.webp");
+    expect(app.get(".ficha-nav-anterior img").attributes("src")).toBe("/art/icono-anterior.webp");
+    expect(app.get(".ficha-nav-siguiente img").attributes("src")).toBe("/art/icono-siguiente.webp");
+    expect(app.get(".ficha-elegir img").attributes("src")).toBe("/art/icono-confirmar.webp");
   });
 
   it("la ficha de El Estratega usa la ilustración de cuerpo entero entregada", async () => {

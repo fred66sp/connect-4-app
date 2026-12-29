@@ -304,12 +304,10 @@ export default defineComponent({
         { valor: this.logrosVista.length, clave: "inicio.indicador.condecoraciones" },
       ];
     },
-    aparienciaEfectiva(): "light" | "dark" {
-      if (this.apariencia === "light" || this.apariencia === "dark") return this.apariencia;
-      if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)").matches) {
-        return "light";
-      }
-      return "dark";
+    iconoApariencia(): NombreIcono {
+      if (this.apariencia === "light") return "claro";
+      if (this.apariencia === "dark") return "oscuro";
+      return "auto";
     },
     modal(): "logro" | "resultado" | "confirmacion" | null {
       if (this.vista !== "juego") return null;
@@ -1229,7 +1227,7 @@ export default defineComponent({
             :aria-label="texto('nav.apariencia')"
             @click="ciclarApariencia"
           >
-            <Icono :nombre="aparienciaEfectiva === 'dark' ? 'oscuro' : 'claro'" />
+            <Icono :nombre="iconoApariencia" />
           </button>
         </div>
       </div>
@@ -1280,7 +1278,7 @@ export default defineComponent({
               <button v-if="instantaneaPendiente" class="continuar" type="button" @click="continuarPartida">
                 <span class="continuar-titulo">{{ texto("inicio.continuar") }}</span>
                 <span class="continuar-detalle">{{ etiquetaReanudar }}</span>
-                <Icono nombre="flecha" />
+                <Icono nombre="continuar" />
               </button>
             </div>
           </div>
@@ -1332,6 +1330,7 @@ export default defineComponent({
             <section class="protagonistas-panel personalidades panel" aria-labelledby="titulo-personalidades">
               <header class="protagonistas-cabecera">
                 <div class="protagonistas-texto">
+                  <Icono nombre="personaje" class="protagonistas-icono" />
                   <h3 id="titulo-personalidades">{{ texto("inicio.personalidadTitulo") }}</h3>
                   <p>{{ texto("inicio.personalidadDesc") }}</p>
                 </div>
@@ -1375,7 +1374,7 @@ export default defineComponent({
               </ul>
               <div class="protagonistas-pie">
                 <button class="boton secundario" type="button" @click="configurar">
-                  <Icono nombre="configuracion" />
+                  <Icono nombre="personaje" />
                   {{ texto("inicio.personalidadAccion") }}
                 </button>
               </div>
@@ -1384,6 +1383,7 @@ export default defineComponent({
             <section class="protagonistas-panel adversarios panel" aria-labelledby="titulo-adversarios">
               <header class="protagonistas-cabecera">
                 <div class="protagonistas-texto">
+                  <Icono nombre="adversario" class="protagonistas-icono" />
                   <h3 id="titulo-adversarios">{{ texto("inicio.adversariosTitulo") }}</h3>
                   <p>{{ texto("inicio.adversariosDesc") }}</p>
                 </div>
@@ -1428,7 +1428,7 @@ export default defineComponent({
               </ul>
               <div class="protagonistas-pie">
                 <button class="boton secundario" type="button" @click="configurar">
-                  <Icono nombre="configuracion" />
+                  <Icono nombre="adversario" />
                   {{ texto("inicio.adversariosAccion") }}
                 </button>
               </div>
@@ -1532,6 +1532,7 @@ export default defineComponent({
         aria-labelledby="titulo-configuracion"
       >
         <header class="vista-cabecera">
+          <Icono nombre="configuracion" class="vista-cabecera-icono" />
           <p class="etiqueta">{{ texto("config.capitulo") }}</p>
           <h1 id="titulo-configuracion">{{ texto("config.titulo") }}</h1>
           <p class="vista-descripcion">{{ texto("config.descripcion") }}</p>
@@ -1580,7 +1581,10 @@ export default defineComponent({
               <div class="modos-config">
                 <label v-for="opcion in modosDisponibles" :key="opcion.id" class="tarjeta modo-config">
                   <input v-model="modo" type="radio" name="modo" :value="opcion.id">
-                  <span>{{ texto(opcion.nombre) }}</span>
+                  <span class="modo-config-etiqueta">
+                    <Icono :nombre="opcion.icono" />
+                    <span>{{ texto(opcion.nombre) }}</span>
+                  </span>
                 </label>
               </div>
               <p v-if="modo === 'mejor_de_tres'" class="nota">{{ texto("config.rondaSerie") }}</p>
@@ -1982,6 +1986,7 @@ export default defineComponent({
         aria-labelledby="titulo-progreso"
       >
         <header class="vista-cabecera">
+          <Icono nombre="progreso" class="vista-cabecera-icono" />
           <p class="etiqueta">{{ texto("progreso.capitulo") }}</p>
           <h1 id="titulo-progreso">{{ texto("progreso.titulo") }}</h1>
           <p class="vista-descripcion">{{ texto("progreso.descripcion") }}</p>
@@ -2411,7 +2416,7 @@ export default defineComponent({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 40px;
   padding: 6px clamp(12px, 2vw, 32px);
   background: linear-gradient(180deg, rgba(255, 246, 218, 0.08), rgba(0, 0, 0, 0.12)), transparent;
@@ -2431,8 +2436,8 @@ export default defineComponent({
     box-shadow var(--c4-dur-micro) var(--c4-curva);
 }
 .nav-boton .icono {
-  width: 17px;
-  height: 17px;
+  width: 22px;
+  height: 22px;
 }
 .nav-boton:hover {
   color: var(--ui-crema);
@@ -2520,8 +2525,8 @@ export default defineComponent({
     0 1px 1px rgba(20, 10, 4, 0.3);
 }
 .aplicacion .boton-icono .icono {
-  width: 19px;
-  height: 19px;
+  width: 22px;
+  height: 22px;
 }
 .acciones-cabecera .boton-icono {
   background:
@@ -2541,6 +2546,10 @@ export default defineComponent({
     linear-gradient(180deg, #3b8176 0%, #235f59 52%, #103735 100%);
   border-color: var(--ui-oro);
   color: #fff7df;
+}
+.acciones-cabecera .boton-icono .icono {
+  width: 24px;
+  height: 24px;
 }
 
 /* --- Contenido y paneles --- */
@@ -2904,8 +2913,8 @@ export default defineComponent({
     filter var(--c4-dur-micro) var(--c4-curva);
 }
 .aplicacion .boton .icono {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
 }
 .aplicacion .boton.primario .icono,
 .aplicacion .boton.destructivo .icono {
@@ -2913,6 +2922,7 @@ export default defineComponent({
 }
 .aplicacion .boton.secundario .icono {
   color: var(--c4-papel-acento);
+  filter: drop-shadow(0 1px 1px rgba(40, 24, 12, 0.24));
 }
 .aplicacion .boton:active:not(:disabled) {
   transform: translateY(1px);
@@ -3137,6 +3147,10 @@ export default defineComponent({
   flex-wrap: wrap;
   gap: 10px;
 }
+.hero-acciones .boton .icono {
+  width: 26px;
+  height: 26px;
+}
 .continuar {
   display: flex;
   align-items: center;
@@ -3179,8 +3193,8 @@ export default defineComponent({
   font-size: 13.5px;
 }
 .continuar .icono {
-  width: 17px;
-  height: 17px;
+  width: 24px;
+  height: 24px;
   color: var(--c4-acento);
 }
 
@@ -3360,8 +3374,8 @@ export default defineComponent({
     0 1px 2px rgba(20, 10, 4, 0.35);
 }
 .modo-emblema .icono {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.4));
   transition: transform var(--c4-dur-micro) var(--c4-curva);
 }
@@ -3479,6 +3493,11 @@ export default defineComponent({
   gap: 4px;
   min-width: 0;
   text-align: center;
+}
+.protagonistas-icono {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
 }
 .protagonistas-texto h3 {
   color: var(--c4-texto);
@@ -4004,6 +4023,12 @@ export default defineComponent({
   text-align: center;
   background: url("/art/separador.svg") center bottom / min(340px, 76%) auto no-repeat;
 }
+.vista-cabecera-icono {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 8px;
+}
 .vista-cabecera h1 {
   text-shadow:
     0 1px 16px color-mix(in srgb, var(--c4-fondo) 90%, transparent),
@@ -4161,6 +4186,9 @@ export default defineComponent({
   gap: 9px;
 }
 .tarjeta.modo-config {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
   padding: 10px 15px;
   font-size: 14.5px;
   cursor: pointer;
@@ -4169,6 +4197,15 @@ export default defineComponent({
     border-color var(--c4-dur-micro) var(--c4-curva),
     box-shadow var(--c4-dur-micro) var(--c4-curva),
     color var(--c4-dur-micro) var(--c4-curva);
+}
+.modo-config-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.modo-config-etiqueta .icono {
+  width: 28px;
+  height: 28px;
 }
 .tarjeta.modo-config:hover {
   border-color: color-mix(in srgb, var(--c4-acento) 65%, var(--ui-borde-oro));
@@ -5268,8 +5305,8 @@ export default defineComponent({
   text-align: center;
 }
 .vacio .icono {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   color: var(--c4-acento);
 }
 .vacio p {
@@ -5679,7 +5716,7 @@ export default defineComponent({
   .nav-boton {
     padding: 3px;
     flex-direction: column;
-    gap: 1px;
+    gap: 3px;
     font-size: 13px;
   }
   .acciones-cabecera {

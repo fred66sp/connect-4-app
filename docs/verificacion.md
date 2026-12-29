@@ -40,12 +40,12 @@ cifras de Progreso: 16 ficheros y **229 pruebas en verde** (7,27 s),
 | Progresión | `src/progresion/progresion.test.ts` | 18 | Entrada derivada de partida real, roundtrip, estadísticas sin inventar con historial vacío, porcentajes, rachas, media, por nivel, actividad, paginación y filtrado con tamaño no finito, logros únicos y persistidos |
 | Textos | `src/interfaz/textos.test.ts` | 9 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, cinco personajes con nombre y descripción, textos de la portada (`inicio.*`, sin la clave retirada `inicio.etiqueta`), interpolación |
 | Tema | `src/interfaz/tema.test.ts` | 12 | Bloques claro equivalentes, paleta, movimiento reducido (incluidos `--c4-dur-laton` y `--c4-luz-activa`), tipografías locales, sin recursos externos |
-| PWA | `src/pwa.test.ts` | 8 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas y cinco retratos de personaje WebP precargados y versión de caché actual |
-| Componentes | `src/interfaz/componentes.test.ts` | 17 | Gráficos derivados de props, iconografía, medallas WebP, estado bloqueado y vitrina de condecoraciones (orden, contador, tooltip, candado, resaltado, slot `pie` y props opcionales sin alterar la vitrina del duelo) |
+| PWA | `src/pwa.test.ts` | 15 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas, cinco retratos de personaje WebP, los 21 iconos victorianos WebP precargados y versión de caché actual (`connect-iv-v28`) |
+| Componentes | `src/interfaz/componentes.test.ts` | 18 | Gráficos derivados de props, iconografía centralizada (21 iconos ilustrados WebP decorativos y 4 SVG residuales), medallas WebP, estado bloqueado y vitrina de condecoraciones (orden, contador, tooltip, candado, resaltado, slot `pie` y props opcionales sin alterar la vitrina del duelo) |
 | Tablero SVG | `src/interfaz/TableroConnect.test.ts` | 10 | Emisión de jugadas, columnas llenas y deshabilitadas, nombres accesibles, fichas ganadoras humana y máquina, marcas de jugador más allá del color |
 | IA en segundo plano | `src/interfaz/ia-gestor.test.ts` | 5 | Respuestas emparejadas por identidad, descarte de respuestas viejas, cancelación y terminación, copia plana, ausencia de fuente |
 | Sonido | `src/interfaz/sonido.test.ts` | 3 | Contexto perezoso, apagado no construye, tonos breves (incluido `recompensa`) |
-| App | `src/interfaz/App.test.ts` | 42 | Portada (titular, descripción, indicadores derivados con 5 personalidades, 5 adversarios, 4 modos, 4 tratados y 8 condecoraciones; 4 modos y 3 reglas), protagonistas (diez retratos en orden, selección con distintivo y `.sr-only`, persistencia, acciones a Configuración), Academia en portada (4 portadas y títulos reales y acción), vitrina de honores (0 de 8, 2 de 8, actualización tras victoria real, contador y acción), sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, cifras completas de progreso con duración media condicional, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
+| App | `src/interfaz/App.test.ts` | 55 | Portada (titular, descripción, indicadores derivados con 5 personalidades, 5 adversarios, 4 modos, 4 tratados y 8 condecoraciones; 4 modos y 3 reglas), protagonistas (diez retratos en orden, selección con distintivo y `.sr-only`, persistencia, acciones a Configuración), Academia en portada (4 portadas y títulos reales y acción), vitrina de honores (0 de 8, 2 de 8, actualización tras victoria real, contador y acción), sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, cifras completas de progreso con duración media condicional, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
 | Arquitectura | `src/arquitectura.test.ts` | 3 | Motor/IA/dominio no importan Vue, interfaz, persistencia ni tocan `localStorage`; solo el adaptador lo hace |
 
 ## 3. Navegador real: iteración final de acabado artístico
@@ -852,3 +852,103 @@ ejecutar `workflow_dispatch`, y comprobar la aceptación en las URLs públicas
 reales. Tampoco se ha operado en Netlify ni se ha medido el peso transferido en
 producción; la revisión visual en destino corresponde al PO. El detalle de
 ambos destinos se documenta en `README.md`.
+
+## 6 duodevicies. Refinamiento artístico e iconografía victoriana (2026-12-29)
+
+Recibidos `Connect-IV-portada-corregida.zip` (`parlor-original.png` y
+`study-dark-original.png`, 1671 × 941 px sin alfa) y
+`Connect-IV-iconos-menu-y-botones.zip` (21 PNG originales RGBA con recorte
+nativo, `integracion-128/` e `integracion-256/` de 128 × 128 y 256 × 256 px y
+`LEEME.md`).
+
+Gestión de recursos:
+
+- Originales conservados: las dos portadas corregidas sustituyen a
+  `docs/connect-iv-v3/assets/originales/parlor-original.png` y
+  `study-dark-original.png` (las anteriores quedan en la historia de Git); los
+  21 PNG originales se añaden en la misma carpeta con nombre
+  `icono-<nombre>-original.png`. Las versiones normalizadas de 256 px se guardan
+  en `docs/connect-iv-v3/iconos/icono-<nombre>-256.png` y la guía de entrega en
+  `docs/connect-iv-v3/iconos-LEEME.md`.
+- Optimización con vips 8.18.0 siguiendo la receta existente:
+  - Portadas a tamaño nativo 1671 × 941 sin redimensionar: `vips webpsave`
+    (`--Q=82 --effort=6`) y `vips heifsave` (`--Q=45 --effort=4`) a los mismos
+    nombres servidos. Pesos: `parlor-original.avif` 164.880 B y `.webp`
+    374.310 B; `study-dark-original.avif` 167.120 B y `.webp` 376.446 B.
+  - Iconos desde `integracion-128/` (128 × 128 px) a `public/art/icono-<nombre>.webp`
+    con `vips webpsave` (`--Q=82 --alpha-q=80 --effort=6`), conservando alfa (4
+    bandas verificadas con `vipsheader`). Pesos entre 3.160 B y 6.622 B; total
+    de los 21 iconos: 108.810 B.
+- Inventario y catálogo: `docs/art-inventory.md` y el catálogo PDF hermano se
+  regeneran con `.explanations/art-catalog/generate_catalog.py` (actualizado con
+  la familia «Iconografía victoriana» y `docs/connect-iv-v3/iconos/`). Resultado
+  observado: **123 recursos servidos, 123 en uso visual y 0 sin uso visual**.
+- Service worker: caché `connect-iv-v28` en `public/sw.js`, con los 21 iconos
+  añadidos a `FIJOS` y las nuevas portadas AVIF ya precargadas por nombre.
+
+Integración en interfaz (sin tocar motor, IA, reglas, persistencia ni
+dependencias):
+
+- `Icono.vue` centraliza `ICONOS_ILUSTRADOS` (21 nombres → WebP con
+  `rutaPublica`), renderizados como `<img>` con `alt=""` y `aria-hidden="true"`,
+  misma imagen en claro y oscuro. Conserva en SVG con `currentColor` solo
+  `deshacer`, `pista`, `reiniciar` (gestión del duelo) y `flecha` (fila compacta
+  de acción de los libros de la Academia).
+- Menú principal: iconos victorianos de 22 px en `.nav-boton` (contenedor sin
+  cambio de `min-height: 40px`); botones de estado de 42 × 42 con iconos de
+  24 px. Sonido refleja `sonidoActivo`; apariencia usa la preferencia real
+  (`auto` en automático, `claro` en claro y `oscuro` en oscuro, corrigiendo que
+  el modo automático mostraba antes sol o luna del sistema). Se retira el
+  computado `aparienciaEfectiva`, que ya no tenía consumidores.
+- Hero y portada: `jugar` y `configuracion` a 26 px, `continuar` en el botón de
+  reanudar (24 px), `personaje` y `adversario` en cabeceras de Personalidades y
+  Adversarios (40 px) y en sus botones de elegir (antes ambos usaban
+  `configuracion`), y los cuatro iconos de modo a 28 px dentro del medallón de
+  38 px. Sin iconos añadidos a los contadores ni a la previa.
+- Configuración y Progreso: cabeceras `.vista-cabecera` con `configuracion` y
+  `progreso` (44 px); selección de modalidad `.modo-config` con icono de modo de
+  28 px y `min-height: 52px` uniforme; estado vacío de Progreso con `progreso` a
+  48 px. Acceso a Academia: icono `academia` a 22 px en los botones existentes y
+  emblema de 40 px en la cabecera del índice de Academia. Iconos de 22 px en
+  botones generales (con `drop-shadow` suave en `.boton.secundario` para
+  separación sobre pergamino, comprobada con composiciones estáticas sobre los
+  colores de esmalte y pergamino de ambos temas).
+- Ficha narrativa (`FichaPersonaje.vue`): mantiene el patrón visual ya presente
+  (y coincidente con Jade VI) de cierre centrado en el borde superior
+  (`top: -23px; left: 50%`) y navegación lateral sobresaliendo (`left`/`right:
+  -23px`) en botones circulares de 46 px de esmalte y latón. Se sirven
+  `icono-cerrar`, `icono-anterior` e `icono-siguiente` (sin `scaleX(-1)` al ser
+  recursos propios) a 28 px, y `icono-confirmar` (24 px) en «Elegir personaje.» /
+  «Elegir adversario.». La navegación sigue limitada al grupo por
+  `fichasVecinas` (prueba existente en `fichas.test.ts`). Los diálogos de
+  confirmación, resultado y desbloqueo de partida no se rediseñan: conservan su
+  disposición ya aceptada, como en Jade VI.
+
+Pruebas actualizadas y añadidas (`src/pwa.test.ts`,
+`src/interfaz/componentes.test.ts`, `src/interfaz/App.test.ts`): versión de caché
+`connect-iv-v28` y limpieza de `connect-iv-v27` al activar, precarga y firma
+RIFF/WebP de los 21 iconos, render `<img>` de los 21 nombres ilustrados y `<svg>`
+de los 4 residuales, estados reales de sonido/apariencia en cabecera e iconos de
+cierre/navegación/elegir de la ficha.
+
+Comandos ejecutados desde la raíz del proyecto:
+
+- `npm test` (`vitest run`) → salida 0; **19 ficheros, 278 pruebas en verde**
+  (7,96 s). Recuentos observados: PWA 15, componentes 18 y App 55.
+- `npm run typecheck` (`vue-tsc --noEmit`) → salida 0, sin errores.
+- `npm run lint` (`biome check .`) → salida 0, **0 errores**, 83 avisos y
+  2 informaciones (avisos preexistentes de estilo; el único error de formato
+  inicial en `Icono.vue` se corrigió antes de esta ejecución).
+- `npm run build` (`vue-tsc --noEmit && vite build`) → salida 0; 84 módulos;
+  `dist/art/` contiene los 21 `icono-*.webp` y las cuatro versiones AVIF/WebP de
+  portada actualizadas, y `dist/sw.js` declara `connect-iv-v28`.
+
+Revisión y aceptación:
+
+- El orquestador no lanzó sesiones de Playwright ni navegador automatizado de
+  comprobación visual (preferencia activa `verificacion/visual-render`).
+- La revisión visual del PO se realizó sobre el trabajo presentado y obtuvo su
+  aceptación estética expresa: «revisado y todo ok, tienes mi v.b.».
+- Pendiente fuera del alcance local de esta ronda: la comprobación offline real
+  del service worker `connect-iv-v28` en un navegador sirviendo producción y su
+  publicación remota (requieren autorización expresa).

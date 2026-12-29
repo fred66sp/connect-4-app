@@ -474,6 +474,7 @@ export default defineComponent({
   >
     <template v-if="!leccion">
       <header class="academia-presentacion">
+        <Icono nombre="academia" class="academia-presentacion-icono" />
         <p class="etiqueta">{{ texto("academia.capitulo") }}</p>
         <h1 id="titulo-academia">{{ texto("academia.titulo") }}</h1>
         <p class="academia-subtitulo">{{ texto("academia.subtitulo") }}</p>
@@ -1101,6 +1102,12 @@ h3 {
   background: color-mix(in srgb, var(--c4-fondo) 88%, transparent);
   box-shadow: 0 16px 34px -28px rgba(0, 0, 0, 0.8);
   animation: academia-entrada var(--c4-dur-entrada) var(--c4-curva) both;
+}
+.academia-presentacion-icono {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
 }
 .academia-subtitulo {
   margin: 8px 0 12px;

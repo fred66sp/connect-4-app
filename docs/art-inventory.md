@@ -2,7 +2,7 @@
 
 Estado a 29 de diciembre de 2026. Este es el inventario vigente del arte servido por CONNECT IV: lo que consume la aplicación desde `public/art/` y `public/favicon.svg`, con su función, dimensiones, formato, peso, origen y estado de uso visual. El catálogo visual hermano vive en `.explanations/art-catalog/connect-iv-asset-catalog.pdf` y se regenera con `python3 .explanations/art-catalog/generate_catalog.py`. El antiguo `docs/art-exploration/inventario.md` se conserva como histórico de las iteraciones previas.
 
-Cifras actuales: **102 recursos servidos**, **102 en uso visual** y **0 sin uso visual**.
+Cifras actuales: **123 recursos servidos**, **123 en uso visual** y **0 sin uso visual**.
 
 ## 1. Clasificación
 
@@ -17,9 +17,10 @@ Cifras actuales: **102 recursos servidos**, **102 en uso visual** y **0 sin uso 
 | Fichas de cuerpo entero | 10 | 10 | 0 | WebP con alfa |
 | Medallones del duelo | 10 | 10 | 0 | WebP con alfa |
 | Capitulares de la Academia | 5 | 5 | 0 | WebP con alfa |
+| Iconografía victoriana | 21 | 21 | 0 | WebP con alfa |
 | Cartela, pie y textura | 3 | 3 | 0 | WebP con alfa, WebP sin alfa |
 | Ornamentos y favicon | 4 | 4 | 0 | SVG |
-| **Total** | **102** | **102** | **0** | |
+| **Total** | **123** | **123** | **0** | |
 
 ## 2. Arte servido por función
 
@@ -35,12 +36,12 @@ _16 recursos; 16 en uso, 0 sin uso visual._
 | `art/academia-dia-original.webp` | Escena de fondo de la Academia en tema claro (`--c4-escena-academia`). Respaldo WebP declarado en los tokens de tema e image-set. | 1672 × 941 px | WebP sin alfa | 437.240 B | `docs/connect-iv-v3/assets/originales/academia-dia-original.png` | Sí |
 | `art/academia-noche-original.avif` | Escena de fondo de la Academia en tema oscuro (`--c4-escena-academia`). Se sirve en AVIF preferente dentro de image-set, con WebP de respaldo. | 1672 × 941 px | AVIF (AV1) sin alfa | 146.582 B | `docs/connect-iv-v3/assets/originales/academia-noche-original.png` | Sí |
 | `art/academia-noche-original.webp` | Escena de fondo de la Academia en tema oscuro (`--c4-escena-academia`). Respaldo WebP declarado en los tokens de tema e image-set. | 1672 × 941 px | WebP sin alfa | 353.124 B | `docs/connect-iv-v3/assets/originales/academia-noche-original.png` | Sí |
-| `art/parlor-original.avif` | Escena de fondo de Inicio en tema claro (`--c4-escena-inicio`). Se sirve en AVIF preferente dentro de image-set, con WebP de respaldo. | 1672 × 941 px | AVIF (AV1) sin alfa | 237.669 B | `docs/connect-iv-v3/assets/originales/parlor-original.png` | Sí |
-| `art/parlor-original.webp` | Escena de fondo de Inicio en tema claro (`--c4-escena-inicio`). Respaldo WebP declarado en los tokens de tema e image-set. | 1672 × 941 px | WebP sin alfa | 510.862 B | `docs/connect-iv-v3/assets/originales/parlor-original.png` | Sí |
+| `art/parlor-original.avif` | Escena de fondo de Inicio en tema claro (`--c4-escena-inicio`). Se sirve en AVIF preferente dentro de image-set, con WebP de respaldo. | 1671 × 941 px | AVIF (AV1) sin alfa | 164.880 B | `docs/connect-iv-v3/assets/originales/parlor-original.png` | Sí |
+| `art/parlor-original.webp` | Escena de fondo de Inicio en tema claro (`--c4-escena-inicio`). Respaldo WebP declarado en los tokens de tema e image-set. | 1671 × 941 px | WebP sin alfa | 374.310 B | `docs/connect-iv-v3/assets/originales/parlor-original.png` | Sí |
 | `art/parlor-variant-original.avif` | Escena de fondo de Configuración y Progreso en tema claro (`--c4-escena-clara`). Se sirve en AVIF preferente dentro de image-set, con WebP de respaldo. | 1672 × 941 px | AVIF (AV1) sin alfa | 156.048 B | `docs/connect-iv-v3/assets/originales/parlor-variant-original.png` | Sí |
 | `art/parlor-variant-original.webp` | Escena de fondo de Configuración y Progreso en tema claro (`--c4-escena-clara`). Respaldo WebP declarado en los tokens de tema e image-set. | 1672 × 941 px | WebP sin alfa | 384.466 B | `docs/connect-iv-v3/assets/originales/parlor-variant-original.png` | Sí |
-| `art/study-dark-original.avif` | Escena de fondo de Inicio en tema oscuro (`--c4-escena-inicio`). Se sirve en AVIF preferente dentro de image-set, con WebP de respaldo. | 1672 × 941 px | AVIF (AV1) sin alfa | 189.524 B | `docs/connect-iv-v3/assets/originales/study-dark-original.png` | Sí |
-| `art/study-dark-original.webp` | Escena de fondo de Inicio en tema oscuro (`--c4-escena-inicio`). Respaldo WebP declarado en los tokens de tema e image-set. | 1672 × 941 px | WebP sin alfa | 431.122 B | `docs/connect-iv-v3/assets/originales/study-dark-original.png` | Sí |
+| `art/study-dark-original.avif` | Escena de fondo de Inicio en tema oscuro (`--c4-escena-inicio`). Se sirve en AVIF preferente dentro de image-set, con WebP de respaldo. | 1671 × 941 px | AVIF (AV1) sin alfa | 167.120 B | `docs/connect-iv-v3/assets/originales/study-dark-original.png` | Sí |
+| `art/study-dark-original.webp` | Escena de fondo de Inicio en tema oscuro (`--c4-escena-inicio`). Respaldo WebP declarado en los tokens de tema e image-set. | 1671 × 941 px | WebP sin alfa | 376.446 B | `docs/connect-iv-v3/assets/originales/study-dark-original.png` | Sí |
 | `art/study-light-original.avif` | Escena de fondo del Duelo en tema claro (`--c4-escena-juego`). Se sirve en AVIF preferente dentro de image-set, con WebP de respaldo. | 1672 × 941 px | AVIF (AV1) sin alfa | 181.021 B | `docs/connect-iv-v3/assets/originales/study-light-original.png` | Sí |
 | `art/study-light-original.webp` | Escena de fondo del Duelo en tema claro (`--c4-escena-juego`). Respaldo WebP declarado en los tokens de tema e image-set. | 1672 × 941 px | WebP sin alfa | 432.182 B | `docs/connect-iv-v3/assets/originales/study-light-original.png` | Sí |
 | `art/study-original.avif` | Escena de fondo del Duelo en tema oscuro (`--c4-escena-juego`). Se sirve en AVIF preferente dentro de image-set, con WebP de respaldo. | 1672 × 941 px | AVIF (AV1) sin alfa | 127.233 B | `docs/connect-iv-v3/assets/originales/study-original.png` | Sí |
@@ -199,7 +200,37 @@ _5 recursos; 5 en uso, 0 sin uso visual._
 | `art/capitular-t-original.webp` | Capitular ilustrada «T» de la lección VI «La iniciativa y la casilla de apoyo». | 256 × 256 px | WebP con alfa | 15.088 B | `docs/connect-iv-v3/assets/originales/capitular-t-original.png` | Sí |
 | `art/capitular-u-original.webp` | Capitular ilustrada «U» de la lecciones I «El dominio del centro», II «La doble amenaza» y VIII «Análisis de una partida». | 256 × 256 px | WebP con alfa | 14.886 B | `docs/connect-iv-v3/assets/originales/capitular-u-original.png` | Sí |
 
-### 2.10 Cartela, pie y textura
+### 2.10 Iconografía victoriana
+
+Veintiún iconos originales en latón envejecido, grabado y esmalte verde petróleo, servidos en WebP de 128 × 128 px con alfa y margen homogéneo (misma imagen en tema claro y oscuro). Se centralizan en `ICONOS_ILUSTRADOS` de `Icono.vue` a partir de `integracion-128` y se muestran entre 22 y 48 px CSS según su contexto.
+
+_21 recursos; 21 en uso, 0 sin uso visual._
+
+| Fichero | Función | Dimensiones | Formato | Peso | Origen | Uso visual |
+|---|---|---|---|---:|---|---|
+| `art/icono-inicio.webp` | Inicio en la navegación principal (`NombreIcono` «inicio»). | 128 × 128 px | WebP con alfa | 6.454 B | `docs/connect-iv-v3/assets/originales/icono-inicio-original.png` | Sí |
+| `art/icono-jugar.webp` | Jugar en navegación, hero, Configuración, Academia y progreso vacío. | 128 × 128 px | WebP con alfa | 3.778 B | `docs/connect-iv-v3/assets/originales/icono-jugar-original.png` | Sí |
+| `art/icono-academia.webp` | Academia en navegación, acceso desde Inicio, botón volver y cabecera de la Academia. | 128 × 128 px | WebP con alfa | 4.334 B | `docs/connect-iv-v3/assets/originales/icono-academia-original.png` | Sí |
+| `art/icono-configuracion.webp` | Configurar en navegación, hero y cabecera de Configuración. | 128 × 128 px | WebP con alfa | 5.950 B | `docs/connect-iv-v3/assets/originales/icono-configuracion-original.png` | Sí |
+| `art/icono-progreso.webp` | Progreso en navegación, cabecera de Progreso, estado vacío y consulta desde honores. | 128 × 128 px | WebP con alfa | 6.218 B | `docs/connect-iv-v3/assets/originales/icono-progreso-original.png` | Sí |
+| `art/icono-sonido.webp` | Estado de sonido activado en la cabecera. | 128 × 128 px | WebP con alfa | 5.992 B | `docs/connect-iv-v3/assets/originales/icono-sonido-original.png` | Sí |
+| `art/icono-silencio.webp` | Estado de sonido silenciado en la cabecera. | 128 × 128 px | WebP con alfa | 4.966 B | `docs/connect-iv-v3/assets/originales/icono-silencio-original.png` | Sí |
+| `art/icono-tema-claro.webp` | Preferencia de tema claro en la cabecera. | 128 × 128 px | WebP con alfa | 6.190 B | `docs/connect-iv-v3/assets/originales/icono-tema-claro-original.png` | Sí |
+| `art/icono-tema-oscuro.webp` | Preferencia de tema oscuro en la cabecera. | 128 × 128 px | WebP con alfa | 6.370 B | `docs/connect-iv-v3/assets/originales/icono-tema-oscuro-original.png` | Sí |
+| `art/icono-tema-auto.webp` | Preferencia de tema automático en la cabecera. | 128 × 128 px | WebP con alfa | 6.366 B | `docs/connect-iv-v3/assets/originales/icono-tema-auto-original.png` | Sí |
+| `art/icono-continuar.webp` | Continuar partida guardada en la portada. | 128 × 128 px | WebP con alfa | 3.676 B | `docs/connect-iv-v3/assets/originales/icono-continuar-original.png` | Sí |
+| `art/icono-personaje.webp` | Personalidades en cabecera de sección y botón «Elegir personaje». | 128 × 128 px | WebP con alfa | 5.200 B | `docs/connect-iv-v3/assets/originales/icono-personaje-original.png` | Sí |
+| `art/icono-adversario.webp` | Adversarios en cabecera de sección y botón «Elegir adversario». | 128 × 128 px | WebP con alfa | 6.622 B | `docs/connect-iv-v3/assets/originales/icono-adversario-original.png` | Sí |
+| `art/icono-clasica.webp` | Modalidad Clásica en tarjetas de Inicio y selección de Configuración. | 128 × 128 px | WebP con alfa | 3.782 B | `docs/connect-iv-v3/assets/originales/icono-clasica-original.png` | Sí |
+| `art/icono-rapida.webp` | Modalidad Rápida en tarjetas de Inicio y selección de Configuración. | 128 × 128 px | WebP con alfa | 5.298 B | `docs/connect-iv-v3/assets/originales/icono-rapida-original.png` | Sí |
+| `art/icono-mejor-de-tres.webp` | Modalidad Mejor de tres en tarjetas de Inicio y selección de Configuración. | 128 × 128 px | WebP con alfa | 5.806 B | `docs/connect-iv-v3/assets/originales/icono-mejor-de-tres-original.png` | Sí |
+| `art/icono-entrenamiento.webp` | Modalidad Entrenamiento en tarjetas de Inicio y selección de Configuración. | 128 × 128 px | WebP con alfa | 5.632 B | `docs/connect-iv-v3/assets/originales/icono-entrenamiento-original.png` | Sí |
+| `art/icono-cerrar.webp` | Cierre de la ficha narrativa (borde superior centrado) y abandonar en cabecera del duelo. | 128 × 128 px | WebP con alfa | 5.998 B | `docs/connect-iv-v3/assets/originales/icono-cerrar-original.png` | Sí |
+| `art/icono-anterior.webp` | Navegación lateral anterior de la ficha narrativa dentro de su grupo. | 128 × 128 px | WebP con alfa | 3.512 B | `docs/connect-iv-v3/assets/originales/icono-anterior-original.png` | Sí |
+| `art/icono-siguiente.webp` | Navegación lateral siguiente de la ficha narrativa dentro de su grupo. | 128 × 128 px | WebP con alfa | 3.506 B | `docs/connect-iv-v3/assets/originales/icono-siguiente-original.png` | Sí |
+| `art/icono-confirmar.webp` | Confirmar la elección de personaje o adversario en la ficha narrativa. | 128 × 128 px | WebP con alfa | 3.160 B | `docs/connect-iv-v3/assets/originales/icono-confirmar-original.png` | Sí |
+
+### 2.11 Cartela, pie y textura
 
 Tres recursos de identidad y ambiente: la cartela de marca (1120 × 560 px), la banda ilustrada del pie (1600 × 533 px) y la textura de veta del tablero (240 × 180 px).
 
@@ -211,7 +242,7 @@ _3 recursos; 3 en uso, 0 sin uso visual._
 | `art/footer-original.webp` | Banda ilustrada del pie común de la aplicación. | 1600 × 533 px | WebP con alfa | 206.494 B | `docs/connect-iv-v3/assets/originales/footer-original.png` | Sí |
 | `art/grain.webp` | Textura de veta de madera en el patrón SVG del tablero. | 240 × 180 px | WebP sin alfa | 33.012 B | `Textura local sin original de mayor resolución en docs/` | Sí |
 
-### 2.11 Ornamentos y favicon
+### 2.12 Ornamentos y favicon
 
 Cuatro vectores SVG locales: tres ornamentos de interfaz (esquina, filigrana y separador) y el favicon de la aplicación.
 
@@ -231,22 +262,23 @@ Los originales de alta resolución y las versiones normalizadas de entrega se co
 | Carpeta | Ficheros | Peso total |
 |---|---:|---:|
 | `docs/connect-iv-v3/assets/` | 1 | 2.177.674 B |
-| `docs/connect-iv-v3/assets/originales/` | 69 | 193.486.626 B |
+| `docs/connect-iv-v3/assets/originales/` | 90 | 196.097.911 B |
 | `docs/connect-iv-v3/capitulares/` | 5 | 645.885 B |
+| `docs/connect-iv-v3/iconos/` | 21 | 1.640.861 B |
 | `docs/connect-iv-v3/medallas/` | 16 | 5.574.214 B |
 | `docs/connect-iv-v3/medallones/` | 10 | 3.812.358 B |
 
-Los paquetes de entrega recibidos del PO se conservan en `docs/Connect-IV-*.zip` (`muestras-arte`, `escenas-dia-noche`, `fichas-personajes-y-rivales`, `portadas-academia-V-VIII`, `medallones`, `condecoraciones-bloqueadas` y `capitulares`) y las imágenes de referencia de dirección artística en `docs/connect-iv-v3/referencias/`.
+Los paquetes de entrega recibidos del PO se conservan en `docs/Connect-IV-*.zip` (`muestras-arte`, `escenas-dia-noche`, `fichas-personajes-y-rivales`, `portadas-academia-V-VIII`, `medallones`, `condecoraciones-bloqueadas`, `capitulares`, `portada-corregida` e `iconos-menu-y-botones`) y las imágenes de referencia de dirección artística en `docs/connect-iv-v3/referencias/`. Las versiones normalizadas de 256 px de los iconos se conservan en `docs/connect-iv-v3/iconos/` y su guía de entrega en `docs/connect-iv-v3/iconos-LEEME.md`.
 
 ## 4. Recursos descartados y solicitudes
 
 - **Histórico de la iteración anterior:** el inventario de `docs/art-exploration/inventario.md` recoge los recursos del prototipo sustituidos (retratos de 176 × 206, `human.webp`, `sky.webp`, `crest.webp`, `library.webp`, `sphere.webp`, `pillar.webp`), las propuestas transparentes descartadas y las oleadas de optimización con vips.
 - **Arte de la alineación con Jade VI (diciembre de 2026):** paquetes de escenas día/noche, fichas de cuerpo entero, portadas V–VIII, medallones, condecoraciones bloqueadas y capitulares; la solicitud y los prompts están en `docs/art-exploration/image-prompts-chatgpt.md`.
-- **Opcionales no solicitados:** iconos ilustrados de menú y acciones, accesos de «Elige tu camino» y materiales rasterizados del duelo (sección 8 del documento de prompts).
+- **Opcionales no solicitados:** accesos de «Elige tu camino» y materiales rasterizados del duelo (sección 8 del documento de prompts). Los iconos ilustrados de menú, acciones, modos y modales ya están integrados desde los paquetes `Connect-IV-portada-corregida.zip` y `Connect-IV-iconos-menu-y-botones.zip` (29 de diciembre de 2026).
 
 ## 5. Límites
 
 - La verificación de uso visual es estática (trazado de referencias en código sin pruebas automáticas); no sustituye la revisión renderizada ni la aceptación visual del PO. El render del arte integrado en diciembre de 2026 está revisado por el PO en escritorio, pero no se han medido pesos de transferencia reales ni otros navegadores.
-- El service worker precarga un subconjunto del arte (escenas AVIF, un cielo, miniaturas de medalla en color y bloqueadas, medallones, capitulares, retratos, ocho portadas y recursos de identidad); el resto (respaldos WebP de escenas, cielos alternativos, fichas de cuerpo entero y medallas grandes) se cachea bajo demanda.
+- El service worker precarga un subconjunto del arte (escenas AVIF, un cielo, miniaturas de medalla en color y bloqueadas, medallones, capitulares, los 21 iconos victorianos, retratos, ocho portadas y recursos de identidad) en la caché `connect-iv-v28`; el resto (respaldos WebP de escenas, cielos alternativos, fichas de cuerpo entero y medallas grandes) se cachea bajo demanda.
 - Los recursos son locales y originales; no hay CDN, fuentes ni imágenes externas en ejecución. Los pesos servidos no siguen una regla uniforme de 2× respecto al tamaño CSS de uso: se detallan por fichero en la tabla anterior.
 - Las escenas son fondos opacos sin transparencia; las fichas, medallones, condecoraciones y capitulares usan WebP con alfa real. Las portadas de Academia se sirven a 600 × 800 px desde originales de 1086 × 1448 px.

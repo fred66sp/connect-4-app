@@ -551,7 +551,7 @@ duración media cuando todas las duraciones son cero.
   pero la interacción accesible con lector y táctil sigue pendiente.
 - **Emulación táctil real** en dispositivo o emulador táctil.
 - **PWA instalada, service worker y offline** en navegador real: pendientes; el
-  manifiesto, el service worker, la caché `connect-iv-v22`, los cinco retratos
+  manifiesto, el service worker, la caché `connect-iv-v26`, los cinco retratos
   de personaje y las ocho medallas precacheadas están cubiertos por pruebas
   unitarias. El offline se comprobó con `npm run preview` antes de las
   correcciones de acabado de la portada, pero no se repitió tras ellas (§6
@@ -567,3 +567,200 @@ duración media cuando todas las duraciones son cero.
 
 Una dependencia no demostrada es no verificada: no se declara en verde lo que
 falta de la tabla anterior.
+
+## 6 nonies. Alineación con Jade VI (2026-12-29)
+
+Implementado en esta ronda: ficha narrativa de las diez figuras con navegación
+circular y trampa de foco; condecoraciones, historial y selector por personaje
+con migración de datos antiguos a El Estratega; trampa de foco y restauración en
+los diálogos modales; renombre del rival «La Mecánica»; Academia de ocho
+lecciones con cuatro pruebas específicas nuevas; previa animada del tablero en
+«Elige cómo jugar»; acceso directo desde la portada a cada lección y portadas
+provisionales para las cuatro lecciones nuevas; documento de solicitud de arte
+en `docs/art-exploration/image-prompts-chatgpt.md`.
+
+- Comandos ejecutados desde la raíz el 2026-12-29:
+  - `npm test` → 18 ficheros, **263 pruebas en verde**.
+  - `npm run typecheck` (`vue-tsc --noEmit`) → sin errores.
+  - `npm run lint` (`biome check .`) → 0 errores, 74 avisos y 2 informaciones de
+    estilo, salida 0.
+  - `npm run build` → correcto, **79 módulos**; `dist/` generado.
+- Sin verificación visual en navegador en esta ronda: el render y la aceptación
+  estética corresponden al PO. No se ejecutó ronda de Playwright.
+- Pendiente de arte: escenas día/noche, fichas de cuerpo entero, medallones,
+  condecoraciones bloqueadas, portadas nuevas y capitulares ilustradas.
+
+## 6 decies. Muestras de arte integradas (2026-12-29)
+
+Recibido `docs/Connect-IV-muestras-arte.zip` con tres PNG originales copiados a
+`docs/connect-iv-v3/assets/originales/`: `parlor-original.png` (portada día con
+personajes), `study-light-original.png` (duelo día) y
+`ficha-personaje-estratega-original.png` (cuerpo entero de El Estratega,
+1024 × 1536 con transparencia real). Optimizados con vips según
+`docs/art-exploration/inventario.md`; `public/art/` actualiza los WebP y AVIF de
+las dos escenas y añade `ficha-personaje-estratega-original.webp`.
+`src/interfaz/fichas.ts` y `FichaPersonaje.vue` usan la ficha de cuerpo entero
+para El Estratega y mantienen el retrato para el resto; la caché del service
+worker pasa a `connect-iv-v26`.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **264 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 75 avisos y 2 informaciones.
+  - `npm run build` → correcto, 79 módulos.
+- Sin verificación visual en navegador: la revisión del arte integrado
+  corresponde al PO. La pareja nocturna y el resto de recursos siguen pendientes.
+
+## 6 undecies. Escenas día/noche integradas (2026-12-29)
+
+Recibido `docs/Connect-IV-escenas-dia-noche.zip` con las seis escenas restantes
+de 1672 × 941 px: `academia-dia-original.png`, `academia-noche-original.png`,
+`parlor-variant-original.png`, `study-dark-original.png`, `study-original.png`
+y `study-sunset-original.png`. Copiadas a
+`docs/connect-iv-v3/assets/originales/` y optimizadas con vips (WebP Q=82 y
+AVIF Q=45) a los mismos nombres servidos; completan las cuatro parejas
+día/noche con composición idéntica. La caché del service worker pasa a
+`connect-iv-v26`.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **264 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 75 avisos y 2 informaciones.
+  - `npm run build` → correcto, 79 módulos.
+- Revisión visual del arte en navegador: corresponde al PO. En esa ronda
+  quedaban solicitadas las nueve fichas restantes, los medallones, las
+  condecoraciones bloqueadas, las portadas nuevas y las capitulares; las fichas
+  y portadas se integraron después (§6 duodecies).
+
+## 6 duodecies. Fichas de cuerpo entero y portadas V–VIII integradas (2026-12-29)
+
+Recibidos `docs/Connect-IV-fichas-personajes-y-rivales.zip` (nueve PNG
+1024 × 1536 RGBA con transparencia) y `docs/Connect-IV-portadas-academia-V-VIII.zip`
+(cuatro PNG 1086 × 1448 RGBA). Copiados a
+`docs/connect-iv-v3/assets/originales/` y optimizados con vips:
+
+- Fichas: `public/art/ficha-{personaje,rival}-<id>-original.webp` a 1024 × 1536
+  con WebP Q=82, alpha-q=80, effort 6; pesos entre 160.554 B y 248.948 B.
+- Portadas: `public/art/academia-libro-{defensa,iniciativa,finales,analisis}-original.webp`
+  a 600 × 800 con `vips thumbnail` y WebP Q=82, alpha-q=80, effort 6; pesos
+  entre 169.200 B y 199.318 B.
+
+`src/interfaz/fichas.ts` usa las diez fichas de cuerpo entero (retrato como
+respaldo); `PORTADAS` en `Academia.vue` y `PORTADAS_ACADEMIA` en `App.vue`
+incluyen las ocho portadas. `public/sw.js` pasa a la caché `connect-iv-v26` y
+precarga las ocho portadas; las fichas se cargan bajo demanda.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **264 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 76 avisos y 2 informaciones.
+  - `npm run build` → correcto.
+- Revisión visual en navegador: corresponde al PO. Siguen solicitados los 10
+  medallones, las 8 condecoraciones bloqueadas y las 3 capitulares ilustradas.
+
+## 6 terdecies. Medallones, condecoraciones bloqueadas y capitulares (2026-12-29)
+
+Recibidos `docs/Connect-IV-medallones.zip` (10 PNG 1254 × 1254 RGBA, con
+versión normalizada en `integracion-448/`), `docs/Connect-IV-condecoraciones-bloqueadas.zip`
+(8 PNG 1145 × 1374 RGBA, con `integracion-400x480/`) y
+`docs/Connect-IV-capitulares.zip` (5 PNG 1254 × 1254 RGBA, con
+`integracion-256/`). Los originales grandes se guardan en
+`docs/connect-iv-v3/assets/originales/`; las versiones normalizadas en
+`docs/connect-iv-v3/medallones/`, `docs/connect-iv-v3/medallas/` y
+`docs/connect-iv-v3/capitulares/`; los servidos en `public/art/`:
+
+- 10 medallones `medallon-<id>-original.webp` (448 × 448, 54.720–61.528 B).
+- 8 condecoraciones `medalla-<nombre>-bloqueada.webp` (400 × 480, 39.296–49.276 B)
+  y `medalla-<nombre>-bloqueada-lista.webp` (192 × 230, 11.276–13.678 B).
+- 5 capitulares `capitular-<letra>-original.webp` (256 × 256, 14.886–16.608 B).
+
+`App.vue` usa los medallones en los paneles del duelo; `MedallaLogro.vue` y
+`VitrinaLogros.vue` usan el arte bloqueado propio sin filtro CSS de
+desaturación, con candado; `Academia.vue` renderiza la capitular ilustrada del
+primer párrafo con el texto completo en `.sr-only`. `public/sw.js` pasa a la
+caché `connect-iv-v26` y precarga medallones, listas bloqueadas y capitulares.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **266 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 77 avisos y 2 informaciones.
+  - `npm run build` → correcto.
+- Revisión visual en navegador: corresponde al PO. La solicitud de arte está
+  completa; solo quedan los recursos opcionales de la sección 8 del documento
+  de prompts.
+
+## 6 quaterdecies. Portada: hero sobre la escena (2026-12-29)
+
+Tras la revisión visual del PO sobre la captura de portada (1440 px, tema
+oscuro), se corrige el hero: el panel de pergamino opaco tapaba la escena de
+portada con personajes. Ahora la escena ocupa todo el hero, el contenido
+editorial se alinea a la izquierda sobre un velo horizontal localizado y los
+personajes y el tablero de la ilustración quedan visibles; `.hero-duelo` pasa a
+la columna de texto con los dos medallones de 46 px. A ≤980 px la escena es una
+banda superior sobre fondo oscuro con el contenido apilado debajo. No cambia
+la lógica, los datos ni los textos.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 18 ficheros, **266 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 79 avisos y 2 informaciones.
+  - `npm run build` → correcto, 79 módulos.
+- Revisión visual posterior en navegador: corresponde al PO. La captura
+  desechable aportada por el PO se eliminó del repositorio tras la corrección.
+  Ajuste posterior: la columna del hero pasa a 660 px y se alinea arriba
+  (`align-items: start`, 64–92 px de aire superior; ajustado tras revisión del PO para no quedar tan arriba) para que el título parta en
+  dos líneas; a ≤980 px conserva el apilado con 560 px de ancho máximo de texto.
+
+## 6 quindecies. Previa del tablero aislada y pausada fuera de pantalla (2026-12-29)
+
+El PO reportó lag del navegador con la previa animada de «Así se juega». La
+causa era que el temporizador vivía en `App.vue`: cada paso re-renderizaba toda
+la portada y seguía ejecutándose aunque la previa no estuviera en pantalla. Se
+extrae a `src/interfaz/TableroPrevia.vue` con su propio temporizador; solo
+avanza cuando el componente es visible (`IntersectionObserver`, umbral 0,15),
+la pestaña está activa y no hay movimiento reducido; al salir de Inicio se
+desmonta y limpia el temporizador. `src/interfaz/demo-previa.ts` concentra
+`JUGADAS_PREVIA`, duraciones y `estadoPrevia`. Como el lag continuaba, el
+tablero SVG de `TableroConnect` se monta una sola vez vacío y estático (el
+filtro de sombra del marco no se repinta) y las fichas de ejemplo se superponen
+encima; cada paso añade un nodo y no re-renderiza el SVG pesado ni la portada.
+Tras comprobar el PO que las fichas del overlay no coincidían con las del juego,
+cada ficha superpuesta se dibuja como SVG ligero con el mismo dibujo de
+`TableroConnect` (gradientes de cobre y oro, sombra, aro, reflejos, anillo
+interior y rombo). Se corrige así la causa frente a Jade VI, cuyo
+`TableroDemo.vue` no usa Web Worker: precomputa los estados y usa temporizador +
+IntersectionObserver.
+
+- Comandos ejecutados desde la raíz:
+  - `npm test` → 19 ficheros, **269 pruebas en verde**.
+  - `npm run typecheck` → sin errores.
+  - `npm run lint` → 0 errores, 80 avisos y 2 informaciones.
+  - `npm run build` → correcto, 83 módulos.
+- Revisión visual y de fluidez en navegador: corresponde al PO.
+
+### Ajuste de la ficha narrativa (2026-12-29)
+
+El diálogo de ficha de personajes y adversarios reparte sus dos columnas al
+50 % en escritorio (`grid-template-columns: repeat(2, minmax(0, 1fr))`);
+en ≤760 px sigue en una sola columna.
+
+- El botón «Elegir personaje.» / «Elegir adversario.» de `FichaPersonaje.vue`
+  recibe el acabado primario de esmalte y latón del juego dentro del propio
+  componente, con hover, pulsación, foco visible y anulación de movimiento;
+  prueba en `src/interfaz/fichas.test.ts`.
+
+## 6 sexdecies. Inventario vigente y catálogo de arte regenerados (2026-12-29)
+
+Se crea `docs/art-inventory.md` como inventario vigente del arte servido (102
+recursos: 101 de `public/art/` y `public/favicon.svg`; 102 en uso visual, 0 sin
+uso), con clasificación por familias, fichas por función con dimensiones, peso,
+origen y uso visual, originales conservados, descartados, solicitudes y límites.
+El histórico `docs/art-exploration/inventario.md` se marca como documento de
+iteraciones previas.
+
+Se actualiza `.explanations/art-catalog/generate_catalog.py` (fecha, escenas
+día/noche, rival La Mecánica, ocho portadas, medallones, fichas de cuerpo
+entero, condecoraciones bloqueadas, capitulares, origen de los nuevos recursos y
+generación del inventario Markdown) y se regeneran el `.tex`, los 102
+thumbnails y `connect-iv-asset-catalog.pdf` (22 páginas, 102 recursos, 102 en
+uso). `AGENTS.md`, `docs/PRD.md` y `docs/DESIGN.md` apuntan al inventario nuevo.

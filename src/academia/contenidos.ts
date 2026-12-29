@@ -272,4 +272,383 @@ const PARIDAD: Leccion = {
     "Usa la paridad para leer el final: qué columna cerrará antes y quién ocupará su última fila. Súmala a las amenazas reales; nunca la uses sola como excusa para dejar de mirar el tablero.",
 };
 
-export const LECCIONES: readonly Leccion[] = [CENTRO, DOBLE_AMENAZA, AMENAZAS_SUPERPUESTAS, PARIDAD];
+const DEFENSA: Leccion = {
+  id: "defensa",
+  numero: "V",
+  titulo: "El arte de bloquear",
+  resumen: "Detectar la victoria inmediata del rival y ocupar su casilla sin regalar la propia.",
+  conceptos: ["Amenaza inmediata", "Casilla de bloqueo", "Contraamenaza"],
+  explicacion: [
+    "Antes de elegir columna, pregunta si el rival ganaría en su próxima jugada. Si tiene una casilla ganadora libre, tu jugada deja de ser libre: o la ocupas o la partida termina en el siguiente turno.",
+    "Bloquear no es solo defender. La ficha que cae en la casilla rival puede cortar su línea y, a la vez, formar parte de la tuya. Cuando el bloqueo crea tu propia amenaza, el rival deberá responder y el turno vuelve a tu favor.",
+    "Si el rival tiene dos casillas ganadoras distintas, una sola jugada no puede tapar ambas: esa doble amenaza se evita antes, mirando qué líneas abres con cada ficha.",
+  ],
+  principio:
+    "Si el rival puede ganar en la próxima jugada, la única columna que merece atención es la suya… y, si puedes, la que además te da ventaja.",
+  demostracion: {
+    inicial: [],
+    pasos: [
+      { columna: 0, texto: "Tu primera ficha cae en la columna 1, en la base." },
+      { columna: 6, texto: "El rival ocupa la base del otro extremo." },
+      { columna: 2, texto: "Tu segunda ficha queda separada en la base: buscas una línea horizontal." },
+      { columna: 4, texto: "El rival se coloca en la columna 5." },
+      { columna: 0, texto: "Apilas en la columna 1: dos fichas propias en la base y la siguiente." },
+      {
+        columna: 5,
+        texto:
+          "El rival completa tres en la fila de la base (columnas 5, 6 y 7) y amenaza la columna 4 para cerrar cuatro.",
+      },
+      {
+        columna: 3,
+        texto:
+          "Bloqueas en la columna 4: tu ficha cae entre el rival y tu hueco y, además de cortar su línea, deja la columna 2 lista para ganar en horizontal.",
+      },
+    ],
+    cierre:
+      "El bloqueo no fue un simple freno: la misma ficha que detuvo la cuádruple del rival preparó tu horizontal. Cuando la defensa ocupa la casilla justa, también toma la iniciativa.",
+  },
+  ejercicio: {
+    inicial: [0, 3, 6, 4, 5, 3, 1, 1, 3, 5, 2, 0],
+    pasos: [
+      {
+        enunciado: "El rival amenaza ganar en la fila 2. Elige la columna que lo impide.",
+        pista:
+          "Mira la fila 2: hay dos fichas del rival a la izquierda y una a la derecha. ¿Qué columna cerraría su línea de cuatro?",
+        solucion: 2,
+        explicaciones: [
+          { columna: 0, texto: "Apilas en la columna 1, en la fila 3: el rival gana en la columna 3." },
+          {
+            columna: 1,
+            texto: "Tu ficha sube a la fila 3: la fila 2 del rival sigue abierta en la columna 3.",
+          },
+          {
+            columna: 2,
+            texto: "Tu ficha cae en la fila 2, entre las dos fichas del rival, y corta su línea de cuatro.",
+          },
+          { columna: 3, texto: "Tu ficha sube a la fila 4: el rival gana en la columna 3." },
+          {
+            columna: 4,
+            texto:
+              "Tu ficha cae en la fila 2, pero por fuera de la línea rival: el rival gana en la columna 3.",
+          },
+          { columna: 5, texto: "Apilas en la columna 6: el rival gana en la columna 3." },
+          {
+            columna: 6,
+            texto: "Tu ficha cae en la fila 2, lejos del hueco de la columna 3: el rival gana allí.",
+          },
+        ],
+        respuestaRival: null,
+        textoAcierto:
+          "Tu ficha en la fila 2 corta la línea de cuatro del rival. La partida sigue y tu base de la columna 3 queda reforzada.",
+        textoRival: null,
+        lineaGanadora: false,
+      },
+    ],
+    conclusion:
+      "Antes de cada jugada comprueba si el rival tiene una casilla ganadora; si la tiene y es única, ocúpala sin pensarlo. Si tu bloqueo además te da una amenaza, acabas de convertir la defensa en ataque.",
+  },
+  conclusion:
+    "Defender es mirar primero al rival: sus líneas de tres, sus columnas con tres fichas y sus huecos libres. Bloquear a tiempo evita la derrota; bloquear en la casilla que además te favorece cambia el rumbo de la partida.",
+};
+
+const INICIATIVA: Leccion = {
+  id: "iniciativa",
+  numero: "VI",
+  titulo: "La iniciativa y la casilla de apoyo",
+  resumen: "Crear una amenaza que obligue al rival a responder y aprovechar su bloqueo para rematar.",
+  conceptos: ["Iniciativa", "Amenaza única", "Casilla de apoyo"],
+  explicacion: [
+    "Tener la iniciativa es obligar al rival a responder. Una amenaza única —una sola columna desde la que ganarías en la próxima jugada— le quita la libertad: su siguiente movimiento queda atado a tu casilla.",
+    "El bloqueo del rival no siempre cierra tu ataque. Su ficha cae a menudo en la casilla que tú querías ocupar y, al hacerlo, cambia la fila de tu siguiente ficha o te abre una diagonal. Cuando la amenaza obliga y el bloqueo deja una segunda victoria, la iniciativa vale doble.",
+    "En Connect 4, la iniciativa se concreta en jugadas así: amenazas simples en columnas donde tu siguiente ficha, tras el bloqueo, vuelve a ganar por otra línea. No es una promesa abstracta: cuéntala con el tablero delante y comprueba las columnas.",
+  ],
+  principio:
+    "Obligar a responder es ganar tiempo; si la respuesta del rival te deja otra victoria, has ganado la partida.",
+  demostracion: {
+    inicial: [],
+    pasos: [
+      { columna: 4, texto: "Tu ficha abre la columna 5 en la base." },
+      { columna: 1, texto: "El rival ocupa la base de la columna 2." },
+      { columna: 6, texto: "Buscas el otro extremo de la fila: columna 7." },
+      { columna: 2, texto: "El rival se instala en la columna 3." },
+      { columna: 4, texto: "Apilas en la columna 5: dos fichas propias en vertical." },
+      { columna: 6, texto: "El rival responde en la columna 7, donde ya tenías una ficha." },
+      { columna: 1, texto: "Tu ficha cae en la columna 2, una fila más arriba: preparas la fila 2." },
+      { columna: 1, texto: "El rival apila en la columna 2." },
+      { columna: 2, texto: "Tu ficha cae en la columna 3, fila 2: la fila 2 empieza a tomar forma." },
+      { columna: 1, texto: "El rival vuelve a apilar en la columna 2." },
+      {
+        columna: 5,
+        texto:
+          "Tu ficha en la columna 6 completa tres seguidas en la base (columnas 5, 6 y 7) y amenaza la columna 4.",
+      },
+      { columna: 3, texto: "El rival bloquea en la columna 4: su ficha tapa la horizontal de la base." },
+      {
+        columna: 3,
+        texto:
+          "Tu ficha cae sobre el bloqueo, en la fila 2, entre tus fichas de las columnas 2, 3 y 5: cuatro seguidas.",
+      },
+    ],
+    cierre:
+      "La amenaza obligó al rival a jugar donde tú querías. Su bloqueo cayó en la base y abrió la fila siguiente: tu ficha de la columna 4 remató la horizontal que ya estaba esperándola.",
+  },
+  ejercicio: {
+    inicial: [5, 0, 3, 2, 0, 3, 3, 4, 4, 1, 4, 5, 5, 4],
+    pasos: [
+      {
+        enunciado: "Solo hay una jugada que crea una amenaza inmediata. Juega con iniciativa.",
+        pista:
+          "Tienes tres fichas propias en la fila 3 (columnas 4, 5 y 6). ¿Qué columna, al caer en la fila 2, prepara esa horizontal para la jugada siguiente?",
+        solucion: 2,
+        explicaciones: [
+          { columna: 0, texto: "Tu ficha sube a la fila 3, lejos de tus tres fichas: no crea amenaza." },
+          { columna: 1, texto: "Tu ficha cae en la fila 2 sin tocar la fila 3: no amenaza." },
+          {
+            columna: 2,
+            texto:
+              "Tu ficha cae en la fila 2, debajo del hueco de la fila 3: la próxima ficha en esta columna completaría las cuatro de la fila 3.",
+          },
+          { columna: 3, texto: "Tu ficha sube a la fila 4 y queda fuera de tus tres de la fila 3." },
+          { columna: 4, texto: "La columna 5 está muy ocupada: tu ficha sube a la fila 5 y no conecta." },
+          {
+            columna: 5,
+            texto: "Tu ficha sube a la fila 4, por encima de tus tres de la fila 3: no amenaza.",
+          },
+          { columna: 6, texto: "Tu ficha cae en la base: no participa en la fila 3." },
+        ],
+        respuestaRival: 2,
+        textoAcierto: "Tu ficha en la fila 2 obliga al rival a tapar el hueco de la fila 3 en la columna 3.",
+        textoRival:
+          "El rival tapa el hueco con su ficha, pero tu siguiente jugada en la columna 3 cae en la fila 4 y cierra la diagonal de las columnas 6, 5, 4 y 3.",
+        lineaGanadora: false,
+      },
+      {
+        enunciado: "El rival tapó la fila 3. Su ficha es ahora el escalón de tu diagonal: remata.",
+        pista: "Mira la diagonal que sube desde la columna 6, fila 1, hasta la columna 3, fila 4.",
+        solucion: 2,
+        explicaciones: [
+          { columna: 0, texto: "Tu ficha sube a la fila 3: no cierra la diagonal." },
+          { columna: 1, texto: "Tu ficha cae en la fila 2: no cierra la diagonal." },
+          {
+            columna: 2,
+            texto:
+              "Tu ficha cae en la fila 4 y completa la diagonal de las columnas 6, 5, 4 y 3: cuatro seguidas.",
+          },
+          {
+            columna: 3,
+            texto: "Tu ficha sube a la fila 4 por encima de la del rival: no cierra la diagonal.",
+          },
+          { columna: 4, texto: "Tu ficha sube a la fila 5: no cierra la diagonal." },
+          { columna: 5, texto: "Tu ficha sube a la fila 4: no cierra la diagonal." },
+          { columna: 6, texto: "Tu ficha cae en la base: no cierra la diagonal." },
+        ],
+        respuestaRival: null,
+        textoAcierto: "Cuatro en diagonal: la columna 3 era la única casilla que faltaba.",
+        textoRival: null,
+        lineaGanadora: true,
+      },
+    ],
+    conclusion:
+      "La iniciativa no está en jugar rápido, sino en obligar: crea una amenaza, mira qué casilla debe ocupar el rival y comprueba si su ficha te abre otra línea. Si la amenaza no le deja alternativa, el siguiente golpe es tuyo.",
+  },
+  conclusion:
+    "Antes de construir una combinación larga, busca la jugada que obliga al rival a responder. Una amenaza simple bien elegida puede convertir su bloqueo en tu casilla de apoyo.",
+};
+
+const FINALES: Leccion = {
+  id: "finales",
+  numero: "VII",
+  titulo: "El final y el tablero lleno",
+  resumen: "Cuando quedan pocas casillas, cada hueco cuenta: ganar antes de que el tablero se llene.",
+  conceptos: ["Tablero lleno", "Casillas libres", "Empate", "Última jugada"],
+  explicacion: [
+    "El tablero tiene 42 casillas. Cuando quedan pocas libres, cada jugada reduce las opciones de ambos y el empate aparece si se llenan todas sin línea de cuatro. En ese tramo, mirar las casillas libres es tan importante como mirar tus líneas.",
+    "Antes de mover, cuenta los huecos accesibles y comprueba si tienes una victoria inmediata. Si la tienes, no la cambies por apilar fichas. Si no la tienes, piensa qué casilla llenas y qué le dejas al rival: a veces la jugada más segura es la que conserva abierta una columna propia.",
+    "Un final bien jugado se reconoce por jugadas concretas: completar una línea antes de que se agote el espacio, bloquear la última amenaza rival o aceptar el empate si es el mejor resultado. La paridad de la lección IV ayuda a contar huecos; aquí se aplica al tablero casi lleno.",
+  ],
+  principio:
+    "Con pocas casillas libres, cuenta primero los huecos y las victorias inmediatas: el final se decide antes de llenar el tablero.",
+  demostracion: {
+    inicial: [
+      1, 6, 5, 1, 2, 0, 0, 3, 1, 2, 5, 2, 3, 5, 0, 6, 5, 6, 6, 3, 3, 6, 1, 0, 2, 3, 0, 3, 6, 2, 2, 5, 1, 1, 5,
+      0, 4,
+    ],
+    pasos: [
+      {
+        columna: 4,
+        texto:
+          "El tablero está casi lleno: quedan cinco casillas libres y todas están en la columna 5. El rival gasta la primera.",
+      },
+      {
+        columna: 4,
+        texto:
+          "Tu ficha ocupa la siguiente en la fila 3 y cierra la diagonal de las columnas 3, 4, 5 y 6: victoria antes de llenar el tablero.",
+      },
+    ],
+    cierre:
+      "No hizo falta contar hasta cuarenta y dos: cuatro casillas libres en una sola columna bastaron para decidir el final. Uno de los dos tenía que rematar, y la diagonal estaba esperando a quien moviera primero.",
+  },
+  ejercicio: {
+    inicial: [
+      3, 1, 5, 2, 2, 5, 0, 1, 2, 3, 5, 0, 0, 2, 1, 1, 6, 4, 2, 1, 5, 2, 6, 3, 5, 6, 3, 6, 4, 3, 4, 5, 3, 6, 4,
+      1, 6, 4,
+    ],
+    pasos: [
+      {
+        enunciado: "Quedan cuatro casillas libres y solo dos columnas disponibles. Elige la jugada que gana.",
+        pista:
+          "Las columnas 1 y 5 son las únicas abiertas. ¿En cuál se esconde una línea de cuatro que ya está a un paso?",
+        solucion: 0,
+        explicaciones: [
+          {
+            columna: 0,
+            texto: "Tu ficha cae en la fila 4 y completa la diagonal de las columnas 1 a 4: victoria.",
+          },
+          {
+            columna: 4,
+            texto:
+              "Rellenas la columna 5 sin cerrar ninguna línea: la victoria sigue esperando, y el rival aún puede intentar lo suyo.",
+          },
+        ],
+        respuestaRival: null,
+        textoAcierto:
+          "Cuatro en diagonal antes de que el tablero se llenara. La columna 1 guardaba la última casilla útil.",
+        textoRival: null,
+        lineaGanadora: true,
+      },
+    ],
+    conclusion:
+      "Con el tablero casi lleno, cuenta los huecos disponibles y busca primero la victoria inmediata; si no la tienes, elige la casilla que no regale la última oportunidad al rival.",
+  },
+  conclusion:
+    "Un final no se improvisa: se cuenta. Mira cuántas casillas quedan, qué columnas siguen abiertas y qué línea puedes cerrar antes de que el tablero se llene; el empate es un resultado, pero la victoria suele estar en el último hueco bien elegido.",
+};
+
+const ANALISIS: Leccion = {
+  id: "analisis",
+  numero: "VIII",
+  titulo: "Análisis de una partida",
+  resumen: "Leer una posición completa: bloquear lo urgente, mirar el centro y preparar la victoria.",
+  conceptos: ["Lectura completa", "Bloqueo", "Diagonal", "Síntesis"],
+  explicacion: [
+    "Una partida no se gana con una sola idea, sino encadenando lecturas: quién amenaza, qué casilla lo detiene y qué línea queda abierta después. En una posición con varias piezas en el tablero, ordena tus comprobaciones siempre igual.",
+    "Primero, ¿puede ganar el rival en su próxima jugada? Si tiene una casilla ganadora, esa es tu prioridad. Segundo, ¿tienes tú una victoria inmediata? Si la tienes, no la cambies por otra cosa. Tercero, ¿qué línea tuya puede crecer con la próxima ficha y qué hace el rival después?",
+    "El análisis de una partida breve sirve para practicar ese orden: una jugada defensiva puede preparar una diagonal, un rival que tapa una amenaza puede abrir otra fila y una posición aparentemente tranquila puede esconder una victoria a dos jugadas.",
+  ],
+  principio:
+    "Lee siempre en el mismo orden: primero su amenaza, después la tuya y, por último, la línea que quieres construir.",
+  demostracion: {
+    inicial: [],
+    pasos: [
+      { columna: 4, texto: "Tu ficha abre la columna 5 en la base." },
+      { columna: 6, texto: "El rival ocupa la base de la columna 7." },
+      { columna: 3, texto: "Tu ficha se coloca a la izquierda de la columna 5." },
+      { columna: 6, texto: "El rival apila en la columna 7." },
+      {
+        columna: 5,
+        texto:
+          "Tu ficha en la columna 6 completa tres en la fila de la base (columnas 4, 5 y 6) y amenaza la columna 3.",
+      },
+      { columna: 2, texto: "El rival bloquea en la columna 3 y corta tu horizontal." },
+      { columna: 4, texto: "Apilas en la columna 5: dos fichas propias en la fila 2." },
+      {
+        columna: 6,
+        texto: "El rival apila de nuevo en la columna 7: tres fichas en vertical y amenaza la columna 7.",
+      },
+      { columna: 6, texto: "Te adelantas y tapas su vertical: tu ficha cae en la fila 4." },
+      {
+        columna: 5,
+        texto: "El rival ocupa la columna 6 en la fila 2 y deja abierta tu casilla de la diagonal.",
+      },
+      {
+        columna: 5,
+        texto:
+          "Tu ficha cae en la fila 3 y completa la diagonal de las columnas 4, 5, 6 y 7: cuatro seguidas.",
+      },
+    ],
+    cierre:
+      "El rival bloqueó tu primera amenaza, tú bloqueaste la suya y, cuando él volvió a atacar, su ficha abrió la diagonal que decidió la partida. Leer en orden —amenaza rival, amenaza propia, línea abierta— evita que se escape la jugada.",
+  },
+  ejercicio: {
+    inicial: [4, 2, 1, 3, 6, 1, 5, 2, 4, 4, 1, 2, 6, 1],
+    pasos: [
+      {
+        enunciado: "El rival tiene tres fichas apiladas en la columna 3. Bloquea su victoria vertical.",
+        pista:
+          "La columna 3 está a una casilla de la vertical del rival: ocúpala aunque no te dé una amenaza inmediata.",
+        solucion: 2,
+        explicaciones: [
+          { columna: 0, texto: "Tu ficha cae en la base; el rival gana en la columna 3." },
+          { columna: 1, texto: "Tu ficha sube a la fila 5: no tapas la vertical de la columna 3." },
+          {
+            columna: 2,
+            texto:
+              "Tu ficha cae en la fila 4, justo encima de las tres fichas del rival, y corta su vertical.",
+          },
+          {
+            columna: 3,
+            texto: "Tu ficha cae en la fila 2 y crea una amenaza, pero el rival gana antes en la columna 3.",
+          },
+          { columna: 4, texto: "Tu ficha sube a la fila 4: el rival gana en la columna 3." },
+          {
+            columna: 5,
+            texto: "Tu ficha cae en la fila 2 y crea una amenaza, pero el rival gana antes en la columna 3.",
+          },
+          {
+            columna: 6,
+            texto: "Tu ficha cae en la fila 3: no evita que el rival complete su vertical en la columna 3.",
+          },
+        ],
+        respuestaRival: 3,
+        textoAcierto:
+          "Tu ficha tapa la vertical del rival en la columna 3 y conserva el tablero en juego: ahora hay que leer la respuesta.",
+        textoRival:
+          "El rival responde en la columna 4, fila 2; tu casilla de la diagonal queda justo encima.",
+        lineaGanadora: false,
+      },
+      {
+        enunciado:
+          "El rival bloqueó tu vertical y respondió en la columna 4. Ahora hay una diagonal a un paso: remata.",
+        pista:
+          "Mira la diagonal que sube desde la columna 6, fila 1, hasta la columna 3, fila 4; solo falta una casilla.",
+        solucion: 3,
+        explicaciones: [
+          {
+            columna: 0,
+            texto:
+              "Tu ficha cae en la fila 1; no cierra la diagonal y dejas al rival una amenaza en esa misma columna.",
+          },
+          { columna: 1, texto: "Tu ficha cae en la fila 5; la diagonal sigue abierta." },
+          { columna: 2, texto: "Tu ficha cae en la fila 5; no es la casilla de la diagonal." },
+          {
+            columna: 3,
+            texto:
+              "Tu ficha cae en la fila 3 y completa la diagonal de las columnas 6, 5, 4 y 3: cuatro seguidas.",
+          },
+          { columna: 4, texto: "Tu ficha cae en la fila 4; no completa la diagonal." },
+          { columna: 5, texto: "Tu ficha cae en la fila 2; no completa la diagonal." },
+          { columna: 6, texto: "Tu ficha cae en la fila 3; no completa la diagonal." },
+        ],
+        respuestaRival: null,
+        textoAcierto: "Cuatro en diagonal: la columna 4 era la única casilla que faltaba.",
+        textoRival: null,
+        lineaGanadora: true,
+      },
+    ],
+    conclusion:
+      "Ordena la lectura de cada posición: primero su amenaza, después la tuya y luego la línea que quieres abrir. Un bloqueo oportuno puede convertirse en la primera ficha de tu próxima combinación.",
+  },
+  conclusion:
+    "Analizar una partida es repetir el mismo orden con calma: mira qué amenaza el rival, qué puedes ganar ahora y qué línea crece con tu próxima ficha. Con la práctica, ese repaso se hace en segundos.",
+};
+
+export const LECCIONES: readonly Leccion[] = [
+  CENTRO,
+  DOBLE_AMENAZA,
+  AMENAZAS_SUPERPUESTAS,
+  PARIDAD,
+  DEFENSA,
+  INICIATIVA,
+  FINALES,
+  ANALISIS,
+];

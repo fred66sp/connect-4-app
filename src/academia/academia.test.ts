@@ -187,4 +187,75 @@ describe("Academia: posiciones y ejercicios", () => {
       for (const concepto of leccion.conceptos) expect(concepto.trim().length).toBeGreaterThan(0);
     }
   });
+
+  it("en la defensa solo la solución evita la victoria inmediata del rival", () => {
+    const leccion = LECCIONES[4]!;
+    const inicial = tableroDeSecuencia(leccion.ejercicio.inicial);
+    const paso = leccion.ejercicio.pasos[0]!;
+    expect(columnasGanadoras(inicial, JUGADOR_ACADEMIA)).toEqual([]);
+    expect(columnasGanadoras(inicial, 2)).toEqual([paso.solucion]);
+    for (const columna of columnasDisponibles(inicial)) {
+      const tablero = soltar(inicial, columna, JUGADOR_ACADEMIA)!.tablero;
+      const amenazas = columnasGanadoras(tablero, 2);
+      if (columna === paso.solucion) expect(amenazas).toEqual([]);
+      else expect(amenazas, `columna ${columna + 1}`).toContain(paso.solucion);
+    }
+  });
+
+  it("en la iniciativa solo la solución crea una amenaza única y el bloqueo abre la victoria", () => {
+    const leccion = LECCIONES[5]!;
+    const inicial = tableroDeSecuencia(leccion.ejercicio.inicial);
+    const [paso1, paso2] = leccion.ejercicio.pasos as [
+      NonNullable<(typeof leccion.ejercicio.pasos)[0]>,
+      NonNullable<(typeof leccion.ejercicio.pasos)[1]>,
+    ];
+    expect(columnasGanadoras(inicial, JUGADOR_ACADEMIA)).toEqual([]);
+    expect(columnasGanadoras(inicial, 2)).toEqual([]);
+    for (const columna of columnasDisponibles(inicial)) {
+      const tablero = soltar(inicial, columna, JUGADOR_ACADEMIA)!.tablero;
+      const amenazas = columnasGanadoras(tablero, JUGADOR_ACADEMIA);
+      if (columna === paso1.solucion) expect(amenazas).toEqual([paso1.solucion]);
+      else expect(amenazas, `columna ${columna + 1}`).toEqual([]);
+    }
+    const trasAcierto = soltar(inicial, paso1.solucion, JUGADOR_ACADEMIA)!.tablero;
+    const trasBloqueo = soltar(trasAcierto, paso1.respuestaRival!, 2)!.tablero;
+    for (const columna of columnasDisponibles(trasBloqueo)) {
+      const tablero = soltar(trasBloqueo, columna, JUGADOR_ACADEMIA)!.tablero;
+      const gana = estadoDelTablero(tablero).tipo === "victoria";
+      expect(gana, `columna ${columna + 1}`).toBe(columna === paso2.solucion);
+    }
+  });
+
+  it("en el final solo la columna de la diagonal gana y la otra deja el tablero abierto", () => {
+    const leccion = LECCIONES[6]!;
+    const inicial = tableroDeSecuencia(leccion.ejercicio.inicial);
+    const paso = leccion.ejercicio.pasos[0]!;
+    expect([...columnasDisponibles(inicial)].sort((a, b) => a - b)).toEqual([0, 4]);
+    expect(columnasGanadoras(inicial, JUGADOR_ACADEMIA)).toEqual([paso.solucion]);
+    for (const columna of columnasDisponibles(inicial)) {
+      const tablero = soltar(inicial, columna, JUGADOR_ACADEMIA)!.tablero;
+      const estado = estadoDelTablero(tablero).tipo;
+      if (columna === paso.solucion) expect(estado).toBe("victoria");
+      else expect(estado).toBe("en_curso");
+    }
+  });
+
+  it("en el análisis el primer paso bloquea la vertical y el segundo remata la diagonal", () => {
+    const leccion = LECCIONES[7]!;
+    const inicial = tableroDeSecuencia(leccion.ejercicio.inicial);
+    const [paso1, paso2] = leccion.ejercicio.pasos as [
+      NonNullable<(typeof leccion.ejercicio.pasos)[0]>,
+      NonNullable<(typeof leccion.ejercicio.pasos)[1]>,
+    ];
+    expect(columnasGanadoras(inicial, 2)).toEqual([paso1.solucion]);
+    for (const columna of columnasDisponibles(inicial)) {
+      const tablero = soltar(inicial, columna, JUGADOR_ACADEMIA)!.tablero;
+      const amenazas = columnasGanadoras(tablero, 2);
+      if (columna === paso1.solucion) expect(amenazas).toEqual([]);
+      else expect(amenazas, `columna ${columna + 1}`).toContain(paso1.solucion);
+    }
+    const trasBloqueo = soltar(inicial, paso1.solucion, JUGADOR_ACADEMIA)!.tablero;
+    const trasRival = soltar(trasBloqueo, paso1.respuestaRival!, 2)!.tablero;
+    expect(columnasGanadoras(trasRival, JUGADOR_ACADEMIA)).toEqual([paso2.solucion]);
+  });
 });

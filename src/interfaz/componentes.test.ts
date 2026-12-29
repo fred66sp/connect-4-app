@@ -4,7 +4,13 @@ import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import Icono, { type NombreIcono } from "./Icono.vue";
-import MedallaLogro, { type FormaMedalla, IMAGEN_MEDALLA, IMAGEN_MEDALLA_LISTA } from "./MedallaLogro.vue";
+import MedallaLogro, {
+  type FormaMedalla,
+  IMAGEN_MEDALLA,
+  IMAGEN_MEDALLA_BLOQUEADA,
+  IMAGEN_MEDALLA_BLOQUEADA_LISTA,
+  IMAGEN_MEDALLA_LISTA,
+} from "./MedallaLogro.vue";
 import ProgresoActividad from "./ProgresoActividad.vue";
 import ProgresoBarras from "./ProgresoBarras.vue";
 import ProgresoDonut from "./ProgresoDonut.vue";
@@ -181,7 +187,7 @@ describe("MedallaLogro", () => {
     expect(img.attributes("width")).toBe("192");
     expect(img.attributes("height")).toBe("230");
     expect(img.attributes("style")).toBeUndefined();
-    expect(estilos).toMatch(/\.bloqueada \.medalla-imagen\s*\{[^}]*filter:/);
+    expect(estilos).not.toMatch(/\.bloqueada \.medalla-imagen\s*\{[^}]*filter:/);
     expect(estilos).not.toMatch(/\.desbloqueada \.medalla-imagen\s*\{[^}]*filter:/);
   });
 
@@ -197,7 +203,9 @@ describe("MedallaLogro", () => {
     });
     expect(wrapper.classes()).toContain("bloqueada");
     expect(wrapper.text()).toContain("Bloqueado");
-    expect(wrapper.get("img.medalla-imagen").attributes("src")).toBe("/art/medalla-a-pulso-lista.webp");
+    expect(wrapper.get("img.medalla-imagen").attributes("src")).toBe(
+      "/art/medalla-a-pulso-bloqueada-lista.webp",
+    );
     const candado = wrapper.get(".candado");
     expect(candado.attributes("aria-hidden")).toBe("true");
     expect(candado.attributes("viewBox")).toBe("0 0 24 24");
@@ -238,6 +246,14 @@ describe("MedallaLogro", () => {
     expect(new Set(srcs).size).toBe(formas.length);
     const grandes = formas.map((forma) => IMAGEN_MEDALLA[forma]);
     expect(new Set(grandes).size).toBe(formas.length);
+    const bloqueadasLista = formas.map((forma) => IMAGEN_MEDALLA_BLOQUEADA_LISTA[forma]);
+    const bloqueadasGrandes = formas.map((forma) => IMAGEN_MEDALLA_BLOQUEADA[forma]);
+    expect(new Set(bloqueadasLista).size).toBe(formas.length);
+    expect(new Set(bloqueadasGrandes).size).toBe(formas.length);
+    for (const forma of formas) {
+      expect(IMAGEN_MEDALLA_BLOQUEADA_LISTA[forma]).toMatch(/^\/art\/medalla-[a-z-]+-bloqueada-lista\.webp$/);
+      expect(IMAGEN_MEDALLA_BLOQUEADA[forma]).toMatch(/^\/art\/medalla-[a-z-]+-bloqueada\.webp$/);
+    }
   });
 });
 
@@ -278,7 +294,11 @@ describe("VitrinaLogros", () => {
       definiciones.map((definicion) => definicion.nombre),
     );
     expect(items.map((item) => item.get("img.vitrina-imagen").attributes("src"))).toEqual(
-      definiciones.map((definicion) => IMAGEN_MEDALLA_LISTA[definicion.forma]),
+      definiciones.map((definicion) =>
+        ["primera_victoria", "racha_tres"].includes(definicion.id)
+          ? IMAGEN_MEDALLA_LISTA[definicion.forma]
+          : IMAGEN_MEDALLA_BLOQUEADA_LISTA[definicion.forma],
+      ),
     );
     expect(wrapper.findAll(".vitrina-logro.desbloqueada")).toHaveLength(2);
     expect(wrapper.findAll(".vitrina-logro.bloqueada")).toHaveLength(6);

@@ -7,10 +7,13 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aplicarJugada, crearPartida, type Partida } from "../dominio/index.ts";
+import { crearTablero, estadoDelTablero, soltar } from "../motor/index.ts";
 import App, {
   CIELOS_CABECERA,
   DURACION_CELEBRACION_MS,
+  DURACION_PREVIA_PASO_MS,
   DURACION_RESPLANDOR_MS,
+  JUGADAS_PREVIA,
   RETRATO_PERSONAJE,
 } from "./App.vue";
 
@@ -96,7 +99,7 @@ describe("portada", () => {
       "Mejor de tres",
       "Entrenamiento",
     ]);
-    const ayuda = app.get(".inicio-modos .como-jugar");
+    const ayuda = app.get(".inicio-modos .inicio-previa .como-jugar");
     expect(ayuda.get(".como-jugar-titulo").text()).toBe("Cómo se juega");
     expect(ayuda.findAll("ol li").map((regla) => regla.text())).toEqual([
       "Elige una columna: la ficha cae hasta el primer hueco libre.",
@@ -119,7 +122,7 @@ describe("portada", () => {
       "5",
       "5",
       "4",
-      "4",
+      "8",
       "8",
     ]);
     expect(indicadores.map((item) => item.get(".hero-indicador-etiqueta").text())).toEqual([
@@ -145,7 +148,9 @@ describe("portada", () => {
 
   it("el inicio cuida la escena y presenta los diez protagonistas en orden", async () => {
     const app = montar();
-    expect(app.get(".hero-duelo img").attributes("src")).toBe("/art/personaje-0-original.webp");
+    expect(app.get(".hero-duelo img").attributes("src")).toBe("/art/medallon-estratega-original.webp");
+    expect(app.get(".hero").classes()).not.toContain("panel");
+    expect(app.get(".hero-medallon").attributes("width")).toBe("448");
     expect(app.get(".hero-duelo figcaption").text()).toBe("El Estratega");
 
     const personajes = app.get(".protagonistas-panel.personalidades");
@@ -185,7 +190,7 @@ describe("portada", () => {
     expect(adversarios.findAll(".protagonista-nombre").map((nombre) => nombre.text())).toEqual([
       "El Aprendiz",
       "El Relojero",
-      "La Ingeniera",
+      "La Mecánica",
       "El Inventor",
       "El Autómata",
     ]);
@@ -197,7 +202,7 @@ describe("portada", () => {
       "Experto",
     ]);
     expect(adversarios.findAll(".protagonista.seleccionado")).toHaveLength(1);
-    expect(adversarios.get(".protagonista.seleccionado .protagonista-nombre").text()).toBe("La Ingeniera");
+    expect(adversarios.get(".protagonista.seleccionado .protagonista-nombre").text()).toBe("La Mecánica");
     expect(adversarios.get(".protagonista.seleccionado .protagonista-nivel").text()).toBe("Normal");
     const adversarioSeleccionado = adversarios.get(".protagonista.seleccionado");
     expect(adversarioSeleccionado.get(".protagonista-distintivo").attributes("aria-hidden")).toBe("true");
@@ -260,7 +265,9 @@ describe("protagonistas del duelo", () => {
     expect(guardado.datos?.nivel).toBe("experto");
 
     await irA(app, "Inicio");
-    expect(app.get(".hero-duelo .hero-jugador img").attributes("src")).toBe("/art/personaje-4-original.webp");
+    expect(app.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(
+      "/art/medallon-capitan-original.webp",
+    );
     expect(app.get(".hero-duelo .hero-jugador figcaption").text()).toBe("El Capitán");
     const personalidades = app.get(".protagonistas-panel.personalidades");
     expect(personalidades.get(".protagonista.seleccionado .protagonista-nombre").text()).toBe("El Capitán");
@@ -270,7 +277,7 @@ describe("protagonistas del duelo", () => {
     ).toBe("true");
 
     const heroFichas = app.findAll(".hero-duelo .hero-jugador img");
-    expect(heroFichas[1]?.attributes("src")).toBe("/art/rival-4-original.webp");
+    expect(heroFichas[1]?.attributes("src")).toBe("/art/medallon-experto-original.webp");
     expect(app.findAll(".hero-duelo .hero-jugador figcaption")[1]?.text()).toBe("El Autómata");
     const adversarios = app.get(".protagonistas-panel.adversarios");
     expect(adversarios.get(".protagonista.seleccionado .protagonista-nombre").text()).toBe("El Autómata");
@@ -293,39 +300,51 @@ describe("protagonistas del duelo", () => {
 });
 
 describe("Academia en la portada", () => {
-  it("muestra el bloque editorial con las cuatro portadas originales y sus títulos reales", async () => {
+  it("muestra el bloque editorial con ocho tratados y acceso directo a cada lección", async () => {
     const app = montar();
     const bloque = app.get(".inicio-academia");
     expect(bloque.get(".inicio-academia-etiqueta").text()).toBe("Academia de Estrategia");
     expect(bloque.get("h2").text()).toBe("El conocimiento es tu ventaja.");
     expect(bloque.get(".inicio-academia-desc").text()).toBe(
-      "Descubre los principios fundamentales de la estrategia mediante cuatro tratados, demostraciones interactivas y ejercicios prácticos.",
+      "Descubre los principios fundamentales de la estrategia mediante ocho tratados, demostraciones interactivas y ejercicios prácticos.",
     );
     const tratados = bloque.findAll(".inicio-tratado");
-    expect(tratados).toHaveLength(4);
-    expect(tratados.map((tratado) => tratado.get("img").attributes("src"))).toEqual([
+    expect(tratados).toHaveLength(8);
+    expect(bloque.findAll(".inicio-tratado img").map((img) => img.attributes("src"))).toEqual([
       "/art/academia-libro-centro-original.webp",
       "/art/academia-libro-doble-amenaza-original.webp",
       "/art/academia-libro-amenazas-superpuestas-original.webp",
       "/art/academia-libro-paridad-original.webp",
+      "/art/academia-libro-defensa-original.webp",
+      "/art/academia-libro-iniciativa-original.webp",
+      "/art/academia-libro-finales-original.webp",
+      "/art/academia-libro-analisis-original.webp",
     ]);
-    for (const tratado of tratados) {
-      const imagen = tratado.get("img");
+    for (const imagen of bloque.findAll(".inicio-tratado img")) {
       expect(imagen.attributes("width")).toBe("600");
       expect(imagen.attributes("height")).toBe("800");
       expect(imagen.attributes("alt")).toBe("");
     }
+    expect(bloque.findAll(".inicio-tratado-portada-provisional")).toHaveLength(0);
     expect(tratados.map((tratado) => tratado.get(".inicio-tratado-numero").text())).toEqual([
       "I",
       "II",
       "III",
       "IV",
+      "V",
+      "VI",
+      "VII",
+      "VIII",
     ]);
     expect(tratados.map((tratado) => tratado.get(".inicio-tratado-titulo").text())).toEqual([
       "El dominio del centro",
       "La doble amenaza",
       "Las amenazas superpuestas",
       "La paridad y el control del final",
+      "El arte de bloquear",
+      "La iniciativa y la casilla de apoyo",
+      "El final y el tablero lleno",
+      "Análisis de una partida",
     ]);
 
     const accion = bloque.get(".boton.primario");
@@ -334,6 +353,73 @@ describe("Academia en la portada", () => {
     expect(app.find("#titulo-academia").exists()).toBe(true);
     expect(app.get("#titulo-academia").text()).toBe("Academia de Estrategia");
   });
+
+  it("cada tratado de la portada abre directamente su lección", async () => {
+    const app = montar();
+    const tratados = app.findAll(".inicio-academia .inicio-tratado");
+    const botonV = tratados[4]!.get(".inicio-tratado-boton");
+    expect(botonV.attributes("aria-label")).toBe("Abrir la lección V: El arte de bloquear");
+    await botonV.trigger("click");
+    expect(app.get("#titulo-leccion").text()).toBe("El arte de bloquear");
+    expect(app.find(".academia-tratado-defensa").exists()).toBe(true);
+    await app.get(".academia-indice-acceso").trigger("click");
+    expect(app.find("#titulo-academia").exists()).toBe(true);
+    expect(app.findAll(".academia-volumen")).toHaveLength(8);
+    expect(app.findAll("img.libro-imagen")).toHaveLength(8);
+    expect(app.findAll(".libro-imagen-provisional")).toHaveLength(0);
+  });
+});
+
+describe("previa animada del tablero en la portada", () => {
+  function crearTableroInicial() {
+    return crearTablero();
+  }
+  it("vive dentro de «Elige cómo jugar», no en el hero, y sus jugadas son legales", () => {
+    const app = montar();
+    expect(app.find(".hero .tablero-previa").exists()).toBe(false);
+    expect(app.find(".inicio-modos .inicio-previa .tablero-previa").exists()).toBe(true);
+    let tablero = crearTableroInicial();
+    JUGADAS_PREVIA.forEach((columna, indice) => {
+      const jugada = soltar(tablero, columna, indice % 2 === 0 ? 1 : 2);
+      expect(jugada, `jugada ${indice + 1}`).not.toBeNull();
+      tablero = jugada!.tablero;
+      expect(estadoDelTablero(tablero).tipo, `jugada ${indice + 1}`).toBe("en_curso");
+    });
+  });
+
+  it("avanza con el tiempo en su propio componente y se detiene al salir de Inicio", async () => {
+    vi.useFakeTimers();
+    const app = montar();
+    const previa = () => app.findComponent({ name: "TableroPrevia" });
+    const paso = () => (previa().vm as unknown as { paso: number }).paso;
+    expect(paso()).toBe(0);
+    expect(vi.getTimerCount()).toBe(1);
+    await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS + 30);
+    expect(paso()).toBe(1);
+    await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS + 30);
+    expect(paso()).toBe(2);
+    await app.get(".hero-acciones .boton.secundario").trigger("click");
+    expect(previa().exists()).toBe(false);
+    await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS * 4);
+    expect(previa().exists()).toBe(false);
+  });
+
+  it("con movimiento reducido se queda en la posición inicial", async () => {
+    Object.defineProperty(window, "matchMedia", {
+      value: () => ({ matches: true }),
+      configurable: true,
+    });
+    try {
+      vi.useFakeTimers();
+      const app = montar();
+      await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS * 4);
+      const previa = app.findComponent({ name: "TableroPrevia" });
+      expect((previa.vm as unknown as { paso: number }).paso).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      Reflect.deleteProperty(window, "matchMedia");
+    }
+  });
 });
 
 describe("vitrina de honores en la portada", () => {
@@ -341,13 +427,17 @@ describe("vitrina de honores en la portada", () => {
     const app = montar();
     const vitrina = app.get(".inicio-honores .vitrina");
     expect(vitrina.get(".vitrina-titulo").text()).toBe("La vitrina de honores.");
-    expect(vitrina.get(".vitrina-subtitulo").text()).toBe("Cada victoria escribe una página de tu historia.");
+    expect(vitrina.get(".vitrina-subtitulo").text()).toBe(
+      "Cada victoria de El Estratega escribe una página de tu historia.",
+    );
     expect(vitrina.findAll(".vitrina-logro")).toHaveLength(8);
     expect(vitrina.findAll(".vitrina-logro.desbloqueada")).toHaveLength(0);
     expect(vitrina.findAll(".vitrina-logro.bloqueada")).toHaveLength(8);
     expect(vitrina.findAll(".candado")).toHaveLength(8);
     const pie = vitrina.get(".vitrina-pie .inicio-honores-pie");
-    expect(pie.get(".inicio-honores-contador").text()).toBe("0 de 8 condecoraciones conseguidas.");
+    expect(pie.get(".inicio-honores-contador").text()).toBe(
+      "El Estratega: 0 de 8 condecoraciones conseguidas.",
+    );
     expect(pie.get(".boton").text()).toContain("Consultar mi progreso.");
     expect(app.find(".inicio-honores > .inicio-honores-pie").exists()).toBe(false);
   });
@@ -378,7 +468,7 @@ describe("vitrina de honores en la portada", () => {
     expect(vitrina.findAll(".vitrina-logro.bloqueada")).toHaveLength(6);
     expect(vitrina.findAll(".candado")).toHaveLength(6);
     expect(vitrina.get(".vitrina-pie .inicio-honores-contador").text()).toBe(
-      "2 de 8 condecoraciones conseguidas.",
+      "El Estratega: 2 de 8 condecoraciones conseguidas.",
     );
   });
 
@@ -403,7 +493,7 @@ describe("vitrina de honores en la portada", () => {
     expect(vitrina.findAll(".vitrina-logro.desbloqueada")).toHaveLength(2);
     expect(vitrina.findAll(".vitrina-logro.bloqueada")).toHaveLength(6);
     expect(vitrina.get(".vitrina-pie .inicio-honores-contador").text()).toBe(
-      "2 de 8 condecoraciones conseguidas.",
+      "El Estratega: 2 de 8 condecoraciones conseguidas.",
     );
   });
 
@@ -575,7 +665,9 @@ describe("personaje humano", () => {
     expect(guardado.datos?.personaje).toBe("capitan");
 
     await irA(app, "Inicio");
-    expect(app.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(RETRATOS[4]);
+    expect(app.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(
+      "/art/medallon-capitan-original.webp",
+    );
     expect(app.get(".hero-duelo .hero-jugador figcaption").text()).toBe("El Capitán");
 
     await irA(app, "Configuración");
@@ -584,7 +676,8 @@ describe("personaje humano", () => {
 
     await app.get(".config-previa .boton.primario").trigger("click");
     const humano = app.get(".panel-jugador.humano");
-    expect(humano.get(".retrato").attributes("src")).toBe(RETRATOS[4]);
+    expect(humano.get(".retrato").attributes("src")).toBe("/art/medallon-capitan-original.webp");
+    expect(humano.get(".retrato").classes()).toContain("retrato-medallon");
     expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de El Capitán");
     expect(humano.get(".jugador-nombre").text()).toBe("El Capitán");
   });
@@ -600,7 +693,9 @@ describe("personaje humano", () => {
     wrapper?.unmount();
     wrapper = null;
     const otra = montar();
-    expect(otra.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(RETRATOS[1]);
+    expect(otra.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(
+      "/art/medallon-ingeniera-original.webp",
+    );
     expect(otra.get(".hero-duelo .hero-jugador figcaption").text()).toBe("La Ingeniera");
     await abrirConfiguracion(otra);
     expect(otra.get(".grupo-personaje input:checked").attributes("value")).toBe("ingeniera");
@@ -609,7 +704,7 @@ describe("personaje humano", () => {
     await irA(otra, "Inicio");
     await otra.get(".continuar").trigger("click");
     const humano = otra.get(".panel-jugador.humano");
-    expect(humano.get(".retrato").attributes("src")).toBe(RETRATOS[1]);
+    expect(humano.get(".retrato").attributes("src")).toBe("/art/medallon-ingeniera-original.webp");
     expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de La Ingeniera");
     expect(humano.get(".jugador-nombre").text()).toBe("La Ingeniera");
   });
@@ -630,7 +725,9 @@ describe("personaje humano", () => {
       }),
     );
     const app = montar();
-    expect(app.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(RETRATOS[0]);
+    expect(app.get(".hero-duelo .hero-jugador img").attributes("src")).toBe(
+      "/art/medallon-estratega-original.webp",
+    );
     expect(app.get(".hero-duelo .hero-jugador figcaption").text()).toBe("El Estratega");
     await abrirConfiguracion(app);
     expect(app.get(".grupo-personaje input:checked").attributes("value")).toBe("estratega");
@@ -712,7 +809,9 @@ describe("partida contra la máquina", () => {
     await app.get(".hero-acciones .boton.primario").trigger("click");
     const arena = app.get(".arena");
     const humano = arena.get(".panel-jugador.humano");
-    expect(humano.get(".retrato").attributes("src")).toBe("/art/personaje-0-original.webp");
+    expect(humano.get(".retrato").attributes("src")).toBe("/art/medallon-estratega-original.webp");
+    expect(humano.get(".retrato").classes()).toContain("retrato-medallon");
+    expect(humano.get(".retrato").attributes("width")).toBe("448");
     expect(humano.get(".retrato").attributes("alt")).toBe("Retrato de El Estratega");
     expect(humano.get(".jugador-nombre").text()).toBe("El Estratega");
     expect(humano.find(".estado").exists()).toBe(false);
@@ -739,7 +838,8 @@ describe("partida contra la máquina", () => {
     expect(app.findAll(".ficha")).toHaveLength(2);
 
     const rival = arena.get(".panel-jugador.rival");
-    expect(rival.get(".retrato").attributes("src")).toBe("/art/rival-2-original.webp");
+    expect(rival.get(".retrato").attributes("src")).toBe("/art/medallon-normal-original.webp");
+    expect(rival.get(".retrato").classes()).toContain("retrato-medallon");
     expect(rival.get(".retrato").attributes("alt")).toBe("Retrato de Normal");
     expect(rival.get(".jugador-nombre").text()).toBe("Normal");
     const acciones = rival.findAll(".juego-acciones .boton");
@@ -761,8 +861,15 @@ describe("partida contra la máquina", () => {
     const seguir = app.get(".dialogo.confirmacion .boton.secundario");
     expect(document.activeElement).toBe(seguir.element);
     expect(app.get(".arena").attributes("inert")).toBeDefined();
+    expect(app.get(".pie").attributes("inert")).toBeDefined();
+    const confirmar = app.get(".dialogo.confirmacion .boton.destructivo");
+    await seguir.trigger("keydown", { key: "Tab" });
+    expect(document.activeElement).toBe(confirmar.element);
+    await confirmar.trigger("keydown", { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(seguir.element);
     await seguir.trigger("keydown", { key: "Escape" });
     expect(app.find(".dialogo.confirmacion").exists()).toBe(false);
+    expect(app.get(".pie").attributes("inert")).toBeUndefined();
     expect(document.activeElement).toBe(nueva?.element);
   });
 });
@@ -1149,5 +1256,206 @@ describe("resultado y progresión", () => {
     await derrotas?.trigger("click");
     expect(app.get(".historial-vacio").text()).toBe("No hay partidas con este resultado.");
     expect(app.findAll(".historial-fila")).toHaveLength(0);
+  });
+});
+
+describe("fichas narrativas", () => {
+  it("abre la ficha desde la portada, navega, elige y devuelve el foco", async () => {
+    const app = montar();
+    const botones = app.findAll(".protagonistas-panel.personalidades .protagonista-marco");
+    expect(botones).toHaveLength(5);
+    const ingeniera = botones[1]!;
+    expect(ingeniera.attributes("aria-haspopup")).toBe("dialog");
+    expect(ingeniera.attributes("aria-label")).toBe("Abrir ficha de La Ingeniera");
+    (ingeniera.element as HTMLElement).focus();
+    await ingeniera.trigger("click");
+
+    const dialogo = app.get(".ficha-dialogo");
+    expect(dialogo.attributes("role")).toBe("dialog");
+    expect(dialogo.attributes("aria-modal")).toBe("true");
+    expect(app.get(".ficha-nombre").text()).toBe("La Ingeniera");
+    expect(app.get(".ficha-subtitulo").text()).toBe("La precisión convertida en arte.");
+    expect(app.get(".ficha-historia").text()).toContain("talleres de Manchester");
+    expect(app.get(".ficha-cita").text()).toContain("Incluso la estrategia");
+    expect(app.find(".ficha-dificultad").exists()).toBe(false);
+    expect(app.get("main").attributes("inert")).toBeDefined();
+    expect(app.get(".cabecera").attributes("inert")).toBeDefined();
+    expect(document.activeElement).toBe(dialogo.element);
+
+    await app.get(".ficha-nav-siguiente").trigger("click");
+    expect(app.get(".ficha-nombre").text()).toBe("El Profesor");
+    await app.get(".ficha-dialogo").trigger("keydown", { key: "ArrowLeft" });
+    expect(app.get(".ficha-nombre").text()).toBe("La Ingeniera");
+    await app.get(".ficha-dialogo").trigger("keydown", { key: "Escape" });
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(app.get("main").attributes("inert")).toBeUndefined();
+    expect(document.activeElement).toBe(ingeniera.element);
+
+    await ingeniera.trigger("click");
+    await app.get(".ficha-elegir").trigger("click");
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+    expect(
+      app.get(".protagonistas-panel.personalidades .protagonista.seleccionado .protagonista-nombre").text(),
+    ).toBe("La Ingeniera");
+  });
+
+  it("la ficha de El Estratega usa la ilustración de cuerpo entero entregada", async () => {
+    const app = montar();
+    await app.findAll(".protagonistas-panel.personalidades .protagonista-marco")[0]!.trigger("click");
+    const imagen = app.get(".ficha-imagen");
+    expect(imagen.attributes("src")).toBe("/art/ficha-personaje-estratega-original.webp");
+    expect(imagen.classes()).toContain("ficha-imagen-cuerpo");
+    expect(imagen.attributes("width")).toBe("1024");
+    expect(imagen.attributes("height")).toBe("1536");
+    await app.get(".ficha-nav-siguiente").trigger("click");
+    const siguiente = app.get(".ficha-imagen");
+    expect(siguiente.attributes("src")).toBe("/art/ficha-personaje-ingeniera-original.webp");
+    expect(siguiente.classes()).toContain("ficha-imagen-cuerpo");
+    expect(siguiente.attributes("width")).toBe("1024");
+    expect(siguiente.attributes("height")).toBe("1536");
+  });
+
+  it("presenta la ficha del rival con su dificultad y elegir cambia el adversario", async () => {
+    const app = montar();
+    const rivales = app.findAll(".protagonistas-panel.adversarios .protagonista-marco");
+    await rivales[2]!.trigger("click");
+    expect(app.get(".ficha-nombre").text()).toBe("La Mecánica");
+    expect(app.get(".ficha-dificultad").text()).toBe("Dificultad: Normal");
+    expect(app.get(".ficha-imagen").attributes("src")).toBe("/art/ficha-rival-normal-original.webp");
+    expect(app.get(".ficha-imagen").classes()).toContain("ficha-imagen-cuerpo");
+    expect(app.get(".ficha-imagen").attributes("width")).toBe("1024");
+    await app.get(".ficha-elegir").trigger("click");
+    expect(
+      app.get(".protagonistas-panel.adversarios .protagonista.seleccionado .protagonista-nombre").text(),
+    ).toBe("La Mecánica");
+    expect(
+      app.get(".protagonistas-panel.adversarios .protagonista.seleccionado .protagonista-nivel").text(),
+    ).toBe("Normal");
+  });
+
+  it("abre la ficha desde la previa de Configuración y desde el duelo sin acción de elegir", async () => {
+    const app = montar();
+    await app.get(".hero-acciones .boton.secundario").trigger("click");
+    await app.get(".previa-personaje .previa-ficha").trigger("click");
+    expect(app.get(".ficha-nombre").text()).toBe("El Estratega");
+    expect(app.find(".ficha-elegir").exists()).toBe(true);
+    await app.get(".ficha-cerrar").trigger("click");
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+
+    await app.get(".config-previa .boton.primario").trigger("click");
+    const retrato = app.get(".panel-jugador.humano .retrato-ficha");
+    expect(retrato.attributes("aria-haspopup")).toBe("dialog");
+    await retrato.trigger("click");
+    expect(app.get(".ficha-nombre").text()).toBe("El Estratega");
+    expect(app.find(".ficha-elegir").exists()).toBe(false);
+    await app.get(".ficha-dialogo").trigger("keydown", { key: "Escape" });
+    expect(app.find(".ficha-dialogo").exists()).toBe(false);
+  });
+});
+
+describe("condecoraciones por personaje", () => {
+  it("el selector de Progreso reevalúa las condecoraciones sobre el historial del personaje elegido", async () => {
+    const datos = [
+      {
+        fecha: "2026-12-01T10:00:00.000Z",
+        modo: "clasica",
+        nivel: "experto",
+        personaje: "capitan",
+        resultado: "victoria",
+        duracionMs: 60000,
+        movimientos: 9,
+        ayudas: 0,
+        serie: null,
+      },
+      {
+        fecha: "2026-12-02T10:00:00.000Z",
+        modo: "clasica",
+        nivel: "normal",
+        personaje: "capitan",
+        resultado: "derrota",
+        duracionMs: 60000,
+        movimientos: 12,
+        ayudas: 0,
+        serie: null,
+      },
+    ];
+    window.localStorage.setItem("connect4.historial", JSON.stringify({ version: 1, datos }));
+    window.localStorage.setItem(
+      "connect4.logros",
+      JSON.stringify({
+        version: 1,
+        datos: {
+          estratega: [],
+          ingeniera: [],
+          profesor: [],
+          aristocrata: [],
+          capitan: ["primera_victoria", "victoria_experto"],
+        },
+      }),
+    );
+    const app = montar();
+    const navProgreso = app.findAll(".nav-boton").find((boton) => boton.text().includes("Progreso"));
+    await navProgreso?.trigger("click");
+    expect(app.findAll(".logros-personajes button")).toHaveLength(5);
+    expect(app.get(".logros .panel-descripcion").text()).toBe("El Estratega: 0 de 8 desbloqueadas.");
+    expect(app.findAll(".logros .medalla.desbloqueada")).toHaveLength(0);
+    const capitan = app.findAll(".logros-personajes button").find((boton) => boton.text() === "El Capitán");
+    expect(capitan?.attributes("aria-pressed")).toBe("false");
+    await capitan?.trigger("click");
+    expect(app.get(".logros .panel-descripcion").text()).toBe("El Capitán: 2 de 8 desbloqueadas.");
+    expect(app.findAll(".logros .medalla.desbloqueada")).toHaveLength(2);
+    expect(capitan?.attributes("aria-pressed")).toBe("true");
+  });
+
+  it("una partida con La Ingeniera anota su personaje y desbloquea solo sus condecoraciones", async () => {
+    const app = montar();
+    await app.get(".hero-acciones .boton.secundario").trigger("click");
+    await app.findAll(".grupo-personaje input[name='personaje']")[1]?.setValue(true);
+    await app.get(".config-previa .boton.primario").trigger("click");
+    let partida = crearPartida({ modo: "clasica", nivel: "normal", comienza: "humano", id: 90 });
+    for (const columna of [0, 6, 1, 6, 2, 6, 3]) {
+      const siguiente = aplicarJugada(partida, columna);
+      if (!siguiente) throw new Error("fixture ilegal");
+      partida = siguiente;
+    }
+    expuesta(app).partida = partida;
+    expuesta(app).vista = "juego";
+    await app.vm.$nextTick();
+    expuesta(app).finalizarPartida();
+    await app.vm.$nextTick();
+    const historial = JSON.parse(window.localStorage.getItem("connect4.historial") ?? "{}");
+    expect(historial.datos[0].personaje).toBe("ingeniera");
+    const logros = JSON.parse(window.localStorage.getItem("connect4.logros") ?? "{}");
+    expect(logros.datos.ingeniera).toEqual(
+      expect.arrayContaining(["primera_victoria", "victoria_sin_ayudas"]),
+    );
+    expect(logros.datos.estratega).toEqual([]);
+    expect(logros.datos.capitan).toEqual([]);
+  });
+
+  it("conserva el historial antiguo sin personaje bajo El Estratega", async () => {
+    const datos = [
+      {
+        fecha: "2026-12-01T10:00:00.000Z",
+        modo: "clasica",
+        nivel: "normal",
+        resultado: "victoria",
+        duracionMs: 60000,
+        movimientos: 9,
+        ayudas: 0,
+        serie: null,
+      },
+    ];
+    window.localStorage.setItem("connect4.historial", JSON.stringify({ version: 1, datos }));
+    window.localStorage.setItem(
+      "connect4.logros",
+      JSON.stringify({ version: 1, datos: ["primera_victoria"] }),
+    );
+    const app = montar();
+    const vitrina = app.get(".inicio-honores .vitrina");
+    expect(vitrina.findAll(".vitrina-logro.desbloqueada")).toHaveLength(1);
+    expect(vitrina.get(".vitrina-pie .inicio-honores-contador").text()).toBe(
+      "El Estratega: 1 de 8 condecoraciones conseguidas.",
+    );
   });
 });

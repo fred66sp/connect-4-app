@@ -50,7 +50,10 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   `academia-noche-original.webp`), las cuatro portadas de la Academia
   (`academia-libro-centro-original.webp`, `academia-libro-doble-amenaza-original.webp`,
   `academia-libro-amenazas-superpuestas-original.webp` y
-  `academia-libro-paridad-original.webp`, 600 × 800 px con alfa). Las ocho condecoraciones viven como WebP con
+  `academia-libro-paridad-original.webp`, 600 × 800 px con alfa). Las portadas
+  de las cuatro lecciones nuevas (`defensa`, `iniciativa`, `finales` y
+  `analisis`) ya están integradas; si faltara alguna imagen se muestra una
+  portada provisional con su número romano como respaldo. Las ocho condecoraciones viven como WebP con
   transparencia: la lista de progreso usa las variantes
   `medalla-<nombre>-lista.webp` de 192 × 230 px (`medalla-primera-victoria-lista.webp`,
   `medalla-en-racha-lista.webp`, `medalla-rival-domado-lista.webp`,
@@ -67,7 +70,7 @@ Studio, pero la identidad es propia (ADR-004 y ADR-003).
   el ancho de ventana y las miniaturas de medalla 192 × 230 px para 96 CSS,
   mientras que las grandes de 400 × 480 se usan en el modal hasta 196 px. Los
   tamaños servidos, sus variaciones y los comandos de vips están en
-  `docs/art-exploration/inventario.md`; las fuentes de alta resolución viven en
+  `docs/art-inventory.md` (inventario vigente; `docs/art-exploration/inventario.md` es histórico); las fuentes de alta resolución viven en
   `docs/connect-iv-v3/assets/originales/`. No hay arte externo.
 - **Producto local**: interfaz en castellano y PWA offline con
   los mismos recursos locales.
@@ -270,10 +273,12 @@ los mismos tokens.
   ilustradas quedan detrás de esos materiales, que conservan su opacidad y
   contraste en ambos temas.
 - Los textos de marca, personajes y retratos están en `src/interfaz/textos.ts`
-  (`marca.*`, `personaje.*`, `retrato.*`); el retrato rival se asigna por nivel
+  (`marca.*`, `personaje.*`, `retrato.*`, `ficha.*`); el retrato rival se asigna por nivel
   con `retratoRival` y el de personaje por la lista `PERSONAJES_HUMANOS` con
-  `retratoPersonaje`. La elección de personaje es solo estética y se muestra en
-  Inicio, Configuración y El duelo.
+  `retratoPersonaje`. La elección de personaje no altera reglas ni dificultad,
+  se muestra en Inicio, Configuración y El duelo y determina las condecoraciones
+  y el historial propios del personaje activo. El rival de nivel Normal se
+  llama «La Mecánica».
 - La marca se compone sobre una cartela con engranajes; el icono
   de la PWA (`public/favicon.svg`) comparte mesa verde petróleo, marco de latón
   y fichas roja y oro.
@@ -283,24 +288,27 @@ los mismos tokens.
 La portada de `App.vue` ordena cabecera/hero, «Elige cómo jugar» con ayuda
 compacta, «Los protagonistas del duelo», Academia de Estrategia, «La vitrina de
 honores.» y el pie existente. Todas las cadenas viven en `textos.ts` bajo
-`inicio.*`; no hay imágenes, dependencias ni claves de persistencia nuevas.
+`inicio.*`. El detalle vigente del hero a sangre, la previa animada del tablero
+y las portadas ilustradas está en §5.11; las medidas históricas de las rondas
+anteriores se conservan en `docs/verificacion.md`.
 
-- **Hero e indicadores**: `.hero` en dos columnas `0.92fr / 1.08fr` con
-  `gap: clamp(18px, 3vw, 36px)`, 1180 px de ancho y 598,8 px de alto a
-  1440 × 900; texto de 484,8 px y escena de 569,2 px; `.hero-tablero` con
-  `max-width: 480px`. Conserva `TableroConnect` de presentación, `.hero-duelo`
-  con los retratos vigentes y las acciones existentes. La lista
-  `.hero-indicadores` (`aria-label` «El gabinete en cifras») agrupa cinco
-  `.hero-indicador` con cifra en Cinzel dorada, etiqueta en versalitas y
-  separadores verticales de latón: 5 personalidades, 5 adversarios, 4 modos,
-  4 tratados y 8 condecoraciones, derivadas del dominio. A 1440 la fila
-  envuelve a dos líneas (4 + 1) y a 768 cabe en una; a ≤560 px pierde los
-  separadores y reduce tamaño.
+- **Hero e indicadores**: `.escena-inicio .hero` ocupa el ancho completo sobre
+  la escena día/noche de portada con fundido inferior; el contenido editorial
+  vive en una columna de hasta 660 px a la izquierda, alineada arriba, sobre un
+  velo horizontal oscuro
+  que se desvanece hacia la mitad, sin panel de pergamino opaco. `.hero-duelo`
+  muestra dentro de la columna los dos medallones de 46 px y los nombres
+  vigentes; a ≤980 px la escena es una banda superior sobre fondo oscuro y el
+  contenido se apila debajo. La lista `.hero-indicadores` (`aria-label` «El
+  gabinete en cifras») agrupa cinco `.hero-indicador` con cifra en Cinzel
+  dorada, etiqueta en versalitas y separadores verticales de latón: 5
+  personalidades, 5 adversarios, 4 modos, 8 tratados y 8 condecoraciones,
+  derivadas del dominio. A ≤560 px pierde los separadores y reduce tamaño.
 - **Modalidades y ayuda**: mismas cuatro tarjetas `.modo` con
-  `.modo-descripcion` a 15 px/1,55. «Cómo se juega» es `.como-jugar.panel`, con
-  las tres reglas a 15 px/1,55 y marcadores numerados de 20 px en tres columnas
-  en escritorio y una columna a ≤760 px (`.como-jugar.panel` en la regla para
-  vencer por especificidad).
+  `.modo-descripcion` a 15 px/1,55. «Cómo se juega» vive dentro de
+  `.inicio-previa`, en la columna editorial de «La mesa en juego»: subtítulo
+  `.como-jugar-titulo`, filete superior y las tres reglas a 15 px/1,55 con
+  marcadores numerados de 20 px en una columna.
 - **Protagonistas**: dos `.protagonistas-panel` simétricos (582 × 335,1 px cada
   uno a 1440 × 900) con `grid-template-rows: auto 1fr auto`, cabeceras y
   descripciones centradas con `min-height: 75px`. Cinco retratos por panel en
@@ -340,7 +348,8 @@ honores.» y el pie existente. Todas las cadenas viven en `textos.ts` bajo
   slot `pie` (`.vitrina-pie`), centrados sobre un filete de latón
   (`border-image`). El `.vitrina-contador` interno se oculta en portada. La
   identidad es oscura fija en ambos temas; las ocho medallas conservan
-  ilustración, estados (desbloqueada a color; bloqueada con filtro y candado),
+  ilustración, estados (desbloqueada a color; bloqueada con su ilustración
+  plateada propia y candado),
   rejillas por container queries y tooltips (`role="tooltip"`,
   `aria-label`/`aria-describedby`, visibles con hover y `:focus-within`),
   comprobados el primero y el último dentro del viewport y de la vitrina
@@ -407,12 +416,12 @@ honores.» y el pie existente. Todas las cadenas viven en `textos.ts` bajo
   de desbloqueo enlaza la de 400 × 480 px desde `IMAGEN_MEDALLA`; la imagen es
   decorativa (`alt=""`) y en la lista se muestra a 96 px de ancho con proporción
   5:6, mientras que en el modal ocupa hasta 196 px de ancho.
-- Las desbloqueadas lucen la ilustración a color completo (`filter: none`). Las
-  bloqueadas aplican un filtro CSS desaturado y envejecido
-  (`grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9)`),
-  opacidad 0.78 y un candado pequeño sobre una placa discreta en la esquina
-  superior izquierda, que no tapa el emblema; el fondo de la tarjeta pasa a
-  discontinuo y el estado se refleja siempre en texto.
+- Las desbloqueadas lucen la ilustración a color completo. Las bloqueadas usan
+  su propia ilustración plateada (`IMAGEN_MEDALLA_BLOQUEADA_LISTA`, servida
+  desde `public/art/medalla-<nombre>-bloqueada-lista.webp`), opacidad 0.94 y un
+  candado pequeño sobre una placa discreta en la esquina superior izquierda,
+  que no tapa el emblema; no se aplica filtro CSS de desaturación. El fondo de
+  la tarjeta pasa a discontinuo y el estado se refleja siempre en texto.
 - Panel «Historial reciente» (`App.vue`): filas en retícula de seis columnas
   (chip de resultado, nivel, modo, fecha, duración y movimientos) con cabecera
   en versalitas Cinzel; filtro con `segmentado` (Todas, Victorias y Derrotas) y
@@ -449,12 +458,12 @@ honores.» y el pie existente. Todas las cadenas viven en `textos.ts` bajo
   retiró. El tamaño de la medalla y las separaciones son fluidos con `clamp()`
   y unidades `cqi` de la vitrina (medalla de 44 a 88 px según configuración y
   proporción 5:6; separación horizontal de 4 a 16 px y vertical de 8 a 16 px).
-- Ocho medallas: las desbloqueadas lucen a color completo; las bloqueadas
-  aplican el mismo filtro desaturado
-  (`grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9)`),
-  opacidad 0.78 y un candado SVG sobre placa circular crema con borde de latón
-  en la esquina superior izquierda. El estado y el progreso (`valorLogro`
-  frente a la meta) se muestran en texto dentro del tooltip.
+- Ocho medallas: las desbloqueadas lucen su ilustración a color; las bloqueadas
+  usan su ilustración plateada propia
+  (`medalla-<nombre>-bloqueada-lista.webp`), opacidad 0.92 y un candado SVG
+  sobre placa circular crema con borde de latón en la esquina superior
+  izquierda. El estado y el progreso (`valorLogro` frente a la meta) se muestran
+  en texto dentro del tooltip.
 - Tooltip `.vitrina-tooltip` por ficha (nombre, descripción, estado y
   progreso), con fondo de pergamino, borde de latón y transición
   `--c4-dur-micro`; aparece al pasar el ratón y al recibir foco (`:hover` y
@@ -521,7 +530,9 @@ honores.» y el pie existente. Todas las cadenas viven en `textos.ts` bajo
   lección tiene 1180 px y dos columnas independientes en escritorio: a la
   izquierda la ficha didáctica (`.academia-lectura`, con prosa de 68ch), con
   etiqueta «Ficha didáctica», fila de `leccion.conceptos` como cartelas, filete
-  ornamental con `separador.svg`, capitular en el primer párrafo y principio
+  ornamental con `separador.svg`, capitular ilustrada en el primer párrafo
+  (`capitular-{a,e,n,t,u}-original.webp`, 256 × 256, con el texto completo en
+  `.sr-only` y alternativa tipográfica CSS si faltara la imagen) y principio
   estratégico como anotación ligera (regla lateral y fondo tenue, sin marco
   completo); a la derecha la conclusión práctica (`.academia-conclusion`) con
   título y filete en el acento del tratado. Se conservan las dos columnas
@@ -630,6 +641,60 @@ honores.» y el pie existente. Todas las cadenas viven en `textos.ts` bajo
   `sonidoActivo` (apagado no construye `AudioContext`). `victoria` conserva
   sus cuatro notas y añade una nota grave `triangle` de 0.42 s; todos los tonos
   duran como máximo 0.8 s.
+
+### 5.11 Alineación con Jade VI (2026-12-29)
+
+- **Ficha narrativa** (`src/interfaz/FichaPersonaje.vue`): diálogo modal centrado
+  de hasta 860 px, doble columna al 50 % en escritorio (ilustración sobre panel verde
+  petróleo para personalidades y burdeos para rivales; narrativa sobre la
+  superficie del tema) y una columna a ≤760 px. Usa los tokens de CONNECT IV
+  (`--c4-esmalte-*`, `--c4-burdeos-*`, `--c4-laton-*`, `--c4-superficie`,
+  `--c4-texto`, `--c4-acento-3`), `esquina.svg` en las cuatro esquinas,
+  `separador.svg` entre dificultad y biografía, cierre circular centrado en el
+  borde superior y dos botones laterales circulares para navegar. El botón
+  «Elegir personaje.» / «Elegir adversario.» replica el acabado primario del
+  juego dentro del componente (esmalte verde petróleo, borde de latón, relieve,
+  hover, pulsación y foco visible). La ilustración
+  de las diez figuras es su ficha de cuerpo entero entregada (1024 × 1536 con
+  transparencia, sin marco ni fondo; `ficha-personaje-*` y `ficha-rival-*`); el
+  retrato cuadrado 360 × 360 queda como respaldo en `fichas.ts`.
+- **Portada**: el hero es una escena a sangre (`parlor-original` /
+  `study-dark-original`) con fundido inferior; el contenido editorial se sitúa
+  a la izquierda (columna de 660 px, alineada con las secciones y arriba del
+  hero) sobre un velo
+  horizontal oscuro en `.escena-inicio::after` que arranca en el borde
+  izquierdo de la sección y se desvanece hacia la mitad, de modo que los
+  personajes y el tablero de la ilustración quedan visibles. Dentro de la columna, `.hero-duelo` muestra los
+  dos medallones de 46 px y los nombres de los protagonistas vigentes. A
+  ≤980 px la escena es una banda superior sobre fondo oscuro y el texto se
+  apila debajo. La previa del tablero vive en `.inicio-previa`, dentro de
+  «Elige cómo jugar», con una partida de ejemplo determinista (`JUGADAS_PREVIA`,
+  10 jugadas legales) animada con la caída de ficha de `TableroConnect`; vive en
+  `TableroPrevia.vue`: el SVG pesado se monta una vez vacío y estático y las
+  fichas se superponen como SVG ligeros con el mismo dibujo que las del juego
+  (mismos gradientes, aro, reflejo, anillo en cobre y rombo en oro), sin
+  re-renderizar el tablero; pausa
+  fuera de pantalla y con la pestaña oculta y limpia su temporizador al
+  desmontar. La Biblioteca muestra los ocho tratados en dos filas de
+  cuatro, con acceso directo a cada lección y sus ocho portadas ilustradas
+  (portada provisional con número romano solo como respaldo). La vitrina nombra
+  al personaje activo. Las cuatro parejas
+  día/noche ya sustituyen a las escenas servidas anteriores con composición
+  idéntica: portada (`parlor-original`/`study-dark-original`), duelo
+  (`study-light-original`/`study-original`), Academia
+  (`academia-dia-original`/`academia-noche-original`) y Progreso/Configuración
+  (`parlor-variant-original`/`study-sunset-original`). El resto del arte está
+  solicitado en `docs/art-exploration/image-prompts-chatgpt.md`.
+- **Academia**: identidad cromática propia de los tratados V–VIII en
+  `tema.css` (`--c4-academia-defensa`, `-iniciativa`, `-finales`, `-analisis` y
+  variantes `-papel`), con contraste AA comprobado en `tema.test.ts`. La
+  capitular del primer párrafo usa las cinco ilustradas recibidas (`a`, `e`,
+  `n`, `t`, `u`); la tipográfica CSS queda como respaldo. Los paneles del duelo
+  usan los diez medallones con alfa (`medallon-<id>-original.webp`, 448 × 448)
+  y las condecoraciones bloqueadas usan su arte plateado propio.
+- **Foco**: los diálogos modales atrapan el foco con `foco.ts` y devuelven el
+  foco al origen al cerrarse; la ficha marca `inert` la cabecera, el contenido,
+  el pie y el enlace de salto.
 
 ## 6. Movimiento
 

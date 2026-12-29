@@ -14,6 +14,7 @@ la prosa no puede contradecirlo.
 | Reglas, invariantes y API del motor | [`docs/motor.md`](docs/motor.md) |
 | Niveles, garantías y búsqueda de la IA | [`docs/ia.md`](docs/ia.md) |
 | Accesibilidad y verificación | [`docs/accesibilidad.md`](docs/accesibilidad.md), [`docs/verificacion.md`](docs/verificacion.md) |
+| Inventario vigente del arte servido | [`docs/art-inventory.md`](docs/art-inventory.md) |
 | Trabajo del repositorio: crear, mover, bloquear y cerrar tareas | [`.tasks-ai/AGENTS.md`](.tasks-ai/AGENTS.md) |
 | Etiquetas: tipos, estructura, ámbito y catálogo | [`.tasks-ai/CONTRATO_ETIQUETAS.md`](.tasks-ai/CONTRATO_ETIQUETAS.md) |
 | Decisiones durables del proyecto | ADR en la base de `.tasks-ai/`, exportados a `docs/decisions/` |

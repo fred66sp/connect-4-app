@@ -29,24 +29,33 @@ afterEach(() => {
 });
 
 describe("Academia de Estrategia", () => {
-  it("presenta la introducción completa y cuatro libros con portada, título y acción", async () => {
+  it("presenta la introducción completa y ocho libros con portada, título y acción", async () => {
     const app = montar();
     expect(app.get("h1").text()).toBe("Academia de Estrategia");
     expect(app.find(".academia-introduccion").exists()).toBe(true);
     const libros = app.findAll(".libro");
-    expect(libros).toHaveLength(4);
-    expect(app.findAll(".libro-imagen").map((img) => img.attributes("src"))).toEqual([
+    expect(libros).toHaveLength(8);
+    expect(app.findAll("img.libro-imagen").map((img) => img.attributes("src"))).toEqual([
       "/art/academia-libro-centro-original.webp",
       "/art/academia-libro-doble-amenaza-original.webp",
       "/art/academia-libro-amenazas-superpuestas-original.webp",
       "/art/academia-libro-paridad-original.webp",
+      "/art/academia-libro-defensa-original.webp",
+      "/art/academia-libro-iniciativa-original.webp",
+      "/art/academia-libro-finales-original.webp",
+      "/art/academia-libro-analisis-original.webp",
     ]);
+    expect(app.findAll(".libro-imagen-provisional")).toHaveLength(0);
     expect(libros[0]?.attributes("aria-label")).toBe("Abrir la lección I: El dominio del centro");
     expect(app.findAll(".libro-titulo").map((titulo) => titulo.text())).toEqual([
       "El dominio del centro",
       "La doble amenaza",
       "Las amenazas superpuestas",
       "La paridad y el control del final",
+      "El arte de bloquear",
+      "La iniciativa y la casilla de apoyo",
+      "El final y el tablero lleno",
+      "Análisis de una partida",
     ]);
     expect(app.findAll(".libro-accion").every((accion) => accion.text().includes("Abrir lección"))).toBe(
       true,
@@ -56,6 +65,30 @@ describe("Academia de Estrategia", () => {
     expect(app.find(".academia-introduccion").exists()).toBe(false);
     expect(app.get(".academia-principio").text()).toContain("El centro no gana por sí solo");
     expect(app.get(".academia-indice-acceso").text()).toContain("Índice de lecciones");
+  });
+
+  it("ilustra la inicial de cada tratado con su capitular y conserva el texto completo accesible", async () => {
+    const letras = ["u", "u", "e", "n", "a", "t", "e", "u"];
+    const app = montar();
+    for (let indice = 0; indice < letras.length; indice += 1) {
+      await app.findAll(".libro")[indice]!.trigger("click");
+      const parrafo = app.get(".academia-prosa .parrafo-capitular");
+      const imagen = parrafo.get("img.capitular");
+      expect(imagen.attributes("src")).toBe(`/art/capitular-${letras[indice]}-original.webp`);
+      expect(imagen.attributes("alt")).toBe("");
+      expect(imagen.attributes("aria-hidden")).toBe("true");
+      expect(imagen.attributes("width")).toBe("256");
+      expect(parrafo.get(".sr-only").text().length).toBeGreaterThan(40);
+      await app.get(".academia-indice-acceso").trigger("click");
+    }
+  });
+
+  it("abre directamente la lección indicada por la propiedad leccionInicial", () => {
+    const app = mount(Academia, { props: { leccionInicial: "analisis" } });
+    wrapper = app;
+    expect(app.get(".academia-titulo-leccion").text()).toBe("Análisis de una partida");
+    expect(app.find(".academia-tratado-analisis").exists()).toBe(true);
+    expect(app.find(".academia-introduccion").exists()).toBe(false);
   });
 
   it("la invitación del índice pide volver a la preparación de una partida", async () => {

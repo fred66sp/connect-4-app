@@ -151,18 +151,30 @@ describe("tema", () => {
       "--c4-academia-doble-amenaza": "#d98b78",
       "--c4-academia-superpuestas": "#8bc5d6",
       "--c4-academia-paridad": "#d9ad78",
+      "--c4-academia-defensa": "#a8cf7f",
+      "--c4-academia-iniciativa": "#c5a8ea",
+      "--c4-academia-finales": "#e3a47a",
+      "--c4-academia-analisis": "#8fb8d8",
     };
     const esperadosClaro: Record<string, string> = {
       "--c4-academia-centro": "#134e45",
       "--c4-academia-doble-amenaza": "#7d2a25",
       "--c4-academia-superpuestas": "#164a5c",
       "--c4-academia-paridad": "#6b4226",
+      "--c4-academia-defensa": "#3f6b1f",
+      "--c4-academia-iniciativa": "#4f3a80",
+      "--c4-academia-finales": "#8a4a26",
+      "--c4-academia-analisis": "#1f4c6b",
     };
     const esperadosPapel: Record<string, string> = {
       "--c4-academia-centro-papel": "#0d3b34",
       "--c4-academia-doble-amenaza-papel": "#641d19",
       "--c4-academia-superpuestas-papel": "#0f3445",
       "--c4-academia-paridad-papel": "#4a2c15",
+      "--c4-academia-defensa-papel": "#2f4f16",
+      "--c4-academia-iniciativa-papel": "#3a2a61",
+      "--c4-academia-finales-papel": "#6b371a",
+      "--c4-academia-analisis-papel": "#163a53",
     };
     const luminancia = (hex: string): number => {
       const [r, g, b] = [1, 3, 5].map((inicio) => {

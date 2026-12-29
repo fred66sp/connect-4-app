@@ -2,7 +2,7 @@
 /** Vitrina compacta de condecoraciones del duelo, con el mismo estado que Progreso. */
 import { defineComponent, type PropType } from "vue";
 import type { Logro } from "../progresion/index.ts";
-import { type FormaMedalla, IMAGEN_MEDALLA_LISTA } from "./MedallaLogro.vue";
+import { type FormaMedalla, IMAGEN_MEDALLA_BLOQUEADA_LISTA, IMAGEN_MEDALLA_LISTA } from "./MedallaLogro.vue";
 import { t } from "./textos.ts";
 
 export interface LogroVitrina {
@@ -32,8 +32,10 @@ export default defineComponent({
     },
   },
   methods: {
-    imagen(forma: FormaMedalla): string {
-      return IMAGEN_MEDALLA_LISTA[forma];
+    imagen(logro: LogroVitrina): string {
+      return logro.desbloqueado
+        ? IMAGEN_MEDALLA_LISTA[logro.forma]
+        : IMAGEN_MEDALLA_BLOQUEADA_LISTA[logro.forma];
     },
     estado(logro: LogroVitrina): string {
       return t(logro.desbloqueado ? "progreso.desbloqueado" : "progreso.bloqueado");
@@ -83,7 +85,7 @@ export default defineComponent({
               <span class="vitrina-halo" aria-hidden="true" />
               <img
                 class="vitrina-imagen"
-                :src="imagen(logro.forma)"
+                :src="imagen(logro)"
                 alt=""
                 aria-hidden="true"
                 draggable="false"
@@ -299,8 +301,7 @@ export default defineComponent({
   object-fit: contain;
 }
 .vitrina-logro.bloqueada .vitrina-imagen {
-  filter: grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9);
-  opacity: 0.78;
+  opacity: 0.92;
 }
 .vitrina-halo {
   position: absolute;

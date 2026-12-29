@@ -36,9 +36,12 @@ practicar táctica no dispone de una experiencia local, predecible y privada.
   tiempo y nodos, ejecutados en segundo plano.
 - Cuatro modos declarados (clásica, rápida, mejor de tres y entrenamiento con
   deshacer) y serie al mejor de tres.
-- Academia de Estrategia con cuatro lecciones tácticas guiadas (centro, doble
-  amenaza, amenazas superpuestas y paridad), con demostración sobre el tablero y
-  ejercicios que se repiten sin consecuencias y sin progreso persistido.
+- Academia de Estrategia con ocho lecciones tácticas guiadas (centro, doble
+  amenaza, amenazas superpuestas, paridad, defensa, iniciativa, finales y
+  análisis), con demostración sobre el tablero y ejercicios que se repiten sin
+  consecuencias y sin progreso persistido. Las ocho lecciones tienen su portada
+  ilustrada; si faltara una imagen se muestra una portada provisional con su
+  número romano.
 - Progreso derivado exclusivamente de partidas reales: historial, estadísticas
   y logros objetivos.
 - Privacidad por diseño: sin cuentas, sin red, sin telemetría, sin LLM; los
@@ -143,8 +146,9 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
   `personaje` se normalizan a El Estratega sin descartarse; un `personaje`
   inválido descarta el registro. Los registros antiguos que aún guardaban
   idioma se cargan tolerándolo y no se vuelve a escribir. La elección de
-  personaje es exclusivamente estética: no cambia reglas, capacidades ni
-  dificultad, y se conserva al continuar una partida guardada.
+  personaje no cambia reglas, capacidades ni dificultad y se conserva al
+  continuar una partida guardada; además, cada personalidad acumula sus propias
+  condecoraciones e historial (§7.2) y abre su ficha narrativa (§7.10).
 - Ayudas de dominio (`src/dominio/partida.ts`): contador de sugerencias y de
   deshaceres; `registrarSugerencia` anota una sugerencia sin cambiar tablero ni
   turno; `sugerirColumna` propone una columna con el mismo motor de la IA de
@@ -193,6 +197,16 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
   `titulo` (por defecto `progreso.logros`) y `subtitulo` (vacío por defecto) y
   slot opcional `pie`, sin alterar el comportamiento de la vitrina del duelo
   (ver §7.9).
+- **Por personaje** (`src/progresion/logros.ts`, `historial.ts`): el historial
+  guarda `personaje` en cada registro; los registros antiguos sin ese campo se
+  normalizan al personaje predeterminado (El Estratega) al cargar, sin
+  descartar entradas. `LogrosPorPersonaje` guarda una lista por personalidad;
+  la lista antigua de `connect4.logros` se carga bajo El Estratega. Progreso
+  añade un selector de los cinco personajes que reevalúa las condecoraciones
+  sobre `historialDePersonaje` y muestra el nombre del personaje en el contador;
+  la portada y el duelo muestran las condecoraciones y el subtítulo del
+  personaje activo. El desbloqueo de una partida nueva se evalúa solo contra el
+  historial de su personaje.
 
 ### 7.3 Persistencia y privacidad
 
@@ -222,10 +236,12 @@ desplazamiento en `tema.css`), respeto de `prefers-reduced-motion` (los tokens
 de duración bajan a 0.01 ms y las animaciones y transiciones nuevas se anulan;
 verificado en Chromium en `docs/verificacion.md`) y contraste de los tokens de
 ambos temas. Los diálogos (resultado, confirmación y desbloqueo) usan
-`role="dialog"`, `aria-modal="true"`, foco inicial y cierre con `Escape`; el de
-desbloqueo no atrapa el foco, igual que el de resultado. Los componentes de
-interfaz consumen estos recursos; no hay verificación WCAG sobre interfaz
-montada.
+`role="dialog"`, `aria-modal="true"`, foco inicial, cierre con `Escape` y
+trampa de foco al pulsar Tab (`src/interfaz/foco.ts`); al cerrarse se devuelve
+el foco al control de origen y, si ya no existe, al botón de nueva partida. La
+ficha narrativa (§7.10) mantiene su propia trampa de foco, restaura el foco y
+marca `inert` el contenido de fondo. Los componentes de interfaz consumen estos
+recursos; no hay verificación WCAG sobre interfaz montada.
 
 ### 7.5 Idioma
 
@@ -268,7 +284,7 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   rombo, no solo por color. Los controles comparten el lenguaje victoriano de
   esmalte verde petróleo, pergamino envejecido, placa grabada y esmalte burdeos
   para acciones destructivas; las ocho condecoraciones tienen ilustración WebP
-  propia y estado bloqueado diferenciado con filtro CSS y candado (ver
+  propia y estado bloqueado con ilustración propia en plata y candado (ver
   `docs/DESIGN.md`).
 - Acabado de interacción: la victoria humana se celebra sobre el marco del
   tablero con cartel «Victoria», 14 partículas deterministas, halo y destello
@@ -311,23 +327,31 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   `medalla-cabeza-fria.webp`, `medalla-maestro-de-la-maquina.webp`,
   `medalla-a-pulso.webp`, `medalla-veterano.webp` y
   `medalla-serie-ganada.webp`), cuyos PNG originales se conservan en
-  `docs/connect-iv-v3/medallas/`; `retratoRival` asigna el retrato según el
-  nivel, `retratoPersonaje` según `PERSONAJES_HUMANOS` y los textos
+  `docs/connect-iv-v3/medallas/`. Las condecoraciones bloqueadas tienen sus
+  propias ilustraciones en plata (`medalla-<nombre>-bloqueada.webp`, 400 × 480,
+  y `medalla-<nombre>-bloqueada-lista.webp`, 192 × 230), los diez medallones del
+  duelo viven en `public/art/medallon-<id>-original.webp` (448 × 448 con alfa) y
+  las cinco capitulares de la Academia en
+  `public/art/capitular-<letra>-original.webp` (256 × 256 con alfa). Los paneles
+  del duelo usan los medallones; portada y Configuración conservan el retrato
+  cuadrado. `retratoRival` asigna el retrato según el nivel,
+  `retratoPersonaje` según `PERSONAJES_HUMANOS` y los textos
   `personaje.*`, `retrato.*` y `marca.*` están en castellano. El panel «Tu
   personaje» de «Prepara la partida» se coloca antes de «Rival» con la misma
   rejilla de tarjetas, se refleja en Inicio, Configuración y El duelo y su
   elección es solo estética. Los ficheros
   servidos se optimizaron con vips a los tamaños documentados en
-  `docs/art-exploration/inventario.md` y las fuentes de diseño viven en
+  `docs/art-inventory.md` (inventario vigente; el de `docs/art-exploration/inventario.md` es histórico) y las fuentes de diseño viven en
   `docs/connect-iv-v3/assets/`.
 - PWA: `index.html` declara título, descripción, `theme-color` claro y oscuro,
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra `/sw.js` en
   producción si el navegador soporta service workers. El service worker
-  (`public/sw.js`, caché `connect-iv-v22`) precarga el shell, las fuentes, el
-  arte mínimo —un cielo por defecto, las ocho miniaturas de medalla, los cinco
+  (`public/sw.js`, caché `connect-iv-v26`) precarga el shell, las fuentes, el
+  arte mínimo —un cielo por defecto, las ocho miniaturas de medalla y sus ocho
+  variantes bloqueadas, los diez medallones, las cinco capitulares, los cinco
   retratos de personaje y los ocho AVIF de escena, incluidos los dos de la
-  Academia— y los assets del build; el resto del arte (cielos alternativos
-  y medallas grandes) se cachea bajo demanda. Sirve navegación con red primero y
+  Academia— y los assets del build; el resto del arte (cielos alternativos,
+  fichas de cuerpo entero y medallas grandes) se cachea bajo demanda. Sirve navegación con red primero y
   respaldo cacheado, y assets con caché primero ignorando `Vary`. La operación
   offline en navegador real no está verificada.
 - La interfaz `src/interfaz/App.vue` conecta las vistas de inicio, juego,
@@ -340,12 +364,16 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 - Contenido didáctico en `src/academia/`: `tipos.ts` define el contrato
   (`Leccion`, `Ejercicio`, `PasoEjercicio`, `Demostracion`, `PasoDemostracion`,
   `ExplicacionColumna` y las anotaciones visuales en `TableroConnect` vía
-  `GuiaTablero`); `contenidos.ts` declara `LECCIONES` con cuatro lecciones en
-  orden fijo —`centro` (I, «El dominio del centro»), `doble-amenaza` (II, «La
-  doble amenaza»), `amenazas-superpuestas` (III, «Las amenazas superpuestas») y
-  `paridad` (IV, «La paridad y el control del final»)—, cada una con resumen,
-  explicación, principio, demostración guiada sobre el tablero, ejercicio con
-  pasos y conclusión.
+  `GuiaTablero`); `contenidos.ts` declara `LECCIONES` con ocho lecciones en
+  orden fijo: `centro` (I, «El dominio del centro»), `doble-amenaza` (II, «La
+  doble amenaza»), `amenazas-superpuestas` (III, «Las amenazas superpuestas»),
+  `paridad` (IV, «La paridad y el control del final»), `defensa` (V, «El arte
+  de bloquear»), `iniciativa` (VI, «La iniciativa y la casilla de apoyo»),
+  `finales` (VII, «El final y el tablero lleno») y `analisis` (VIII, «Análisis
+  de una partida»), cada una con resumen, explicación, principio,
+  demostración guiada sobre el tablero, ejercicio con pasos y conclusión. Las
+  cuatro nuevas tienen identidad cromática propia y al menos una prueba
+  específica de su mecánica en `src/academia/academia.test.ts`.
 - `ejercicios.ts` deriva posiciones con el motor existente
   (`tableroDeSecuencia`, `JUGADOR_ACADEMIA`) y ofrece las consultas tácticas
   `jugadasGanadoras` (columna, fila y línea ganadora), `columnasGanadoras`,
@@ -353,7 +381,8 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   `amenazasApiladas` (que descarta los bloqueos rivales que terminan la partida
   antes de la ficha apilada); las anotaciones pedagógicas de la guía se derivan de estas
   consultas y del estado real del tablero, sin tocar las reglas ni el tablero
-  convencional. Los indicadores cubren las cuatro lecciones: la I conserva las
+  convencional. Los indicadores específicos se reservan a las lecciones I–IV
+  (las demás usan los indicadores generales de amenazas, objetivo y apoyo): la I conserva las
   columnas centrales 2–4 y añade las cuatro líneas de conexión tras la jugada
   humana; la II numera las dos amenazas simultáneas; la III marca la casilla
   apilada sobre el objetivo y la línea vertical entre ambas, además del apoyo
@@ -363,12 +392,17 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   caída.
 - La vista `src/interfaz/Academia.vue` (componente `AcademiaEstrategia`) se
   alcanza desde la navegación principal de `App.vue` entre Jugar y
-  Configuración. El índice presenta la introducción completa y cuatro libros con
-  portada y cartela HTML con la anchura principal de 840 px para los bloques
+  Configuración, y acepta la prop `leccionInicial` para abrir una lección
+  concreta desde la portada. El índice presenta la introducción completa y ocho
+  libros con su portada ilustrada —y portada provisional con el número romano
+  como respaldo si faltara una imagen— y cartela HTML con la anchura principal
+  de 840 px para los bloques
   textuales y 1120 px para la colección; al abrir una lección muestra una
   cabecera editorial con miniatura de la portada, sello «Academia de Estrategia ·
   Lección N», título, contexto, acceso al índice y ornamento `separador.svg`, una
-  ficha didáctica con etiqueta, conceptos como cartelas, filete, capitular y
+  ficha didáctica con etiqueta, conceptos como cartelas, filete, capitular
+  ilustrada (`a`, `e`, `n`, `t`, `u`; 256 × 256 con transparencia y texto
+  completo en `.sr-only`; alternativa tipográfica CSS si faltara la imagen) y
   principio como anotación ligera, una composición de dos columnas con la
   conclusión práctica a la derecha, un taller con un único `TableroConnect` de
   la misma escala que el de una partida convencional y el contenido de las fases
@@ -408,7 +442,7 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   convencional (602 px a 768 × 1024 y 311,3 px a 390 × 844 igual que el juego),
   sin desbordamiento horizontal a 768, 390 y 320 px. Las portadas normalizadas
   (1086 × 1448 px, alfa, 3:4) se conservan como originales y se sirven como WebP
-  de 600 × 800 px con alfa; se precargan en la caché `connect-iv-v22`.
+  de 600 × 800 px con alfa; se precargan en la caché `connect-iv-v26`.
 - Textos de interfaz en `src/interfaz/textos.ts` (`academia.*`); los textos
   didácticos viven en `contenidos.ts`. Verificación visual en Chromium real de
   ambos temas y anchos 1440, 768, 390 y 320 px en `docs/verificacion.md`; las
@@ -416,24 +450,51 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   `src/academia/academia.test.ts`, `src/interfaz/Academia.test.ts` y
   `src/interfaz/TableroConnect.test.ts`; la puerta se ejecutó con 16 ficheros y
   228 pruebas en verde, typecheck sin errores y build correcto con 74 módulos.
+  La alineación del 2026-12-29 amplía a ocho lecciones y cubre las nuevas con
+  cuatro pruebas específicas; la puerta queda en 18 ficheros y 263 pruebas.
 
 ### 7.9 Portada (vista Inicio)
 
 La portada es la vista `inicio` de `src/interfaz/App.vue`. Presenta sus
 secciones en este orden: cabecera/hero; «Elige cómo jugar» con las cuatro
-modalidades y la ayuda básica compacta; «Los protagonistas del duelo»; bloque
+modalidades, la previa animada del tablero y la ayuda «Cómo se juega» dentro del
+bloque de la mesa; «Los protagonistas del duelo»; bloque
 «Academia de Estrategia»; «La vitrina de honores.»; y el pie existente.
 
-- **Cabecera y hero**: `.hero` en dos columnas `0.92fr / 1.08fr` con
-  `gap: clamp(18px, 3vw, 36px)`, 1180 px de ancho y 598,8 px de alto a
-  1440 × 900; `.hero-tablero` limitado a `max-width: 480px`. Conserva
-  `TableroConnect` de presentación, `.hero-duelo` con los retratos según
-  `personaje` y `nivel` vigentes y las acciones `jugarRapida`, `configurar` y
-  `continuarPartida` sin cambios de lógica.
+- **Cabecera y hero**: la escena día/noche de portada ocupa ahora todo el hero
+  como fondo a sangre (`parlor-original` / `study-dark-original`, 1672 × 941,
+  fundido inferior); ya no hay panel de pergamino opaco sobre ella. El
+  contenido editorial vive en una columna de hasta 660 px a la izquierda,
+  alineada con la columna de 1180 px de las secciones y alineada arriba del
+  hero (`align-items: start`, con 64–92 px de aire superior), sobre un velo horizontal
+  localizado que arranca en el borde izquierdo de la sección
+  (`.escena-inicio::after`, `rgba(7,18,17)` del 95 % al transparente en el 62 %
+  y con el mismo fundido inferior que la escena), con título y texto claros,
+  indicadores en oro, `.hero-duelo`
+  dentro de la columna con los dos medallones de 46 px y los nombres según
+  `personaje` y `nivel`, y las acciones `jugarRapida`, `configurar` y
+  `continuarPartida`. El hero mide `clamp(560px, 52vw, 880px)` de alto mínimo,
+  alinea su contenido con la columna de 1260 px y anima su entrada con
+  `aparicion`. A ≤980 px la escena pasa a una banda superior de
+  `clamp(220px, 46vw, 380px)` fundida sobre un fondo oscuro y el contenido se
+  apila debajo, legible en ambos temas. La previa del tablero vive en
+  «Elige cómo jugar», dentro de `.inicio-previa`, con una partida de ejemplo
+  determinista (`JUGADAS_PREVIA`, 10 jugadas legales) aislada en
+  `src/interfaz/TableroPrevia.vue`: el tablero SVG de `TableroConnect` se monta
+  una sola vez vacío y estático y las fichas de ejemplo se superponen encima
+  con el mismo dibujo SVG de ficha que usa el juego (gradientes, aro, reflejos,
+  anillo/rombo) en nodos SVG ligeros (sin re-renderizar el tablero ni la
+  portada); avanza cada
+  `DURACION_PREVIA_PASO_MS` solo si la
+  previa está visible en pantalla (IntersectionObserver) y la pestaña activa,
+  se detiene al salir de Inicio o al desmontarse, y queda en la posición
+  inicial con movimiento reducido. Las cuatro parejas día/noche están integradas (ver la actualización
+  del 2026-12-29), con composición idéntica por pareja en portada, duelo,
+  Academia y Progreso/Configuración.
 - **Indicadores del gabinete**: lista `.hero-indicadores` con `aria-label`
   «El gabinete en cifras» (`inicio.indicadores`) y cinco `.hero-indicador`
   (cifra en Cinzel dorada, etiqueta en versalitas y separadores verticales de
-  latón): 5 personalidades, 5 adversarios, 4 modos, 4 tratados y 8
+  latón): 5 personalidades, 5 adversarios, 4 modos, 8 tratados y 8
   condecoraciones. Las cifras se derivan del dominio en `indicadoresInicio`
   (`personajesDisponibles.length`, `nivelesDisponibles.length`,
   `modosDisponibles.length`, `leccionesAcademia.length`,
@@ -461,24 +522,29 @@ modalidades y la ayuda básica compacta; «Los protagonistas del duelo»; bloque
   inputs ni un segundo mecanismo de selección; la persistencia sigue siendo la
   de preferencias (§7.1). En ≤1024 px los paneles se apilan.
 - **Academia en la portada**: importa `LECCIONES` y declara `PORTADAS_ACADEMIA`
-  en `App.vue` con las cuatro portadas WebP originales (600 × 800, 3:4). El
+  en `App.vue` con las ocho portadas WebP originales (600 × 800, 3:4); existe
+  una portada provisional con el número romano como respaldo si faltara una
+  imagen. Cada tratado es un botón que abre directamente su lección mediante
+  `abrirLeccionAcademia` y la prop `leccionInicial` de `Academia.vue`. El
   bloque `.inicio-academia` (1180 × 377,8 px a 1440 × 900) usa materiales
-  oscuros, latón, `esquina.svg` y `separador.svg`, con las cuatro portadas de
-  151,2 × 201,6 px alineadas por su base y numeración/título (`.inicio-tratado-numero`,
+  oscuros, latón, `esquina.svg` y `separador.svg`, con las ocho portadas en dos
+  filas de cuatro, alineadas por su base y numeración/título (`.inicio-tratado-numero`,
   `.inicio-tratado-titulo` con `min-height: calc(1.25em * 3)`) alineados en y
   con independencia de la longitud del título. La acción «Entrar en la
-  Academia.» abre la vista Academia. Los tratados no enlazan a su lección
-  concreta porque `Academia.vue` no expone prop ni ruta para abrir una lección
-  y no se modificó. A ≤1024 px pasa a una columna; a ≤760 px las portadas pasan
-  a 2 columnas (2 + 2 filas).
+  Academia.» abre el índice; cada tratado abre su lección concreta mediante
+  `abrirLeccionAcademia` y la prop `leccionInicial`. Las ocho lecciones tienen
+  su portada ilustrada y la portada provisional con número romano queda como
+  respaldo. A ≤1024 px pasa a una columna; a ≤760 px las portadas pasan a 2
+  columnas (cuatro filas).
 - **Vitrina de honores**: reutiliza `VitrinaLogros.vue` con `logrosVista` y
-  `logrosDesbloqueados` dentro de `.vitrina` (1180 × 371,2 px a 1440 × 900),
-  marco de madera oscura y latón envejecido con interior de terciopelo verde
-  petróleo (`.vitrina-cuerpo`), encabezado «La vitrina de honores.» con
-  subtítulo «Cada victoria escribe una página de tu historia.» y, en el slot
-  `pie`, el contador `inicio.vitrinaContador` («{n} de {total} condecoraciones
-  conseguidas.») y el botón «Consultar mi progreso.» que abre la vista de
-  progreso. Se oculta el `.vitrina-contador` interno en portada; las ocho
+  `logrosDesbloqueados` del personaje activo dentro de `.vitrina` (1180 × 371,2 px
+  a 1440 × 900), marco de madera oscura y latón envejecido con interior de
+  terciopelo verde petróleo (`.vitrina-cuerpo`), encabezado «La vitrina de
+  honores.» con subtítulo «Cada victoria de {personaje} escribe una página de tu
+  historia.» y, en el slot `pie`, el contador
+  `inicio.vitrinaContadorPersonaje` («{personaje}: {n} de {total}
+  condecoraciones conseguidas.») y el botón «Consultar mi progreso.» que abre la
+  vista de progreso. Se oculta el `.vitrina-contador` interno en portada; las ocho
   medallas conservan ilustraciones, estados, rejillas por container queries y
   tooltips accesibles (`role="tooltip"`, `aria-label` y `aria-describedby`),
   visibles con hover y `:focus-within`; los de los extremos quedan dentro del
@@ -493,9 +559,12 @@ modalidades y la ayuda básica compacta; «Los protagonistas del duelo»; bloque
   protagonistas en 3 columnas, indicadores sin separadores y botones de
   Academia y honores a ancho completo. Sin desbordamiento horizontal en 1440,
   1024, 768, 390 y 320 px.
-- **Movimiento**: la animación escalonada `aparicion` incluye `.protagonista`
-  e `.inicio-tratado`; el hover de los libros eleva 4 px; `inicio-halo`
-  recorre las condecoraciones conseguidas. Todo queda anulado en
+- **Movimiento**: la animación escalonada `aparicion` incluye `.protagonista`,
+  `.inicio-tratado` y `.hero-duelo`; el hover de los libros eleva 4 px;
+  `inicio-halo` recorre las condecoraciones conseguidas; la previa del tablero
+  de `.inicio-previa` recorre `JUGADAS_PREVIA` cada 1100 ms con una pausa de
+  2200 ms al terminar y se detiene al salir de Inicio, con la pestaña oculta o
+  con movimiento reducido (queda en la posición inicial). Todo queda anulado en
   `prefers-reduced-motion` (`App.vue` y `VitrinaLogros.vue`).
 - **Textos**: todas las cadenas nuevas viven en `src/interfaz/textos.ts` bajo
   `inicio.*` (`inicio.capitulo`, `inicio.indicadores`, `inicio.indicador.*`,
@@ -505,7 +574,34 @@ modalidades y la ayuda básica compacta; «Los protagonistas del duelo»; bloque
   dependencias ni claves de persistencia; no se modificaron `Academia.vue`,
   motor, IA, dominio, persistencia, progresión, `public/sw.js` ni `public/art`.
 - **Aceptación**: el PO revisó la portada en la aplicación ejecutada y dio su
-  visto bueno el 2026-12-24.
+  visto bueno el 2026-12-24. Los cambios de la alineación del 2026-12-29 están
+  cubiertos por pruebas unitarias; la verificación visual del render
+  corresponde al PO.
+
+### 7.10 Fichas narrativas de personajes y rivales
+
+- **Componente único** (`src/interfaz/FichaPersonaje.vue`): diálogo modal para
+  las diez figuras con nombre, tipo, subtítulo, historia, cita y, en rivales,
+  la dificultad. Se abre desde los retratos de la portada, la previa de
+  Configuración y los paneles del duelo; en la portada y la previa ofrece
+  «Elegir personaje.» o «Elegir adversario.» y en el duelo es solo informativa.
+- **Catálogo y navegación** (`src/interfaz/fichas.ts`): `fichasVecinas` recorre
+  en circular las cinco personalidades o los cinco rivales sin mezclar grupos;
+  `contenidoFicha` compone el contenido desde `textos.ts` (`ficha.*`,
+  `personaje.*`, `rival.*`, `nivel.*`). Las flechas izquierda y derecha del
+  teclado y los botones laterales navegan; `Escape`, el botón de cierre o
+  pulsar el fondo cierran sin cambiar la selección.
+- **Accesibilidad**: `role="dialog"`, `aria-modal="true"`,
+  `aria-labelledby`/`aria-describedby`, foco inicial en el diálogo, trampa de
+  foco con `src/interfaz/foco.ts`, `inert` en cabecera, contenido principal,
+  pie y enlace de salto mientras está abierta, y restauración del foco al
+  origen al cerrar.
+- **Ilustración**: las diez figuras usan su ficha de cuerpo entero recibida
+  (`public/art/ficha-personaje-<id>-original.webp` y
+  `public/art/ficha-rival-<id>-original.webp`, 1024 × 1536 con transparencia,
+  cargadas bajo demanda); el retrato cuadrado 360 × 360 queda como respaldo en
+  el mapa centralizado de `src/interfaz/fichas.ts`. El rival de nivel Normal se
+  llama «La Mecánica» para no coincidir con la personalidad La Ingeniera.
 
 ## 8. Requisitos funcionales
 
@@ -537,7 +633,10 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RF-21 | Guardar y recuperar la instantánea de la partida y de la serie con validación de coherencia. | `src/persistencia/instantanea.ts`: `Instantanea`, `esPartida`, `esSerie`, `esInstantanea`, `cargarInstantanea`, `guardarInstantanea`, `borrarInstantanea` | Implementado |
 | RF-22 | Derivar una entrada de historial por partida terminada y rechazar las que siguen en juego. | `src/progresion/historial.ts`: `crearRegistro`, `cargarHistorial`, `guardarHistorial`, `esHistorial` | Implementado |
 | RF-23 | Calcular estadísticas solo desde el historial real, sin inventar ceros: porcentaje, rachas, duración media, grupos por nivel y modo, actividad de 14 días, y paginar y filtrar el historial completo del más reciente al más antiguo. | `src/progresion/estadisticas.ts`: `calcularEstadisticas`, `porcentaje`, `rachas`, `duracionMedia`, `porNivel`, `porModo`, `actividad`, `paginarHistorial`, `FiltroHistorial`, `PaginaHistorial` | Implementado |
-| RF-24 | Evaluar ocho logros objetivos desde el historial, desbloquearlos una vez, persistirlos y presentarlos al desbloqueo con su medalla y en la vitrina del duelo. | `src/progresion/logros.ts`: `LOGROS`, `cumpleLogro`, `logrosCumplidos`, `nuevosLogros`, `valorLogro`, `cargarLogros`, `guardarLogros`; `src/interfaz/MedallaLogro.vue` (`IMAGEN_MEDALLA`); `src/interfaz/VitrinaLogros.vue`; `src/interfaz/App.vue` (presentación de desbloqueo y vitrina) | Implementado |
+| RF-24 | Evaluar ocho logros objetivos por personaje desde su historial real, desbloquearlos una vez, persistirlos por personaje con migración de la lista antigua a El Estratega y presentarlos al desbloqueo con su medalla y en la vitrina del personaje activo. | `src/progresion/logros.ts`: `LOGROS`, `cumpleLogro`, `logrosCumplidos`, `nuevosLogros`, `valorLogro`, `cargarLogros`, `guardarLogros`, `LogrosPorPersonaje`, `historialDePersonaje`; `src/interfaz/MedallaLogro.vue` (`IMAGEN_MEDALLA`); `src/interfaz/VitrinaLogros.vue`; `src/interfaz/App.vue` (presentación de desbloqueo, selector de Progreso y vitrina) | Implementado |
+| RF-37 | Ofrecer ficha narrativa modal de las cinco personalidades y los cinco rivales, con navegación circular, selección sin duplicar estado y accesibilidad de diálogo. | `src/interfaz/FichaPersonaje.vue`, `fichas.ts`, `textos.ts` (`ficha.*`), `App.vue` | Implementado en código; pruebas en `src/interfaz/fichas.test.ts` y `src/interfaz/App.test.ts`; aceptación visual pendiente |
+| RF-38 | Registrar el personaje en cada partida y normalizar los registros antiguos sin personaje a El Estratega sin perderlos. | `src/progresion/historial.ts`, `src/interfaz/App.vue` | Implementado; pruebas `src/progresion/progresion.test.ts` y `src/interfaz/App.test.ts` |
+| RF-39 | Atrapar el foco en los diálogos modales, devolverlo al origen y marcar el fondo como inerte. | `src/interfaz/foco.ts`, `App.vue`, `FichaPersonaje.vue` | Implementado; `src/interfaz/foco.test.ts` y `src/interfaz/App.test.ts` |
 | RF-25 | Ofrecer todos los textos de interfaz en castellano con interpolación. | `src/interfaz/textos.ts`: `TEXTOS`, `ClaveTexto`, `t`, `interpolar` | Implementado |
 | RF-26 | Sintetizar efectos de sonido reales para jugada humana, máquina, victoria (con nota grave añadida), derrota, empate, deshacer y recompensa, sin ficheros ni fallo si no hay Web Audio. | `src/interfaz/sonido.ts`: `crearReproductorSonido`, `EventoSonido`, `MAXIMA_DURACION_TONO_SEGUNDOS` | Implementado |
 | RF-27 | Ofrecer tokens de tema oscuro (gabinete de aceite) y claro (pergamino) equivalentes, tipografía serif del sistema e Inconsolata local, y estilos de foco y movimiento reducido. | `src/interfaz/tema.css`; `public/fonts/inconsolata-var.woff2` y `OFL-Inconsolata.txt` | Implementado en estilos |
@@ -547,9 +646,9 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 | RF-31 | Mantener la interfaz gráfica de inicio, juego, configuración y progreso. | `src/interfaz/App.vue` | Implementado en código; verificación visual en Chromium realizada (1440, 390 y 320 px, ambos temas y movimiento reducido); aceptación visual del PO pendiente |
 | RF-32 | Mantener la identidad CONNECT IV — El arte de la estrategia con arte local y retratos por nivel. | `index.html`; `public/manifest.webmanifest`; `public/art/`; `textos.ts` (`marca.*`, `retrato.*`); `App.vue` (`retratoRival`) | Implementado en código |
 | RF-33 | Ofrecer cinco personajes humanos seleccionables (El Estratega, La Ingeniera, El Profesor, La Aristócrata y El Capitán) en un panel «Tu personaje» antes de «Rival», persistir la elección y mostrarla en Inicio, Configuración y El duelo sin afectar a las reglas, la dificultad ni los adversarios. | `src/persistencia/preferencias.ts`: `PERSONAJES_HUMANOS`, `PersonajeHumano`; `src/interfaz/App.vue`: `personaje`, `retratoPersonaje`, `nombrePersonaje`, panel `.grupo-personaje`, `previa-personaje`, panel humano del duelo; `src/interfaz/textos.ts`: `personaje.*`, `config.personaje*`, `retrato.personaje`; `public/art/personaje-0-original.webp` a `personaje-4-original.webp` | Implementado en código; composición verificada en Chromium (1440, 1024, 768, 390 y 320 px, ambos temas) con persistencia y recuperación; aceptación visual del PO pendiente |
-| RF-34 | Ofrecer la Academia de Estrategia con cuatro lecciones (centro, doble amenaza, amenazas superpuestas y paridad) con identidad cromática propia por tratado, cabecera editorial con miniatura de portada, y cada una con explicación, ficha didáctica, principio, demostración guiada paso a paso con anterior, siguiente, reinicio y selección directa, ejercicio con comprobación, pista, solución, reinicio, conclusión y navegación entre lecciones. | `src/academia/tipos.ts`: `Leccion`, `Demostracion`, `Ejercicio`, `PasoEjercicio`, `PasoDemostracion`, `ExplicacionColumna`; `src/academia/contenidos.ts`: `LECCIONES`; `src/interfaz/tema.css`: tokens `--c4-academia-*`; `src/interfaz/Academia.vue`: `abrirLeccion`, `cambiarFase`, `practicarLoAprendido`, `irAPasoDemo`, `avanzarDemo`, `retrocederDemo`, `reiniciarDemo`, `jugarColumna`, `comprobar`, `pedirPista`, `verSolucion`, `reiniciarEjercicio`, `leccionAnterior`, `leccionSiguiente`; `src/interfaz/TableroConnect.vue`; `src/interfaz/App.vue`: vista `academia` y componente `Academia` | Implementado y verificado en Chromium real; aceptación visual final del PO pendiente |
+| RF-34 | Ofrecer la Academia de Estrategia con ocho lecciones (centro, doble amenaza, amenazas superpuestas, paridad, defensa, iniciativa, finales y análisis), con `leccionInicial` para abrir una lección desde la portada y ocho portadas ilustradas con respaldo provisional con identidad cromática propia por tratado, cabecera editorial con miniatura de portada, y cada una con explicación, ficha didáctica, principio, demostración guiada paso a paso con anterior, siguiente, reinicio y selección directa, ejercicio con comprobación, pista, solución, reinicio, conclusión y navegación entre lecciones. | `src/academia/tipos.ts`: `Leccion`, `Demostracion`, `Ejercicio`, `PasoEjercicio`, `PasoDemostracion`, `ExplicacionColumna`; `src/academia/contenidos.ts`: `LECCIONES`; `src/interfaz/tema.css`: tokens `--c4-academia-*`; `src/interfaz/Academia.vue`: `abrirLeccion`, `cambiarFase`, `practicarLoAprendido`, `irAPasoDemo`, `avanzarDemo`, `retrocederDemo`, `reiniciarDemo`, `jugarColumna`, `comprobar`, `pedirPista`, `verSolucion`, `reiniciarEjercicio`, `leccionAnterior`, `leccionSiguiente`; `src/interfaz/TableroConnect.vue`; `src/interfaz/App.vue`: vista `academia` y componente `Academia` | Implementado y verificado en Chromium real; aceptación visual final del PO pendiente |
 | RF-35 | Derivar las posiciones y las anotaciones de la Academia con el motor sin DOM —incluidas direcciones de conexión, amenazas apiladas, filas de paridad y fila real de caída—, mantener el estado de demostración y ejercicio solo en memoria local, sin persistir progreso académico ni alterar la configuración al invitar a practicar. | `src/academia/ejercicios.ts`: `JUGADOR_ACADEMIA`, `tableroDeSecuencia`, `jugadasGanadoras`, `columnasGanadoras`, `huecosDe`, `duenoDeLaUltimaFicha`, `direccionesDeConexion`, `amenazasApiladas`; `src/interfaz/Academia.vue`: estado local `leccionActiva`, `fase`, `demoTablero`, `pasoActual`, `tablero`, `guiaDemo`, `guiaPractica`, `irAPasoDemo`, sin almacén; `src/interfaz/TableroConnect.vue`: `CeldaGuia`, `LineaGuia`, `guia-aparecer`; `src/interfaz/App.vue`: `configurar`; `src/interfaz/textos.ts`: `academia.*` | Implementado en código; pruebas `src/academia/academia.test.ts`, `src/interfaz/Academia.test.ts` y `src/interfaz/TableroConnect.test.ts`; sin persistencia académica |
-| RF-36 | Presentar la portada en el orden hero, «Elige cómo jugar» con ayuda compacta, «Los protagonistas del duelo», Academia, «La vitrina de honores.» y pie; indicadores derivados del dominio; selección de personaje y adversario con distintivo y texto accesible; cuatro portadas de los tratados; vitrina reutilizada con props opcionales y slot `pie`; fondo anclado a un viewport; responsive sin desbordamiento y movimiento reducido. | `src/interfaz/App.vue`: `indicadoresInicio`, `PORTADAS_ACADEMIA`, `portadaAcademia`, `leccionesAcademia`, `personajesDisponibles`, `nivelesDisponibles`, `modosDisponibles`, `logrosVista`, `logrosDesbloqueados`, `.hero-indicadores`, `.protagonistas-panel`, `.protagonista-distintivo`, `.inicio-academia`, `.inicio-tratados`, `.inicio-honores`, `.escena-inicio::before`; `src/interfaz/VitrinaLogros.vue`: props `titulo`, `subtitulo`, slot `pie`, `.vitrina-cuerpo`; `src/interfaz/textos.ts`: `inicio.*` | Implementado en código; verificado en Chromium el 2026-12-24 y con 228 pruebas; aceptado por el PO el 2026-12-24 |
+| RF-36 | Presentar la portada en el orden hero con protagonistas, «Elige cómo jugar» con previa animada del tablero y ayuda compacta, «Los protagonistas del duelo», Academia con ocho tratados y acceso directo, «La vitrina de honores.» del personaje activo y pie; indicadores derivados del dominio; selección de personaje y adversario con distintivo y texto accesible; portadas ilustradas con respaldo provisional; fondo anclado a un viewport; responsive sin desbordamiento y movimiento reducido. | `src/interfaz/App.vue`: `indicadoresInicio`, `PORTADAS_ACADEMIA`, `portadaAcademia`, `leccionesAcademia`, `personajesDisponibles`, `nivelesDisponibles`, `modosDisponibles`, `logrosVista`, `logrosDesbloqueados`, `.hero-indicadores`, `.protagonistas-panel`, `.protagonista-distintivo`, `.inicio-academia`, `.inicio-tratados`, `.inicio-honores`, `.escena-inicio::before`; `src/interfaz/VitrinaLogros.vue`: props `titulo`, `subtitulo`, slot `pie`, `.vitrina-cuerpo`; `src/interfaz/textos.ts`: `inicio.*` | Implementado en código; verificado en Chromium el 2026-12-24 y con 228 pruebas; aceptado por el PO el 2026-12-24 |
 
 ## 9. Requisitos no funcionales
 
@@ -595,9 +694,10 @@ La columna «Estado» distingue lo implementado de lo pendiente.
    diccionario castellano está tipada y sin duplicados, y ninguna queda vacía.
 9. Los recursos PWA referenciados (`/manifest.webmanifest`, `/sw.js`,
    `/favicon.svg`) existen, el service worker precarga el arte mínimo (un cielo,
-   las miniaturas de medalla, los cinco retratos de personaje y los ocho AVIF de
+   las miniaturas de medalla y sus variantes bloqueadas, los diez medallones,
+   las cinco capitulares, los cinco retratos de personaje y los ocho AVIF de
    escena, incluidos `academia-dia-original.avif` y
-   `academia-noche-original.avif`) con la caché `connect-iv-v22`
+   `academia-noche-original.avif`) con la caché `connect-iv-v26`
    y el registro se completa; la operación offline en navegador real no está
    verificada.
 10. La interfaz cubre inicio, configuración, juego, resultado y progreso en
@@ -623,7 +723,7 @@ La columna «Estado» distingue lo implementado de lo pendiente.
 12. La portada presenta las secciones en el orden hero, «Elige cómo jugar» con
     ayuda compacta, «Los protagonistas del duelo», Academia, «La vitrina de
     honores.» y pie; los cinco indicadores derivan del dominio (5
-    personalidades, 5 adversarios, 4 modos, 4 tratados y 8 condecoraciones); los
+    personalidades, 5 adversarios, 4 modos, 8 tratados y 8 condecoraciones); los
     diez protagonistas se muestran en orden con selección visual y accesible;
     las cuatro portadas de los tratados se alinean por su base; la vitrina
     reutiliza `VitrinaLogros.vue` con contador real y acción «Consultar mi
@@ -632,3 +732,28 @@ La columna «Estado» distingue lo implementado de lo pendiente.
     `src/interfaz/componentes.test.ts` y 9 de `src/interfaz/textos.test.ts`
     (228 en total), verificado en Chromium el 2026-12-24 (ver
     `docs/verificacion.md`) y aceptado por el PO el 2026-12-24.
+
+### Actualización de la alineación (2026-12-29)
+
+- Puerta ejecutada: `npm test` → 18 ficheros y **263 pruebas en verde**;
+  `npm run typecheck` sin errores; `npm run lint` con 0 errores (74 avisos y
+  2 informaciones de estilo); `npm run build` correcto con 79 módulos.
+- Añadido: ficha narrativa de diez figuras, condecoraciones e historial por
+  personaje con migración de datos antiguos, trampa de foco en diálogos,
+  renombre del rival «La Mecánica», Academia de ocho lecciones, previa animada
+  del tablero en «Elige cómo jugar», acceso directo a cada lección desde la
+  portada y portadas ilustradas para las ocho lecciones.
+- Arte recibido e integrado: las cuatro parejas de escenas día/noche, las diez
+  fichas de cuerpo entero (5 personajes y 5 rivales), las ocho portadas de la
+  Academia, los diez medallones del duelo, las ocho condecoraciones bloqueadas
+  y las cinco capitulares, desde `docs/Connect-IV-muestras-arte.zip`,
+  `docs/Connect-IV-escenas-dia-noche.zip`,
+  `docs/Connect-IV-fichas-personajes-y-rivales.zip`,
+  `docs/Connect-IV-portadas-academia-V-VIII.zip`,
+  `docs/Connect-IV-medallones.zip`,
+  `docs/Connect-IV-condecoraciones-bloqueadas.zip` y
+  `docs/Connect-IV-capitulares.zip`. La caché del service worker pasa a
+  `connect-iv-v26`.
+- Solicitud de arte completada. Quedan solo los recursos opcionales de la
+  sección 8 de `docs/art-exploration/image-prompts-chatgpt.md`; la verificación
+  visual final del render y la aceptación del PO siguen abiertas.

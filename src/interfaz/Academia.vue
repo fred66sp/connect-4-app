@@ -4,7 +4,7 @@
  * El contenido vive en src/academia y las reglas en el motor; este componente
  * solo orquesta el estado de la demostración y del ejercicio.
  */
-import { defineComponent, nextTick } from "vue";
+import { defineComponent, nextTick, type PropType } from "vue";
 import {
   amenazasApiladas,
   direccionesDeConexion,
@@ -46,6 +46,18 @@ const PORTADAS: Record<string, string> = {
   "doble-amenaza": "/art/academia-libro-doble-amenaza-original.webp",
   "amenazas-superpuestas": "/art/academia-libro-amenazas-superpuestas-original.webp",
   paridad: "/art/academia-libro-paridad-original.webp",
+  defensa: "/art/academia-libro-defensa-original.webp",
+  iniciativa: "/art/academia-libro-iniciativa-original.webp",
+  finales: "/art/academia-libro-finales-original.webp",
+  analisis: "/art/academia-libro-analisis-original.webp",
+};
+
+const CAPITULARES: Readonly<Record<string, string>> = {
+  a: "/art/capitular-a-original.webp",
+  e: "/art/capitular-e-original.webp",
+  n: "/art/capitular-n-original.webp",
+  t: "/art/capitular-t-original.webp",
+  u: "/art/capitular-u-original.webp",
 };
 
 function movimiento(columna: number, fila: number, jugador: Jugador): Movimiento {
@@ -55,6 +67,9 @@ function movimiento(columna: number, fila: number, jugador: Jugador): Movimiento
 export default defineComponent({
   name: "AcademiaEstrategia",
   components: { Icono, TableroConnect },
+  props: {
+    leccionInicial: { type: String as PropType<string | null>, default: null },
+  },
   emits: {
     practicar: () => true,
   },
@@ -88,6 +103,10 @@ export default defineComponent({
     },
     leccion(): Leccion | null {
       return LECCIONES.find((leccion) => leccion.id === this.leccionActiva) ?? null;
+    },
+    capitularPrimera(): string | null {
+      const parrafo = this.leccion?.explicacion[0];
+      return parrafo === undefined ? null : this.capitularDe(parrafo);
     },
     indiceLeccion(): number {
       return LECCIONES.findIndex((leccion) => leccion.id === this.leccionActiva);
@@ -195,12 +214,20 @@ export default defineComponent({
       return this.fase === "demostracion" ? this.guiaDemo : this.guiaPractica;
     },
   },
+  created() {
+    if (this.leccionInicial && LECCIONES.some((leccion) => leccion.id === this.leccionInicial)) {
+      this.abrirLeccion(this.leccionInicial);
+    }
+  },
   methods: {
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
       return t(clave, valores);
     },
     portadaDe(id: string): string {
       return PORTADAS[id] ?? "";
+    },
+    tienePortada(id: string): boolean {
+      return Boolean(PORTADAS[id]);
     },
     anadirAmenazas(tablero: Tablero, jugador: Jugador, celdas: CeldaGuia[], lineas: LineaGuia[]): void {
       const jugadas = jugadasGanadoras(tablero, jugador);
@@ -231,6 +258,10 @@ export default defineComponent({
           tipo: "vertical",
         });
       }
+    },
+    capitularDe(parrafo: string): string | null {
+      const inicial = parrafo.trimStart().charAt(0).toLowerCase();
+      return CAPITULARES[inicial] ?? null;
     },
     abrirLeccion(id: string): void {
       this.leccionActiva = id;
@@ -464,6 +495,7 @@ export default defineComponent({
             >
               <span class="libro-portada">
                 <img
+                  v-if="tienePortada(entrada.id)"
                   class="libro-imagen"
                   :src="portadaDe(entrada.id)"
                   alt=""
@@ -471,6 +503,9 @@ export default defineComponent({
                   height="800"
                   draggable="false"
                 >
+                <span v-else class="libro-imagen libro-imagen-provisional" aria-hidden="true">{{
+                  entrada.numero
+                }}</span>
               </span>
               <span class="libro-cartela">
                 <span class="libro-numero" aria-hidden="true">{{ entrada.numero }}</span>
@@ -505,12 +540,21 @@ export default defineComponent({
         <header class="academia-leccion-cabecera">
           <span class="academia-leccion-portada">
             <img
+              v-if="tienePortada(leccion.id)"
               class="academia-leccion-portada-imagen"
               :src="portadaDe(leccion.id)"
               alt=""
               width="600"
               height="800"
               draggable="false"
+            >
+            <span
+              v-else
+              class="academia-leccion-portada-imagen academia-portada-provisional"
+              aria-hidden="true"
+              >{{
+                leccion.numero
+              }}</span
             >
           </span>
           <div class="academia-leccion-identidad">
@@ -540,7 +584,26 @@ export default defineComponent({
           </header>
           <span class="academia-filete" aria-hidden="true"></span>
           <div class="academia-prosa">
-            <p v-for="(parrafo, indice) in leccion.explicacion" :key="indice">{{ parrafo }}</p>
+            <p
+              v-for="(parrafo, indice) in leccion.explicacion"
+              :key="indice"
+              :class="{ 'parrafo-capitular': indice === 0 && capitularPrimera !== null }"
+            >
+              <template v-if="indice === 0 && capitularPrimera !== null">
+                <span class="sr-only">{{ parrafo }}</span>
+                <img
+                  class="capitular"
+                  :src="capitularPrimera"
+                  alt=""
+                  aria-hidden="true"
+                  width="256"
+                  height="256"
+                  decoding="async"
+                  draggable="false"
+                ><span aria-hidden="true" v-text="parrafo.slice(1)"></span>
+              </template>
+              <template v-else>{{ parrafo }}</template>
+            </p>
           </div>
           <blockquote class="academia-principio">
             <span class="academia-principio-etiqueta">{{ texto("academia.principio") }}</span>
@@ -724,6 +787,17 @@ export default defineComponent({
 </template>
 
 <style scoped>
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 /* Materiales del sistema: copiados de App.vue (scoped no alcanza a los hijos). */
 .academia-panel {
   --c4-texto: var(--c4-papel-tinta);
@@ -1121,6 +1195,28 @@ h3 {
     transform var(--c4-dur-micro) var(--c4-curva),
     filter var(--c4-dur-micro) var(--c4-curva);
 }
+.libro-imagen-provisional,
+.academia-portada-provisional {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--c4-laton-medio);
+  border-radius: 4px;
+  background:
+    linear-gradient(160deg, rgba(255, 233, 180, 0.16), transparent 52%),
+    linear-gradient(160deg, var(--c4-esmalte-claro), var(--c4-esmalte-oscuro));
+  color: var(--c4-acento-3);
+  font-family: var(--c4-fuente-titulo);
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 233, 180, 0.24),
+    0 10px 16px -12px rgba(0, 0, 0, 0.7);
+}
+.libro-imagen-provisional {
+  font-size: clamp(28px, 3vw, 44px);
+}
+.academia-portada-provisional {
+  font-size: clamp(15px, 1.6vw, 20px);
+}
 .libro-cartela {
   display: grid;
   flex: 1;
@@ -1248,6 +1344,26 @@ h3 {
 .academia-tratado-paridad {
   --academia-acento: var(--c4-academia-paridad);
   --academia-acento-papel: var(--c4-academia-paridad-papel);
+}
+.libro-defensa,
+.academia-tratado-defensa {
+  --academia-acento: var(--c4-academia-defensa);
+  --academia-acento-papel: var(--c4-academia-defensa-papel);
+}
+.libro-iniciativa,
+.academia-tratado-iniciativa {
+  --academia-acento: var(--c4-academia-iniciativa);
+  --academia-acento-papel: var(--c4-academia-iniciativa-papel);
+}
+.libro-finales,
+.academia-tratado-finales {
+  --academia-acento: var(--c4-academia-finales);
+  --academia-acento-papel: var(--c4-academia-finales-papel);
+}
+.libro-analisis,
+.academia-tratado-analisis {
+  --academia-acento: var(--c4-academia-analisis);
+  --academia-acento-papel: var(--c4-academia-analisis-papel);
 }
 .academia-leccion-cabecera {
   position: relative;
@@ -1384,7 +1500,18 @@ h3 {
   font-size: clamp(16.5px, 1.5vw, 18px);
   line-height: 1.65;
 }
-.academia-prosa p:first-child::first-letter {
+.academia-prosa p.parrafo-capitular {
+  display: flow-root;
+}
+.academia-prosa .capitular {
+  float: left;
+  width: 5.25rem;
+  height: auto;
+  margin: 0.3rem 0.7rem 0.2rem 0;
+  border-radius: 3px;
+  filter: drop-shadow(0 3px 5px rgba(8, 4, 2, 0.4));
+}
+.academia-prosa p:first-child:not(.parrafo-capitular)::first-letter {
   float: left;
   margin: 0.06em 0.1em 0 0;
   color: var(--academia-acento-papel, var(--c4-papel-acento));

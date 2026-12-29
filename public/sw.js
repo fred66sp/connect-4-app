@@ -8,7 +8,7 @@
  * ignoran `Vary` para que el offline no quede en blanco con servidores que
  * emiten `Vary: Origin`. Sin backend ni servicios externos.
  */
-const CACHE = "connect-iv-v22";
+const CACHE = "connect-iv-v26";
 const FIJOS = [
   "/",
   "/index.html",
@@ -41,6 +41,10 @@ const FIJOS = [
   "/art/academia-libro-doble-amenaza-original.webp",
   "/art/academia-libro-amenazas-superpuestas-original.webp",
   "/art/academia-libro-paridad-original.webp",
+  "/art/academia-libro-defensa-original.webp",
+  "/art/academia-libro-iniciativa-original.webp",
+  "/art/academia-libro-finales-original.webp",
+  "/art/academia-libro-analisis-original.webp",
   "/art/rival-0-original.webp",
   "/art/rival-1-original.webp",
   "/art/rival-2-original.webp",
@@ -54,6 +58,29 @@ const FIJOS = [
   "/art/medalla-a-pulso-lista.webp",
   "/art/medalla-veterano-lista.webp",
   "/art/medalla-serie-ganada-lista.webp",
+  "/art/medalla-primera-victoria-bloqueada-lista.webp",
+  "/art/medalla-en-racha-bloqueada-lista.webp",
+  "/art/medalla-rival-domado-bloqueada-lista.webp",
+  "/art/medalla-cabeza-fria-bloqueada-lista.webp",
+  "/art/medalla-maestro-de-la-maquina-bloqueada-lista.webp",
+  "/art/medalla-a-pulso-bloqueada-lista.webp",
+  "/art/medalla-veterano-bloqueada-lista.webp",
+  "/art/medalla-serie-ganada-bloqueada-lista.webp",
+  "/art/capitular-a-original.webp",
+  "/art/capitular-e-original.webp",
+  "/art/capitular-n-original.webp",
+  "/art/capitular-t-original.webp",
+  "/art/capitular-u-original.webp",
+  "/art/medallon-estratega-original.webp",
+  "/art/medallon-ingeniera-original.webp",
+  "/art/medallon-profesor-original.webp",
+  "/art/medallon-aristocrata-original.webp",
+  "/art/medallon-capitan-original.webp",
+  "/art/medallon-principiante-original.webp",
+  "/art/medallon-facil-original.webp",
+  "/art/medallon-normal-original.webp",
+  "/art/medallon-dificil-original.webp",
+  "/art/medallon-experto-original.webp",
 ];
 
 self.addEventListener("install", (evento) => {

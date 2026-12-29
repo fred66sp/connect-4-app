@@ -17,6 +17,28 @@ export const IMAGEN_MEDALLA: Readonly<Record<FormaMedalla, string>> = {
   tres_estrellas: "/art/medalla-serie-ganada.webp",
 };
 
+export const IMAGEN_MEDALLA_BLOQUEADA: Readonly<Record<FormaMedalla, string>> = {
+  estrella: "/art/medalla-primera-victoria-bloqueada.webp",
+  engranajes: "/art/medalla-en-racha-bloqueada.webp",
+  torre: "/art/medalla-rival-domado-bloqueada.webp",
+  cristal: "/art/medalla-cabeza-fria-bloqueada.webp",
+  copa: "/art/medalla-maestro-de-la-maquina-bloqueada.webp",
+  rayo: "/art/medalla-a-pulso-bloqueada.webp",
+  corona: "/art/medalla-veterano-bloqueada.webp",
+  tres_estrellas: "/art/medalla-serie-ganada-bloqueada.webp",
+};
+
+export const IMAGEN_MEDALLA_BLOQUEADA_LISTA: Readonly<Record<FormaMedalla, string>> = {
+  estrella: "/art/medalla-primera-victoria-bloqueada-lista.webp",
+  engranajes: "/art/medalla-en-racha-bloqueada-lista.webp",
+  torre: "/art/medalla-rival-domado-bloqueada-lista.webp",
+  cristal: "/art/medalla-cabeza-fria-bloqueada-lista.webp",
+  copa: "/art/medalla-maestro-de-la-maquina-bloqueada-lista.webp",
+  rayo: "/art/medalla-a-pulso-bloqueada-lista.webp",
+  corona: "/art/medalla-veterano-bloqueada-lista.webp",
+  tres_estrellas: "/art/medalla-serie-ganada-bloqueada-lista.webp",
+};
+
 export const IMAGEN_MEDALLA_LISTA: Readonly<Record<FormaMedalla, string>> = {
   estrella: "/art/medalla-primera-victoria-lista.webp",
   engranajes: "/art/medalla-en-racha-lista.webp",
@@ -39,7 +61,9 @@ export default defineComponent({
   },
   computed: {
     imagen(): string {
-      return IMAGEN_MEDALLA_LISTA[this.forma];
+      return this.desbloqueado
+        ? IMAGEN_MEDALLA_LISTA[this.forma]
+        : IMAGEN_MEDALLA_BLOQUEADA_LISTA[this.forma];
     },
     estado(): string {
       return t(this.desbloqueado ? "progreso.desbloqueado" : "progreso.bloqueado");
@@ -129,8 +153,7 @@ export default defineComponent({
   aspect-ratio: 5 / 6;
 }
 .bloqueada .medalla-imagen {
-  filter: grayscale(0.7) sepia(0.5) saturate(0.5) brightness(0.78) contrast(0.9);
-  opacity: 0.78;
+  opacity: 0.94;
 }
 .candado {
   position: absolute;

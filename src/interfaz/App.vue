@@ -52,8 +52,11 @@ import {
   type FiltroHistorial,
   guardarHistorial,
   guardarLogros,
+  historialDePersonaje,
   LOGROS,
+  LOGROS_POR_PERSONAJE_VACIO,
   type Logro,
+  type LogrosPorPersonaje,
   nuevosLogros,
   paginarHistorial,
   type RegistroPartida,
@@ -62,6 +65,10 @@ import {
 } from "../progresion/index.ts";
 import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
+import { DURACION_PREVIA_PASO_MS, estadoPrevia, JUGADAS_PREVIA } from "./demo-previa.ts";
+import FichaPersonaje from "./FichaPersonaje.vue";
+import type { FichaReferencia } from "./fichas.ts";
+import { atraparFoco } from "./foco.ts";
 import Icono, { type NombreIcono } from "./Icono.vue";
 import { crearGestorIa, type FuenteIa, type GestorIa } from "./ia-gestor.ts";
 import MedallaLogro, { type FormaMedalla, IMAGEN_MEDALLA } from "./MedallaLogro.vue";
@@ -71,6 +78,7 @@ import ProgresoDonut from "./ProgresoDonut.vue";
 import ProgresoLinea from "./ProgresoLinea.vue";
 import { crearReproductorSonido, type EventoSonido, type ReproductorSonido } from "./sonido.ts";
 import TableroConnect from "./TableroConnect.vue";
+import TableroPrevia from "./TableroPrevia.vue";
 import { type ClaveTexto, t } from "./textos.ts";
 import VitrinaLogros from "./VitrinaLogros.vue";
 
@@ -94,11 +102,34 @@ export const RETRATO_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
   capitan: "/art/personaje-4-original.webp",
 };
 
+/** Medallones con alfa para los paneles del duelo. */
+export const MEDALLON_PERSONAJE: Readonly<Record<PersonajeHumano, string>> = {
+  estratega: "/art/medallon-estratega-original.webp",
+  ingeniera: "/art/medallon-ingeniera-original.webp",
+  profesor: "/art/medallon-profesor-original.webp",
+  aristocrata: "/art/medallon-aristocrata-original.webp",
+  capitan: "/art/medallon-capitan-original.webp",
+};
+
+export const MEDALLON_RIVAL: Readonly<Record<NivelIa, string>> = {
+  principiante: "/art/medallon-principiante-original.webp",
+  facil: "/art/medallon-facil-original.webp",
+  normal: "/art/medallon-normal-original.webp",
+  dificil: "/art/medallon-dificil-original.webp",
+  experto: "/art/medallon-experto-original.webp",
+};
+
+export { DURACION_PREVIA_PASO_MS, JUGADAS_PREVIA };
+
 export const PORTADAS_ACADEMIA = {
   centro: "/art/academia-libro-centro-original.webp",
   "doble-amenaza": "/art/academia-libro-doble-amenaza-original.webp",
   "amenazas-superpuestas": "/art/academia-libro-amenazas-superpuestas-original.webp",
   paridad: "/art/academia-libro-paridad-original.webp",
+  defensa: "/art/academia-libro-defensa-original.webp",
+  iniciativa: "/art/academia-libro-iniciativa-original.webp",
+  finales: "/art/academia-libro-finales-original.webp",
+  analisis: "/art/academia-libro-analisis-original.webp",
 } as const;
 
 /** Cielos de cabecera: uno al azar por carga, todos del mismo estilo grabado. */
@@ -157,8 +188,10 @@ function crearFuenteNavegador(): FuenteIa {
 export default defineComponent({
   name: "AppConnect4",
   components: {
+    FichaPersonaje,
     Icono,
     TableroConnect,
+    TableroPrevia,
     Academia,
     ProgresoDonut,
     ProgresoBarras,
@@ -183,7 +216,8 @@ export default defineComponent({
       historial: [] as readonly RegistroPartida[],
       filtroHistorial: "todas" as FiltroHistorial,
       paginaHistorialActual: 1,
-      logros: [] as readonly Logro[],
+      logros: { ...LOGROS_POR_PERSONAJE_VACIO } as LogrosPorPersonaje,
+      personajeLogros: null as PersonajeHumano | null,
       instantaneaPendiente: null as Instantanea | null,
       almacenLleno: false,
       anuncio: "",
@@ -199,6 +233,9 @@ export default defineComponent({
       temporizadorResplandor: null as number | null,
       resultadoAbierto: false,
       confirmacion: false,
+      fichaAbierta: null as FichaReferencia | null,
+      focoPrevio: null as HTMLElement | null,
+      leccionInicialAcademia: null as string | null,
       columnaSugerida: null as number | null,
       hoy: "",
       ahoraMs: 0,
@@ -278,6 +315,9 @@ export default defineComponent({
       if (this.logroActual) return "logro";
       if (this.resultadoAbierto) return "resultado";
       return this.confirmacion ? "confirmacion" : null;
+    },
+    puedeElegirFicha(): boolean {
+      return this.fichaAbierta !== null && this.vista !== "juego";
     },
     logroActualVista(): { nombre: string; descripcion: string; imagen: string } {
       const id = this.logroActual;
@@ -360,24 +400,7 @@ export default defineComponent({
       });
     },
     tableroPrevia(): Tablero {
-      let tablero = crearTablero();
-      const jugadas: readonly (readonly [number, Jugador])[] = [
-        [3, 1],
-        [3, 2],
-        [2, 1],
-        [4, 2],
-        [1, 1],
-        [5, 2],
-        [3, 1],
-        [4, 2],
-        [4, 1],
-        [2, 2],
-      ];
-      for (const [columna, jugador] of jugadas) {
-        const resultado = soltar(tablero, columna, jugador);
-        if (resultado) tablero = resultado.tablero;
-      }
-      return tablero;
+      return estadoPrevia(JUGADAS_PREVIA.length).tablero;
     },
     estadisticas() {
       return calcularEstadisticas(this.historial, this.hoy);
@@ -407,6 +430,18 @@ export default defineComponent({
         detalle: `${grupo.victorias}/${grupo.partidas}`,
       }));
     },
+    personajeLogrosActivo(): PersonajeHumano {
+      return this.personajeLogros ?? this.personaje;
+    },
+    personajesLogros(): { id: PersonajeHumano; nombre: string }[] {
+      return PERSONAJES_HUMANOS.map((id) => ({
+        id,
+        nombre: this.texto(`personaje.${id}` as ClaveTexto),
+      }));
+    },
+    historialLogros(): readonly RegistroPartida[] {
+      return historialDePersonaje(this.historial, this.personajeLogrosActivo);
+    },
     logrosVista(): {
       id: Logro;
       nombre: string;
@@ -415,23 +450,25 @@ export default defineComponent({
       forma: FormaMedalla;
       progresoTexto: string;
     }[] {
+      const desbloqueados = this.logros[this.personajeLogrosActivo] ?? [];
+      const historial = this.historialLogros;
       return LOGROS.map((definicion) => {
         const id = definicion.id as Logro;
         return {
           id,
           nombre: this.texto(`logro.${id}` as ClaveTexto),
           descripcion: this.texto(`logro.${id}.desc` as ClaveTexto),
-          desbloqueado: this.logros.includes(id),
+          desbloqueado: desbloqueados.includes(id),
           forma: FORMAS_LOGRO[id] ?? "estrella",
           progresoTexto: this.texto("progreso.progresoLogro", {
-            valor: valorLogro(id, this.historial),
+            valor: valorLogro(id, historial),
             meta: definicion.meta,
           }),
         };
       });
     },
     logrosDesbloqueados(): number {
-      return this.logros.length;
+      return (this.logros[this.personajeLogrosActivo] ?? []).length;
     },
     deshacerDisponible(): boolean {
       return this.partida !== null && deshacerPermitido(this.partida);
@@ -453,7 +490,28 @@ export default defineComponent({
     modal: {
       flush: "post",
       handler(tipo: string | null, anterior: string | null) {
-        if (tipo === null && anterior !== null) this.dispararResplandor();
+        if (tipo !== null && anterior === null) {
+          const activo = document.activeElement;
+          this.focoPrevio = activo instanceof HTMLElement ? markRaw(activo) : null;
+        }
+        if (tipo === null && anterior !== null) {
+          this.dispararResplandor();
+          const previo = this.focoPrevio;
+          this.focoPrevio = null;
+          const origenValido =
+            previo instanceof HTMLElement &&
+            previo.isConnected &&
+            previo !== document.body &&
+            previo !== document.documentElement &&
+            !(previo as HTMLButtonElement).disabled;
+          if (origenValido && previo) {
+            previo.focus();
+          } else {
+            const respaldo = this.$refs.nueva;
+            if (respaldo instanceof HTMLElement) respaldo.focus();
+          }
+          return;
+        }
         if (tipo === "logro") return;
         const destino = this.$refs[tipo ?? "nueva"];
         if (destino instanceof HTMLElement) destino.focus();
@@ -490,6 +548,7 @@ export default defineComponent({
       this.persistirPreferencias();
     },
     personaje() {
+      this.personajeLogros = null;
       this.persistirPreferencias();
     },
   },
@@ -515,6 +574,27 @@ export default defineComponent({
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
       return t(clave, valores);
     },
+    atraparFocoModal(evento: KeyboardEvent): void {
+      const dialogo = evento.currentTarget;
+      if (dialogo instanceof HTMLElement) atraparFoco(dialogo, evento);
+    },
+    abrirFicha(ficha: FichaReferencia): void {
+      if (this.modal) return;
+      this.fichaAbierta = ficha;
+    },
+    cerrarFicha(): void {
+      this.fichaAbierta = null;
+    },
+    navegarFicha(ficha: FichaReferencia): void {
+      this.fichaAbierta = ficha;
+    },
+    elegirFicha(): void {
+      const ficha = this.fichaAbierta;
+      if (!ficha) return;
+      if (ficha.tipo === "personaje") this.personaje = ficha.id;
+      else this.nivel = ficha.id;
+      this.fichaAbierta = null;
+    },
     nombreNivel(nivel: NivelIa): string {
       return this.texto(`nivel.${nivel}` as ClaveTexto);
     },
@@ -536,8 +616,17 @@ export default defineComponent({
     retratoPersonaje(personaje: PersonajeHumano): string {
       return RETRATO_PERSONAJE[personaje];
     },
+    medallonPersonaje(personaje: PersonajeHumano): string {
+      return MEDALLON_PERSONAJE[personaje];
+    },
+    medallonRival(nivel: NivelIa): string {
+      return MEDALLON_RIVAL[nivel];
+    },
     portadaAcademia(id: string): string {
       return PORTADAS_ACADEMIA[id as keyof typeof PORTADAS_ACADEMIA] ?? "";
+    },
+    tienePortadaAcademia(id: string): boolean {
+      return Boolean(PORTADAS_ACADEMIA[id as keyof typeof PORTADAS_ACADEMIA]);
     },
     nombreModo(modo: ModoJuego): string {
       return this.texto(`modo.${modo}` as ClaveTexto);
@@ -546,6 +635,8 @@ export default defineComponent({
       return this.texto(`modo.${modo}.desc` as ClaveTexto);
     },
     cambiarVista(vista: Vista): void {
+      this.fichaAbierta = null;
+      if (vista === "academia") this.leccionInicialAcademia = null;
       if (vista === "juego") {
         this.abrirJuego();
         return;
@@ -585,6 +676,11 @@ export default defineComponent({
     configurar(): void {
       this.vista = "configuracion";
     },
+    abrirLeccionAcademia(id: string): void {
+      this.fichaAbierta = null;
+      this.leccionInicialAcademia = id;
+      this.vista = "academia";
+    },
     jugarRapida(): void {
       this.modo = "rapida";
       this.comienza = "humano";
@@ -600,6 +696,7 @@ export default defineComponent({
       }
     },
     empezarPartida(): void {
+      this.fichaAbierta = null;
       this.cancelarIa();
       this.limpiarCelebracion();
       this.instantaneaPendiente = null;
@@ -702,6 +799,7 @@ export default defineComponent({
         fecha: new Date().toISOString(),
         duracionMs: this.duracionFinalMs,
         serie: serieFinal,
+        personaje: this.personaje,
       });
       if (registro) {
         // Otra pestaña puede haber guardado partidas mientras esta jugaba: se fusiona antes de escribir.
@@ -718,8 +816,13 @@ export default defineComponent({
         const guardados = cargarLogros(this.almacen);
         if (guardados.ok) logrosBase = guardados.valor;
       }
-      const desbloqueados = nuevosLogros(this.historial, logrosBase);
-      this.logros = [...logrosBase, ...desbloqueados];
+      const delPersonaje = logrosBase[this.personaje] ?? [];
+      const desbloqueados = nuevosLogros(historialDePersonaje(this.historial, this.personaje), delPersonaje);
+      const logrosActualizados: LogrosPorPersonaje = {
+        ...logrosBase,
+        [this.personaje]: [...delPersonaje, ...desbloqueados],
+      };
+      this.logros = logrosActualizados;
       if (desbloqueados.length > 0) this.resplandorPendiente = [...desbloqueados];
       if (desbloqueados.length > 0 && this.almacen && !guardarLogros(this.almacen, this.logros)) {
         this.almacenLleno = true;
@@ -841,6 +944,9 @@ export default defineComponent({
     },
     cancelarNueva(): void {
       this.confirmacion = false;
+    },
+    elegirPersonajeLogros(personaje: PersonajeHumano): void {
+      this.personajeLogros = personaje;
     },
     deshacer(): void {
       if (!this.partida) return;
@@ -1070,9 +1176,11 @@ export default defineComponent({
   <div class="aplicacion">
     <div class="ambiente" aria-hidden="true" />
 
-    <a class="salto-contenido" href="#contenido" :inert="!!modal">{{ texto("nav.saltar") }}</a>
+    <a class="salto-contenido" href="#contenido" :inert="modal || fichaAbierta ? true : undefined">{{
+      texto("nav.saltar")
+    }}</a>
 
-    <header class="cabecera" :inert="!!modal">
+    <header class="cabecera" :inert="modal || fichaAbierta ? true : undefined">
       <button class="marca" type="button" @click="irAInicio">
         <img class="marca-sky" :src="cielo" alt="" aria-hidden="true">
         <span class="marca-cartela">
@@ -1126,15 +1234,32 @@ export default defineComponent({
       </div>
     </header>
 
-    <main id="contenido" class="contenido" tabindex="-1">
+    <main id="contenido" class="contenido" tabindex="-1" :inert="fichaAbierta ? true : undefined">
       <!-- Inicio -->
       <section v-if="vista === 'inicio'" class="vista inicio" aria-labelledby="titulo-inicio">
         <div class="escena escena-inicio">
-          <div class="hero panel pergamino">
+          <div class="hero">
             <div class="hero-texto">
               <p class="etiqueta">{{ texto("inicio.capitulo") }}</p>
               <h1 id="titulo-inicio">{{ texto("inicio.titulo") }}</h1>
               <p class="hero-descripcion">{{ texto("inicio.descripcion") }}</p>
+              <div class="hero-duelo" aria-hidden="true">
+                <figure class="hero-jugador">
+                  <img
+                    class="hero-medallon"
+                    :src="medallonPersonaje(personaje)"
+                    alt=""
+                    width="448"
+                    height="448"
+                  >
+                  <figcaption>{{ nombrePersonaje(personaje) }}</figcaption>
+                </figure>
+                <span class="versus">vs</span>
+                <figure class="hero-jugador">
+                  <img class="hero-medallon" :src="medallonRival(nivel)" alt="" width="448" height="448">
+                  <figcaption>{{ nombreRival(nivel) }}</figcaption>
+                </figure>
+              </div>
               <ul class="hero-indicadores" :aria-label="texto('inicio.indicadores')">
                 <li v-for="indicador in indicadoresInicio" :key="indicador.clave" class="hero-indicador">
                   <span class="hero-indicador-cifra">{{ indicador.valor }}</span>
@@ -1156,29 +1281,6 @@ export default defineComponent({
                 <span class="continuar-detalle">{{ etiquetaReanudar }}</span>
                 <Icono nombre="flecha" />
               </button>
-            </div>
-            <div class="hero-escena" aria-hidden="true">
-              <div class="hero-duelo">
-                <figure class="hero-jugador">
-                  <img class="retrato" :src="retratoPersonaje(personaje)" alt="" width="144" height="144">
-                  <figcaption>{{ nombrePersonaje(personaje) }}</figcaption>
-                </figure>
-                <span class="versus">vs</span>
-                <figure class="hero-jugador">
-                  <img class="retrato" :src="retratoRival(nivel)" alt="" width="144" height="144">
-                  <figcaption>{{ nombreRival(nivel) }}</figcaption>
-                </figure>
-              </div>
-              <div class="hero-tablero tablero-previa">
-                <TableroConnect
-                  :tablero="tableroPrevia"
-                  :turno="1"
-                  :linea="null"
-                  :ultima="null"
-                  deshabilitado
-                  :animar="false"
-                />
-              </div>
             </div>
           </div>
         </div>
@@ -1203,13 +1305,21 @@ export default defineComponent({
             </button>
           </div>
 
-          <section class="como-jugar panel pergamino" :aria-label="texto('inicio.comoJugar')">
-            <h3 class="como-jugar-titulo">{{ texto("inicio.comoJugar") }}</h3>
-            <ol>
-              <li>{{ texto("inicio.regla1") }}</li>
-              <li>{{ texto("inicio.regla2") }}</li>
-              <li>{{ texto("inicio.regla3") }}</li>
-            </ol>
+          <section class="inicio-previa panel pergamino" aria-labelledby="titulo-previa">
+            <div class="inicio-previa-texto">
+              <p class="etiqueta">{{ texto("inicio.previaEtiqueta") }}</p>
+              <h3 id="titulo-previa">{{ texto("inicio.previaTitulo") }}</h3>
+              <p>{{ texto("inicio.previaDesc") }}</p>
+              <section class="como-jugar" :aria-label="texto('inicio.comoJugar')">
+                <h4 class="como-jugar-titulo">{{ texto("inicio.comoJugar") }}</h4>
+                <ol>
+                  <li>{{ texto("inicio.regla1") }}</li>
+                  <li>{{ texto("inicio.regla2") }}</li>
+                  <li>{{ texto("inicio.regla3") }}</li>
+                </ol>
+              </section>
+            </div>
+            <TableroPrevia />
           </section>
         </section>
 
@@ -1233,7 +1343,13 @@ export default defineComponent({
                   :class="{ seleccionado: personaje === opcion }"
                 >
                   <figure class="protagonista-ficha">
-                    <span class="protagonista-marco">
+                    <button
+                      type="button"
+                      class="protagonista-marco"
+                      :aria-label="texto('ficha.abrir', { personaje: nombrePersonaje(opcion) })"
+                      aria-haspopup="dialog"
+                      @click="abrirFicha({ tipo: 'personaje', id: opcion })"
+                    >
                       <span v-if="personaje === opcion" class="protagonista-distintivo" aria-hidden="true">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                           <path d="M6.5 12.4l3.5 3.5 7.5-8.1" />
@@ -1246,7 +1362,7 @@ export default defineComponent({
                         width="144"
                         height="144"
                       >
-                    </span>
+                    </button>
                     <figcaption>
                       <strong class="protagonista-nombre">{{ nombrePersonaje(opcion) }}</strong>
                       <span v-if="personaje === opcion" class="sr-only">
@@ -1279,7 +1395,13 @@ export default defineComponent({
                   :class="{ seleccionado: nivel === opcion }"
                 >
                   <figure class="protagonista-ficha">
-                    <span class="protagonista-marco">
+                    <button
+                      type="button"
+                      class="protagonista-marco"
+                      :aria-label="texto('ficha.abrir', { personaje: nombreRival(opcion) })"
+                      aria-haspopup="dialog"
+                      @click="abrirFicha({ tipo: 'rival', id: opcion })"
+                    >
                       <span v-if="nivel === opcion" class="protagonista-distintivo" aria-hidden="true">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                           <path d="M6.5 12.4l3.5 3.5 7.5-8.1" />
@@ -1292,7 +1414,7 @@ export default defineComponent({
                         width="144"
                         height="144"
                       >
-                    </span>
+                    </button>
                     <figcaption>
                       <strong class="protagonista-nombre">{{ nombreRival(opcion) }}</strong>
                       <span class="protagonista-nivel">{{ nombreNivel(opcion) }}</span>
@@ -1334,21 +1456,32 @@ export default defineComponent({
                 :class="`inicio-tratado-${leccion.id}`"
               >
                 <figure class="inicio-tratado-figura">
-                  <span class="inicio-tratado-portada">
-                    <img
-                      :src="portadaAcademia(leccion.id)"
-                      alt=""
-                      width="600"
-                      height="800"
-                      loading="lazy"
-                      decoding="async"
-                      draggable="false"
-                    >
-                  </span>
-                  <figcaption class="inicio-tratado-cartela">
-                    <span class="inicio-tratado-numero">{{ leccion.numero }}</span>
-                    <span class="inicio-tratado-titulo">{{ leccion.titulo }}</span>
-                  </figcaption>
+                  <button
+                    type="button"
+                    class="inicio-tratado-boton"
+                    :aria-label="texto('academia.abrir', { numero: leccion.numero, titulo: leccion.titulo })"
+                    @click="abrirLeccionAcademia(leccion.id)"
+                  >
+                    <span class="inicio-tratado-portada">
+                      <img
+                        v-if="tienePortadaAcademia(leccion.id)"
+                        :src="portadaAcademia(leccion.id)"
+                        alt=""
+                        width="600"
+                        height="800"
+                        loading="lazy"
+                        decoding="async"
+                        draggable="false"
+                      >
+                      <span v-else class="inicio-tratado-portada-provisional" aria-hidden="true">{{
+                        leccion.numero
+                      }}</span>
+                    </span>
+                    <span class="inicio-tratado-cartela">
+                      <span class="inicio-tratado-numero">{{ leccion.numero }}</span>
+                      <span class="inicio-tratado-titulo">{{ leccion.titulo }}</span>
+                    </span>
+                  </button>
                 </figure>
               </li>
             </ul>
@@ -1361,12 +1494,18 @@ export default defineComponent({
             :logros="logrosVista"
             :desbloqueados="logrosDesbloqueados"
             :titulo="texto('inicio.vitrinaTitulo')"
-            :subtitulo="texto('inicio.vitrinaSubtitulo')"
+            :subtitulo="texto('inicio.vitrinaSubtituloPersonaje', { personaje: nombrePersonaje(personaje) })"
           >
             <template #pie>
               <div class="inicio-honores-pie">
                 <p class="inicio-honores-contador">
-                  {{ texto("inicio.vitrinaContador", { n: logrosDesbloqueados, total: logrosVista.length }) }}
+                  {{
+                    texto("inicio.vitrinaContadorPersonaje", {
+                      personaje: nombrePersonaje(personaje),
+                      n: logrosDesbloqueados,
+                      total: logrosVista.length,
+                    })
+                  }}
                 </p>
                 <button class="boton secundario" type="button" @click="cambiarVista('progreso')">
                   <Icono nombre="progreso" />
@@ -1379,7 +1518,11 @@ export default defineComponent({
       </section>
 
       <!-- Academia -->
-      <Academia v-else-if="vista === 'academia'" @practicar="configurar" />
+      <Academia
+        v-else-if="vista === 'academia'"
+        :leccion-inicial="leccionInicialAcademia"
+        @practicar="configurar"
+      />
 
       <!-- Configuración -->
       <section
@@ -1495,25 +1638,41 @@ export default defineComponent({
             <div class="previa-duelo">
               <div class="previa-personaje">
                 <p class="etiqueta">{{ texto("config.personajeElegido") }}</p>
-                <img
-                  class="previa-retrato"
-                  :src="retratoPersonaje(personaje)"
-                  :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personaje) })"
-                  width="144"
-                  height="144"
+                <button
+                  type="button"
+                  class="previa-ficha"
+                  :aria-label="texto('ficha.abrir', { personaje: nombrePersonaje(personaje) })"
+                  aria-haspopup="dialog"
+                  @click="abrirFicha({ tipo: 'personaje', id: personaje })"
                 >
+                  <img
+                    class="previa-retrato"
+                    :src="retratoPersonaje(personaje)"
+                    :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personaje) })"
+                    width="144"
+                    height="144"
+                  >
+                </button>
                 <h2 class="previa-nombre">{{ nombrePersonaje(personaje) }}</h2>
                 <p class="previa-desc">{{ descripcionPersonaje(personaje) }}</p>
               </div>
               <div class="previa-rival">
                 <p class="etiqueta">{{ texto("config.rivalElegido") }}</p>
-                <img
-                  class="previa-retrato"
-                  :src="retratoRival(nivel)"
-                  :alt="texto('retrato.rival', { rival: nombreNivel(nivel) })"
-                  width="144"
-                  height="144"
+                <button
+                  type="button"
+                  class="previa-ficha"
+                  :aria-label="texto('ficha.abrir', { personaje: nombreNivel(nivel) })"
+                  aria-haspopup="dialog"
+                  @click="abrirFicha({ tipo: 'rival', id: nivel })"
                 >
+                  <img
+                    class="previa-retrato"
+                    :src="retratoRival(nivel)"
+                    :alt="texto('retrato.rival', { rival: nombreNivel(nivel) })"
+                    width="144"
+                    height="144"
+                  >
+                </button>
                 <h2 class="previa-nombre previa-rival-nombre">{{ nombreNivel(nivel) }}</h2>
                 <p class="previa-desc previa-rival-desc">{{ descripcionNivel(nivel) }}</p>
               </div>
@@ -1565,15 +1724,21 @@ export default defineComponent({
         <div class="arena" :inert="!!modal">
           <aside class="panel pergamino panel-jugador humano">
             <span class="etiqueta">{{ texto("juego.desafiante") }}</span>
-            <div class="retrato-marco">
+            <button
+              type="button"
+              class="retrato-marco retrato-marco-medallon retrato-ficha"
+              :aria-label="texto('ficha.abrir', { personaje: nombrePersonaje(personaje) })"
+              aria-haspopup="dialog"
+              @click="abrirFicha({ tipo: 'personaje', id: personaje })"
+            >
               <img
-                class="retrato"
-                :src="retratoPersonaje(personaje)"
+                class="retrato retrato-medallon"
+                :src="medallonPersonaje(personaje)"
                 :alt="texto('retrato.personaje', { personaje: nombrePersonaje(personaje) })"
-                width="144"
-                height="144"
+                width="448"
+                height="448"
               >
-            </div>
+            </button>
             <h2 class="jugador-nombre">{{ nombrePersonaje(personaje) }}</h2>
             <p class="jugador-descripcion">{{ descripcionPersonaje(personaje) }}</p>
             <p class="jugador-fichas">
@@ -1629,15 +1794,21 @@ export default defineComponent({
 
           <aside class="panel pergamino panel-jugador rival">
             <span class="etiqueta">{{ nombreRival(partida.nivel) }}</span>
-            <div class="retrato-marco">
+            <button
+              type="button"
+              class="retrato-marco retrato-marco-medallon retrato-ficha"
+              :aria-label="texto('ficha.abrir', { personaje: nombreRival(partida.nivel) })"
+              aria-haspopup="dialog"
+              @click="abrirFicha({ tipo: 'rival', id: partida.nivel })"
+            >
               <img
-                class="retrato"
-                :src="retratoRival(partida.nivel)"
+                class="retrato retrato-medallon"
+                :src="medallonRival(partida.nivel)"
                 :alt="texto('retrato.rival', { rival: nombreNivel(partida.nivel) })"
-                width="144"
-                height="144"
+                width="448"
+                height="448"
               >
-            </div>
+            </button>
             <h2 class="jugador-nombre">{{ nombreNivel(partida.nivel) }}</h2>
             <p class="jugador-descripcion">{{ descripcionNivel(partida.nivel) }}</p>
             <p class="jugador-fichas">
@@ -1678,6 +1849,7 @@ export default defineComponent({
             :logros="logrosVista"
             :desbloqueados="logrosDesbloqueados"
             :resaltados="logrosResaltados"
+            :subtitulo="texto('inicio.vitrinaSubtituloPersonaje', { personaje: nombrePersonaje(personaje) })"
             :inert="!!modal"
           />
         </div>
@@ -1691,6 +1863,7 @@ export default defineComponent({
             aria-labelledby="titulo-desbloqueo"
             tabindex="-1"
             @keydown.esc="cerrarLogro"
+            @keydown.tab="atraparFocoModal"
           >
             <p class="dialogo-marca">{{ texto("marca.nombre") }} <span>· {{ texto("marca.lema") }}</span></p>
             <p class="desbloqueo-etiqueta">{{ texto("desbloqueo.etiqueta") }}</p>
@@ -1731,6 +1904,7 @@ export default defineComponent({
             aria-labelledby="titulo-resultado"
             tabindex="-1"
             @keydown.esc="cerrarResultado"
+            @keydown.tab="atraparFocoModal"
           >
             <p class="dialogo-marca">{{ texto("marca.nombre") }} <span>· {{ texto("marca.lema") }}</span></p>
             <p class="etiqueta">{{ nombreNivel(partida.nivel) }} · {{ nombreModo(partida.modo) }}</p>
@@ -1784,6 +1958,7 @@ export default defineComponent({
             aria-labelledby="titulo-confirmacion"
             tabindex="-1"
             @keydown.esc="cancelarNueva"
+            @keydown.tab="atraparFocoModal"
           >
             <p class="dialogo-marca">{{ texto("marca.nombre") }} <span>· {{ texto("marca.lema") }}</span></p>
             <h2 id="titulo-confirmacion">{{ texto("juego.confirmarNueva") }}</h2>
@@ -1902,8 +2077,25 @@ export default defineComponent({
             <article class="panel pergamino logros">
               <h2>{{ texto("progreso.logros") }}</h2>
               <p class="panel-descripcion">
-                {{ texto("progreso.logrosDesc", { n: logrosDesbloqueados, total: logrosVista.length }) }}
+                {{
+                  texto("progreso.logrosDescPersonaje", {
+                    personaje: nombrePersonaje(personajeLogrosActivo),
+                    n: logrosDesbloqueados,
+                    total: logrosVista.length,
+                  })
+                }}
               </p>
+              <fieldset class="segmentado logros-personajes" :aria-label="texto('progreso.logrosPersonaje')">
+                <button
+                  v-for="opcion in personajesLogros"
+                  :key="opcion.id"
+                  type="button"
+                  :aria-pressed="personajeLogrosActivo === opcion.id"
+                  @click="elegirPersonajeLogros(opcion.id)"
+                >
+                  {{ opcion.nombre }}
+                </button>
+              </fieldset>
               <div class="rejilla-logros">
                 <MedallaLogro
                   v-for="logro in logrosVista"
@@ -2003,10 +2195,19 @@ export default defineComponent({
       </section>
     </main>
 
+    <FichaPersonaje
+      v-if="fichaAbierta"
+      :ficha="fichaAbierta"
+      :puede-elegir="puedeElegirFicha"
+      @cerrar="cerrarFicha"
+      @elegir="elegirFicha"
+      @navegar="navegarFicha"
+    />
+
     <div class="separador-pie" aria-hidden="true">
       <img src="/art/separador.svg" alt="">
     </div>
-    <footer class="pie">
+    <footer class="pie" :inert="modal || fichaAbierta ? true : undefined">
       <img
         class="pie-arte"
         src="/art/footer-original.webp"
@@ -2371,14 +2572,36 @@ export default defineComponent({
   mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
 }
 .escena-inicio {
-  margin-bottom: 26px;
-  padding-block: clamp(18px, 3vw, 40px) clamp(40px, 5vw, 64px);
+  position: relative;
+  margin-bottom: clamp(22px, 3vw, 34px);
+  padding-block: 0;
 }
 .escena-inicio::before {
   inset: 0 0 auto 0;
   height: 100%;
-  max-height: 100svh;
+  max-height: none;
   background-image: var(--c4-escena-inicio);
+  background-position: center 32%;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+}
+.escena-inicio::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(7, 18, 17, 0.95) 0%,
+    rgba(7, 18, 17, 0.9) 16%,
+    rgba(7, 18, 17, 0.74) 30%,
+    rgba(7, 18, 17, 0.38) 44%,
+    rgba(7, 18, 17, 0.12) 52%,
+    transparent 62%
+  );
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
 }
 .escena-juego {
   padding-block: clamp(10px, 1.6vw, 18px) clamp(34px, 4.5vw, 56px);
@@ -2826,29 +3049,37 @@ export default defineComponent({
 }
 
 /* --- Inicio --- */
-.aplicacion .hero.panel {
-  padding: clamp(26px, 4vw, 44px);
-  margin-bottom: 28px;
-}
-.escena-inicio .hero.panel {
-  margin-bottom: 0;
-}
-.hero {
+.escena-inicio .hero {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  align-items: center;
-  gap: clamp(18px, 3vw, 36px);
+  grid-template-columns: minmax(0, 660px) minmax(0, 1fr);
+  align-items: start;
+  min-height: clamp(560px, 52vw, 880px);
+  margin: 0;
+  padding-block: clamp(64px, 6vw, 92px) clamp(48px, 5.4vw, 76px);
+  padding-inline: 0;
+  animation: aparicion var(--c4-dur-panel) var(--c4-curva) backwards;
+}
+.hero-texto {
+  max-width: 660px;
 }
 .hero-texto h1 {
-  max-width: 16ch;
-  color: var(--c4-texto);
+  max-width: none;
+  color: #f8ecd0;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+.escena-inicio .hero .etiqueta {
+  color: #e3bf76;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
 .hero-descripcion {
   max-width: 48ch;
-  margin: 15px 0 12px;
-  color: var(--c4-texto-suave);
+  margin: 15px 0 10px;
+  color: #e9d8b8;
   font-size: 17px;
   line-height: 1.58;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
 }
 .hero-indicadores {
   display: flex;
@@ -2879,19 +3110,20 @@ export default defineComponent({
   left: 0;
   width: 1px;
   height: 1.15em;
-  background: linear-gradient(180deg, transparent, var(--ui-oro), transparent);
+  background: linear-gradient(180deg, transparent, rgba(227, 191, 118, 0.85), transparent);
   transform: translateY(-50%);
 }
 .hero-indicador-cifra {
-  color: var(--c4-acento-3);
+  color: #e3bf76;
   font-family: var(--c4-fuente-titulo);
   font-size: clamp(18px, 1.6vw, 22px);
   font-weight: 700;
   line-height: 1;
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--c4-papel-brillo) 55%, transparent);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
 }
 .hero-indicador-etiqueta {
-  color: var(--c4-texto);
+  color: #f3e6cb;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
   font-family: var(--c4-fuente-titulo);
   font-size: clamp(9.5px, 0.82vw, 10.5px);
   font-weight: 700;
@@ -2951,47 +3183,40 @@ export default defineComponent({
   color: var(--c4-acento);
 }
 
-.hero-escena {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  min-width: 0;
-}
 .hero-duelo {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
+  gap: 14px;
+  margin: 0 0 16px;
+  animation: aparicion var(--c4-dur-panel) var(--c4-curva) 120ms backwards;
 }
 .hero-jugador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  text-align: center;
+  text-align: left;
 }
-.hero-jugador .retrato {
-  width: clamp(72px, 8vw, 104px);
-  height: clamp(72px, 8vw, 104px);
-  object-fit: cover;
-  object-position: center 22%;
-  border-radius: 50%;
-  border: 2px solid var(--ui-borde-oro);
-  background: var(--c4-superficie-2);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--c4-superficie) 75%, transparent),
-    var(--c4-sombra-suave);
+.hero-medallon {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
 }
 .hero-jugador figcaption {
-  margin-top: 5px;
-  color: var(--c4-texto-suave);
+  color: #f3e6cb;
   font-size: 13.5px;
   font-weight: 700;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
 }
 .versus {
-  color: var(--c4-acento-3);
+  color: #e3bf76;
   font-family: var(--c4-fuente-mono);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
 .hero-tablero {
   width: 100%;
@@ -3018,6 +3243,30 @@ export default defineComponent({
 
 .inicio-seccion {
   margin-bottom: clamp(24px, 3.2vw, 38px);
+}
+.inicio-previa {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(16px, 2.6vw, 30px);
+  margin-top: 14px;
+  padding: clamp(16px, 2.2vw, 24px);
+}
+.inicio-previa-texto h3 {
+  margin: 0 0 8px;
+  color: var(--c4-texto);
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.2;
+}
+.inicio-previa-texto > p:not(.etiqueta) {
+  margin: 0;
+  color: var(--c4-texto-suave);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.inicio-previa .hero-tablero {
+  justify-self: center;
+  max-width: 460px;
 }
 .aplicacion .titulo-seccion {
   margin: 0 0 13px;
@@ -3130,16 +3379,13 @@ export default defineComponent({
 }
 
 /* --- Inicio: ayuda, protagonistas, Academia y honores --- */
-.como-jugar.panel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 6px 20px;
-  margin-top: 14px;
-  padding: 12px 18px;
+.como-jugar {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--c4-borde) 45%, transparent);
 }
 .como-jugar-titulo {
-  margin: 0;
+  margin: 0 0 8px;
   color: var(--c4-texto);
   font-family: var(--c4-fuente-titulo);
   font-size: 12.75px;
@@ -3151,8 +3397,8 @@ export default defineComponent({
 }
 .como-jugar ol {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px 18px;
+  grid-template-columns: 1fr;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -3269,6 +3515,9 @@ export default defineComponent({
   display: block;
   width: 100%;
   padding: 3px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   background: linear-gradient(
     150deg,
     color-mix(in srgb, var(--c4-acento-3) 52%, var(--c4-superficie-2)),
@@ -3486,6 +3735,18 @@ export default defineComponent({
 .inicio-tratado-paridad {
   --inicio-tratado-acento: color-mix(in srgb, var(--c4-academia-paridad) 55%, #f4e6c6);
 }
+.inicio-tratado-defensa {
+  --inicio-tratado-acento: color-mix(in srgb, var(--c4-academia-defensa) 55%, #f4e6c6);
+}
+.inicio-tratado-iniciativa {
+  --inicio-tratado-acento: color-mix(in srgb, var(--c4-academia-iniciativa) 55%, #f4e6c6);
+}
+.inicio-tratado-finales {
+  --inicio-tratado-acento: color-mix(in srgb, var(--c4-academia-finales) 55%, #f4e6c6);
+}
+.inicio-tratado-analisis {
+  --inicio-tratado-acento: color-mix(in srgb, var(--c4-academia-analisis) 55%, #f4e6c6);
+}
 .inicio-tratado-figura {
   display: grid;
   grid-template-rows: 1fr auto;
@@ -3494,6 +3755,53 @@ export default defineComponent({
   margin: 0;
   min-width: 0;
   height: 100%;
+}
+.inicio-tratado-boton {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.inicio-tratado-boton:focus-visible {
+  outline: 2px solid var(--c4-foco);
+  outline-offset: 4px;
+  border-radius: var(--c4-radio-m);
+}
+.inicio-tratado-portada-provisional {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+  border: 2px solid var(--c4-laton-medio);
+  border-radius: 4px;
+  background:
+    linear-gradient(160deg, rgba(255, 233, 180, 0.16), transparent 52%),
+    linear-gradient(160deg, var(--c4-esmalte-claro), var(--c4-esmalte-oscuro));
+  color: var(--inicio-tratado-acento);
+  font-family: var(--c4-fuente-titulo);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 233, 180, 0.24),
+    0 10px 16px -12px rgba(0, 0, 0, 0.7);
+  transition:
+    transform var(--c4-dur-micro) var(--c4-curva),
+    filter var(--c4-dur-micro) var(--c4-curva);
+}
+.aplicacion .inicio-academia .inicio-tratado:hover .inicio-tratado-portada-provisional,
+.aplicacion .inicio-academia .inicio-tratado-boton:focus-visible .inicio-tratado-portada-provisional {
+  transform: translateY(-4px);
+  filter: brightness(1.05);
 }
 .inicio-tratado-portada {
   display: block;
@@ -3513,7 +3821,8 @@ export default defineComponent({
     transform var(--c4-dur-micro) var(--c4-curva),
     filter var(--c4-dur-micro) var(--c4-curva);
 }
-.aplicacion .inicio-academia .inicio-tratado:hover .inicio-tratado-portada img {
+.aplicacion .inicio-academia .inicio-tratado:hover .inicio-tratado-portada img,
+.aplicacion .inicio-academia .inicio-tratado-boton:focus-visible .inicio-tratado-portada img {
   transform: translateY(-4px);
   filter: drop-shadow(0 15px 17px rgba(0, 0, 0, 0.6)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.48))
     brightness(1.04);
@@ -4322,6 +4631,42 @@ export default defineComponent({
   background: conic-gradient(from 210deg, var(--c4-acento-3), var(--c4-superficie-2), var(--c4-acento-3));
   box-shadow: var(--c4-sombra-suave);
 }
+.retrato-ficha {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.retrato-marco-medallon {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.retrato.retrato-medallon {
+  width: clamp(100px, 10.5vw, 142px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+.retrato-ficha:focus-visible,
+.protagonista-marco:focus-visible,
+.previa-ficha:focus-visible {
+  outline: 2px solid var(--c4-foco);
+  outline-offset: 3px;
+}
+.previa-ficha {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
 .retrato {
   display: block;
   width: clamp(96px, 10vw, 136px);
@@ -5035,6 +5380,10 @@ export default defineComponent({
   gap: 10px 14px;
   margin-bottom: 12px;
 }
+.logros-personajes {
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
 .historial-filtro {
   margin: 0;
   min-inline-size: 0;
@@ -5251,13 +5600,30 @@ export default defineComponent({
   }
 }
 @media (max-width: 980px) {
-  .hero {
-    grid-template-columns: 1fr;
+  .escena-inicio {
+    background: linear-gradient(180deg, #0b1a19, #142624);
   }
-  .hero-escena {
-    max-width: 520px;
-    margin-inline: auto;
-    width: 100%;
+  .escena-inicio::before {
+    height: clamp(220px, 46vw, 380px);
+    max-height: none;
+    background-position: center 28%;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
+  }
+  .escena-inicio .hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding-top: calc(clamp(220px, 46vw, 380px) - 16px);
+    padding-bottom: 34px;
+  }
+  .escena-inicio::after {
+    display: none;
+  }
+  .hero-texto {
+    max-width: 560px;
+  }
+  .inicio-previa {
+    grid-template-columns: 1fr;
   }
   .config-rejilla {
     grid-template-columns: 1fr;
@@ -5288,17 +5654,8 @@ export default defineComponent({
   .rejilla-logros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .como-jugar.panel {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 12px 14px;
-  }
   .como-jugar-titulo {
     white-space: normal;
-  }
-  .como-jugar ol {
-    grid-template-columns: 1fr;
-    gap: 6px;
   }
   .inicio-tratados {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5355,6 +5712,9 @@ export default defineComponent({
   .retrato {
     width: 78px;
     height: 78px;
+  }
+  .retrato.retrato-medallon {
+    width: 92px;
   }
   .historial-cabecera {
     display: none;
@@ -5486,6 +5846,8 @@ export default defineComponent({
   .rejilla-logros > *,
   .protagonista,
   .inicio-tratado,
+  .escena-inicio .hero,
+  .hero-duelo,
   .estado.pensando::after,
   .cartel-victoria,
   .particula,
@@ -5508,6 +5870,7 @@ export default defineComponent({
   .tarjeta.nivel,
   .tarjeta.modo-config,
   .inicio-tratado-portada img,
+  .inicio-tratado-portada-provisional,
   .modo-emblema .icono,
   .segmentado button,
   .aplicacion .boton-icono,

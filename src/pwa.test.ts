@@ -127,16 +127,63 @@ describe("service worker", () => {
     }
   });
 
-  it("precarga las cuatro portadas de la Academia como WebP con transparencia", () => {
-    for (const libro of ["centro", "doble-amenaza", "amenazas-superpuestas", "paridad"]) {
+  it("precarga las ocho portadas de la Academia como WebP con transparencia", () => {
+    for (const libro of [
+      "centro",
+      "doble-amenaza",
+      "amenazas-superpuestas",
+      "paridad",
+      "defensa",
+      "iniciativa",
+      "finales",
+      "analisis",
+    ]) {
       const ruta = `/art/academia-libro-${libro}-original.webp`;
       expect(serviceWorker).toContain(`"${ruta}"`);
       expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
     }
   });
 
+  it("precarga medallones, condecoraciones bloqueadas y capitulares", () => {
+    for (const id of [
+      "estratega",
+      "ingeniera",
+      "profesor",
+      "aristocrata",
+      "capitan",
+      "principiante",
+      "facil",
+      "normal",
+      "dificil",
+      "experto",
+    ]) {
+      const ruta = `/art/medallon-${id}-original.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+    for (const nombre of [
+      "primera-victoria",
+      "en-racha",
+      "rival-domado",
+      "cabeza-fria",
+      "maestro-de-la-maquina",
+      "a-pulso",
+      "veterano",
+      "serie-ganada",
+    ]) {
+      const ruta = `/art/medalla-${nombre}-bloqueada-lista.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+    for (const letra of ["a", "e", "n", "t", "u"]) {
+      const ruta = `/art/capitular-${letra}-original.webp`;
+      expect(serviceWorker).toContain(`"${ruta}"`);
+      expect(readFileSync(`public${ruta}`, "utf8")).toMatch(/^RIFF[\s\S]{1,4}WEBP/);
+    }
+  });
+
   it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v22"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v26"');
     const medallas = [
       "primera-victoria",
       "en-racha",

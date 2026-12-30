@@ -1829,7 +1829,7 @@ export default defineComponent({
             </div>
           </div>
 
-          <div v-if="avisos.length > 0 || mensajeAyuda" class="mesa-mensajes">
+          <div class="mesa-mensajes" role="status">
             <p v-for="aviso in avisos" :key="aviso.tipo" class="aviso" :class="`aviso-${aviso.tipo}`">
               {{ aviso.texto }}
             </p>
@@ -4698,6 +4698,9 @@ export default defineComponent({
   gap: 8px;
   width: min(86%, 560px);
   margin: clamp(12px, 1.5vw, 16px) auto 0;
+}
+.mesa-mensajes:empty {
+  margin: 0;
 }
 .vitrina-arena {
   grid-area: vitrina;

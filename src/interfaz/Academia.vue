@@ -271,6 +271,7 @@ export default defineComponent({
       this.iniciarLeccion();
       void nextTick(() => {
         window.scrollTo(0, 0);
+        (this.$refs.tituloLeccion as HTMLElement | undefined)?.focus();
       });
     },
     volverAlIndice(): void {
@@ -565,7 +566,9 @@ export default defineComponent({
                 texto("academia.leccion", { numero: leccion.numero })
               }}</span>
             </p>
-            <h1 id="titulo-leccion" class="academia-titulo-leccion">{{ leccion.titulo }}</h1>
+            <h1 id="titulo-leccion" ref="tituloLeccion" class="academia-titulo-leccion" tabindex="-1">
+              {{ leccion.titulo }}
+            </h1>
             <p class="academia-contexto">{{ leccion.resumen }}</p>
           </div>
           <button class="boton secundario academia-indice-acceso" type="button" @click="volverAlIndice">

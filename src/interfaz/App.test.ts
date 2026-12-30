@@ -875,9 +875,12 @@ describe("partida contra la máquina", () => {
     expect(app.findAll(".ficha")).toHaveLength(2);
   });
 
-  it("la sugerencia se calcula en el gestor y muestra la columna", async () => {
+  it("la sugerencia se calcula en el gestor y se anuncia en la bandeja de estado", async () => {
     const app = montar();
     await app.get(".hero-acciones .boton.primario").trigger("click");
+    const bandeja = app.get(".mesa-mensajes");
+    expect(bandeja.attributes("role")).toBe("status");
+    expect(bandeja.text()).toBe("");
     const boton = app.findAll(".juego-acciones .boton").find((b) => b.text().includes("Sugerir"));
     await boton?.trigger("click");
     await new Promise((resolver) => setTimeout(resolver, 10));
@@ -975,6 +978,7 @@ describe("partida contra la máquina", () => {
     expect(arena.get(".mesa-juego").find(".mesa-mensajes").exists()).toBe(false);
     const mensajes = arena.findAll(":scope > .mesa-mensajes");
     expect(mensajes).toHaveLength(1);
+    expect(mensajes[0]?.attributes("role")).toBe("status");
     const avisos = mensajes[0]?.findAll(".aviso") ?? [];
     expect(avisos.map((aviso) => aviso.classes())).toEqual(
       expect.arrayContaining([

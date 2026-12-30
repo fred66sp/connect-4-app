@@ -161,7 +161,8 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
   del tablero, en una bandeja propia (`.mesa-mensajes`) de ancho menor que el
   tablero, centrada y separada de él, con placas diferenciadas por tipo; la
   bandeja ocupa su propia fila de `.arena`, de modo que su aparición no
-  desplaza los paneles laterales.
+  desplaza los paneles laterales, y es una región `role="status"` persistente
+  que anuncia los avisos y la sugerencia a tecnologías de apoyo.
 
 ### 7.2 Progresión, estadísticas y logros
 
@@ -454,7 +455,8 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   del contenedor principal de la página (hasta 1180 px), separada de la
   cabecera únicamente por su margen inferior de 28 px; al abrir una lección
   (desde el índice, la portada o la navegación entre lecciones) la página queda
-  con el scroll arriba del todo y se muestra una
+  con el scroll arriba del todo, el foco pasa al título de la lección y se
+  muestra una
   cabecera editorial con miniatura de la portada, sello «Academia de Estrategia ·
   Lección N», título, contexto, acceso al índice y ornamento `separador.svg`, una
   ficha didáctica con etiqueta, conceptos como cartelas, filete, capitular

@@ -19,6 +19,8 @@ queda pendiente de verificación.
 - Todo control es un elemento nativo (`button`, `input`, `label`) o tiene rol y
   comportamiento equivalentes.
 - Foco visible con `:focus-visible` (2px, contraste sobre ambos temas).
+- Al abrir o cambiar de lección en la Academia, la página sube al inicio y el
+  foco pasa al título de la lección (`h1#titulo-leccion`, `tabindex="-1"`).
 - Tablero: siete botones de columna; flechas izquierda y derecha mueven el foco
   entre columnas habilitadas.
 - Vitrina: cada medalla es un `<button type="button">` con `aria-label` del
@@ -40,6 +42,9 @@ queda pendiente de verificación.
 - Región `aria-live="polite"` que anuncia turno, columnas disponibles, jugada de
   cada bando, resultado y, en Progreso, el cambio de página o filtro del
   historial («Página X de Y»).
+- La bandeja de avisos del duelo (`.mesa-mensajes`) es una región
+  `role="status"` persistente que anuncia los avisos de victoria y amenaza y la
+  sugerencia pedida.
 - El estado visible («Tu turno», «La máquina piensa…», victoria/derrota/empate)
   se muestra como texto.
 

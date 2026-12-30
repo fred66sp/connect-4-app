@@ -98,10 +98,17 @@ describe("Academia de Estrategia", () => {
     }
   });
 
-  it("lleva la página arriba al abrir una lección", async () => {
-    const app = montar();
+  it("lleva la página arriba y enfoca el título al abrir o cambiar de lección", async () => {
+    const app = mount(Academia, { attachTo: document.body });
+    wrapper = app;
     await app.findAll(".libro")[2]?.trigger("click");
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    const titulo = app.get("#titulo-leccion");
+    expect(titulo.attributes("tabindex")).toBe("-1");
+    expect(document.activeElement).toBe(titulo.element);
+    await app.get(".academia-navegacion .boton:last-child").trigger("click");
+    expect(app.get("#titulo-leccion").text()).toBe("La paridad y el control del final");
+    expect(document.activeElement).toBe(app.get("#titulo-leccion").element);
   });
 
   it("abre directamente la lección indicada por la propiedad leccionInicial", () => {

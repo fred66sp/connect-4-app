@@ -65,6 +65,7 @@ import {
 } from "../progresion/index.ts";
 import Academia from "./Academia.vue";
 import { crearAlmacenLocal } from "./almacen-local.ts";
+import CabeceraSeccion from "./CabeceraSeccion.vue";
 import { DURACION_PREVIA_PASO_MS, estadoPrevia, JUGADAS_PREVIA } from "./demo-previa.ts";
 import FichaPersonaje from "./FichaPersonaje.vue";
 import type { FichaReferencia } from "./fichas.ts";
@@ -194,6 +195,7 @@ export default defineComponent({
     TableroConnect,
     TableroPrevia,
     Academia,
+    CabeceraSeccion,
     ProgresoDonut,
     ProgresoBarras,
     ProgresoLinea,
@@ -1531,12 +1533,12 @@ export default defineComponent({
         class="vista configuracion escena escena-clara"
         aria-labelledby="titulo-configuracion"
       >
-        <header class="vista-cabecera">
-          <Icono nombre="configuracion" class="vista-cabecera-icono" />
-          <p class="etiqueta">{{ texto("config.capitulo") }}</p>
-          <h1 id="titulo-configuracion">{{ texto("config.titulo") }}</h1>
-          <p class="vista-descripcion">{{ texto("config.descripcion") }}</p>
-        </header>
+        <CabeceraSeccion
+          id-titulo="titulo-configuracion"
+          :titulo="texto('config.titulo')"
+          :descripcion="texto('config.descripcion')"
+          icono="configuracion"
+        />
 
         <div class="config-rejilla">
           <div class="config-formulario">
@@ -1985,12 +1987,12 @@ export default defineComponent({
         class="vista progreso escena escena-clara"
         aria-labelledby="titulo-progreso"
       >
-        <header class="vista-cabecera">
-          <Icono nombre="progreso" class="vista-cabecera-icono" />
-          <p class="etiqueta">{{ texto("progreso.capitulo") }}</p>
-          <h1 id="titulo-progreso">{{ texto("progreso.titulo") }}</h1>
-          <p class="vista-descripcion">{{ texto("progreso.descripcion") }}</p>
-        </header>
+        <CabeceraSeccion
+          id-titulo="titulo-progreso"
+          :titulo="texto('progreso.titulo')"
+          :descripcion="texto('progreso.descripcion')"
+          icono="progreso"
+        />
 
         <div v-if="historial.length === 0" class="vacio panel pergamino">
           <Icono nombre="progreso" />
@@ -2347,6 +2349,7 @@ export default defineComponent({
   inset: 0;
   pointer-events: none;
   background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, #f8d490 24%, transparent), transparent 68%),
     linear-gradient(
       180deg,
       color-mix(in srgb, var(--c4-fondo) 6%, transparent),
@@ -2622,7 +2625,7 @@ export default defineComponent({
   mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
 }
 .escena-clara {
-  padding-block: 20px 36px;
+  padding-block: clamp(14px, 2.4vw, 30px) 36px;
 }
 .escena-clara::before {
   inset: 0 0 auto 0;
@@ -3611,6 +3614,36 @@ export default defineComponent({
   overflow-wrap: anywhere;
   text-transform: uppercase;
 }
+/* Cuero teñido de prueba limitada: solo personalidades y adversarios, mismo tono en claro y oscuro. */
+.aplicacion .protagonistas-panel.personalidades,
+.aplicacion .protagonistas-panel.adversarios {
+  --c4-foco: #fff0c4;
+  background-image: var(--c4-cuero-imagen), var(--c4-cuero-luz), var(--c4-cuero-degradado);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: var(--c4-cuero-tamano), auto, auto;
+  background-blend-mode: var(--c4-cuero-mezcla), normal, normal;
+}
+.aplicacion .protagonistas-panel.personalidades {
+  --c4-cuero-degradado: var(--c4-cuero-personaje-degradado);
+  background-color: var(--c4-cuero-personaje-fondo);
+}
+.aplicacion .protagonistas-panel.adversarios {
+  --c4-cuero-degradado: var(--c4-cuero-adversario-degradado);
+  background-color: var(--c4-cuero-adversario-fondo);
+}
+.aplicacion .protagonistas-panel.personalidades .protagonistas-texto h3,
+.aplicacion .protagonistas-panel.adversarios .protagonistas-texto h3,
+.aplicacion .protagonistas-panel.personalidades .protagonista-nombre,
+.aplicacion .protagonistas-panel.adversarios .protagonista-nombre {
+  color: var(--c4-cuero-texto);
+}
+.aplicacion .protagonistas-panel.personalidades .protagonistas-texto p,
+.aplicacion .protagonistas-panel.adversarios .protagonistas-texto p,
+.aplicacion .protagonistas-panel.personalidades .protagonista-nivel,
+.aplicacion .protagonistas-panel.adversarios .protagonista-nivel {
+  color: var(--c4-cuero-texto-suave);
+}
+
 .protagonistas-pie {
   display: flex;
   align-items: center;
@@ -4016,31 +4049,6 @@ export default defineComponent({
 }
 
 /* --- Configuración --- */
-.vista-cabecera {
-  max-width: 760px;
-  margin: 0 auto 22px;
-  padding-bottom: 34px;
-  text-align: center;
-  background: url("/art/separador.svg") center bottom / min(340px, 76%) auto no-repeat;
-}
-.vista-cabecera-icono {
-  display: block;
-  width: 44px;
-  height: 44px;
-  margin: 0 auto 8px;
-}
-.vista-cabecera h1 {
-  text-shadow:
-    0 1px 16px color-mix(in srgb, var(--c4-fondo) 90%, transparent),
-    0 0 2px color-mix(in srgb, var(--c4-fondo) 70%, transparent);
-}
-.vista-descripcion {
-  max-width: 62ch;
-  margin: 9px auto 0;
-  color: var(--c4-texto-suave);
-  font-size: 16.5px;
-  line-height: 1.55;
-}
 .config-rejilla {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.65fr);
@@ -5549,7 +5557,11 @@ export default defineComponent({
   max-width: 1000px;
   margin-inline: auto;
   padding: 0 0 clamp(6px, 1.2vw, 14px);
-  background: transparent;
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    color-mix(in srgb, var(--c4-acento-3) 15%, transparent),
+    transparent 68%
+  );
   color: var(--c4-texto-suave);
   font-size: 13.5px;
   line-height: 1.35;

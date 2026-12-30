@@ -52,6 +52,11 @@ describe("diccionario", () => {
     expect(t("inicio.vitrinaContador", { n: 0, total: 8 })).toBe("0 de 8 condecoraciones conseguidas.");
     expect(TEXTOS["inicio.vitrinaAccion"]).toBe("Consultar mi progreso.");
     expect(TEXTOS["nivel.experto"]).toBe("Experto");
+    expect(TEXTOS["config.descripcion"]).toBe("Elige tu personaje, adversario, modalidad y ayudas de juego.");
+    expect(TEXTOS["progreso.descripcion"]).toBe("Consulta tus estadísticas, victorias y condecoraciones.");
+    expect(TEXTOS["academia.descripcion"]).toBe(
+      "Ocho tratados con demostraciones y ejercicios interactivos.",
+    );
     const clavesEscena = [
       "nav.principal",
       "inicio.capitulo",
@@ -69,7 +74,6 @@ describe("diccionario", () => {
       "inicio.vitrinaSubtitulo",
       "inicio.vitrinaContador",
       "inicio.vitrinaAccion",
-      "config.capitulo",
       "config.personaje",
       "config.personajeElegido",
       "config.rivalElegido",
@@ -81,7 +85,6 @@ describe("diccionario", () => {
       "juego.acciones",
       "juego.fichasHumano",
       "juego.fichasMaquina",
-      "progreso.capitulo",
     ] as const;
     for (const clave of clavesEscena) {
       expect(TEXTOS[clave], clave).toBeTruthy();

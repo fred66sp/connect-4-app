@@ -86,9 +86,8 @@ const TEXTOS_ES = {
   "nivel.experto": "Experto",
   "nivel.experto.desc": "La búsqueda más profunda: ataca y defiende con consistencia.",
 
-  "config.capitulo": "Capítulo II · Preparativos",
   "config.titulo": "Prepara la partida",
-  "config.descripcion": "Elige rival, modo y ayudas. La configuración se recuerda en este navegador.",
+  "config.descripcion": "Elige tu personaje, adversario, modalidad y ayudas de juego.",
   "config.personaje": "Tu personaje",
   "config.personajeElegido": "Personaje elegido",
   "config.nivel": "Rival",
@@ -219,9 +218,8 @@ const TEXTOS_ES = {
   "resultado.empate.texto": "Tablero lleno sin línea de cuatro.",
   "resultado.cerrar": "Cerrar",
 
-  "progreso.capitulo": "Capítulo III · Crónicas",
   "progreso.titulo": "Tu progreso",
-  "progreso.descripcion": "Todo se calcula con tus partidas reales guardadas en este navegador.",
+  "progreso.descripcion": "Consulta tus estadísticas, victorias y condecoraciones.",
   "progreso.partidas": "Partidas",
   "progreso.victorias": "Victorias",
   "progreso.porcentaje": "% victorias",
@@ -269,14 +267,10 @@ const TEXTOS_ES = {
   "desbloqueo.distincion": "Distinción honorífica",
   "desbloqueo.continuar": "Continuar",
 
-  "academia.capitulo": "Capítulo IV · La biblioteca de estrategia",
   "academia.titulo": "Academia de Estrategia",
-  "academia.subtitulo": "El arte de anticiparse al adversario",
-  "academia.introduccion":
-    "Ocho lecciones breves para aprender la táctica antes de jugarla: un principio, una demostración sobre el tablero y un ejercicio que puedes repetir sin consecuencias. Elige una lección del índice cuando quieras; no hay orden obligatorio.",
+  "academia.descripcion": "Ocho tratados con demostraciones y ejercicios interactivos.",
   "academia.identidad": "Academia de Estrategia",
   "academia.indice": "Índice de lecciones",
-  "academia.indiceDesc": "Ocho tratados de la colección. Elige un volumen para abrirlo.",
   "academia.abrir": "Abrir la lección {numero}: {titulo}",
   "academia.abrirLeccion": "Abrir lección",
   "academia.volver": "Índice de lecciones",

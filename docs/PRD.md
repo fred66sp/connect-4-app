@@ -350,7 +350,7 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra el service worker bajo
   `BASE_URL` en producción (`/` en Netlify y `/connect-4-app/` en GitHub Pages) si el navegador
   soporta service workers. El service worker
-  (`public/sw.js`, caché `connect-iv-v27`) precarga el shell, las fuentes, el
+  (`public/sw.js`, caché `connect-iv-v34`) precarga el shell, las fuentes, el
   arte mínimo —un cielo por defecto, las ocho miniaturas de medalla y sus ocho
   variantes bloqueadas, los diez medallones, las cinco capitulares, los cinco
   retratos de personaje y los ocho AVIF de escena, incluidos los dos de la
@@ -362,6 +362,41 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   academia, configuración y progreso con el dominio, la IA, la persistencia y
   la progresión. La portada evolucionada se describe en §7.9 y su tratamiento
   visual en [`DESIGN.md`](DESIGN.md).
+- Las cabeceras principales de Configuración, Academia (solo en la vista de
+  índice) y Progreso comparten un único componente,
+  `src/interfaz/CabeceraSeccion.vue`: `<header class="cabecera-seccion">` con
+  icono ilustrado decorativo a la izquierda, `<h1>` con el `id` referenciado por
+  el `aria-labelledby` de la vista y descripción en `<p>`, sin rótulo de
+  capítulo, subtítulo, separador ornamental inferior ni fondo translúcido, y
+  con el mismo ancho que el contenedor principal de su página y un margen
+  inferior uniforme de 28 px. Contenidos exactos: Configuración usa
+  `config.titulo` («Prepara la partida»), `config.descripcion` («Elige tu
+  personaje, adversario, modalidad y ayudas de juego.») y el icono
+  `configuracion`; Academia usa `academia.titulo` («Academia de Estrategia»),
+  `academia.descripcion` («Ocho tratados con demostraciones y ejercicios
+  interactivos.») y el icono `academia`; Progreso usa `progreso.titulo` («Tu
+  progreso»), `progreso.descripcion` («Consulta tus estadísticas, victorias y
+  condecoraciones.») y el icono `progreso`. El diseño visual y las medidas
+  están en [`DESIGN.md`](DESIGN.md).
+- **Cuero teñido en paneles de personajes y adversarios (prueba limitada)**:
+  una única textura con alfa `public/art/leather.webp` (300 × 300 px con
+  alfa, optimizada con `vips webpsave` desde el original `docs/connect-iv-v3/assets/originales/leather-original.png`, que se
+  conserva sin cambios) se aplica en mosaico a tamaño nativo, sin estiramientos,
+  teñida por CSS con mezcla `multiply` sobre un degradado lineal y una luz
+  radial cenital suaves colocados debajo de la textura para dar volumen sin
+  ocultar el grano. Se aplica exclusivamente en `.protagonistas-panel.personalidades`
+  («Elige tu personalidad», verde petróleo) y `.protagonistas-panel.adversarios`
+  («Desafía a tus adversarios», burdeos oscuro) de la portada y en
+  `.ficha-ilustracion` de los modales de fichas de personajes y adversarios
+  (`.ficha-dialogo-rival .ficha-ilustracion` en burdeos oscuro). Los tokens
+  `--c4-cuero-*` se centralizan en `src/interfaz/tema.css` con valores fijos
+  iguales en modo claro y oscuro; el contrato de medidas y contraste está en
+  [`DESIGN.md`](DESIGN.md). Se conservan marcos de latón, ornamentos, retratos,
+  botones y tipografías; en los paneles de portada los textos directos pasan a
+  marfil y dorado suave con contraste AA sobre el grano, y la columna narrativa
+  de las fichas mantiene su superficie. La textura se precarga en la caché
+  `connect-iv-v34` del service worker. No se extiende a ningún otro panel o
+  sección: cualquier extensión exige aceptación visual previa del PO.
 
 ### 7.8 Academia de Estrategia
 
@@ -397,11 +432,15 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 - La vista `src/interfaz/Academia.vue` (componente `AcademiaEstrategia`) se
   alcanza desde la navegación principal de `App.vue` entre Jugar y
   Configuración, y acepta la prop `leccionInicial` para abrir una lección
-  concreta desde la portada. El índice presenta la introducción completa y ocho
+  concreta desde la portada. El índice abre con la cabecera común
+  `CabeceraSeccion.vue` (descrita en §7.7) y presenta directamente debajo, sin
+  franja visible de «Índice de lecciones» ni texto descriptivo propio —la
+  colección conserva el nombre accesible de región «Índice de lecciones»—, ocho
   libros con su portada ilustrada —y portada provisional con el número romano
-  como respaldo si faltara una imagen— y cartela HTML con la anchura principal
-  de 840 px para los bloques
-  textuales y 1120 px para la colección; al abrir una lección muestra una
+  como respaldo si faltara una imagen— y cartela HTML en una rejilla al ancho
+  del contenedor principal de la página (hasta 1180 px), separada de la
+  cabecera únicamente por su margen inferior de 28 px; al abrir una lección
+  muestra una
   cabecera editorial con miniatura de la portada, sello «Academia de Estrategia ·
   Lección N», título, contexto, acceso al índice y ornamento `separador.svg`, una
   ficha didáctica con etiqueta, conceptos como cartelas, filete, capitular
@@ -440,13 +479,15 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 - La escena de la Academia se ancla arriba y se acota a `100svh` como en
   configuración y progreso, con `min-height: 100svh` en la sección, de modo que
   la escala y posición de la biblioteca son estables entre índice y lecciones de
-  distinta altura y en ambos temas. Se conservan las mismas portadas, las
-  anchuras 840/1120 px, la lección de 1180 px, el taller con el tablero en la
+  distinta altura y en ambos temas. Se conservan las mismas portadas, la
+  anchura de 840 px de la invitación a practicar, la lección de 1180 px, la
+  cabecera común y la colección al ancho del contenedor principal (hasta
+  1180 px), el taller con el tablero en la
   misma columna y el SVG de 588,6 × 554,9 px a 1440 × 900 igual que la partida
   convencional (602 px a 768 × 1024 y 311,3 px a 390 × 844 igual que el juego),
   sin desbordamiento horizontal a 768, 390 y 320 px. Las portadas normalizadas
   (1086 × 1448 px, alfa, 3:4) se conservan como originales y se sirven como WebP
-  de 600 × 800 px con alfa; se precargan en la caché `connect-iv-v27`.
+  de 600 × 800 px con alfa; se precargan en la caché `connect-iv-v34`.
 - Textos de interfaz en `src/interfaz/textos.ts` (`academia.*`); los textos
   didácticos viven en `contenidos.ts`. Verificación visual en Chromium real de
   ambos temas y anchos 1440, 768, 390 y 320 px en `docs/verificacion.md`; las

@@ -184,6 +184,8 @@ los mismos tokens.
 - Fondo: luz radial cenital, trama diagonal tenue (`repeating-linear-gradient` a
   105°) y degradado de `--c4-fondo` a `--c4-fondo-2`.
 - Iluminación estática con degradados radiales de petróleo, cobre y oro.
+  La cabecera recibe un halo cálido sobre el cielo y el pie, otro detrás de
+  la ilustración. El cuerpo conserva el ruido SVG original.
 - Escenas: capas de fondo CSS a todo el ancho (`cover` centrado) que se
   desplazan con el contenido y se funden por su borde inferior con una máscara
   aplicada solo a la capa de fondo; sin blur, sin `fixed` ni marcos de página.
@@ -285,6 +287,96 @@ los mismos tokens.
   de la PWA (`public/favicon.svg`) comparte mesa verde petróleo, marco de latón
   y fichas roja y oro.
 
+### Cabecera de sección (`CabeceraSeccion.vue`)
+
+- Componente único `src/interfaz/CabeceraSeccion.vue` para Configuración,
+  Academia (solo en la vista de índice) y Progreso. Props: `idTitulo`,
+  `titulo`, `descripcion` (opcional, por defecto `""`) e `icono`
+  (`NombreIconoIlustrado` de `Icono.vue`). Renderiza
+  `<header class="cabecera-seccion">` (sin clase `panel` ni animación propia)
+  con `<Icono>` a la izquierda y un bloque de texto con `<h1 :id="idTitulo">` y
+  `<p v-if="descripcion">`. Los títulos y descripciones y su contrato de
+  contenido son los definidos en `docs/PRD.md` («Cabecera de sección» en §7.7).
+- Composición y medidas: fila `display: flex; align-items: center` con
+  `text-align: left` en el texto, `width: 100%` del contenedor principal de la
+  página (el ancho interior de `.escena`, hasta 1180 px), margen superior 0 y
+  margen inferior uniforme `margin: 0 auto 28px`. Configuración, Progreso y Academia comparten
+  el mismo relleno superior `clamp(14px, 2.4vw, 30px)` (`.escena-clara` en
+  Configuración y Progreso y `.escena-academia` en Academia), de modo que la
+  distancia superior hasta la cabecera es idéntica a cualquier ancho. Altura mínima de 120 px en escritorio (dentro
+  de 115–125 px: icono de 60 px, título Cinzel `var(--c4-fuente-titulo)` en
+  `clamp(24px, 2vw, 28px)` / 1,2 en `#f2ddb0` y descripción Alegreya
+  `var(--c4-fuente)` de 16 px / 1,45 en `#f9edce` con `max-width: 76ch`).
+  A ≤640 px pasa a `min-height: 0`, `padding: 16px 20px`, `gap: 12px`, icono de
+  56 px, título en `clamp(20px, 5.5vw, 23px)` y descripción de 15 px, sin
+  desbordamiento y sin cambiar el orden icono → texto.
+- Material fijo en claro y oscuro (sin variantes por `data-theme` ni
+  `prefers-color-scheme`, misma receta que el terciopelo de `.vitrina`): fondo
+  opaco `linear-gradient(166deg, #1e504d 0%, #133a39 48%, #0b2728 100%)` con
+  textura sutil `var(--c4-grano)` y luz radial superior tenue (`rgba(126, 186,
+  172, 0.12)` en `background-blend-mode: soft-light, normal, normal`). Doble
+  filete fino de latón envejecido: borde exterior de 1 px
+  `rgba(201, 162, 92, 0.85)` y segundo filete interior de 1 px con
+  `inset 0 0 0 4px #133a39, inset 0 0 0 5px rgba(201, 162, 92, 0.48)` sobre
+  canal de esmalte, más dos esquinas discretas de `esquina.svg` de 17 px en las
+  esquinas superior izquierda e inferior derecha (`opacity: 0.72`). Sin
+  `separador.svg` inferior, sin rótulos `.etiqueta` de capítulo y sin
+  transparencias de fondo. Contraste medido: `#f2ddb0` y `#f9edce` dan 6,82:1 y
+  7,81:1 sobre `#1e504d` y 5,61:1 y 6,43:1 sobre el punto más claro de la luz
+  superior (`#2a5d58`), por encima de WCAG AA (4,5:1).
+
+### Material de cuero teñido (prueba limitada)
+
+- Prueba artística limitada aplicada solo a tres superficies:
+  `.protagonistas-panel.personalidades` («Elige tu personalidad») y
+  `.protagonistas-panel.adversarios` («Desafía a tus adversarios») de la
+  portada en `src/interfaz/App.vue`, y `.ficha-ilustracion` de
+  `src/interfaz/FichaPersonaje.vue` (con `.ficha-dialogo-rival
+  .ficha-ilustracion` para adversarios). Ningún otro panel o sección usa este
+  material y `.ficha-contenido` conserva su superficie y sus textos.
+- Recurso único: `public/art/leather.webp` (300 × 300 px con alfa, WebP
+  obtenido con `vips webpsave --Q=82 --alpha-q=80 --effort=6` sin redimensionar
+  desde `docs/connect-iv-v3/assets/originales/leather-original.png`, original intacto; tamaños y pesos vigentes en
+  `docs/art-inventory.md`). El original lleva el grano en el canal alfa y un
+  RGB gris claro casi uniforme.
+- Propiedades centralizadas en el `:root` base de `src/interfaz/tema.css` (sin
+  redefinición en los bloques de tema claro, de modo que el cuero es idéntico
+  en claro y oscuro): `--c4-cuero-imagen: url("/art/leather.webp")`,
+  `--c4-cuero-tamano: 300px` (tamaño nativo 1:1), `--c4-cuero-mezcla: multiply`,
+  `--c4-cuero-luz` (`radial-gradient` elíptico cenital con `rgba(255, 240, 214,
+  0.045)` que se desvanece a alfa 0 al 72 %), paradas
+  `--c4-cuero-personaje-claro: #26635c`, `--c4-cuero-personaje-fondo: #1f5d56` y
+  `--c4-cuero-personaje-oscuro: #15443f` con `--c4-cuero-personaje-degradado`
+  (`linear-gradient(165deg, …)` en `0 % / 52 % / 100 %`), y sus equivalentes de
+  adversario `--c4-cuero-adversario-claro: #7a2320`,
+  `--c4-cuero-adversario-fondo: #6b1c1a` y `--c4-cuero-adversario-oscuro:
+  #4a1210` con `--c4-cuero-adversario-degradado`, más `--c4-cuero-texto:
+  #f9edce` y `--c4-cuero-texto-suave: #f2ddb0`. Para ajustar volumen o tono
+  basta cambiar esas paradas en `tema.css`.
+- Receta de fondo en capas: tres imágenes de fondo en orden
+  `var(--c4-cuero-imagen), var(--c4-cuero-luz), var(--c4-cuero-degradado)`
+  (cada variante fija `--c4-cuero-degradado` a su degradado de personaje o de
+  adversario), con `background-color` opaco del tono medio como respaldo,
+  `background-repeat: repeat, no-repeat, no-repeat`,
+  `background-size: var(--c4-cuero-tamano), auto, auto` (solo la textura se
+  repite en mosaico a tamaño nativo con alto proporcional, sin deformación; los
+  degradados cubren el panel una sola vez) y `background-blend-mode:
+  var(--c4-cuero-mezcla), normal, normal`. La textura multiplica **por encima**
+  del degradado y de la luz radial: la iluminación da volumen de luz arriba y
+  sombra profunda abajo (media superior frente a inferior ≈ `#265d53` frente a
+  `#174740` en petróleo y `#70231f` frente a `#4f1412` en burdeos) sin velar ni
+  aplastar el grano.
+- Legibilidad y foco: en los dos paneles de portada (que en claro tenían fondo
+  crema) usan `--c4-cuero-texto` los `h3` de `.protagonistas-texto` y
+  `.protagonista-nombre`, y `--c4-cuero-texto-suave` los `p` de
+  `.protagonistas-texto` y `.protagonista-nivel`, con `--c4-foco: #fff0c4`
+  local (mismo valor que `.inicio-academia` y `.vitrina`). Contraste medido en
+  prueba sobre la cota superior del píxel más claro para cualquier alineación
+  del mosaico (`#2d665e` en petróleo y `#7a2a26` en burdeos): marfil 5,68:1 y
+  8,25:1, dorado suave 4,96:1 y 7,20:1 (WCAG AA ≥ 4,5:1 en ambos temas).
+  Tipografías, tamaños, marcos de latón, doble filete interior, retratos y
+  botones sin cambios. El recurso se precarga en `FIJOS` del service worker.
+
 ### Portada (vista Inicio)
 
 La portada de `App.vue` ordena cabecera/hero, «Elige cómo jugar» con ayuda
@@ -322,9 +414,7 @@ anteriores se conservan en `docs/verificacion.md`.
   verificación, `aria-hidden="true"`) en la esquina superior derecha de
   `.protagonista-marco`, el texto `.sr-only` «Seleccionado» y la clase
   `.seleccionado` en el `<li>`, sin inputs ni otro mecanismo de selección. El
-  panel tiene superficie diferenciada (mezcla de `--c4-fondo` y
-  `--c4-superficie`), doble filete de latón interior y sombra interna. A
-  ≤1024 px se apilan.
+  panel tiene superficie diferenciada (mezcla de `--c4-fondo` y `--c4-superficie`), doble filete de latón interior y sombra interna; en la prueba limitada ese fondo de superficie queda sustituido por el material de cuero teñido descrito arriba (petróleo en personalidades y burdeos oscuro en adversarios) en ambos temas. A ≤1024 px se apilan.
 - **Academia**: bloque `.inicio-academia` de 1180 × 377,8 px a 1440 × 900 con
   columnas `0.78fr / 1.22fr` (652,7 px para la colección), materiales oscuros,
   latón, `esquina.svg` y `separador.svg`. Las cuatro portadas WebP originales
@@ -408,16 +498,20 @@ anteriores se conservan en `docs/verificacion.md`.
   `configuracion` y `continuar` en la reanudación); protagonistas
   (`personaje` y `adversario` en cabeceras de sección y botones de elegir);
   modalidades (`clasica`, `rapida`, `mejor_de_tres` y `entrenamiento` en las
-  tarjetas de Inicio y en la selección de Configuración); Academia (libro en
-  la cabecera del índice y accesos); progreso (medalla estrella en cabecera,
+  tarjetas de Inicio y en la selección de Configuración); cabeceras de sección
+  `CabeceraSeccion` (`configuracion`, `academia` y `progreso`, pasados por la
+  prop `icono`); Academia (libro en el botón de volver al índice desde la
+  lección y en los accesos); progreso (medalla estrella en la cabecera común,
   estado vacío y consulta desde honores); ficha narrativa (`cerrar`,
   `anterior`, `siguiente` y `confirmar` en «Elegir personaje.» /
   «Elegir adversario.»).
 - Proporciones: menú de 20–24 px (22 px en navegación, 24 px en estados de
   cabecera), botones del hero de 26 px, botones generales con icono de 22 px,
   cierre y navegación de ficha de 28 px dentro de sus botones circulares de
-  46 px de esmalte con marco de latón, cabeceras y tarjetas de 40–44 px (48 px
-  en el estado vacío de Progreso) y modos de 28 px dentro del medallón
+  46 px de esmalte con marco de latón, cabeceras de bloques y tarjetas de
+  40–44 px (48 px en el estado vacío de Progreso), cabeceras comunes
+  `CabeceraSeccion` de 60 px en escritorio y 56 px a ≤640 px, y modos de 28 px
+  dentro del medallón
   circular `.modo-emblema` de 38 px de Inicio. Los botones conservan su
   `min-height` y alinean verticalmente icono y texto; no todos los botones
   llevan icono (la navegación de lecciones y la gestión de partida priorizan
@@ -517,23 +611,35 @@ anteriores se conservan en `docs/verificacion.md`.
 ### Academia de Estrategia
 - **Concepto**: `src/interfaz/Academia.vue` presenta la Academia como una
   biblioteca victoriana de estudio, una estancia más del mismo universo: un
-  índice de cuatro volúmenes con portada, una lección editorial con cabecera
+  índice de ocho volúmenes con portada precedido por la cabecera común
+  `CabeceraSeccion.vue`, una lección editorial con cabecera
   compacta y un taller con un único tablero protagonista en dos fases. La
   escena de fondo es `academia-dia-original.avif` en claro y
   `academia-noche-original.avif` en oscuro, definidas en `--c4-escena-academia`
   de `tema.css` (WebP base e `image-set` AVIF/WebP bajo `@supports`); la capa
   mide siempre el alto del viewport (`100svh`), se ancla arriba y se funde por
   su borde inferior con la máscara de `.escena`, sin depender de la altura del
-  contenido. La introducción completa de la Academia aparece solo en el índice.
+  contenido. El índice no muestra párrafo introductor, rótulo de capítulo,
+  subtítulo ni franja de título de índice: solo la cabecera común, las ocho
+  portadas y la invitación a practicar.
   Cada tratado tiene una identidad cromática propia definida en `tema.css` y
   aplicada como acento en su sello, numeración romana, cartelas de conceptos,
   filetes, principio, conclusión, etiqueta de ficha, número de la cartela del
   índice y estado informativo de la práctica; no son temas independientes ni
   alteran botones o estados semánticos.
-- **Índice de volúmenes**: la portada usa dos anchuras: 840 px para la
-  cabecera introductoria, la cabecera del índice y la invitación a practicar, y
-  1120 px solo para `.academia-catalogo`. Este dispone cuatro botones `.libro`
-  con la portada a color (`<img alt="" width="600" height="800">`, sin texto
+- **Índice de volúmenes**: la cabecera `CabeceraSeccion.vue` y la colección
+  ocupan el ancho del contenedor principal de la página (100 % del ancho
+  interior de `.escena`, hasta 1180 px), y la invitación a practicar conserva
+  840 px. Entre la cabecera y la colección solo media el margen inferior de
+  28 px de la cabecera, el mismo espaciado que entre la cabecera y el primer
+  bloque de Configuración y Progreso. La colección vive en
+  `<section class="academia-indice" :aria-label="texto('academia.indice')">`
+  sin franja visible de cabecera (conserva el nombre accesible «Índice de
+  lecciones») y su `<ul class="academia-catalogo">` usa `max-width: none;
+  margin: 0; padding: 0;` (también en los cortes de ≤960 px y ≤380 px, sin
+  `max-width` propio que lo desalinee de la cabecera). La rejilla dispone ocho
+  botones `.libro` (cuatro por fila en escritorio) con la portada a color
+  (`<img alt="" width="600" height="800">`, sin texto
   incrustado) y una cartela HTML inferior en pergamino con filete de latón:
   número romano en medalla, título en Cinzel, resumen breve en Alegreya y la
   acción permanente «Abrir lección →». El número de la cartela usa el acento del
@@ -546,7 +652,7 @@ anteriores se conservan en `docs/verificacion.md`.
   anula y el foco conserva contorno visible. Los cuatro originales normalizados
   viven en `docs/connect-iv-v3/assets/originales/` y los WebP servidos en
   `public/art/`.
-- **Cabecera y lectura**: la lección sustituye la cabecera introductoria por una
+- **Cabecera y lectura**: la lección sustituye la cabecera común del índice por una
   cabecera editorial compacta sobre velo del tema con miniatura de la portada
   (mismo WebP de 600 × 800 px, `alt=""`, de 44 a 62 px de ancho y proporción
   3:4), sello «Academia de Estrategia · Lección N» con la numeración romana en el
@@ -631,8 +737,10 @@ anteriores se conservan en `docs/verificacion.md`.
   el cambio de contenido de fase con `:key="fase"` se anulan con
   `prefers-reduced-motion: reduce`, sin ocultar contenido ni estados. Los
   mensajes se anuncian en regiones vivas (`role="status"`); no hay animaciones
-  infinitas propias ni se añade sonido. Se conservan las mismas portadas, las
-  anchuras 840/1120 px, la lección de 1180 px, el taller con el tablero en la
+  infinitas propias ni se añade sonido. Se conservan las mismas portadas, la
+  anchura de 840 px de la invitación a practicar, la lección de 1180 px, la
+  cabecera común y la colección al ancho del contenedor principal (hasta
+  1180 px), el taller con el tablero en la
   misma columna y el SVG de 588,6 × 554,9 px a 1440 × 900 igual que la partida
   convencional, 602 px a 768 × 1024 y 311,3 px a 390 × 844 igual que el juego,
   sin desbordamiento horizontal a 768, 390 y 320 px; la capa de escena de Academia
@@ -686,7 +794,11 @@ anteriores se conservan en `docs/verificacion.md`.
   relieve, hover, pulsación y foco visible) y antepone `icono-confirmar`. La ilustración
   de las diez figuras es su ficha de cuerpo entero entregada (1024 × 1536 con
   transparencia, sin marco ni fondo; `ficha-personaje-*` y `ficha-rival-*`); el
-  retrato cuadrado 360 × 360 queda como respaldo en `fichas.ts`.
+  retrato cuadrado 360 × 360 queda como respaldo en `fichas.ts`. El panel
+  `.ficha-ilustracion` usa el material de cuero teñido de prueba limitada
+  (petróleo en personajes y burdeos oscuro en adversarios) descrito en
+  «Material de cuero teñido», mientras `.ficha-contenido` conserva la
+  superficie del tema.
 - **Portada**: el hero es una escena a sangre (`parlor-original` /
   `study-dark-original`) con fundido inferior; el contenido editorial se sitúa
   a la izquierda (columna de 660 px, alineada con las secciones y arriba del

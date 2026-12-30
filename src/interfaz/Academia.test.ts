@@ -29,10 +29,20 @@ afterEach(() => {
 });
 
 describe("Academia de Estrategia", () => {
-  it("presenta la introducción completa y ocho libros con portada, título y acción", async () => {
+  it("presenta la cabecera común y ocho libros con portada, título y acción", async () => {
     const app = montar();
-    expect(app.get("h1").text()).toBe("Academia de Estrategia");
-    expect(app.find(".academia-introduccion").exists()).toBe(true);
+    expect(app.findAll(".cabecera-seccion")).toHaveLength(1);
+    expect(app.get("h1#titulo-academia").text()).toBe("Academia de Estrategia");
+    expect(app.get(".cabecera-seccion-descripcion").text()).toBe(
+      "Ocho tratados con demostraciones y ejercicios interactivos.",
+    );
+    expect(app.get("img.cabecera-seccion-icono").attributes("src")).toBe("/art/icono-academia.webp");
+    expect(app.find(".academia-indice-cabecera").exists()).toBe(false);
+    expect(app.find(".academia-indice-desc").exists()).toBe(false);
+    expect(app.text()).not.toContain("Índice de lecciones");
+    expect(app.text()).not.toContain("Capítulo");
+    const indice = app.get("section.academia-indice[aria-label='Índice de lecciones']");
+    expect(indice.findAll(".libro")).toHaveLength(8);
     const libros = app.findAll(".libro");
     expect(libros).toHaveLength(8);
     expect(app.findAll("img.libro-imagen").map((img) => img.attributes("src"))).toEqual([
@@ -62,7 +72,7 @@ describe("Academia de Estrategia", () => {
     );
     await libros[0]?.trigger("click");
     expect(app.get(".academia-titulo-leccion").text()).toBe("El dominio del centro");
-    expect(app.find(".academia-introduccion").exists()).toBe(false);
+    expect(app.find(".cabecera-seccion").exists()).toBe(false);
     expect(app.get(".academia-principio").text()).toContain("El centro no gana por sí solo");
     expect(app.get(".academia-indice-acceso").text()).toContain("Índice de lecciones");
   });
@@ -88,7 +98,7 @@ describe("Academia de Estrategia", () => {
     wrapper = app;
     expect(app.get(".academia-titulo-leccion").text()).toBe("Análisis de una partida");
     expect(app.find(".academia-tratado-analisis").exists()).toBe(true);
-    expect(app.find(".academia-introduccion").exists()).toBe(false);
+    expect(app.find(".cabecera-seccion").exists()).toBe(false);
   });
 
   it("la invitación del índice pide volver a la preparación de una partida", async () => {

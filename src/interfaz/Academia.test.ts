@@ -5,10 +5,14 @@
  * visual opcional e invitación a practicar.
  */
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Academia from "./Academia.vue";
 
 let wrapper: VueWrapper | null = null;
+
+beforeEach(() => {
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+});
 
 function montar(): VueWrapper {
   wrapper = mount(Academia);
@@ -26,6 +30,7 @@ async function irAPractica(app: VueWrapper): Promise<void> {
 afterEach(() => {
   wrapper?.unmount();
   wrapper = null;
+  vi.restoreAllMocks();
 });
 
 describe("Academia de Estrategia", () => {
@@ -91,6 +96,12 @@ describe("Academia de Estrategia", () => {
       expect(parrafo.get(".sr-only").text().length).toBeGreaterThan(40);
       await app.get(".academia-indice-acceso").trigger("click");
     }
+  });
+
+  it("lleva la página arriba al abrir una lección", async () => {
+    const app = montar();
+    await app.findAll(".libro")[2]?.trigger("click");
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   it("abre directamente la lección indicada por la propiedad leccionInicial", () => {

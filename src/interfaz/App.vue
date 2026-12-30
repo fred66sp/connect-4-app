@@ -85,6 +85,11 @@ import { type ClaveTexto, t } from "./textos.ts";
 import VitrinaLogros from "./VitrinaLogros.vue";
 
 type Vista = "inicio" | "configuracion" | "juego" | "progreso" | "academia";
+type TipoAviso = "victoria" | "amenaza";
+interface AvisoPartida {
+  tipo: TipoAviso;
+  texto: string;
+}
 
 /** Espera visible de la máquina: nunca responde de forma instantánea. */
 export const DURACION_MAQUINA_MINIMA_MS = 520;
@@ -360,14 +365,18 @@ export default defineComponent({
       if (partida.estado === "empate") return this.texto("juego.empate");
       return this.pensando ? this.texto("juego.turnoMaquina") : this.texto("juego.tuTurno");
     },
-    avisos(): string[] {
+    avisos(): AvisoPartida[] {
       const partida = this.partida;
       if (!partida || !this.ayudasActivas || partida.estado !== "jugando" || partida.turno !== 1) return [];
-      const lista: string[] = [];
+      const lista: AvisoPartida[] = [];
       const victoria = victoriaInmediata(partida);
-      if (victoria !== null) lista.push(this.texto("juego.ayudaVictoria", { n: victoria + 1 }));
+      if (victoria !== null) {
+        lista.push({ tipo: "victoria", texto: this.texto("juego.ayudaVictoria", { n: victoria + 1 }) });
+      }
       const amenaza = amenazaInmediata(partida);
-      if (amenaza !== null) lista.push(this.texto("juego.ayudaAmenaza", { n: amenaza + 1 }));
+      if (amenaza !== null) {
+        lista.push({ tipo: "amenaza", texto: this.texto("juego.ayudaAmenaza", { n: amenaza + 1 }) });
+      }
       return lista;
     },
     tituloResultado(): string {
@@ -564,8 +573,10 @@ export default defineComponent({
   },
   mounted() {
     this.aplicarApariencia();
+    document.addEventListener("contextmenu", this.bloquearMenuContextual);
   },
   beforeUnmount() {
+    document.removeEventListener("contextmenu", this.bloquearMenuContextual);
     this.limpiarCelebracion();
     this.cancelarResplandor();
     this.detenerReloj();
@@ -574,6 +585,9 @@ export default defineComponent({
   methods: {
     texto(clave: ClaveTexto, valores?: Record<string, string | number>): string {
       return t(clave, valores);
+    },
+    bloquearMenuContextual(evento: Event): void {
+      evento.preventDefault();
     },
     atraparFocoModal(evento: KeyboardEvent): void {
       const dialogo = evento.currentTarget;
@@ -1813,10 +1827,16 @@ export default defineComponent({
                 />
               </div>
             </div>
-            <div v-if="avisos.length > 0" class="avisos">
-              <p v-for="aviso in avisos" :key="aviso" class="aviso">{{ aviso }}</p>
-            </div>
-            <p v-if="mensajeAyuda" class="mensaje-ayuda">{{ mensajeAyuda }}</p>
+          </div>
+
+          <div v-if="avisos.length > 0 || mensajeAyuda" class="mesa-mensajes">
+            <p v-for="aviso in avisos" :key="aviso.tipo" class="aviso" :class="`aviso-${aviso.tipo}`">
+              {{ aviso.texto }}
+            </p>
+            <p v-if="mensajeAyuda" class="aviso aviso-sugerencia mensaje-ayuda">
+              <Icono nombre="pista" class="aviso-icono" />
+              <span>{{ mensajeAyuda }}</span>
+            </p>
           </div>
 
           <aside class="panel pergamino panel-jugador rival">
@@ -2672,8 +2692,12 @@ export default defineComponent({
 }
 .escena-juego {
   padding-block: clamp(10px, 1.6vw, 18px) clamp(34px, 4.5vw, 56px);
+  min-height: 100svh;
 }
 .escena-juego::before {
+  inset: 0 0 auto 0;
+  height: 100%;
+  max-height: 100svh;
   background-image: var(--c4-escena-juego);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
@@ -4662,10 +4686,18 @@ export default defineComponent({
   grid-template-columns: 1fr minmax(410px, min(58%, 112svh - 276px)) 1fr;
   grid-template-areas:
     "humano tablero rival"
+    ". mensajes ."
     ". vitrina .";
   column-gap: clamp(12px, 2vw, 22px);
   row-gap: 0;
   align-items: center;
+}
+.mesa-mensajes {
+  grid-area: mensajes;
+  display: grid;
+  gap: 8px;
+  width: min(86%, 560px);
+  margin: clamp(12px, 1.5vw, 16px) auto 0;
 }
 .vitrina-arena {
   grid-area: vitrina;
@@ -5018,29 +5050,81 @@ export default defineComponent({
     transform: translate(var(--p-dx), var(--p-dy)) scale(1);
   }
 }
-.avisos {
-  display: grid;
-  gap: 6px;
-}
 .aviso {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   margin: 0;
-  padding: 9px 13px;
-  background: color-mix(in srgb, var(--c4-acento-3) 12%, var(--c4-superficie));
-  border: 1px solid color-mix(in srgb, var(--c4-acento-3) 45%, var(--c4-borde));
-  border-radius: var(--c4-radio-m);
-  color: var(--c4-texto);
-  font-size: 14.5px;
-  line-height: 1.45;
+  padding: 11px 18px 11px 15px;
+  color: #f9edce;
+  background:
+    var(--c4-grano), radial-gradient(ellipse at 50% 0%, rgba(126, 186, 172, 0.24), transparent 62%),
+    linear-gradient(166deg, #1e504d 0%, #133a39 46%, #0b2728 100%);
+  background-blend-mode: soft-light, normal, normal;
+  border: 1px solid rgba(201, 162, 92, 0.85);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 233, 180, 0.24),
+    inset 0 0 0 4px #123635,
+    inset 0 0 0 5px rgba(201, 162, 92, 0.4),
+    0 12px 24px -16px rgba(0, 0, 0, 0.85);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+.aviso::before {
+  content: "";
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin-top: 0.42em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff7d6, #e8c46a 60%, #a97824);
+  box-shadow: 0 0 7px rgba(232, 196, 106, 0.55);
+}
+.aviso-victoria {
+  border-color: rgba(244, 207, 133, 0.95);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 243, 205, 0.34),
+    inset 0 0 0 4px #1a4b3f,
+    inset 0 0 0 5px rgba(244, 207, 133, 0.58),
+    0 12px 26px -16px rgba(0, 0, 0, 0.85);
+}
+.aviso-victoria::before {
+  background: radial-gradient(circle at 35% 30%, #fffbe8, #f4cf85 58%, #b07f2c);
+  box-shadow: 0 0 9px rgba(244, 207, 133, 0.75);
+}
+.aviso-amenaza {
+  border-color: rgba(226, 140, 120, 0.9);
+  background:
+    var(--c4-grano), radial-gradient(ellipse at 50% 0%, rgba(232, 150, 120, 0.26), transparent 62%),
+    linear-gradient(166deg, #6a2421 0%, #481716 46%, #2b0d0d 100%);
+  color: #ffe9dc;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 226, 205, 0.26),
+    inset 0 0 0 4px #2c0e0e,
+    inset 0 0 0 5px rgba(200, 110, 92, 0.45),
+    0 12px 26px -16px rgba(0, 0, 0, 0.85);
+}
+.aviso-amenaza::before {
+  background: radial-gradient(circle at 35% 30%, #ffe1d2, #d96a55 60%, #8a2d25);
+  box-shadow: 0 0 9px rgba(220, 110, 90, 0.7);
+}
+.aviso-sugerencia::before {
+  display: none;
+}
+.aviso-icono {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 0.15em;
+  color: #e8c46a;
 }
 .mensaje-ayuda {
-  margin: 0;
-  color: #f9edce;
-  font-size: 15.5px;
-  font-weight: 700;
-  text-align: center;
-  text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.85),
-    0 0 12px rgba(0, 0, 0, 0.75);
+  font-style: italic;
 }
 .aplicacion .acciones-titulo {
   margin: 4px 0 0;
@@ -5744,6 +5828,7 @@ export default defineComponent({
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
       "tablero tablero"
+      "mensajes mensajes"
       "vitrina vitrina"
       "humano rival";
   }
@@ -5910,6 +5995,7 @@ export default defineComponent({
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
       "tablero tablero"
+      "mensajes mensajes"
       "vitrina vitrina"
       "humano rival";
     gap: 10px;

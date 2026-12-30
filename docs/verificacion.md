@@ -1132,3 +1132,68 @@ Límites:
   programa trabajo hasta recibir visibilidad. El scroll programático con
   renderizado software de headless da ~20 fps en ambos lados y no discrimina;
   la medición de carga gráfica real en dispositivo queda como límite.
+
+## Escena del Duelo, scroll de Academia, mensajes y modo aplicación (2026-12-30)
+
+Trabajo correspondiente a las tareas `c4-85`, `c4-86` y `c4-87`.
+
+- `src/interfaz/App.vue`: la escena del Duelo heredaba `.escena::before` con
+  `inset: 0` y `background-size: cover`, de modo que la capa medía lo mismo que
+  el contenido de la partida y la imagen cambiaba de escala cuando aparecían
+  avisos o el mensaje de ayuda. Se le aplica el mismo anclaje ya usado en
+  Inicio, Configuración, Progreso y Academia: `.escena-juego` añade
+  `min-height: 100svh` y `.escena-juego::before` fija `inset: 0 0 auto 0`,
+  `height: 100%` y `max-height: 100svh`, conservando `background-position:
+  center` y `background-size: cover` de `.escena::before`.
+- `src/interfaz/Academia.vue`: `abrirLeccion` programa `window.scrollTo(0, 0)`
+  tras `nextTick`, de modo que abrir cualquier lección desde el índice, la
+  portada, la lección anterior o la siguiente deja la página arriba del todo.
+- `src/interfaz/App.test.ts`: nueva prueba «ancla la capa de fondo a un viewport
+  estable durante la partida» que comprueba las reglas CSS de `.escena-juego` y
+  `.escena-juego::before`. `src/interfaz/Academia.test.ts`: nueva prueba «lleva
+  la página arriba al abrir una lección» que comprueba la llamada a
+  `window.scrollTo(0, 0)`. Las pruebas de ambos ficheros instalan un doble de
+  `window.scrollTo` para no depender del navegador. `docs/DESIGN.md` y
+  `docs/PRD.md` describen el anclaje del Duelo y el desplazamiento al inicio de
+  la lección.
+- Los avisos y la sugerencia bajo el tablero se movieron fuera de `.mesa-juego`
+  a `.mesa-mensajes`, una fila propia de `.arena` en la columna central (y bajo
+  el tablero en los cortes de 980 y 560 px), con `width: min(86%, 560px)`,
+  centrado y `margin: clamp(12px, 1.5vw, 16px) auto 0`. Al vivir en otra fila
+  de la rejilla, su aparición no cambia la altura de la fila de paneles y estos
+  no se desplazan. Cada `.aviso` es una placa de esmalte verde petróleo con doble
+  filete de latón; `aviso-victoria` ilumina el filete dorado, `aviso-amenaza`
+  usa burdeos y `aviso-sugerencia`/`.mensaje-ayuda` lleva el icono `pista`.
+  `avisos` pasa a devolver `AvisoPartida[]` con `tipo` y `texto`.
+- `src/interfaz/App.test.ts` añade la prueba «los avisos del tablero viven en su
+  propia fila de la arena, con tipo y formato de placa», que comprueba que
+  `.mesa-mensajes` es hijo directo de `.arena` y no de `.mesa-juego`, las clases
+  de victoria y amenaza, sus textos, la rejilla de tres filas y las medidas de
+  la bandeja. `docs/DESIGN.md` y `docs/PRD.md` describen el nuevo formato.
+- Para el comportamiento de aplicación, `src/interfaz/tema.css` añade
+  `-webkit-user-select: none`, `user-select: none` y `-webkit-touch-callout:
+  none` a `body`, y `src/interfaz/App.vue` registra `bloquearMenuContextual` en
+  `document` para el evento `contextmenu` en `mounted`, con `preventDefault` y
+  limpieza en `beforeUnmount`. `src/interfaz/App.test.ts` comprueba que un
+  `contextmenu` lanzado sobre `.hero` queda con `defaultPrevented` y
+  `src/interfaz/tema.test.ts` comprueba las declaraciones de `body`.
+  `docs/DESIGN.md` y `docs/PRD.md` describen este comportamiento.
+
+Comandos ejecutados desde la raíz del proyecto:
+
+- `npx vitest run src/interfaz/App.test.ts src/interfaz/tema.test.ts` →
+  salida 0, 2 ficheros y 81 pruebas en verde.
+- `npm test` (`vitest run`) → salida 0, 20 ficheros y 304 pruebas en verde.
+- `npm run typecheck` (`vue-tsc --noEmit`) → salida 0, sin errores.
+- `npm run lint` (`biome check .`) → salida 0, 0 errores, 85 avisos y 3
+  informaciones de estilo preexistentes.
+- `npm run build` (`vue-tsc --noEmit && vite build`) → salida 0, compilación de
+  producción correcta con 87 módulos.
+
+Límites:
+
+- No se ha lanzado ninguna sesión de Playwright ni navegador automatizado
+  (preferencia activa `verificacion/visual-render`); la comprobación visual del
+  fondo del Duelo, del scroll al abrir una lección, del nuevo formato de los
+  mensajes y del bloqueo de selección y menú contextual queda **pendiente del
+  PO**.

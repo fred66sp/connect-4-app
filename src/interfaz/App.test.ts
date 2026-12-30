@@ -73,6 +73,7 @@ function elegida(grupo: ReturnType<VueWrapper["get"]>): string {
 }
 
 beforeEach(() => {
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   Object.defineProperty(window, "localStorage", {
     value: crearAlmacenPrueba(),
     configurable: true,
@@ -85,6 +86,7 @@ afterEach(() => {
   wrapper = null;
   vi.useRealTimers();
   vi.clearAllTimers();
+  vi.restoreAllMocks();
 });
 
 describe("portada", () => {
@@ -879,7 +881,7 @@ describe("partida contra la máquina", () => {
     const boton = app.findAll(".juego-acciones .boton").find((b) => b.text().includes("Sugerir"));
     await boton?.trigger("click");
     await new Promise((resolver) => setTimeout(resolver, 10));
-    expect(app.get(".mensaje-ayuda").text()).toContain("Prueba la columna");
+    expect(app.get(".mesa-mensajes .mensaje-ayuda").text()).toContain("Prueba la columna");
   });
 
   it("deshabilita las columnas mientras la máquina piensa", async () => {
@@ -938,6 +940,61 @@ describe("partida contra la máquina", () => {
     const textos = acciones.map((boton) => boton.text()).join(" ");
     expect(textos).toContain("Sugerir columna");
     expect(textos).toContain("Nueva partida");
+  });
+
+  it("los avisos del tablero viven en su propia fila de la arena, con tipo y formato de placa", async () => {
+    const app = montar();
+    let tablero = crearTablero();
+    for (const columna of [0, 1, 2]) {
+      const jugada = soltar(tablero, columna, 1);
+      if (!jugada) throw new Error("fixture ilegal");
+      tablero = jugada.tablero;
+    }
+    for (const columna of [4, 5, 6]) {
+      const jugada = soltar(tablero, columna, 2);
+      if (!jugada) throw new Error("fixture ilegal");
+      tablero = jugada.tablero;
+    }
+    expuesta(app).partida = {
+      id: 60,
+      tablero,
+      turno: 1,
+      estado: "jugando",
+      ganador: null,
+      linea: null,
+      movimientos: [],
+      modo: "clasica",
+      nivel: "normal",
+      comienza: "humano",
+      ayudas: { sugerencias: 0, deshaceres: 0 },
+    };
+    expuesta(app).vista = "juego";
+    await app.vm.$nextTick();
+
+    const arena = app.get(".arena");
+    expect(arena.get(".mesa-juego").find(".mesa-mensajes").exists()).toBe(false);
+    const mensajes = arena.findAll(":scope > .mesa-mensajes");
+    expect(mensajes).toHaveLength(1);
+    const avisos = mensajes[0]?.findAll(".aviso") ?? [];
+    expect(avisos.map((aviso) => aviso.classes())).toEqual(
+      expect.arrayContaining([
+        expect.arrayContaining(["aviso-victoria"]),
+        expect.arrayContaining(["aviso-amenaza"]),
+      ]),
+    );
+    expect(avisos.map((aviso) => aviso.text())).toEqual([
+      "Tienes una victoria inmediata en la columna 4.",
+      "La máquina ganaría en la columna 4: bloquéala.",
+    ]);
+
+    const fuente = readFileSync("src/interfaz/App.vue", "utf8");
+    expect(fuente).toContain(
+      'grid-template-areas:\n    "humano tablero rival"\n    ". mensajes ."\n    ". vitrina .";',
+    );
+    const bandeja = fuente.match(/^\.mesa-mensajes \{([^}]*)\}/m)?.[1] ?? "";
+    expect(bandeja).toContain("grid-area: mensajes;");
+    expect(bandeja).toContain("width: min(86%, 560px);");
+    expect(bandeja).toContain("margin: clamp(12px, 1.5vw, 16px) auto 0;");
   });
 
   it("el diálogo de confirmación conserva la identidad CONNECT IV", async () => {
@@ -1648,6 +1705,28 @@ describe("cabecera y diálogos", () => {
     expect(barraMenu).not.toContain("linear-gradient(");
     expect(barraMenu).not.toContain("--c4-cuero-luz");
     expect(barra).toContain("width: min(100% - 2rem, 1180px);");
+  });
+});
+
+describe("comportamiento de aplicación", () => {
+  it("bloquea el menú contextual del navegador en toda la aplicación", () => {
+    const app = montar();
+    const evento = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+    app.get(".hero").element.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(true);
+  });
+});
+
+describe("escena del Duelo", () => {
+  it("ancla la capa de fondo a un viewport estable durante la partida", () => {
+    const fuente = readFileSync("src/interfaz/App.vue", "utf8");
+    const escena = fuente.match(/^\.escena-juego \{([^}]*)\}/m)?.[1] ?? "";
+    expect(escena).toContain("min-height: 100svh;");
+    const capa = fuente.match(/^\.escena-juego::before \{([^}]*)\}/m)?.[1] ?? "";
+    expect(capa).toContain("inset: 0 0 auto 0;");
+    expect(capa).toContain("height: 100%;");
+    expect(capa).toContain("max-height: 100svh;");
+    expect(capa).toContain("background-image: var(--c4-escena-juego);");
   });
 });
 

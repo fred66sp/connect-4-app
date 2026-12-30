@@ -99,8 +99,8 @@
   --c4-pergamino-medio: #c2a87e;
   --c4-pergamino-oscuro: #b39a6c;
 
-  /* Cuero teñido (prueba limitada): una sola textura con alfa en mosaico a tamaño
-     nativo sobre degradado con luz cenital, con tonalidades fijas en ambos temas. */
+  /* Cuero teñido: una sola textura con alfa en mosaico a tamaño nativo sobre
+     degradado con luz cenital, con tonalidades fijas en ambos temas. */
   --c4-cuero-imagen: url("/art/leather.webp");
   --c4-cuero-tamano: 300px;
   --c4-cuero-mezcla: multiply;

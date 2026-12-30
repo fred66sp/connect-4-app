@@ -325,9 +325,10 @@ los mismos tokens.
   7,81:1 sobre `#1e504d` y 5,61:1 y 6,43:1 sobre el punto más claro de la luz
   superior (`#2a5d58`), por encima de WCAG AA (4,5:1).
 
-### Material de cuero teñido (prueba limitada)
+### Material de cuero teñido
 
-- Prueba artística limitada aplicada solo a tres superficies:
+- Aplicado a cuatro superficies: la barra del menú `.cabecera-barra` en
+  `src/interfaz/App.vue` (cuero petróleo), los paneles
   `.protagonistas-panel.personalidades` («Elige tu personalidad») y
   `.protagonistas-panel.adversarios` («Desafía a tus adversarios») de la
   portada en `src/interfaz/App.vue`, y `.ficha-ilustracion` de
@@ -365,7 +366,9 @@ los mismos tokens.
   del degradado y de la luz radial: la iluminación da volumen de luz arriba y
   sombra profunda abajo (media superior frente a inferior ≈ `#265d53` frente a
   `#174740` en petróleo y `#70231f` frente a `#4f1412` en burdeos) sin velar ni
-  aplastar el grano.
+  aplastar el grano. La barra del menú `.cabecera-barra` usa la textura de
+  cuero sobre color plano `#1b4a46`, el mismo tono medio de los botones de
+  acciones de la cabecera, sin degradado ni luz radial.
 - Legibilidad y foco: en los dos paneles de portada (que en claro tenían fondo
   crema) usan `--c4-cuero-texto` los `h3` de `.protagonistas-texto` y
   `.protagonista-nombre`, y `--c4-cuero-texto-suave` los `p` de
@@ -414,7 +417,7 @@ anteriores se conservan en `docs/verificacion.md`.
   verificación, `aria-hidden="true"`) en la esquina superior derecha de
   `.protagonista-marco`, el texto `.sr-only` «Seleccionado» y la clase
   `.seleccionado` en el `<li>`, sin inputs ni otro mecanismo de selección. El
-  panel tiene superficie diferenciada (mezcla de `--c4-fondo` y `--c4-superficie`), doble filete de latón interior y sombra interna; en la prueba limitada ese fondo de superficie queda sustituido por el material de cuero teñido descrito arriba (petróleo en personalidades y burdeos oscuro en adversarios) en ambos temas. A ≤1024 px se apilan.
+  panel tiene superficie diferenciada (mezcla de `--c4-fondo` y `--c4-superficie`), doble filete de latón interior y sombra interna; en esos paneles ese fondo de superficie queda sustituido por el material de cuero teñido descrito arriba (petróleo en personalidades y burdeos oscuro en adversarios) en ambos temas. A ≤1024 px se apilan.
 - **Academia**: bloque `.inicio-academia` de 1180 × 377,8 px a 1440 × 900 con
   columnas `0.78fr / 1.22fr` (652,7 px para la colección), materiales oscuros,
   latón, `esquina.svg` y `separador.svg`. Las cuatro portadas WebP originales
@@ -475,7 +478,8 @@ anteriores se conservan en `docs/verificacion.md`.
   `:has(input:checked)`, no solo con color.
 - Interruptores: mecanismo físico con pista metálica estriada, marco de latón
   y émbolo desplazable; checked pasa a esmalte verde con marco dorado.
-- Botones de icono de 42×42 con marco metálico; hover, active, focus visible y
+- Botones de icono de 42×42 con marco metálico (44×44 los de sonido y
+  apariencia de la cabecera); hover, active, focus visible y
   disabled diferenciados. El foco usa `--c4-foco` con 2–3 px de contorno.
 - Microinteracciones (`App.vue`): pulsación mecánica de botones, placas y
   tarjetas (hundido de 1 px y sombra interior), iluminación tenue de controles
@@ -492,8 +496,8 @@ anteriores se conservan en `docs/verificacion.md`.
   `aria-hidden="true"` y `object-fit: contain`, usando la misma imagen en claro
   y en oscuro (sin variantes por tema ni recolorado CSS); en botones
   secundarios sobre pergamino llevan una sombra suave mínima para separarse.
-- Correspondencia: navegación (inicio, jugar, academia, configuración,
-  progreso); estados de cabecera (`sonido`/`silencio` y apariencia según la
+- Correspondencia: navegación (inicio, jugar, academia, progreso,
+  configuración); estados de cabecera (`sonido`/`silencio` y apariencia según la
   preferencia real `apariencia`: `claro`, `oscuro` o `auto`); hero (`jugar`,
   `configuracion` y `continuar` en la reanudación); protagonistas
   (`personaje` y `adversario` en cabeceras de sección y botones de elegir);
@@ -505,8 +509,8 @@ anteriores se conservan en `docs/verificacion.md`.
   estado vacío y consulta desde honores); ficha narrativa (`cerrar`,
   `anterior`, `siguiente` y `confirmar` en «Elegir personaje.» /
   «Elegir adversario.»).
-- Proporciones: menú de 20–24 px (22 px en navegación, 24 px en estados de
-  cabecera), botones del hero de 26 px, botones generales con icono de 22 px,
+- Proporciones: menú de 24 px (en navegación y estados de cabecera), botones
+  del hero de 26 px, botones generales con icono de 22 px,
   cierre y navegación de ficha de 28 px dentro de sus botones circulares de
   46 px de esmalte con marco de latón, cabeceras de bloques y tarjetas de
   40–44 px (48 px en el estado vacío de Progreso), cabeceras comunes
@@ -795,10 +799,9 @@ anteriores se conservan en `docs/verificacion.md`.
   de las diez figuras es su ficha de cuerpo entero entregada (1024 × 1536 con
   transparencia, sin marco ni fondo; `ficha-personaje-*` y `ficha-rival-*`); el
   retrato cuadrado 360 × 360 queda como respaldo en `fichas.ts`. El panel
-  `.ficha-ilustracion` usa el material de cuero teñido de prueba limitada
-  (petróleo en personajes y burdeos oscuro en adversarios) descrito en
-  «Material de cuero teñido», mientras `.ficha-contenido` conserva la
-  superficie del tema.
+  `.ficha-ilustracion` usa el material de cuero teñido (petróleo en personajes
+  y burdeos oscuro en adversarios) descrito en «Material de cuero teñido»,
+  mientras `.ficha-contenido` conserva la superficie del tema.
 - **Portada**: el hero es una escena a sangre (`parlor-original` /
   `study-dark-original`) con fundido inferior; el contenido editorial se sitúa
   a la izquierda (columna de 660 px, alineada con las secciones y arriba del
@@ -814,10 +817,11 @@ anteriores se conservan en `docs/verificacion.md`.
   `TableroPrevia.vue`: el SVG pesado se monta una vez vacío y estático y las
   fichas se superponen como SVG ligeros con el mismo dibujo que las del juego
   (mismos gradientes, aro, reflejo, anillo en cobre y rombo en oro), sin
-  re-renderizar el tablero; pausa
-  fuera de pantalla y con la pestaña oculta y limpia su temporizador al
-  desmontar. La Biblioteca muestra los ocho tratados en dos filas de
-  cuatro, con acceso directo a cada lección y sus ocho portadas ilustradas
+  re-renderizar el tablero. La animación espera a que el observador confirme
+  que la previa está en pantalla. Se pausa fuera de pantalla y con la pestaña
+  oculta, no avanza con movimiento reducido y limpia el temporizador al
+  desmontar. Sin observador, la previa queda estática. La Biblioteca muestra
+  los ocho tratados en dos filas de cuatro, con acceso directo a cada lección y sus ocho portadas ilustradas
   (portada provisional con número romano solo como respaldo). La vitrina nombra
   al personaje activo. Las cuatro parejas
   día/noche ya sustituyen a las escenas servidas anteriores con composición
@@ -833,6 +837,22 @@ anteriores se conservan en `docs/verificacion.md`.
   `n`, `t`, `u`); la tipográfica CSS queda como respaldo. Los paneles del duelo
   usan los diez medallones con alfa (`medallon-<id>-original.webp`, 448 × 448)
   y las condecoraciones bloqueadas usan su arte plateado propio.
+- **Cabecera y navegación**: la cartela usa la geometría de Jade VI
+  (`width: min(430px, 70vw, 36vh)`, proporción `442 / 236` y relleno vertical
+  `clamp(0.5rem, 1vw, 0.85rem)`); la imagen de la cartela fija también
+  `aspect-ratio: 442 / 236` para que la proporción más ancha de `cartela.webp`
+  no reduzca la altura total de la cabecera, y amplía el emblema un 6 % con
+  `transform: scale(1.06)` sin cambiar el alto de la cabecera. La barra interior ocupa hasta 1180 px con
+  `min-height: 54px` y `padding-block: 5px`; la navegación sigue el orden
+  Inicio, Jugar, Academia, Progreso y Configuración con botones de 44 px de
+  alto. Los botones de sonido y apariencia se sitúan a la derecha dentro de la
+  barra interior, en 44×44 con el acabado de la referencia, y se recolocan en
+  ≤960 px y ≤760 px. Los diálogos de la partida se elevan con
+  `.vista:has(.velo)` (z-index 70) para quedar por delante de la cabecera y el
+  menú sin perder el contexto de apilamiento de `.escena`. En Configuración,
+  las tarjetas de personaje y rival son botones que abren su ficha narrativa;
+  la selección solo cambia al confirmar «Elegir personaje.» o «Elegir
+  adversario.», con estado actual en `aria-pressed`.
 - **Foco**: los diálogos modales atrapan el foco con `foco.ts` y devuelven el
   foco al origen al cerrarse; la ficha marca `inert` la cabecera, el contenido,
   el pie y el enlace de salto.

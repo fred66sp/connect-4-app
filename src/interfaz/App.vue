@@ -261,8 +261,8 @@ export default defineComponent({
         { vista: "inicio", icono: "inicio", clave: "nav.inicio" },
         { vista: "juego", icono: "jugar", clave: "nav.jugar" },
         { vista: "academia", icono: "academia", clave: "nav.academia" },
-        { vista: "configuracion", icono: "configuracion", clave: "nav.configuracion" },
         { vista: "progreso", icono: "progreso", clave: "nav.progreso" },
+        { vista: "configuracion", icono: "configuracion", clave: "nav.configuracion" },
       ];
     },
     nivelesDisponibles(): NivelIa[] {
@@ -1198,39 +1198,43 @@ export default defineComponent({
       </button>
 
       <div class="cabecera-barra">
-        <nav class="navegacion" :aria-label="texto('nav.principal')">
-          <button
-            v-for="entrada in navegacion"
-            :key="entrada.vista"
-            type="button"
-            class="nav-boton"
-            :class="{ activa: vista === entrada.vista }"
-            :aria-current="vista === entrada.vista ? 'page' : undefined"
-            @click="cambiarVista(entrada.vista)"
-          >
-            <Icono :nombre="entrada.icono" />
-            <span>{{ texto(entrada.clave) }}</span>
-          </button>
-        </nav>
+        <div class="cabecera-barra-interior">
+          <nav class="navegacion" :aria-label="texto('nav.principal')">
+            <div class="navegacion-interior">
+              <button
+                v-for="entrada in navegacion"
+                :key="entrada.vista"
+                type="button"
+                class="nav-boton"
+                :class="{ activa: vista === entrada.vista }"
+                :aria-current="vista === entrada.vista ? 'page' : undefined"
+                @click="cambiarVista(entrada.vista)"
+              >
+                <Icono :nombre="entrada.icono" />
+                <span>{{ texto(entrada.clave) }}</span>
+              </button>
+            </div>
+          </nav>
 
-        <div class="acciones-cabecera">
-          <button
-            class="boton-icono"
-            type="button"
-            :aria-label="texto('nav.sonido')"
-            :aria-pressed="sonidoActivo"
-            @click="alternarSonido"
-          >
-            <Icono :nombre="sonidoActivo ? 'sonido' : 'silencio'" />
-          </button>
-          <button
-            class="boton-icono"
-            type="button"
-            :aria-label="texto('nav.apariencia')"
-            @click="ciclarApariencia"
-          >
-            <Icono :nombre="iconoApariencia" />
-          </button>
+          <div class="acciones-cabecera">
+            <button
+              class="boton-icono"
+              type="button"
+              :aria-label="texto('nav.sonido')"
+              :aria-pressed="sonidoActivo"
+              @click="alternarSonido"
+            >
+              <Icono :nombre="sonidoActivo ? 'sonido' : 'silencio'" />
+            </button>
+            <button
+              class="boton-icono"
+              type="button"
+              :aria-label="texto('nav.apariencia')"
+              @click="ciclarApariencia"
+            >
+              <Icono :nombre="iconoApariencia" />
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -1545,22 +1549,38 @@ export default defineComponent({
             <fieldset class="grupo panel pergamino grupo-personaje">
               <legend>{{ texto("config.personaje") }}</legend>
               <div class="niveles">
-                <label v-for="opcion in personajesDisponibles" :key="opcion" class="tarjeta nivel">
-                  <input v-model="personaje" type="radio" name="personaje" :value="opcion">
+                <button
+                  v-for="opcion in personajesDisponibles"
+                  :key="opcion"
+                  type="button"
+                  class="tarjeta nivel"
+                  :class="{ seleccionado: personaje === opcion }"
+                  :aria-pressed="personaje === opcion"
+                  aria-haspopup="dialog"
+                  @click="abrirFicha({ tipo: 'personaje', id: opcion })"
+                >
                   <img class="nivel-retrato" :src="retratoPersonaje(opcion)" alt="" width="144" height="144">
                   <span class="nivel-cabecera">
                     <strong>{{ nombrePersonaje(opcion) }}</strong>
                   </span>
                   <span class="nivel-descripcion">{{ descripcionPersonaje(opcion) }}</span>
-                </label>
+                </button>
               </div>
             </fieldset>
 
             <fieldset class="grupo panel pergamino grupo-rival">
               <legend>{{ texto("config.nivel") }}</legend>
               <div class="niveles">
-                <label v-for="opcion in nivelesDisponibles" :key="opcion" class="tarjeta nivel">
-                  <input v-model="nivel" type="radio" name="nivel" :value="opcion">
+                <button
+                  v-for="opcion in nivelesDisponibles"
+                  :key="opcion"
+                  type="button"
+                  class="tarjeta nivel"
+                  :class="{ seleccionado: nivel === opcion }"
+                  :aria-pressed="nivel === opcion"
+                  aria-haspopup="dialog"
+                  @click="abrirFicha({ tipo: 'rival', id: opcion })"
+                >
                   <img class="nivel-retrato" :src="retratoRival(opcion)" alt="" width="144" height="144">
                   <span class="nivel-cabecera">
                     <strong>{{ nombreRival(opcion) }}</strong>
@@ -1574,7 +1594,7 @@ export default defineComponent({
                     </span>
                   </span>
                   <span class="nivel-descripcion">{{ descripcionNivel(opcion) }}</span>
-                </label>
+                </button>
               </div>
             </fieldset>
 
@@ -2367,13 +2387,17 @@ export default defineComponent({
   z-index: 1;
   display: grid;
   place-items: center;
-  width: min(520px, 92vw, 40vh);
-  aspect-ratio: 1774 / 887;
+  width: min(430px, 70vw, 36vh);
+  aspect-ratio: 442 / 236;
   margin: 0 auto;
+  padding-block: clamp(0.5rem, 1vw, 0.85rem);
 }
 .marca-imagen {
   width: 100%;
   height: 100%;
+  /* La cartela de CONNECT IV es más ancha que la de Jade VI: fijar la proporción de la referencia conserva la altura. */
+  aspect-ratio: 442 / 236;
+  transform: scale(1.06);
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 6px 14px color-mix(in srgb, #000 42%, transparent));
@@ -2389,21 +2413,35 @@ export default defineComponent({
 }
 
 .cabecera-barra {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: 3px clamp(12px, 3vw, 28px);
-  background: linear-gradient(100deg, #0b2322, #153e3b, #0b2322);
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  /* Mismo tono medio que los botones de acciones de la cabecera. */
+  background-color: #1b4a46;
+  background-image: var(--c4-cuero-imagen);
+  background-repeat: repeat;
+  background-size: var(--c4-cuero-tamano);
+  background-blend-mode: var(--c4-cuero-mezcla);
   border-top: 2px solid var(--ui-oro);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, #000 35%, transparent);
+}
+.cabecera-barra-interior {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100% - 2rem, 1180px);
+  min-height: 54px;
+  margin-inline: auto;
+  padding-block: 5px;
 }
 .navegacion {
-  grid-column: 2;
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 4px;
+  max-width: 100%;
   padding: 3px;
   background:
     linear-gradient(180deg, color-mix(in srgb, #fff 7%, transparent), transparent 46%),
@@ -2414,21 +2452,32 @@ export default defineComponent({
     inset 0 0 0 1px color-mix(in srgb, #000 35%, transparent),
     inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
 }
+.navegacion-interior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: visible;
+}
 .nav-boton {
   position: relative;
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 6px clamp(12px, 2vw, 32px);
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.35rem clamp(0.65rem, 1.4vw, 1.25rem);
   background: linear-gradient(180deg, rgba(255, 246, 218, 0.08), rgba(0, 0, 0, 0.12)), transparent;
   border: 1px solid transparent;
   border-radius: var(--c4-radio-s);
   color: var(--ui-crema-tenue);
   font: inherit;
-  font-size: 16.5px;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   text-shadow: 0 1px 0 color-mix(in srgb, #000 45%, transparent);
   transition:
@@ -2439,8 +2488,8 @@ export default defineComponent({
     box-shadow var(--c4-dur-micro) var(--c4-curva);
 }
 .nav-boton .icono {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 .nav-boton:hover {
   color: var(--ui-crema);
@@ -2482,8 +2531,8 @@ export default defineComponent({
 }
 
 .acciones-cabecera {
-  grid-column: 3;
-  justify-self: end;
+  position: absolute;
+  right: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2532,6 +2581,8 @@ export default defineComponent({
   height: 22px;
 }
 .acciones-cabecera .boton-icono {
+  width: 44px;
+  height: 44px;
   background:
     radial-gradient(circle at 35% 24%, color-mix(in srgb, #fff 18%, transparent), transparent 62%),
     linear-gradient(180deg, #2f6a61 0%, #1b4a46 52%, #0c2b2a 100%);
@@ -2615,6 +2666,9 @@ export default defineComponent({
   );
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 100%);
+}
+.vista:has(.velo) {
+  z-index: 70;
 }
 .escena-juego {
   padding-block: clamp(10px, 1.6vw, 18px) clamp(34px, 4.5vw, 56px);
@@ -4098,9 +4152,13 @@ export default defineComponent({
 .tarjeta.nivel {
   display: grid;
   grid-template-rows: auto 1fr auto;
+  width: 100%;
   gap: 6px;
   padding: 10px;
   overflow: hidden;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
   transition:
     transform var(--c4-dur-micro) var(--c4-curva),
@@ -4129,7 +4187,8 @@ export default defineComponent({
     inset 0 1px 0 color-mix(in srgb, var(--c4-luz) 22%, transparent),
     var(--c4-sombra-suave);
 }
-.tarjeta.nivel:has(input:checked) {
+.tarjeta.nivel:has(input:checked),
+.tarjeta.nivel.seleccionado {
   border-color: var(--c4-acento);
   background: linear-gradient(
     170deg,
@@ -4142,13 +4201,13 @@ export default defineComponent({
     inset 0 0 22px var(--c4-luz-activa),
     var(--c4-sombra-suave);
 }
-.tarjeta.nivel:has(input):active {
+.tarjeta.nivel:active {
   transform: translateY(1px);
   box-shadow:
     inset 0 2px 5px rgba(40, 24, 12, 0.26),
     var(--c4-sombra-suave);
 }
-.tarjeta.nivel:has(input:focus-visible),
+.tarjeta.nivel:focus-visible,
 .tarjeta.modo-config:has(input:focus-visible) {
   outline: 2px solid var(--c4-foco);
   outline-offset: 3px;
@@ -5700,6 +5759,14 @@ export default defineComponent({
     grid-column: span 12;
   }
 }
+@media (min-width: 761px) and (max-width: 960px) {
+  .cabecera-barra-interior {
+    justify-content: space-between;
+  }
+  .acciones-cabecera {
+    position: static;
+  }
+}
 @media (max-width: 760px) {
   .rejilla-logros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5714,26 +5781,33 @@ export default defineComponent({
     padding-inline: 8px;
     overflow-wrap: anywhere;
   }
-  .cabecera-barra {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px;
-    padding: 4px;
-  }
-  .navegacion {
-    order: 2;
-    width: 100%;
-  }
-  .nav-boton {
-    padding: 3px;
+  .cabecera-barra-interior {
     flex-direction: column;
-    gap: 3px;
-    font-size: 13px;
+    gap: 6px;
+    padding-block: 6px;
   }
   .acciones-cabecera {
-    order: 1;
-    margin-inline: auto;
+    position: static;
+    order: -1;
+    justify-content: center;
+  }
+  .navegacion {
+    width: 100%;
+    justify-content: center;
+  }
+  .navegacion-interior {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .nav-boton {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    padding: 0.3rem 0.2rem;
+    font-size: 0.68rem;
   }
   .juego-cabecera {
     gap: 8px 10px;
@@ -5814,11 +5888,21 @@ export default defineComponent({
     width: min(170px, 58%);
   }
 }
-@media (max-width: 560px) {
-  .navegacion {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1.65fr 1fr;
+@media (max-width: 640px) {
+  .marca-cartela {
+    width: min(310px, 78vw);
   }
+  .navegacion-interior {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .nav-boton {
+    flex: 1 1 30%;
+    padding: 0.35rem 0.4rem;
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 560px) {
   .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5942,7 +6026,7 @@ export default defineComponent({
   .tarjeta.modo:hover,
   .tarjeta.modo:active,
   .tarjeta.nivel:hover,
-  .tarjeta.nivel:has(input):active,
+  .tarjeta.nivel:active,
   .tarjeta.modo-config:hover,
   .tarjeta.modo-config:has(input):active,
   .segmentado button:hover,

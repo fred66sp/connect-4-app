@@ -350,7 +350,7 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   `/manifest.webmanifest` y `/favicon.svg`; `src/main.ts` registra el service worker bajo
   `BASE_URL` en producción (`/` en Netlify y `/connect-4-app/` en GitHub Pages) si el navegador
   soporta service workers. El service worker
-  (`public/sw.js`, caché `connect-iv-v34`) precarga el shell, las fuentes, el
+  (`public/sw.js`, caché `connect-iv-v35`) precarga el shell, las fuentes, el
   arte mínimo —un cielo por defecto, las ocho miniaturas de medalla y sus ocho
   variantes bloqueadas, los diez medallones, las cinco capitulares, los cinco
   retratos de personaje y los ocho AVIF de escena, incluidos los dos de la
@@ -378,13 +378,16 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   progreso»), `progreso.descripcion` («Consulta tus estadísticas, victorias y
   condecoraciones.») y el icono `progreso`. El diseño visual y las medidas
   están en [`DESIGN.md`](DESIGN.md).
-- **Cuero teñido en paneles de personajes y adversarios (prueba limitada)**:
+- **Cuero teñido en la barra del menú, paneles de personajes y adversarios y fichas**:
   una única textura con alfa `public/art/leather.webp` (300 × 300 px con
   alfa, optimizada con `vips webpsave` desde el original `docs/connect-iv-v3/assets/originales/leather-original.png`, que se
   conserva sin cambios) se aplica en mosaico a tamaño nativo, sin estiramientos,
   teñida por CSS con mezcla `multiply` sobre un degradado lineal y una luz
   radial cenital suaves colocados debajo de la textura para dar volumen sin
-  ocultar el grano. Se aplica exclusivamente en `.protagonistas-panel.personalidades`
+  ocultar el grano. Se aplica en la barra del menú `.cabecera-barra` (color
+  plano `#1b4a46`, el tono medio de los botones de cabecera, con la textura
+  encima y sin degradado ni luz radial), en
+  `.protagonistas-panel.personalidades`
   («Elige tu personalidad», verde petróleo) y `.protagonistas-panel.adversarios`
   («Desafía a tus adversarios», burdeos oscuro) de la portada y en
   `.ficha-ilustracion` de los modales de fichas de personajes y adversarios
@@ -395,8 +398,8 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   botones y tipografías; en los paneles de portada los textos directos pasan a
   marfil y dorado suave con contraste AA sobre el grano, y la columna narrativa
   de las fichas mantiene su superficie. La textura se precarga en la caché
-  `connect-iv-v34` del service worker. No se extiende a ningún otro panel o
-  sección: cualquier extensión exige aceptación visual previa del PO.
+  del service worker. No se extiende a ningún otro panel o sección: cualquier
+  extensión exige aceptación visual previa del PO.
 
 ### 7.8 Academia de Estrategia
 
@@ -430,8 +433,8 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   destaca la fila afectada y sitúa el objetivo de la práctica en la fila real de
   caída.
 - La vista `src/interfaz/Academia.vue` (componente `AcademiaEstrategia`) se
-  alcanza desde la navegación principal de `App.vue` entre Jugar y
-  Configuración, y acepta la prop `leccionInicial` para abrir una lección
+  alcanza desde la navegación principal de `App.vue` entre Jugar y Progreso,
+  y acepta la prop `leccionInicial` para abrir una lección
   concreta desde la portada. El índice abre con la cabecera común
   `CabeceraSeccion.vue` (descrita en §7.7) y presenta directamente debajo, sin
   franja visible de «Índice de lecciones» ni texto descriptivo propio —la
@@ -487,7 +490,7 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   convencional (602 px a 768 × 1024 y 311,3 px a 390 × 844 igual que el juego),
   sin desbordamiento horizontal a 768, 390 y 320 px. Las portadas normalizadas
   (1086 × 1448 px, alfa, 3:4) se conservan como originales y se sirven como WebP
-  de 600 × 800 px con alfa; se precargan en la caché `connect-iv-v34`.
+  de 600 × 800 px con alfa; se precargan en la caché `connect-iv-v35`.
 - Textos de interfaz en `src/interfaz/textos.ts` (`academia.*`); los textos
   didácticos viven en `contenidos.ts`. Verificación visual en Chromium real de
   ambos temas y anchos 1440, 768, 390 y 320 px en `docs/verificacion.md`; las
@@ -627,9 +630,10 @@ bloque de la mesa; «Los protagonistas del duelo»; bloque
 
 - **Componente único** (`src/interfaz/FichaPersonaje.vue`): diálogo modal para
   las diez figuras con nombre, tipo, subtítulo, historia, cita y, en rivales,
-  la dificultad. Se abre desde los retratos de la portada, la previa de
-  Configuración y los paneles del duelo; en la portada y la previa ofrece
-  «Elegir personaje.» o «Elegir adversario.» y en el duelo es solo informativa.
+  la dificultad. Se abre desde los retratos de la portada, las tarjetas y la
+  previa de Configuración y los paneles del duelo. En la portada y
+  Configuración, abrir una ficha no cambia la selección: se confirma con
+  «Elegir personaje.» o «Elegir adversario.». En el duelo es solo informativa.
 - **Catálogo y navegación** (`src/interfaz/fichas.ts`): `fichasVecinas` recorre
   en circular las cinco personalidades o los cinco rivales sin mezclar grupos;
   `contenidoFicha` compone el contenido desde `textos.ts` (`ficha.*`,

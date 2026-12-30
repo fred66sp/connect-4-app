@@ -41,7 +41,8 @@ export default defineComponent({
       tablero: TABLERO_VACIO,
       ultima: null as Movimiento | null,
       temporizador: null as number | null,
-      visible: true,
+      // Arranca oculta hasta que el observador confirme visibilidad; sin observador queda estática.
+      visible: false,
       observador: null as IntersectionObserver | null,
     };
   },
@@ -134,7 +135,7 @@ export default defineComponent({
       const retardo = pausa ? DURACION_PREVIA_PAUSA_MS : DURACION_PREVIA_PASO_MS;
       this.temporizador = window.setTimeout(() => {
         this.temporizador = null;
-        if (!this.visible || document.hidden) return;
+        if (!this.visible || document.hidden || this.movimientoReducido()) return;
         this.aplicar(this.paso >= JUGADAS_PREVIA.length ? 0 : this.paso + 1);
         this.programar();
       }, retardo);

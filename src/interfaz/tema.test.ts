@@ -203,7 +203,7 @@ describe("tema", () => {
     }
   });
 
-  it("centraliza el cuero teñido de prueba limitada con degradado bajo la textura y contraste AA", () => {
+  it("centraliza el cuero teñido con degradado bajo la textura y contraste AA", () => {
     const oscuro = declaraciones(bloque(":root {"));
     const esperados: Record<string, string> = {
       "--c4-cuero-imagen": 'url("/art/leather.webp")',

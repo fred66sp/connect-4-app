@@ -59,6 +59,19 @@ function expuesta(actual: VueWrapper): AppExpuesta {
   return actual.vm as unknown as AppExpuesta;
 }
 
+async function elegirTarjeta(app: VueWrapper, selector: string, indice: number): Promise<void> {
+  const tarjeta = app.findAll(selector)[indice];
+  if (!tarjeta) throw new Error(`No existe la tarjeta ${indice} de ${selector}`);
+  await tarjeta.trigger("click");
+  if (!app.find(".ficha-dialogo").exists())
+    throw new Error(`La tarjeta ${indice} de ${selector} no abre la ficha`);
+  await app.get(".ficha-elegir").trigger("click");
+}
+
+function elegida(grupo: ReturnType<VueWrapper["get"]>): string {
+  return grupo.get(".tarjeta.nivel.seleccionado strong").text();
+}
+
 beforeEach(() => {
   Object.defineProperty(window, "localStorage", {
     value: crearAlmacenPrueba(),
@@ -110,7 +123,13 @@ describe("portada", () => {
     expect(app.get(".navegacion").element).toBeTruthy();
     const botonesNav = app.findAll(".nav-boton");
     expect(botonesNav).toHaveLength(5);
-    expect(botonesNav[2]?.text()).toContain("Academia");
+    expect(botonesNav.map((boton) => boton.text())).toEqual([
+      "Inicio",
+      "Jugar",
+      "Academia",
+      "Progreso",
+      "Configuración",
+    ]);
   });
 
   it("presenta las cinco cifras reales del dominio, incluidas las ocho condecoraciones", () => {
@@ -257,8 +276,8 @@ describe("protagonistas del duelo", () => {
   it("refleja y conserva la personalidad y el adversario vigentes tras cambiarlos", async () => {
     const app = montar();
     await app.get(".protagonistas-panel.personalidades .protagonistas-pie .boton").trigger("click");
-    await app.findAll(".grupo-personaje .tarjeta.nivel")[4]?.get("input").setValue(true);
-    await app.findAll(".grupo-rival .tarjeta.nivel")[4]?.get("input").setValue(true);
+    await elegirTarjeta(app, ".grupo-personaje .tarjeta.nivel", 4);
+    await elegirTarjeta(app, ".grupo-rival .tarjeta.nivel", 4);
     const guardado = JSON.parse(window.localStorage.getItem("connect4.preferencias") ?? "{}") as {
       datos?: { personaje?: string; nivel?: string };
     };
@@ -390,19 +409,39 @@ describe("previa animada del tablero en la portada", () => {
 
   it("avanza con el tiempo en su propio componente y se detiene al salir de Inicio", async () => {
     vi.useFakeTimers();
-    const app = montar();
-    const previa = () => app.findComponent({ name: "TableroPrevia" });
-    const paso = () => (previa().vm as unknown as { paso: number }).paso;
-    expect(paso()).toBe(0);
-    expect(vi.getTimerCount()).toBe(1);
-    await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS + 30);
-    expect(paso()).toBe(1);
-    await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS + 30);
-    expect(paso()).toBe(2);
-    await app.get(".hero-acciones .boton.secundario").trigger("click");
-    expect(previa().exists()).toBe(false);
-    await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS * 4);
-    expect(previa().exists()).toBe(false);
+    const original = Object.getOwnPropertyDescriptor(globalThis, "IntersectionObserver");
+    const observador = { notificar: (_entradas: { isIntersecting: boolean }[]): void => {} };
+    Object.defineProperty(globalThis, "IntersectionObserver", {
+      configurable: true,
+      writable: true,
+      value: class {
+        constructor(callback: (entradas: { isIntersecting: boolean }[]) => void) {
+          observador.notificar = callback;
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    });
+    try {
+      const app = montar();
+      const previa = () => app.findComponent({ name: "TableroPrevia" });
+      const paso = () => (previa().vm as unknown as { paso: number }).paso;
+      expect(paso()).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+      observador.notificar([{ isIntersecting: true }]);
+      expect(vi.getTimerCount()).toBe(1);
+      await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS + 30);
+      expect(paso()).toBe(1);
+      await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS + 30);
+      expect(paso()).toBe(2);
+      await app.get(".hero-acciones .boton.secundario").trigger("click");
+      expect(previa().exists()).toBe(false);
+      await vi.advanceTimersByTimeAsync(DURACION_PREVIA_PASO_MS * 4);
+      expect(previa().exists()).toBe(false);
+    } finally {
+      if (original) Object.defineProperty(globalThis, "IntersectionObserver", original);
+      else Reflect.deleteProperty(globalThis, "IntersectionObserver");
+    }
   });
 
   it("con movimiento reducido se queda en la posición inicial", async () => {
@@ -591,7 +630,7 @@ describe("configuración", () => {
     const niveles = app.findAll(".grupo-rival .tarjeta.nivel");
     expect(niveles).toHaveLength(5);
     for (const nivel of niveles) expect(nivel.text().length).toBeGreaterThan(10);
-    await niveles[4]?.get("input").setValue(true);
+    await elegirTarjeta(app, ".grupo-rival .tarjeta.nivel", 4);
     await app.get(".config-previa .boton.primario").trigger("click");
     expect(app.get(".nivel-chip").text()).toBe("Experto");
     expect(app.find(".tablero-connect").exists()).toBe(true);
@@ -614,7 +653,7 @@ describe("configuración", () => {
     expect(previa.attributes("src")).toBe("/art/rival-2-original.webp");
     expect(previa.attributes("alt")).toBe("Retrato de Normal");
     expect(app.get(".config-previa .previa-rival-nombre").text()).toBe("Normal");
-    await app.findAll(".grupo-rival .tarjeta.nivel")[4]?.get("input").setValue(true);
+    await elegirTarjeta(app, ".grupo-rival .tarjeta.nivel", 4);
     expect(app.get(".config-previa .previa-rival .previa-retrato").attributes("src")).toBe(
       "/art/rival-4-original.webp",
     );
@@ -669,16 +708,14 @@ describe("personaje humano", () => {
     expect(tarjetas.map((tarjeta) => tarjeta.get(".nivel-descripcion").text())).toEqual(DESCRIPCIONES);
     expect(grupo.findAll(".nivel-retrato").map((img) => img.attributes("src"))).toEqual(RETRATOS);
     for (const tarjeta of tarjetas) {
-      expect(tarjeta.get("input").attributes("type")).toBe("radio");
-      expect(tarjeta.get("input").attributes("name")).toBe("personaje");
+      expect(tarjeta.attributes("type")).toBe("button");
+      expect(tarjeta.attributes("aria-haspopup")).toBe("dialog");
     }
-    expect(grupo.get("input:checked").attributes("value")).toBe("estratega");
+    expect(elegida(grupo)).toBe("El Estratega");
 
     for (const [indice, nombre] of NOMBRES.entries()) {
-      await tarjetas[indice]?.get("input").setValue(true);
-      expect(grupo.get("input:checked").attributes("value")).toBe(
-        ["estratega", "ingeniera", "profesor", "aristocrata", "capitan"][indice],
-      );
+      await elegirTarjeta(app, ".grupo-personaje .tarjeta.nivel", indice);
+      expect(elegida(grupo)).toBe(nombre);
       expect(app.get(".previa-personaje .previa-retrato").attributes("src")).toBe(RETRATOS[indice]);
       expect(app.get(".previa-personaje .previa-retrato").attributes("alt")).toBe(`Retrato de ${nombre}`);
       expect(app.get(".previa-personaje .previa-nombre").text()).toBe(nombre);
@@ -689,7 +726,7 @@ describe("personaje humano", () => {
   it("persiste el personaje y lo refleja en Inicio, Configuración y El duelo", async () => {
     const app = montar();
     await abrirConfiguracion(app);
-    await app.findAll(".grupo-personaje .tarjeta.nivel")[4]?.get("input").setValue(true);
+    await elegirTarjeta(app, ".grupo-personaje .tarjeta.nivel", 4);
     const guardado = JSON.parse(window.localStorage.getItem("connect4.preferencias") ?? "{}") as {
       datos?: { personaje?: string };
     };
@@ -702,7 +739,7 @@ describe("personaje humano", () => {
     expect(app.get(".hero-duelo .hero-jugador figcaption").text()).toBe("El Capitán");
 
     await irA(app, "Configuración");
-    expect(app.get(".grupo-personaje input:checked").attributes("value")).toBe("capitan");
+    expect(elegida(app.get(".grupo-personaje"))).toBe("El Capitán");
     expect(app.get(".previa-personaje .previa-retrato").attributes("src")).toBe(RETRATOS[4]);
 
     await app.get(".config-previa .boton.primario").trigger("click");
@@ -716,7 +753,7 @@ describe("personaje humano", () => {
   it("recupera el personaje tras remontar y al continuar una partida guardada", async () => {
     const app = montar();
     await abrirConfiguracion(app);
-    await app.findAll(".grupo-personaje .tarjeta.nivel")[1]?.get("input").setValue(true);
+    await elegirTarjeta(app, ".grupo-personaje .tarjeta.nivel", 1);
     await app.get(".config-previa .boton.primario").trigger("click");
     expect(app.find(".panel-jugador.humano .jugador-nombre").text()).toBe("La Ingeniera");
     expect(window.localStorage.getItem("connect4.instantanea")).not.toBeNull();
@@ -729,7 +766,7 @@ describe("personaje humano", () => {
     );
     expect(otra.get(".hero-duelo .hero-jugador figcaption").text()).toBe("La Ingeniera");
     await abrirConfiguracion(otra);
-    expect(otra.get(".grupo-personaje input:checked").attributes("value")).toBe("ingeniera");
+    expect(elegida(otra.get(".grupo-personaje"))).toBe("La Ingeniera");
     expect(otra.get(".previa-personaje .previa-retrato").attributes("src")).toBe(RETRATOS[1]);
 
     await irA(otra, "Inicio");
@@ -761,7 +798,30 @@ describe("personaje humano", () => {
     );
     expect(app.get(".hero-duelo .hero-jugador figcaption").text()).toBe("El Estratega");
     await abrirConfiguracion(app);
-    expect(app.get(".grupo-personaje input:checked").attributes("value")).toBe("estratega");
+    expect(elegida(app.get(".grupo-personaje"))).toBe("El Estratega");
+  });
+
+  it("abrir una tarjeta de personaje o rival muestra su ficha sin cambiar la selección", async () => {
+    const app = montar();
+    await abrirConfiguracion(app);
+    const personajes = app.get(".grupo-personaje");
+    const rivales = app.get(".grupo-rival");
+    expect(elegida(personajes)).toBe("El Estratega");
+    expect(elegida(rivales)).toBe("La Mecánica");
+
+    await personajes.findAll(".tarjeta.nivel")[1]?.trigger("click");
+    expect(elegida(app.get(".grupo-personaje"))).toBe("El Estratega");
+    expect(app.get(".ficha-nombre").text()).toBe("La Ingeniera");
+    expect(app.find(".ficha-elegir").exists()).toBe(true);
+    await app.get(".ficha-elegir").trigger("click");
+    expect(elegida(app.get(".grupo-personaje"))).toBe("La Ingeniera");
+
+    await rivales.findAll(".tarjeta.nivel")[4]?.trigger("click");
+    expect(elegida(app.get(".grupo-rival"))).toBe("La Mecánica");
+    expect(app.get(".ficha-nombre").text()).toBe("El Autómata");
+    expect(app.get(".ficha-dificultad").text()).toBe("Dificultad: Experto");
+    await app.get(".ficha-elegir").trigger("click");
+    expect(elegida(app.get(".grupo-rival"))).toBe("El Autómata");
   });
 });
 
@@ -1450,7 +1510,7 @@ describe("condecoraciones por personaje", () => {
   it("una partida con La Ingeniera anota su personaje y desbloquea solo sus condecoraciones", async () => {
     const app = montar();
     await app.get(".hero-acciones .boton.secundario").trigger("click");
-    await app.findAll(".grupo-personaje input[name='personaje']")[1]?.setValue(true);
+    await elegirTarjeta(app, ".grupo-personaje .tarjeta.nivel", 1);
     await app.get(".config-previa .boton.primario").trigger("click");
     let partida = crearPartida({ modo: "clasica", nivel: "normal", comienza: "humano", id: 90 });
     for (const columna of [0, 6, 1, 6, 2, 6, 3]) {
@@ -1549,10 +1609,51 @@ describe("cabeceras de sección", () => {
   });
 });
 
-describe("textura de cuero de portada", () => {
-  it("se limita a los paneles de personalidades y adversarios con texto legible y sin deformar", () => {
+describe("cabecera y diálogos", () => {
+  it("eleva la vista del duelo con diálogo por encima de la cabecera", () => {
     const fuente = readFileSync("src/interfaz/App.vue", "utf8");
-    expect(fuente.split("var(--c4-cuero-imagen)")).toHaveLength(2);
+    const cabecera = fuente.match(/^\.cabecera \{([^}]*)\}/m)?.[1] ?? "";
+    expect(cabecera).toMatch(/z-index: 20;/);
+    const vista = fuente.match(/\.vista:has\(\.velo\) \{([^}]*)\}/)?.[1] ?? "";
+    expect(vista).toContain("z-index: 70;");
+  });
+
+  it("replica la geometría de cabecera y menú de Jade VI con las acciones dentro del contenedor", () => {
+    const fuente = readFileSync("src/interfaz/App.vue", "utf8");
+    const cartela = fuente.match(/^\.marca-cartela \{([^}]*)\}/m)?.[1] ?? "";
+    expect(cartela).toContain("width: min(430px, 70vw, 36vh);");
+    expect(cartela).toContain("aspect-ratio: 442 / 236;");
+    expect(cartela).toContain("padding-block: clamp(0.5rem, 1vw, 0.85rem);");
+    const imagen = fuente.match(/^\.marca-imagen \{([^}]*)\}/m)?.[1] ?? "";
+    expect(imagen).toContain("aspect-ratio: 442 / 236;");
+    expect(imagen).toContain("transform: scale(1.06);");
+    const barra = fuente.match(/^\.cabecera-barra-interior \{([^}]*)\}/m)?.[1] ?? "";
+    expect(barra).toContain("min-height: 54px;");
+    expect(barra).toContain("padding-block: 5px;");
+    const boton = fuente.match(/^\.nav-boton \{([^}]*)\}/m)?.[1] ?? "";
+    expect(boton).toContain("min-height: 44px;");
+    expect(boton).toContain("font-size: 0.95rem;");
+    const iconoNav = fuente.match(/^\.nav-boton \.icono \{([^}]*)\}/m)?.[1] ?? "";
+    expect(iconoNav).toContain("width: 24px;");
+    expect(iconoNav).toContain("height: 24px;");
+    const acciones = fuente.match(/^\.acciones-cabecera \{([^}]*)\}/m)?.[1] ?? "";
+    expect(acciones).toContain("position: absolute;");
+    expect(acciones).toContain("right: 0;");
+    const barraMenu = fuente.match(/^\.cabecera-barra \{([^}]*)\}/m)?.[1] ?? "";
+    expect(barraMenu).toContain("background-color: #1b4a46;");
+    expect(barraMenu).toContain("background-image: var(--c4-cuero-imagen);");
+    expect(barraMenu).toContain("background-repeat: repeat;");
+    expect(barraMenu).toContain("background-size: var(--c4-cuero-tamano);");
+    expect(barraMenu).toContain("background-blend-mode: var(--c4-cuero-mezcla);");
+    expect(barraMenu).not.toContain("linear-gradient(");
+    expect(barraMenu).not.toContain("--c4-cuero-luz");
+    expect(barra).toContain("width: min(100% - 2rem, 1180px);");
+  });
+});
+
+describe("textura de cuero de portada", () => {
+  it("se aplica a los paneles de personalidades y adversarios con texto legible y sin deformar", () => {
+    const fuente = readFileSync("src/interfaz/App.vue", "utf8");
     const comun =
       (fuente.split("/* Cuero teñido de prueba limitada")[1] ?? "").split(".protagonistas-pie {")[0] ?? "";
     expect(comun).toContain(".aplicacion .protagonistas-panel.personalidades,");
@@ -1578,8 +1679,5 @@ describe("textura de cuero de portada", () => {
     }
     expect(comun).toContain("color: var(--c4-cuero-texto);");
     expect(comun).toContain("color: var(--c4-cuero-texto-suave);");
-    const antes = fuente.split("/* Cuero teñido de prueba limitada")[0] ?? "";
-    const despues = comun.split(".protagonistas-pie {")[1] ?? "";
-    expect(antes + despues).not.toContain("--c4-cuero-");
   });
 });

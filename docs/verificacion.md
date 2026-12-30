@@ -40,7 +40,7 @@ cifras de Progreso: 16 ficheros y **229 pruebas en verde** (7,27 s),
 | Progresión | `src/progresion/progresion.test.ts` | 18 | Entrada derivada de partida real, roundtrip, estadísticas sin inventar con historial vacío, porcentajes, rachas, media, por nivel, actividad, paginación y filtrado con tamaño no finito, logros únicos y persistidos |
 | Textos | `src/interfaz/textos.test.ts` | 9 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, cinco personajes con nombre y descripción, textos de la portada (`inicio.*`, sin la clave retirada `inicio.etiqueta`), interpolación |
 | Tema | `src/interfaz/tema.test.ts` | 14 | Bloques claro equivalentes, paleta, movimiento reducido (incluidos `--c4-dur-laton` y `--c4-luz-activa`), tipografías locales, sin recursos externos, tokens de cuero teñido centralizados y contraste AA |
-| PWA | `src/pwa.test.ts` | 15 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas, cinco retratos de personaje WebP, los 21 iconos victorianos WebP precargados y versión de caché actual (`connect-iv-v34`) |
+| PWA | `src/pwa.test.ts` | 15 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas, cinco retratos de personaje WebP, los 21 iconos victorianos WebP precargados y versión de caché actual (`connect-iv-v35`) |
 | Componentes | `src/interfaz/componentes.test.ts` | 18 | Gráficos derivados de props, iconografía centralizada (21 iconos ilustrados WebP decorativos y 4 SVG residuales), medallas WebP, estado bloqueado y vitrina de condecoraciones (orden, contador, tooltip, candado, resaltado, slot `pie` y props opcionales sin alterar la vitrina del duelo) |
 | Cabecera de sección | `src/interfaz/CabeceraSeccion.test.ts` | 7 | Estructura semántica con `h1` y su `id`, icono ilustrado decorativo, descripción opcional sin rótulos de capítulo, materialización de esmalte opaco con doble filete e icono de 60/56 px, ausencia de variación por tema, relleno superior igual en las tres vistas y contraste AA |
 | Tablero SVG | `src/interfaz/TableroConnect.test.ts` | 10 | Emisión de jugadas, columnas llenas y deshabilitadas, nombres accesibles, fichas ganadoras humana y máquina, marcas de jugador más allá del color |
@@ -1066,3 +1066,63 @@ Revisión visual y aceptación:
 El PO descartó Groovepaper: se retiraron el WebP y su PNG original. Se recuperó
 el ruido SVG y se añadieron halos radiales solo en la cabecera y el pie de
 página, sin cambiar el cuero ni las cabeceras de sección.
+
+## Ajustes de cabecera, diálogos y previa de portada (2026-12-30)
+
+Trabajo correspondiente a las tareas `c4-81` y `c4-82`.
+
+- `src/interfaz/App.vue`: la cartela de cabecera y la barra de navegación
+  adoptan la geometría de Jade VI (cartela de 430 px como máximo con proporción
+  442 / 236 y relleno vertical fluido; barra interior de hasta 1180 px con
+  54 px de alto mínimo y navegación de botones de 44 px); el orden de la
+  navegación pasa a Inicio, Jugar, Academia, Progreso y Configuración. La
+  imagen de la cartela fija `aspect-ratio: 442 / 236` para compensar que
+  `cartela.webp` es más ancha que el emblema de Jade VI y conserva la altura
+  exacta de la cabecera; además se amplía un 6 % con `transform: scale(1.06)`
+  sin alterar el flujo. El icono de navegación pasa a 24 px, igual que la
+  cabecera de la referencia, con lo que también coinciden las alturas móviles.
+  La barra del menú `.cabecera-barra` usa la textura de cuero `leather.webp`
+  en mosaico sobre color plano `#1b4a46`, el tono medio de los botones de
+  cabecera, sin degradado ni luz radial. Los
+  botones de sonido y apariencia quedan a la derecha
+  dentro de la barra interior en 44 × 44 y se recolocan en los cortes de 960 y
+  760 px. Los
+  diálogos de la partida se elevan por encima de la cabecera mediante
+  `.vista:has(.velo)` (z-index 70), porque `.escena` crea un contexto de
+  apilamiento que atrapaba el velo. En Configuración, las tarjetas de
+  personaje y rival pasan a botones con `aria-pressed` y `aria-haspopup` que
+  abren la ficha narrativa sin cambiar la selección; la elección se confirma
+  desde la ficha. `src/interfaz/App.test.ts` cubre el orden de la navegación, la
+  apertura de fichas desde ambas rejillas, el cambio solo al confirmar y la
+  geometría y el apilamiento por comprobación de la fuente.
+- `src/interfaz/TableroPrevia.vue`: la previa arranca oculta hasta que el
+  `IntersectionObserver` confirma visibilidad; sin observador queda estática.
+  El callback comprueba también el movimiento reducido antes de avanzar.
+  `src/interfaz/TableroPrevia.test.ts` cubre carga fuera de pantalla, salida y
+  vuelta sin duplicar temporizadores, pestaña oculta y movimiento reducido.
+- `public/sw.js`: la caché pasa a `connect-iv-v35`, con `src/pwa.test.ts`
+  actualizado. `docs/PRD.md` y `docs/DESIGN.md` reflejan el nuevo orden de
+  navegación, la apertura de fichas desde Configuración y la pausa de la previa.
+
+Comandos ejecutados desde la raíz del proyecto:
+
+- `npm test` (`vitest run`) → salida 0, todas las pruebas en verde.
+- `npm run typecheck` (`vue-tsc --noEmit`) → salida 0, sin errores.
+- `npm run lint` (`biome check .`) → salida 0, 0 errores; se conservan los
+  avisos preexistentes de versión de esquema y aserciones no nulas.
+- `npm run build` (`vue-tsc --noEmit && vite build`) → salida 0, compilación
+  de producción correcta y `dist/sw.js` con `connect-iv-v35`.
+
+Límites:
+
+- Medidas de geometría por DOM en Chromium headless, sin capturas ni revisión
+  visual: la altura de `.cabecera` de CONNECT IV y de Jade VI coincide en
+  1920 × 1080 (299,77 px), 1440 × 900 (265,17 px), 1024 × 768 (233,08 px),
+  768 × 900 (253,98 px), 390 × 844 (364,03 px) y 320 × 640 (334,89 px); la
+  cartela, la barra, el menú y los botones de acción también coinciden.
+- La verificación visual del render y la aceptación estética quedan
+  **pendientes del PO**, sin sesión de navegador automatizada por la
+  preferencia activa `verificacion/visual-render`.
+- No se midió la fluidez real en navegador; la pausa fuera de pantalla reduce
+  el trabajo de la previa, pero el perfilado de tirones queda pendiente de
+  comprobación en dispositivo.

@@ -1123,6 +1123,12 @@ Límites:
 - La verificación visual del render y la aceptación estética quedan
   **pendientes del PO**, sin sesión de navegador automatizada por la
   preferencia activa `verificacion/visual-render`.
-- No se midió la fluidez real en navegador; la pausa fuera de pantalla reduce
-  el trabajo de la previa, pero el perfilado de tirones queda pendiente de
-  comprobación en dispositivo.
+- Fluidez medida en Chromium headless a 1440 × 900 con la previa visible
+  (dos ejecuciones de 12 s por versión, antes y después): 60,1 fps, intervalo
+  medio de 16,67 ms, p95 de 16,7–16,8 ms, máximo de 16,8 ms, 0 fotogramas
+  sobre 20 ms y 0 tareas largas; el hilo principal consume unas 0,32–0,36 s en
+  12 s y se observan las 19 mutaciones esperadas de la animación. Fuera de
+  pantalla, en 6,6 s no hay mutaciones ni cambios de fichas y la previa no
+  programa trabajo hasta recibir visibilidad. El scroll programático con
+  renderizado software de headless da ~20 fps en ambos lados y no discrimina;
+  la medición de carga gráfica real en dispositivo queda como límite.

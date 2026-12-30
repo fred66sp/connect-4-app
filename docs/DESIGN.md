@@ -199,10 +199,11 @@ los mismos tokens.
   Academia usa `academia-dia-original.avif` en tema claro y
   `academia-noche-original.avif` en oscuro, ambos con respaldo `.webp` y
   declarados en `--c4-escena-academia` con `image-set` dentro de `@supports`.
-  En Inicio, configuración, progreso y Academia la capa se ancla arriba con
-  `inset: 0 0 auto 0`, `height: 100%` y `max-height: 100svh`; la sección de
-  Academia añade `min-height: 100svh`, de modo que la ilustración conserva la
-  misma escala y posición aunque el contenido de la lección cambie de altura.
+  En Inicio, configuración, progreso, Academia y Duelo la capa se ancla arriba
+  con `inset: 0 0 auto 0`, `height: 100%` y `max-height: 100svh`; las secciones
+  de Academia y Duelo añaden `min-height: 100svh`, de modo que la ilustración
+  conserva la misma escala y posición aunque el contenido de la lección o de la
+  partida cambie de altura.
   En Inicio (`.escena-inicio::before`) la capa mide como máximo un viewport
   (657,7/900 px a 1440 × 900, 591,3/768 px a 1024 × 768, 922,7/1024 px a
   768 × 1024, 844/844 px a 390 × 844 y 568/568 px a 320 × 568) y permanece
@@ -273,6 +274,13 @@ los mismos tokens.
   compacta centrada de esmalte verde petróleo, marco de latón y texto crema,
   legible en ambos temas y visible encima del tablero en todos los tamaños; conserva
   la tipografía de título y la animación de puntos de `.estado.pensando::after`.
+  Los avisos de ayuda y la sugerencia se agrupan en `.mesa-mensajes`, una fila
+  propia de la rejilla `.arena` bajo el tablero (fuera de `.mesa-juego`, para que
+  su aparición no desplace los paneles laterales), centrada con
+  `width: min(86%, 560px)` y separada por `margin: clamp(12px, 1.5vw, 16px) auto 0`.
+  Cada `.aviso` es una placa de esmalte verde petróleo con doble filete de latón,
+  borde redondeado y sombra; la amenaza usa burdeos, la victoria un filete dorado
+  más luminoso y la sugerencia el icono `pista` en lugar del marcador circular.
   Los chips del duelo y el botón de cerrar son placas pergamino. Las escenas
   ilustradas quedan detrás de esos materiales, que conservan su opacidad y
   contraste en ambos temas.
@@ -901,3 +909,7 @@ descripción y el botón permanecen visibles.
 5. Ningún recurso externo: arte local en `public/art/`, fuentes locales, SVG
    en línea y grano data-URI.
 6. La interfaz responde de 320px a escritorio sin perder el tablero.
+7. La interfaz se comporta como aplicación: el texto no es seleccionable
+   (`user-select: none` y `-webkit-user-select: none` en `body`, con
+   `-webkit-touch-callout: none`) y el clic derecho no abre el menú contextual
+   del navegador (`contextmenu` interceptado en `App.vue`).

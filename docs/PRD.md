@@ -156,7 +156,12 @@ Experto no se declara invencible: la búsqueda está acotada por tiempo y nodos.
   `amenazaInmediata` consultan al motor; `usoAyudas` indica si se ha usado
   alguna.
 - La interfaz de configuración y de ayudas en partida está en
-  `src/interfaz/App.vue`; verificación en navegador pendiente.
+  `src/interfaz/App.vue`; verificación en navegador pendiente. Los avisos de
+  victoria y amenaza inmediatas y la sugerencia de columna se muestran debajo
+  del tablero, en una bandeja propia (`.mesa-mensajes`) de ancho menor que el
+  tablero, centrada y separada de él, con placas diferenciadas por tipo; la
+  bandeja ocupa su propia fila de `.arena`, de modo que su aparición no
+  desplaza los paneles laterales.
 
 ### 7.2 Progresión, estadísticas y logros
 
@@ -400,6 +405,11 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   de las fichas mantiene su superficie. La textura se precarga en la caché
   del service worker. No se extiende a ningún otro panel o sección: cualquier
   extensión exige aceptación visual previa del PO.
+- Comportamiento de aplicación: `src/interfaz/tema.css` desactiva la selección
+  de texto en `body` (`user-select: none`, `-webkit-user-select: none` y
+  `-webkit-touch-callout: none`) y `src/interfaz/App.vue` suprime el menú
+  contextual del navegador con un oyente `contextmenu` en `document` que aplica
+  `preventDefault` (`bloquearMenuContextual`) y se retira en `beforeUnmount`.
 
 ### 7.8 Academia de Estrategia
 
@@ -443,7 +453,8 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
   como respaldo si faltara una imagen— y cartela HTML en una rejilla al ancho
   del contenedor principal de la página (hasta 1180 px), separada de la
   cabecera únicamente por su margen inferior de 28 px; al abrir una lección
-  muestra una
+  (desde el índice, la portada o la navegación entre lecciones) la página queda
+  con el scroll arriba del todo y se muestra una
   cabecera editorial con miniatura de la portada, sello «Academia de Estrategia ·
   Lección N», título, contexto, acceso al índice y ornamento `separador.svg`, una
   ficha didáctica con etiqueta, conceptos como cartelas, filete, capitular
@@ -482,7 +493,10 @@ máximo 0.8 s (`MAXIMA_DURACION_TONO_SEGUNDOS`).
 - La escena de la Academia se ancla arriba y se acota a `100svh` como en
   configuración y progreso, con `min-height: 100svh` en la sección, de modo que
   la escala y posición de la biblioteca son estables entre índice y lecciones de
-  distinta altura y en ambos temas. Se conservan las mismas portadas, la
+  distinta altura y en ambos temas. La escena del Duelo usa el mismo anclaje
+  (`min-height: 100svh` en `.escena-juego` y capa anclada arriba con
+  `max-height: 100svh`), de modo que la imagen de fondo conserva su escala
+  aunque el contenido de la partida cambie de altura. Se conservan las mismas portadas, la
   anchura de 840 px de la invitación a practicar, la lección de 1180 px, la
   cabecera común y la colección al ancho del contenedor principal (hasta
   1180 px), el taller con el tablero en la

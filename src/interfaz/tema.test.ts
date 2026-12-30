@@ -54,6 +54,13 @@ describe("tema", () => {
     expect(oscuro).toContain("--c4-ficha-maquina-media: #e1b54f");
   });
 
+  it("desactiva la selección de texto para dar comportamiento de aplicación", () => {
+    const cuerpo = bloque("body {");
+    expect(cuerpo).toContain("-webkit-user-select: none;");
+    expect(cuerpo).toContain("user-select: none;");
+    expect(cuerpo).toContain("-webkit-touch-callout: none;");
+  });
+
   it("añade textura y profundidad locales", () => {
     expect(css).toContain('--c4-grano: url("data:image/svg+xml');
     expect(css).toContain("--c4-reflejo:");

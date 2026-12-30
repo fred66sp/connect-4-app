@@ -269,6 +269,9 @@ export default defineComponent({
       this.leccionActiva = id;
       this.fase = "demostracion";
       this.iniciarLeccion();
+      void nextTick(() => {
+        window.scrollTo(0, 0);
+      });
     },
     volverAlIndice(): void {
       this.leccionActiva = null;

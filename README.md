@@ -26,7 +26,10 @@ En segundo plano, con registro y pid en `.run/`:
 # ambos aceptan status y stop
 ```
 
-Requiere Node 22 o superior (probado con Node 26).
+Usa Node.js 26, la versión con la que se verificó el proyecto.
+
+Para compilar el piloto portable de Windows 11 y ejecutar su ronda de
+aceptación, consulta [la guía de escritorio](docs/desktop.md).
 
 ## Qué hay dentro
 
@@ -53,8 +56,9 @@ Requiere Node 22 o superior (probado con Node 26).
 ## Privacidad
 
 No hay backend ni cuentas. Las preferencias, el historial, los logros y la
-partida en curso viven en `localStorage` de este navegador, bajo claves
-`connect4.*`. Borrar los datos del sitio equivale a empezar de cero.
+partida en curso viven en `localStorage`, bajo claves `connect4.*`. La web usa
+el perfil del navegador; el piloto de Windows usa un perfil WebView2 propio.
+Borrar los datos del perfil correspondiente equivale a empezar de cero.
 
 ## Despliegue
 

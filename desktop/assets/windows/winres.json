@@ -1,0 +1,12 @@
+{
+  "RT_GROUP_ICON": {
+    "#3": {
+      "0000": "connect-iv.ico"
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": "wails.exe.manifest"
+    }
+  }
+}

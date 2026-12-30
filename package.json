@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
+    "build:desktop": "vite build --mode desktop --base=/ --outDir desktop/dist",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

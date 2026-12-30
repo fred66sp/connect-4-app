@@ -17,6 +17,8 @@ Desktop.ini
 
 # --- Artefactos de build --------------------------------------------------------
 dist/
+/desktop/bin/
+/desktop/*.syso
 coverage/
 .vite/
 

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 /**
  * Pruebas de integración de la App (jsdom): portada, preferencias,
  * configuración, partida contra la máquina, recuperación tras recarga,
@@ -1496,5 +1497,89 @@ describe("condecoraciones por personaje", () => {
     expect(vitrina.get(".vitrina-pie .inicio-honores-contador").text()).toBe(
       "El Estratega: 1 de 8 condecoraciones conseguidas.",
     );
+  });
+});
+
+describe("cabeceras de sección", () => {
+  async function irA(app: VueWrapper, texto: string): Promise<void> {
+    const boton = app.findAll(".nav-boton").find((opcion) => opcion.text().includes(texto));
+    await boton?.trigger("click");
+  }
+
+  it("Configuración usa la cabecera común con su título, descripción e icono", async () => {
+    const app = montar();
+    await irA(app, "Configuración");
+    const cabecera = app.get(".cabecera-seccion");
+    expect(app.findAll(".cabecera-seccion")).toHaveLength(1);
+    expect(cabecera.get("h1#titulo-configuracion").text()).toBe("Prepara la partida");
+    expect(cabecera.get(".cabecera-seccion-descripcion").text()).toBe(
+      "Elige tu personaje, adversario, modalidad y ayudas de juego.",
+    );
+    expect(cabecera.get("img.cabecera-seccion-icono").attributes("src")).toBe(
+      "/art/icono-configuracion.webp",
+    );
+    expect(cabecera.text()).not.toContain("Capítulo");
+    expect(app.find(".config-rejilla").exists()).toBe(true);
+  });
+
+  it("Academia usa la cabecera común y muestra las ocho portadas", async () => {
+    const app = montar();
+    await irA(app, "Academia");
+    const cabecera = app.get(".cabecera-seccion");
+    expect(app.findAll(".cabecera-seccion")).toHaveLength(1);
+    expect(cabecera.get("h1#titulo-academia").text()).toBe("Academia de Estrategia");
+    expect(cabecera.get(".cabecera-seccion-descripcion").text()).toBe(
+      "Ocho tratados con demostraciones y ejercicios interactivos.",
+    );
+    expect(cabecera.get("img.cabecera-seccion-icono").attributes("src")).toBe("/art/icono-academia.webp");
+    expect(app.findAll(".academia-catalogo .libro")).toHaveLength(8);
+  });
+
+  it("Progreso usa la cabecera común con su título, descripción e icono", async () => {
+    const app = montar();
+    await irA(app, "Progreso");
+    const cabecera = app.get(".cabecera-seccion");
+    expect(app.findAll(".cabecera-seccion")).toHaveLength(1);
+    expect(cabecera.get("h1#titulo-progreso").text()).toBe("Tu progreso");
+    expect(cabecera.get(".cabecera-seccion-descripcion").text()).toBe(
+      "Consulta tus estadísticas, victorias y condecoraciones.",
+    );
+    expect(cabecera.get("img.cabecera-seccion-icono").attributes("src")).toBe("/art/icono-progreso.webp");
+    expect(cabecera.text()).not.toContain("Capítulo");
+  });
+});
+
+describe("textura de cuero de portada", () => {
+  it("se limita a los paneles de personalidades y adversarios con texto legible y sin deformar", () => {
+    const fuente = readFileSync("src/interfaz/App.vue", "utf8");
+    expect(fuente.split("var(--c4-cuero-imagen)")).toHaveLength(2);
+    const comun =
+      (fuente.split("/* Cuero teñido de prueba limitada")[1] ?? "").split(".protagonistas-pie {")[0] ?? "";
+    expect(comun).toContain(".aplicacion .protagonistas-panel.personalidades,");
+    expect(comun).toContain(".aplicacion .protagonistas-panel.adversarios {");
+    expect(comun).toContain("var(--c4-cuero-tamano)");
+    expect(comun).toContain("var(--c4-cuero-luz)");
+    expect(comun).toContain("var(--c4-cuero-degradado)");
+    expect(comun).toContain("background-repeat: repeat, no-repeat, no-repeat");
+    expect(comun).toContain("var(--c4-cuero-mezcla), normal, normal");
+    expect(comun).not.toContain("background-color: transparent");
+    expect(comun).toContain("background-color: var(--c4-cuero-personaje-fondo);");
+    expect(comun).toContain("background-color: var(--c4-cuero-adversario-fondo);");
+    expect(comun).toContain("var(--c4-cuero-personaje-degradado)");
+    expect(comun).toContain("var(--c4-cuero-adversario-degradado)");
+    expect(comun).not.toContain("linear-gradient(");
+    for (const selector of [
+      ".protagonistas-texto h3",
+      ".protagonistas-texto p",
+      ".protagonista-nombre",
+      ".protagonista-nivel",
+    ]) {
+      expect(comun, selector).toContain(selector);
+    }
+    expect(comun).toContain("color: var(--c4-cuero-texto);");
+    expect(comun).toContain("color: var(--c4-cuero-texto-suave);");
+    const antes = fuente.split("/* Cuero teñido de prueba limitada")[0] ?? "";
+    const despues = comun.split(".protagonistas-pie {")[1] ?? "";
+    expect(antes + despues).not.toContain("--c4-cuero-");
   });
 });

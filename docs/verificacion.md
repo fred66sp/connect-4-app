@@ -39,13 +39,14 @@ cifras de Progreso: 16 ficheros y **229 pruebas en verde** (7,27 s),
 | Persistencia | `src/persistencia/persistencia.test.ts` | 16 | Envoltorio versionado, descarte de corrupto/incompatible/forma inválida, preferencias con personaje por defecto, roundtrip, personaje inválido, registros antiguos sin personaje normalizados a El Estratega, tolerancia de registros antiguos con idioma, instantánea con turno de máquina, serie, instantáneas incoherentes, claves propias |
 | Progresión | `src/progresion/progresion.test.ts` | 18 | Entrada derivada de partida real, roundtrip, estadísticas sin inventar con historial vacío, porcentajes, rachas, media, por nivel, actividad, paginación y filtrado con tamaño no finito, logros únicos y persistidos |
 | Textos | `src/interfaz/textos.test.ts` | 9 | Diccionario castellano sin duplicados ni textos vacíos, logros con nombre y descripción, claves `desbloqueo.*`, identidad CONNECT IV, cinco personajes con nombre y descripción, textos de la portada (`inicio.*`, sin la clave retirada `inicio.etiqueta`), interpolación |
-| Tema | `src/interfaz/tema.test.ts` | 12 | Bloques claro equivalentes, paleta, movimiento reducido (incluidos `--c4-dur-laton` y `--c4-luz-activa`), tipografías locales, sin recursos externos |
-| PWA | `src/pwa.test.ts` | 15 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas, cinco retratos de personaje WebP, los 21 iconos victorianos WebP precargados y versión de caché actual (`connect-iv-v28`) |
+| Tema | `src/interfaz/tema.test.ts` | 14 | Bloques claro equivalentes, paleta, movimiento reducido (incluidos `--c4-dur-laton` y `--c4-luz-activa`), tipografías locales, sin recursos externos, tokens de cuero teñido centralizados y contraste AA |
+| PWA | `src/pwa.test.ts` | 15 | Manifiesto, enlace en el índice, precarga, cache-first, navegación offline, `ignoreVary`, sin servicios externos, ocho medallas, cinco retratos de personaje WebP, los 21 iconos victorianos WebP precargados y versión de caché actual (`connect-iv-v34`) |
 | Componentes | `src/interfaz/componentes.test.ts` | 18 | Gráficos derivados de props, iconografía centralizada (21 iconos ilustrados WebP decorativos y 4 SVG residuales), medallas WebP, estado bloqueado y vitrina de condecoraciones (orden, contador, tooltip, candado, resaltado, slot `pie` y props opcionales sin alterar la vitrina del duelo) |
+| Cabecera de sección | `src/interfaz/CabeceraSeccion.test.ts` | 7 | Estructura semántica con `h1` y su `id`, icono ilustrado decorativo, descripción opcional sin rótulos de capítulo, materialización de esmalte opaco con doble filete e icono de 60/56 px, ausencia de variación por tema, relleno superior igual en las tres vistas y contraste AA |
 | Tablero SVG | `src/interfaz/TableroConnect.test.ts` | 10 | Emisión de jugadas, columnas llenas y deshabilitadas, nombres accesibles, fichas ganadoras humana y máquina, marcas de jugador más allá del color |
 | IA en segundo plano | `src/interfaz/ia-gestor.test.ts` | 5 | Respuestas emparejadas por identidad, descarte de respuestas viejas, cancelación y terminación, copia plana, ausencia de fuente |
 | Sonido | `src/interfaz/sonido.test.ts` | 3 | Contexto perezoso, apagado no construye, tonos breves (incluido `recompensa`) |
-| App | `src/interfaz/App.test.ts` | 55 | Portada (titular, descripción, indicadores derivados con 5 personalidades, 5 adversarios, 4 modos, 4 tratados y 8 condecoraciones; 4 modos y 3 reglas), protagonistas (diez retratos en orden, selección con distintivo y `.sr-only`, persistencia, acciones a Configuración), Academia en portada (4 portadas y títulos reales y acción), vitrina de honores (0 de 8, 2 de 8, actualización tras victoria real, contador y acción), sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, cifras completas de progreso con duración media condicional, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
+| App | `src/interfaz/App.test.ts` | 59 | Portada (titular, descripción, indicadores derivados con 5 personalidades, 5 adversarios, 4 modos, 4 tratados y 8 condecoraciones; 4 modos y 3 reglas), protagonistas (diez retratos en orden, selección con distintivo y `.sr-only`, persistencia, acciones a Configuración), Academia en portada (4 portadas y títulos reales y acción), vitrina de honores (0 de 8, 2 de 8, actualización tras victoria real, contador y acción), sin cambio de idioma y preferencias persistidas, configuración y arranque, selección de personaje antes de Rival con cinco retratos en orden y selección visible, asociación fija de cada id con su retrato, persistencia y reflejo en Inicio, Configuración y El duelo, recuperación del personaje al continuar una partida guardada, compatibilidad con preferencias antiguas sin personaje, partida humana y respuesta de la máquina, columnas bloqueadas, recuperación tras recarga, diálogo de resultado con historial y logro, progreso vacío y con datos, cifras completas de progreso con duración media condicional, historial con paginación, filtro por resultado, estado vacío del filtro y anuncio en la región viva, celebración y cola de desbloqueo, desbloqueo tras derrota, recarga sin desbloqueo, movimiento reducido y vitrina del duelo con resplandor solo cuando queda visible |
 | Arquitectura | `src/arquitectura.test.ts` | 3 | Motor/IA/dominio no importan Vue, interfaz, persistencia ni tocan `localStorage`; solo el adaptador lo hace |
 
 ## 3. Navegador real: iteración final de acabado artístico
@@ -952,3 +953,116 @@ Revisión y aceptación:
 - Pendiente fuera del alcance local de esta ronda: la comprobación offline real
   del service worker `connect-iv-v28` en un navegador sirviendo producción y su
   publicación remota (requieren autorización expresa).
+
+## Normalización de cabeceras de sección (2026-12-29)
+
+Trabajo correspondiente a la tarea `c4-78`.
+
+- Componente único `src/interfaz/CabeceraSeccion.vue` (props `idTitulo`,
+  `titulo`, `descripcion` e `icono`) aplicado a Configuración y Progreso en
+  `src/interfaz/App.vue` y a la vista de índice de `src/interfaz/Academia.vue`.
+  Reutiliza los iconos ilustrados existentes `icono-configuracion.webp`,
+  `icono-academia.webp` e `icono-progreso.webp` a través de `Icono.vue` y el
+  ornamento `esquina.svg`; no añade recursos gráficos ni dependencias.
+- Retirados de las tres cabeceras los rótulos de capítulo, los subtítulos y
+  párrafo introductor redundantes y los separadores ornamentales inferiores,
+  junto con sus estilos y claves huérfanas de `src/interfaz/textos.ts`. En el
+  índice de la Academia se elimina la franja visible «Índice de lecciones» y su
+  texto descriptivo; la colección conserva su nombre accesible mediante
+  `aria-label` y las ocho portadas quedan directamente después de la cabecera,
+  separadas por el mismo margen inferior de 28 px y al mismo ancho de
+  contenedor que Configuración y Progreso. La cabecera editorial de cada
+  lección con su botón de vuelta al índice permanece intacta.
+- Relleno superior unificado: `.escena-clara` y `.escena-academia` comparten
+  `clamp(14px, 2.4vw, 30px)` arriba, de modo que la distancia superior hasta la
+  cabecera es la misma en Configuración, Progreso y Academia a cualquier ancho.
+- Ilustraciones de fondo, navegación, contenido funcional, motor, IA,
+  persistencia y demás secciones sin cambios. El service worker incrementa su
+  versión de caché y `src/pwa.test.ts` comprueba la invalidación de la caché
+  anterior.
+- Documentación sincronizada: `docs/PRD.md`, `docs/DESIGN.md` y el inventario
+  de arte.
+
+Comandos ejecutados desde la raíz del proyecto por el orquestador sobre el
+conjunto integrado:
+
+- `npm test` (`vitest run`) → salida 0, suite completa en verde.
+- `npm run typecheck` (`vue-tsc --noEmit`) → salida 0, sin errores.
+- `npm run lint` (`biome check .`) → salida 0, 0 errores y los mismos avisos e
+  informaciones preexistentes.
+- `npm run build` (`vue-tsc --noEmit && vite build`) → salida 0, compilación
+  de producción correcta.
+
+Revisión visual y aceptación:
+
+- No se ha ejecutado ninguna sesión de Playwright, captura ni navegador
+  automatizado de comprobación visual, por la preferencia activa
+  `verificacion/visual-render` y el criterio del encargo.
+- La primera revisión visual del PO detectó menor relleno superior en
+  Configuración y Progreso frente a Academia; ajustado en `.escena-clara` y
+  pendiente de nueva comprobación visual por el PO.
+- Validación estructural, tipos y pruebas automatizadas: verificadas.
+- Aceptación visual definitiva del render: **pendiente del PO**. La tarea del
+  tablero permanece abierta hasta esa revisión.
+
+## Textura de cuero en paneles de personajes y adversarios (2026-12-29)
+
+Trabajo correspondiente a la tarea `c4-79` (prueba artística limitada),
+desarrollado en el mismo árbol de trabajo que `c4-78` por decisión del PO.
+
+- Optimización del recurso entregado: `docs/connect-iv-v3/assets/originales/leather-original.png` se conserva intacto
+  (300 × 300 px con alfa, sha256 sin cambios) y genera
+  `public/art/leather.webp` con `vips webpsave --Q=82 --alpha-q=80 --effort=6`
+  al mismo tamaño nativo. Peso de origen y servido documentados en la tabla de
+  `docs/art-inventory.md`. La textura se sirve en mosaico a tamaño nativo, sin
+  estiramientos, conservando el grano en su canal alfa.
+- Tokens centralizados `--c4-cuero-*` en `src/interfaz/tema.css` (sin variantes
+  en los bloques de tema claro: mismo acabado en claro y oscuro). Tras ver la
+  primera prueba con color de fondo plano —a la que el PO dio buena acogida en
+  textura y pidió más volumen— se sustituye el fondo plano por un degradado
+  lineal de luz cenital y una luz radial suave situados **debajo** de la
+  textura, que se aplica con mezcla `multiply` por encima para no ocultar el
+  grano. Tonos fijos petróleo para personajes y burdeos oscuro para adversarios.
+- Alcance limitado a `.protagonistas-panel.personalidades` y
+  `.protagonistas-panel.adversarios` en `src/interfaz/App.vue` y a
+  `.ficha-ilustracion` (con `.ficha-dialogo-rival .ficha-ilustracion`) en
+  `src/interfaz/FichaPersonaje.vue`. Se conservan marcos de latón, doble filete
+  interior, retratos, botones, tipografías y la columna `.ficha-contenido`.
+  Los textos directos de los paneles de portada usan los tokens marfil y dorado
+  suave con contraste AA comprobado por prueba sobre la cota máxima del píxel
+  más claro para cualquier alineación del mosaico (`#2d665e` y `#7a2a26`:
+  5,68:1 / 4,96:1 en petróleo y 8,25:1 / 7,20:1 en burdeos), y foco local claro.
+- Service worker: `public/sw.js` incluye `/art/leather.webp` en `FIJOS` y su
+  caché queda en `connect-iv-v31`, con `src/pwa.test.ts` validando la versión y
+  el WebP servido. `docs/art-inventory.md` y el catálogo se regeneraron desde
+  su generador con todos los recursos en uso y documentación sincronizada
+  (`docs/PRD.md` y `docs/DESIGN.md`).
+
+Comandos ejecutados desde la raíz del proyecto por el orquestador tras el
+ajuste de degradado:
+
+- `npm test` (`vitest run`) → salida 0, suite completa en verde.
+- `npm run typecheck` (`vue-tsc --noEmit`) → salida 0, sin errores.
+- `npm run lint` (`biome check .`) → salida 0, 0 errores y sin incremento en los
+  avisos preexistentes.
+- `npm run build` (`vue-tsc --noEmit && vite build`) → salida 0, compilación de
+  producción correcta con `dist/art/leather.webp` y `dist/sw.js` declarando
+  `connect-iv-v31`.
+
+Revisión visual y aceptación:
+
+- No se ha lanzado ninguna sesión de Playwright ni navegador automatizado
+  (preferencia activa `verificacion/visual-render`).
+- Se inspeccionaron muestras estáticas de materia prima con degradado y textura
+  calculadas sobre el WebP real para fijar las paradas y contrastes antes de
+  editar el CSS.
+- Comprobación visual del degradado y la textura en la aplicación renderizada
+  en modo claro y oscuro, y aceptación estética final: **pendiente del PO**. El
+  tratamiento no se extenderá a otros paneles sin ese visto bueno, y la tarea
+  del tablero permanece abierta.
+
+## Restauración del fondo de ruido (2026-12-30)
+
+El PO descartó Groovepaper: se retiraron el WebP y su PNG original. Se recuperó
+el ruido SVG y se añadieron halos radiales solo en la cabecera y el pie de
+página, sin cambiar el cuero ni las cabeceras de sección.

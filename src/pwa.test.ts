@@ -294,20 +294,20 @@ describe("service worker", () => {
   });
 
   it("invalida el precache anterior al activar la versión nueva sin tocar cachés ajenas", async () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v28"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v34"');
     const entorno = ejecutarServiceWorker(
       {},
       {
-        clavesCache: ["connect-iv-v27", "connect-iv-v28", "jade-vi-v17", "otra-cache"],
+        clavesCache: ["connect-iv-v33", "connect-iv-v34", "jade-vi-v17", "otra-cache"],
       },
     );
     await esperarEvento(entorno, "activate", {}, "waitUntil");
-    expect(entorno.cachesEliminadas).toEqual(["connect-iv-v27"]);
+    expect(entorno.cachesEliminadas).toEqual(["connect-iv-v33"]);
   });
 
   it("precarga el marcador y las ilustraciones locales del gabinete", () => {
     expect(serviceWorker).toContain("/fonts/inconsolata-var.woff2");
-    const arte = ["sky-original", "grain", "footer-original"];
+    const arte = ["sky-original", "grain", "leather", "footer-original"];
     for (const nombre of arte) {
       const ruta = `/art/${nombre}.webp`;
       expect(serviceWorker).toContain(`"${ruta}"`);
@@ -416,7 +416,7 @@ describe("service worker", () => {
   });
 
   it("precarga los 21 iconos victorianos como WebP locales con alfa", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v28"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v34"');
     const iconos = [
       "icono-inicio",
       "icono-jugar",
@@ -448,7 +448,7 @@ describe("service worker", () => {
   });
 
   it("precarga las ocho condecoraciones pequeñas y deja las grandes bajo demanda", () => {
-    expect(serviceWorker).toContain('const CACHE = "connect-iv-v28"');
+    expect(serviceWorker).toContain('const CACHE = "connect-iv-v34"');
     const medallas = [
       "primera-victoria",
       "en-racha",

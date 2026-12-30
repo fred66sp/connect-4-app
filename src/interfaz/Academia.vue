@@ -29,6 +29,7 @@ import {
   type Tablero,
   turnoDeTablero,
 } from "../motor/index.ts";
+import CabeceraSeccion from "./CabeceraSeccion.vue";
 import Icono from "./Icono.vue";
 import { rutaPublica } from "./rutas.ts";
 import TableroConnect, {
@@ -67,7 +68,7 @@ function movimiento(columna: number, fila: number, jugador: Jugador): Movimiento
 
 export default defineComponent({
   name: "AcademiaEstrategia",
-  components: { Icono, TableroConnect },
+  components: { CabeceraSeccion, Icono, TableroConnect },
   props: {
     leccionInicial: { type: String as PropType<string | null>, default: null },
   },
@@ -473,19 +474,14 @@ export default defineComponent({
     :aria-labelledby="leccion ? 'titulo-leccion' : 'titulo-academia'"
   >
     <template v-if="!leccion">
-      <header class="academia-presentacion">
-        <Icono nombre="academia" class="academia-presentacion-icono" />
-        <p class="etiqueta">{{ texto("academia.capitulo") }}</p>
-        <h1 id="titulo-academia">{{ texto("academia.titulo") }}</h1>
-        <p class="academia-subtitulo">{{ texto("academia.subtitulo") }}</p>
-        <p class="academia-introduccion">{{ texto("academia.introduccion") }}</p>
-      </header>
+      <CabeceraSeccion
+        id-titulo="titulo-academia"
+        :titulo="texto('academia.titulo')"
+        :descripcion="texto('academia.descripcion')"
+        icono="academia"
+      />
 
-      <section class="academia-indice" aria-labelledby="titulo-indice">
-        <div class="academia-indice-cabecera">
-          <h2 id="titulo-indice" class="titulo-seccion">{{ texto("academia.indice") }}</h2>
-          <p class="academia-indice-desc">{{ texto("academia.indiceDesc") }}</p>
-        </div>
+      <section class="academia-indice" :aria-label="texto('academia.indice')">
         <ul class="academia-catalogo">
           <li v-for="entrada in lecciones" :key="entrada.id" class="academia-volumen">
             <button
@@ -1063,7 +1059,6 @@ h3 {
 }
 .academia {
   --academia-ancho: 840px;
-  --academia-ancho-amplio: 1120px;
   padding-bottom: clamp(24px, 4vw, 48px);
   min-height: 100svh;
 }
@@ -1092,72 +1087,19 @@ h3 {
   position: relative;
 }
 
-/* --- Presentación del índice --- */
-.academia-presentacion {
-  max-width: var(--academia-ancho);
-  margin-inline: auto;
-  padding: clamp(18px, 2.4vw, 28px) clamp(18px, 3vw, 32px);
-  border: 1px solid color-mix(in srgb, var(--c4-borde) 62%, transparent);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--c4-fondo) 88%, transparent);
-  box-shadow: 0 16px 34px -28px rgba(0, 0, 0, 0.8);
-  animation: academia-entrada var(--c4-dur-entrada) var(--c4-curva) both;
-}
-.academia-presentacion-icono {
-  display: block;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 8px;
-}
-.academia-subtitulo {
-  margin: 8px 0 12px;
-  font-style: italic;
-  color: var(--c4-texto-suave);
-  font-size: clamp(17px, 1.9vw, 20px);
-  line-height: 1.4;
-}
-.academia-introduccion {
-  margin: 0;
-  max-width: 66ch;
-  color: var(--c4-texto-suave);
-  font-size: clamp(15.5px, 1.5vw, 17px);
-  line-height: 1.6;
-}
-
-/* --- Índice: cuatro volúmenes con portada y cartela --- */
+/* --- Índice: ocho volúmenes con portada y cartela --- */
 .academia-indice {
-  max-width: var(--academia-ancho-amplio);
-  margin: clamp(18px, 2.4vw, 28px) auto 0;
-  animation: academia-entrada var(--c4-dur-entrada) var(--c4-curva) both;
-}
-.academia-indice-cabecera {
-  max-width: var(--academia-ancho);
-  margin-inline: auto;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 18px;
-  flex-wrap: wrap;
-  padding: 10px 16px;
-  border: 1px solid color-mix(in srgb, var(--c4-borde) 45%, transparent);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--c4-fondo) 90%, transparent);
-}
-.academia-indice-desc {
   margin: 0;
-  color: var(--c4-texto-suave);
-  font-size: 14.5px;
-  line-height: 1.45;
-  text-align: right;
+  animation: academia-entrada var(--c4-dur-entrada) var(--c4-curva) both;
 }
 .academia-catalogo {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(16px, 2.2vw, 28px);
   align-items: stretch;
-  max-width: var(--academia-ancho-amplio);
-  margin: 0 auto;
-  padding: clamp(16px, 2.1vw, 24px) clamp(4px, 1.4vw, 16px) 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 .academia-volumen {
@@ -1937,17 +1879,9 @@ h3 {
 @media (max-width: 960px) {
   .academia-catalogo {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 660px;
-    margin-inline: auto;
   }
 }
 @media (max-width: 760px) {
-  .academia-indice-cabecera {
-    align-items: flex-start;
-  }
-  .academia-indice-desc {
-    text-align: left;
-  }
   .academia-indice-acceso {
     width: 100%;
   }
@@ -1974,7 +1908,6 @@ h3 {
   }
 }
 @media (max-width: 560px) {
-  .academia-presentacion,
   .academia-leccion-cabecera {
     padding: 16px 15px;
   }
@@ -2027,7 +1960,6 @@ h3 {
 @media (max-width: 380px) {
   .academia-catalogo {
     grid-template-columns: minmax(0, 1fr);
-    max-width: 280px;
   }
 }
 /* Cuando la columna de la fase es estrecha, los controles pasan a rejilla estable. */
@@ -2068,7 +2000,6 @@ h3 {
   .academia-demo-segmento:hover {
     transform: none;
   }
-  .academia-presentacion,
   .academia-indice,
   .academia-practica,
   .academia-leccion,

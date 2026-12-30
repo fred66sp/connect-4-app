@@ -2,7 +2,7 @@
 
 Estado a 29 de diciembre de 2026. Este es el inventario vigente del arte servido por CONNECT IV: lo que consume la aplicación desde `public/art/` y `public/favicon.svg`, con su función, dimensiones, formato, peso, origen y estado de uso visual. El catálogo visual hermano vive en `.explanations/art-catalog/connect-iv-asset-catalog.pdf` y se regenera con `python3 .explanations/art-catalog/generate_catalog.py`. El antiguo `docs/art-exploration/inventario.md` se conserva como histórico de las iteraciones previas.
 
-Cifras actuales: **123 recursos servidos**, **123 en uso visual** y **0 sin uso visual**.
+Cifras actuales: **124 recursos servidos**, **124 en uso visual** y **0 sin uso visual**.
 
 ## 1. Clasificación
 
@@ -18,9 +18,9 @@ Cifras actuales: **123 recursos servidos**, **123 en uso visual** y **0 sin uso 
 | Medallones del duelo | 10 | 10 | 0 | WebP con alfa |
 | Capitulares de la Academia | 5 | 5 | 0 | WebP con alfa |
 | Iconografía victoriana | 21 | 21 | 0 | WebP con alfa |
-| Cartela, pie y textura | 3 | 3 | 0 | WebP con alfa, WebP sin alfa |
+| Cartela, pie y texturas | 4 | 4 | 0 | WebP con alfa, WebP sin alfa |
 | Ornamentos y favicon | 4 | 4 | 0 | SVG |
-| **Total** | **123** | **123** | **0** | |
+| **Total** | **124** | **124** | **0** | |
 
 ## 2. Arte servido por función
 
@@ -230,17 +230,18 @@ _21 recursos; 21 en uso, 0 sin uso visual._
 | `art/icono-siguiente.webp` | Navegación lateral siguiente de la ficha narrativa dentro de su grupo. | 128 × 128 px | WebP con alfa | 3.506 B | `docs/connect-iv-v3/assets/originales/icono-siguiente-original.png` | Sí |
 | `art/icono-confirmar.webp` | Confirmar la elección de personaje o adversario en la ficha narrativa. | 128 × 128 px | WebP con alfa | 3.160 B | `docs/connect-iv-v3/assets/originales/icono-confirmar-original.png` | Sí |
 
-### 2.11 Cartela, pie y textura
+### 2.11 Cartela, pie y texturas
 
-Tres recursos de identidad y ambiente: la cartela de marca (1120 × 560 px), la banda ilustrada del pie (1600 × 533 px) y la textura de veta del tablero (240 × 180 px).
+Cuatro recursos de identidad y ambiente: la cartela de marca (1120 × 560 px), la banda ilustrada del pie (1600 × 533 px), la textura de veta del tablero (240 × 180 px) y la textura de cuero teñida de paneles y fichas (300 × 300 px con alfa).
 
-_3 recursos; 3 en uso, 0 sin uso visual._
+_4 recursos; 4 en uso, 0 sin uso visual._
 
 | Fichero | Función | Dimensiones | Formato | Peso | Origen | Uso visual |
 |---|---|---|---|---:|---|---|
 | `art/cartela.webp` | Cartela de marca en la cabecera de la aplicación. | 1120 × 560 px | WebP con alfa | 172.744 B | `docs/connect-iv-v3/assets/cartela.png` | Sí |
 | `art/footer-original.webp` | Banda ilustrada del pie común de la aplicación. | 1600 × 533 px | WebP con alfa | 206.494 B | `docs/connect-iv-v3/assets/originales/footer-original.png` | Sí |
 | `art/grain.webp` | Textura de veta de madera en el patrón SVG del tablero. | 240 × 180 px | WebP sin alfa | 33.012 B | `Textura local sin original de mayor resolución en docs/` | Sí |
+| `art/leather.webp` | Textura de cuero teñido en los paneles de personalidades y adversarios de la portada y en la ilustración de las fichas modales. | 300 × 300 px | WebP con alfa | 57.690 B | `docs/connect-iv-v3/assets/originales/leather-original.png` | Sí |
 
 ### 2.12 Ornamentos y favicon
 
@@ -262,7 +263,7 @@ Los originales de alta resolución y las versiones normalizadas de entrega se co
 | Carpeta | Ficheros | Peso total |
 |---|---:|---:|
 | `docs/connect-iv-v3/assets/` | 1 | 2.177.674 B |
-| `docs/connect-iv-v3/assets/originales/` | 90 | 196.097.911 B |
+| `docs/connect-iv-v3/assets/originales/` | 91 | 196.175.189 B |
 | `docs/connect-iv-v3/capitulares/` | 5 | 645.885 B |
 | `docs/connect-iv-v3/iconos/` | 21 | 1.640.861 B |
 | `docs/connect-iv-v3/medallas/` | 16 | 5.574.214 B |
@@ -279,6 +280,6 @@ Los paquetes de entrega recibidos del PO se conservan en `docs/Connect-IV-*.zip`
 ## 5. Límites
 
 - La verificación de uso visual es estática (trazado de referencias en código sin pruebas automáticas); no sustituye la revisión renderizada ni la aceptación visual del PO. El render del arte integrado en diciembre de 2026 está revisado por el PO en escritorio, pero no se han medido pesos de transferencia reales ni otros navegadores.
-- El service worker precarga un subconjunto del arte (escenas AVIF, un cielo, miniaturas de medalla en color y bloqueadas, medallones, capitulares, los 21 iconos victorianos, retratos, ocho portadas y recursos de identidad) en la caché `connect-iv-v28`; el resto (respaldos WebP de escenas, cielos alternativos, fichas de cuerpo entero y medallas grandes) se cachea bajo demanda.
+- El service worker precarga un subconjunto del arte (escenas AVIF, un cielo, miniaturas de medalla en color y bloqueadas, medallones, capitulares, los 21 iconos victorianos, retratos, ocho portadas y recursos de identidad) en la caché `connect-iv-v34`; el resto (respaldos WebP de escenas, cielos alternativos, fichas de cuerpo entero y medallas grandes) se cachea bajo demanda.
 - Los recursos son locales y originales; no hay CDN, fuentes ni imágenes externas en ejecución. Los pesos servidos no siguen una regla uniforme de 2× respecto al tamaño CSS de uso: se detallan por fichero en la tabla anterior.
 - Las escenas son fondos opacos sin transparencia; las fichas, medallones, condecoraciones y capitulares usan WebP con alfa real. Las portadas de Academia se sirven a 600 × 800 px desde originales de 1086 × 1448 px.

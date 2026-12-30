@@ -377,19 +377,21 @@ export default defineComponent({
   right: -23px;
 }
 .ficha-ilustracion {
+  --c4-cuero-degradado: var(--c4-cuero-personaje-degradado);
   display: grid;
   place-items: center;
   margin: 0;
   padding: clamp(1.4rem, 3vw, 2.2rem) clamp(1rem, 2.4vw, 1.6rem);
   border-right: 1px solid color-mix(in srgb, var(--c4-laton-medio) 55%, transparent);
-  background:
-    radial-gradient(circle at 50% 35%, rgba(227, 191, 118, 0.2), transparent 62%),
-    linear-gradient(160deg, var(--c4-esmalte-claro), var(--c4-esmalte-oscuro));
+  background-color: var(--c4-cuero-personaje-fondo);
+  background-image: var(--c4-cuero-imagen), var(--c4-cuero-luz), var(--c4-cuero-degradado);
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: var(--c4-cuero-tamano), auto, auto;
+  background-blend-mode: var(--c4-cuero-mezcla), normal, normal;
 }
 .ficha-dialogo-rival .ficha-ilustracion {
-  background:
-    radial-gradient(circle at 50% 35%, rgba(227, 191, 118, 0.18), transparent 62%),
-    linear-gradient(160deg, var(--c4-burdeos-claro), var(--c4-burdeos-oscuro));
+  --c4-cuero-degradado: var(--c4-cuero-adversario-degradado);
+  background-color: var(--c4-cuero-adversario-fondo);
 }
 .ficha-imagen {
   width: min(100%, 280px);

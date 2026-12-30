@@ -8,7 +8,7 @@
  * ignoran `Vary` para que el offline no quede en blanco con servidores que
  * emiten `Vary: Origin`. Sin backend ni servicios externos.
  */
-const CACHE = "connect-iv-v28";
+const CACHE = "connect-iv-v34";
 // Base pública desde la URL del propio SW ("/" en Netlify, "/connect-4-app/" en GitHub Pages).
 const BASE = new URL("./", self.location.href).pathname;
 const enBase = (ruta) => `${BASE}${ruta.replace(/^\/+/, "")}`;
@@ -33,6 +33,7 @@ const FIJOS = [
   "/art/personaje-3-original.webp",
   "/art/personaje-4-original.webp",
   "/art/grain.webp",
+  "/art/leather.webp",
   "/art/footer-original.webp",
   "/art/parlor-original.avif",
   "/art/study-original.avif",

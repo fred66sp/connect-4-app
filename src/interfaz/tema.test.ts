@@ -202,4 +202,64 @@ describe("tema", () => {
       expect(contraste(valor, "#fbf2dc"), `${clave} pergamino claro`).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it("centraliza el cuero teñido de prueba limitada con degradado bajo la textura y contraste AA", () => {
+    const oscuro = declaraciones(bloque(":root {"));
+    const esperados: Record<string, string> = {
+      "--c4-cuero-imagen": 'url("/art/leather.webp")',
+      "--c4-cuero-tamano": "300px",
+      "--c4-cuero-mezcla": "multiply",
+      "--c4-cuero-personaje-claro": "#26635c",
+      "--c4-cuero-personaje-fondo": "#1f5d56",
+      "--c4-cuero-personaje-oscuro": "#15443f",
+      "--c4-cuero-adversario-claro": "#7a2320",
+      "--c4-cuero-adversario-fondo": "#6b1c1a",
+      "--c4-cuero-adversario-oscuro": "#4a1210",
+      "--c4-cuero-texto": "#f9edce",
+      "--c4-cuero-texto-suave": "#f2ddb0",
+    };
+    for (const [clave, valor] of Object.entries(esperados)) {
+      expect(oscuro.get(clave), clave).toBe(valor);
+    }
+    for (const clave of [
+      "--c4-cuero-luz",
+      "--c4-cuero-personaje-degradado",
+      "--c4-cuero-adversario-degradado",
+    ]) {
+      expect(oscuro.get(clave), clave).toBeTruthy();
+      expect(oscuro.get(clave), clave).not.toContain("transparent)");
+    }
+    for (const selector of [':root:not([data-theme="dark"])', '[data-theme="light"]']) {
+      const claro = declaraciones(bloque(selector));
+      for (const clave of [...Object.keys(esperados), "--c4-cuero-luz", "--c4-cuero-personaje-degradado"]) {
+        expect(claro.has(clave), `${selector} ${clave}`).toBe(false);
+      }
+    }
+    const luminancia = (hex: string): number => {
+      const [r, g, b] = [1, 3, 5].map((inicio) => {
+        const canal = parseInt(hex.slice(inicio, inicio + 2), 16) / 255;
+        return canal <= 0.03928 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+    };
+    const contraste = (a: string, b: string): number => {
+      const [mayor, menor] = [luminancia(a), luminancia(b)].sort((x, y) => y - x);
+      return ((mayor ?? 0) + 0.05) / ((menor ?? 0) + 0.05);
+    };
+    // Cota superior del píxel más claro simulando degradado + luz radial + textura multiply:
+    // petróleo #2d665e y burdeos #7a2a26 para cualquier alineación del mosaico.
+    for (const texto of ["#f9edce", "#f2ddb0"]) {
+      for (const fondo of ["#2d665e", "#7a2a26"]) {
+        expect(contraste(texto, fondo), `${texto} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("usa el grano SVG del tema en el fondo ambiental", () => {
+    const appVue = readFileSync("src/interfaz/App.vue", "utf8");
+    const ambiente = appVue.match(/\.ambiente::after\s*\{([^}]+)\}/)?.[1] ?? "";
+    expect(ambiente).toContain("background-image: var(--c4-grano)");
+    expect(ambiente).toContain("opacity: 0.38");
+    expect(ambiente).toContain("mix-blend-mode: overlay");
+  });
 });

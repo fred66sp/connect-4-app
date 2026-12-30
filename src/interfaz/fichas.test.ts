@@ -69,3 +69,29 @@ describe("botón de elegir en la ficha", () => {
     expect(estilos).toMatch(/\.ficha-elegir:focus-visible\s*\{/);
   });
 });
+
+describe("textura de cuero en la ficha modal", () => {
+  it("se aplica solo al panel de ilustración con los tokens centralizados y sin tocar el texto", () => {
+    const fuente = readFileSync("src/interfaz/FichaPersonaje.vue", "utf8");
+    const ilustracion = /\.ficha-ilustracion\s*\{([^}]*)\}/.exec(fuente)?.[1] ?? "";
+    const rival = /\.ficha-dialogo-rival\s+\.ficha-ilustracion\s*\{([^}]*)\}/.exec(fuente)?.[1] ?? "";
+    const contenido = /\.ficha-contenido\s*\{([^}]*)\}/.exec(fuente)?.[1] ?? "";
+    for (const token of [
+      "var(--c4-cuero-imagen)",
+      "var(--c4-cuero-luz)",
+      "var(--c4-cuero-degradado)",
+      "var(--c4-cuero-personaje-fondo)",
+      "var(--c4-cuero-tamano)",
+      "var(--c4-cuero-mezcla), normal, normal",
+      "background-repeat: repeat, no-repeat, no-repeat",
+    ]) {
+      expect(ilustracion, token).toContain(token);
+    }
+    expect(ilustracion).not.toContain("linear-gradient(");
+    expect(rival).toContain("var(--c4-cuero-adversario-degradado)");
+    expect(rival).toContain("var(--c4-cuero-adversario-fondo)");
+    expect(rival).not.toContain("linear-gradient(");
+    expect(contenido).not.toContain("--c4-cuero");
+    expect(fuente).toContain('class="ficha-contenido"');
+  });
+});

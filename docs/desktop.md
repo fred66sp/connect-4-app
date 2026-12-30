@@ -26,9 +26,8 @@ no incluye instalador, firma ni actualización automática.
 
 ## Qué se comparte con la web
 
-Wails **v3.0.0-beta.26** es el contenedor Go. Es la versión usada en la
-referencia local `web-launcher` y permite validar este destino con una versión
-conocida del framework. Aquí no se reutiliza el mecanismo de abrir un fichero:
+Wails **v3.2.0** es el contenedor Go. Es la última versión estable publicada
+del framework. Aquí no se reutiliza el mecanismo de abrir un fichero:
 `go:embed` incluye el build Vue y el servidor interno de Wails se lo entrega a
 WebView2 desde `http://wails.localhost`, sin un servicio TCP independiente.
 No se usa `file://` ni un servidor Vite en producción.
@@ -73,6 +72,13 @@ maximizada sin intervención y permite restaurar, minimizar y cerrar.
 Estas pruebas no desconectan la red ni evalúan la equivalencia visual.
 
 El PO revisó el piloto con arranque maximizado y dio su visto bueno.
+
+Tras actualizar Wails de v3.0.0-beta.26 a v3.2.0, en WSL pasan
+`bash desktop/build.sh` y, desde `desktop`,
+`GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go vet .` y
+`go test sizing.go sizing_test.go`. La lista de comprobación en Windows 11 está
+pendiente de repetirse con esta versión: las pruebas registradas más arriba
+corresponden a v3.0.0-beta.26.
 
 ## Lista de comprobación en Windows 11
 

@@ -1,0 +1,23 @@
+# connect-iv
+
+> CONNECT IV — El arte de la estrategia: Conecta 4 contra la máquina en una aplicación web local, sin cuentas, sin servidor y sin servicios externos, con IA local de cinco niveles, temas claro y oscuro, PWA offline y progreso guardado en el navegador. Cada fuente canónica vive en su fichero; este fichero solo enlaza y no duplica descripciones.
+
+## Documentación
+
+- [README del proyecto](README.md)
+- [PRD — requisitos, alcance y criterios de aceptación](docs/PRD.md)
+- [DESIGN — sistema visual y criterios de interfaz](docs/DESIGN.md)
+- [Contrato del motor](docs/motor.md)
+- [Contrato de la IA rival](docs/ia.md)
+- [Accesibilidad](docs/accesibilidad.md)
+- [Verificación](docs/verificacion.md)
+- [Inventario del arte servido](docs/art-inventory.md)
+- [Guía de escritorio](docs/desktop.md)
+- [Decisiones de arquitectura](docs/decisions/README.md)
+- [Política Git y contribución](CONTRIBUTING.md)
+- [Mapa del repositorio para agentes](AGENTS.md)
+
+## Tablero y memoria
+
+- [`.tasks-ai/AGENTS.md`](.tasks-ai/AGENTS.md) — trabajo del repositorio: crear, mover, bloquear y cerrar tareas
+- [`.tasks-ai/CONTRATO_ETIQUETAS.md`](.tasks-ai/CONTRATO_ETIQUETAS.md) — tipos y catálogo de etiquetas
